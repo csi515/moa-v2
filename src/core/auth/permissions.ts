@@ -51,6 +51,20 @@ function appendAccountTab(tabs: NavTab[]): NavTab[] {
   return tabs.includes('account') ? tabs : [...tabs, 'account'];
 }
 
+/** 사업주(owner/director)만 네비·딥링크에서 열 수 있는 재무·수납 탭 */
+export const OWNER_ONLY_FINANCE_TABS: readonly NavTab[] = [
+  'tuition',
+  'unpaid',
+  'finance',
+  'income',
+  'expenses',
+  'payroll',
+] as const;
+
+export function isOwnerOnlyFinanceTab(tab: string): boolean {
+  return (OWNER_ONLY_FINANCE_TABS as readonly string[]).includes(tab);
+}
+
 /**
  * 역할별 네비게이션 탭 목록 (UX 전용).
  * 실제 데이터 접근 제어는 RLS / SECURITY DEFINER RPC가 담당한다.
@@ -66,14 +80,6 @@ export function getAllowedTabs(
   const kind = resolveRoleAccessKind(role);
 
   if (kind === 'admin') {
-    const OWNER_ONLY_FINANCE_TABS: NavTab[] = [
-      'tuition',
-      'unpaid',
-      'finance',
-      'income',
-      'expenses',
-      'payroll',
-    ];
     const base = isOrgOwner(role)
       ? withOwnerFinanceTabs(plugin.adminTabs)
       : plugin.adminTabs.filter((tab) => !OWNER_ONLY_FINANCE_TABS.includes(tab));

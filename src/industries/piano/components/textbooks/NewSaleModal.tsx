@@ -111,7 +111,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
       showToast(`${selectedStudent?.name || '학생'} 학생에게 교재가 지급되었습니다. (재고 차감 완료)`, 'success');
       onSuccess(res.sale.id);
     } catch (err: any) {
-      showToast(err.message || '교재 지급 등록 중 오류가 발생했습니다.', 'error');
+      showToast.error(err, '교재 지급 등록 중 오류가 발생했습니다.');
     }
   };
 

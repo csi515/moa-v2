@@ -1,28 +1,51 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { UsersRound, Plus } from 'lucide-react';
 import {
   type StudyGroup,
   settleStudyGroup,
   calculateGroupTotalPenalty,
 } from '../domain/studyGroupEngine';
+import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 export const StudyGroupListPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [groupName, setGroupName] = useState('');
+  const [subject, setSubject] = useState('');
+  const [minRate, setMinRate] = useState(80);
+  const [memberNamesInput, setMemberNamesInput] = useState('');
+  const [depositAmount, setDepositAmount] = useState(50_000);
+
   const { query } = useList<StudyGroup>({
     resource: 'study_groups',
+    pagination: { pageSize: 20 },
   });
-  const items = (query?.data?.data as StudyGroup[]) || [];
+
+  const items = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createGroup } = useCreate();
   const { mutate: updateGroup } = useUpdate();
 
-  const [groupName, setGroupName] = useState('');
-  const [subject, setSubject] = useState('');
-  const [minRate, setMinRate] = useState(80);
-  const [memberNamesInput, setMemberNamesInput] = useState('');
-  const [depositAmount, setDepositAmount] = useState(50000);
+  const resetForm = () => {
+    setGroupName('');
+    setSubject('');
+    setMemberNamesInput('');
+    setMinRate(80);
+    setDepositAmount(50_000);
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +63,7 @@ export const StudyGroupListPage: React.FC = () => {
       memberId: `m_${Date.now()}_${idx}`,
       memberName: name,
       depositAmount: Number(depositAmount),
-      attendanceRate: 100, // 기본 100% 시작
+      attendanceRate: 100,
       penaltyDeducted: 0,
       refundAmount: 0,
     }));
@@ -59,10 +82,12 @@ export const StudyGroupListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('자율 스터디 그룹이 개설되었습니다.', 'success');
-          setGroupName('');
-          setSubject('');
-          setMemberNamesInput('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
+        },
+        onError: (err) => {
+          showToast.error(err, '그룹 개설 실패');
         },
       }
     );
@@ -85,183 +110,201 @@ export const StudyGroupListPage: React.FC = () => {
     );
   };
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>자율 스터디 그룹 결성 및 출석 보증금 정산 대장</h2>
-      <p style={{ color: '#666' }}>
-        독서실/학습 공간 내 자율 스터디 모임을 결성하고 목표 출석률 미달자에 대한 보증금 차감 및 환급을 일괄 정산합니다.
-      </p>
+  const renderMembersSummary = (group: StudyGroup) => (
+    <ul className="space-y-1 text-xs text-slate-600 max-w-md">
+      {group.members.map((m) => (
+        <li key={m.memberId} className="flex flex-wrap gap-x-2 gap-y-0.5 justify-between">
+          <span className="font-medium text-slate-800">{m.memberName}</span>
+          <span>
+            출석 {m.attendanceRate}% · 환급 <Money amount={m.refundAmount} format="won" />
+            {m.penaltyDeducted > 0 && (
+              <span className="text-rose-600 ml-1">
+                (<Money amount={-m.penaltyDeducted} format="won" className="text-rose-600" />)
+              </span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
-        }}
-      >
+  const renderActions = (group: StudyGroup) => {
+    const totalPenalty = calculateGroupTotalPenalty(group);
+    if (group.status === 'settled') {
+      return (
+        <StatusBadge status="success" size="sm">
+          정산 완료 (페널티 <Money amount={totalPenalty} format="won" />)
+        </StatusBadge>
+      );
+    }
+    return (
+      <Button type="button" variant="success" size="sm" className="min-h-11" onClick={() => handleSettle(group)}>
+        보증금 정산 실행
+      </Button>
+    );
+  };
+
+  const columns: ResponsiveColumn<StudyGroup>[] = [
+    {
+      key: 'groupName',
+      header: '그룹명',
+      render: (g) => <span className="font-semibold text-slate-900">{g.groupName}</span>,
+    },
+    {
+      key: 'subject',
+      header: '과목 / 최소 출석',
+      render: (g) => (
+        <span className="text-sm text-slate-700">
+          {g.subject} · 최소 {g.minAttendanceRate}%
+        </span>
+      ),
+    },
+    {
+      key: 'members',
+      header: '멤버 현황',
+      render: (g) => renderMembersSummary(g),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (g) => (
+        <StatusBadge status={g.status === 'settled' ? 'success' : 'info'} dot size="sm">
+          {g.status === 'settled' ? '정산 완료' : '진행 중'}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '정산',
+      align: 'right',
+      render: (g) => renderActions(g),
+    },
+  ];
+
+  const renderMobileCard = (group: StudyGroup) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>스터디 그룹명</label>
-          <input
+          <p className="font-semibold text-slate-900">{group.groupName}</p>
+          <p className="text-sm text-slate-600">{group.subject}</p>
+          <p className="text-xs text-slate-500 mt-0.5">최소 출석 {group.minAttendanceRate}%</p>
+        </div>
+        <StatusBadge status={group.status === 'settled' ? 'success' : 'info'} size="sm">
+          {group.status === 'settled' ? '정산 완료' : '진행 중'}
+        </StatusBadge>
+      </div>
+      {renderMembersSummary(group)}
+      <div className="pt-2 border-t border-slate-100">{renderActions(group)}</div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<UsersRound className="w-5 h-5" aria-hidden />}
+        title="자율 스터디 그룹 결성 및 출석 보증금 정산 대장"
+        description="자율 스터디 모임의 출석률 미달 페널티 차감 및 보증금 환급을 일괄 정산합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            그룹 개설
+          </Button>
+        }
+      />
+
+      <StandardListView<StudyGroup>
+        data={items}
+        columns={columns}
+        keyExtractor={(g) => g.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        searchable={{
+          placeholder: '그룹명·과목 검색',
+          searchFields: ['groupName', 'subject'],
+        }}
+        emptyState={{
+          title: '개설된 스터디 그룹이 없습니다',
+          description: '스터디 그룹을 개설하고 멤버 보증금을 정산할 수 있습니다.',
+          actionLabel: '그룹 개설',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="스터디 그룹 개설"
+        onSubmit={handleRegister}
+        submitLabel="개설"
+        maxWidth="lg"
+      >
+        <FormField label="스터디 그룹명" htmlFor="group-name" required>
+          <Input
+            id="group-name"
             type="text"
             value={groupName}
             onChange={(e) => setGroupName(e.target.value)}
             placeholder="예: 2026 로스쿨 LEET 스터디"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>목표 과목/주제</label>
-          <input
+        </FormField>
+        <FormField label="목표 과목/주제" htmlFor="subject" required>
+          <Input
+            id="subject"
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="예: 언어이해 및 추리논증"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="인당 보증금 (원)" htmlFor="deposit" required>
+            <Input
+              id="deposit"
+              type="number"
+              min={0}
+              value={depositAmount}
+              onChange={(e) => setDepositAmount(Number(e.target.value))}
+              className="tabular-nums"
+              required
+            />
+          </FormField>
+          <FormField label="환급 기준 최소출석률(%)" htmlFor="min-rate" required>
+            <Input
+              id="min-rate"
+              type="number"
+              min={0}
+              max={100}
+              value={minRate}
+              onChange={(e) => setMinRate(Number(e.target.value))}
+              required
+            />
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>인당 보증금 (원)</label>
-          <input
-            type="number"
-            value={depositAmount}
-            onChange={(e) => setDepositAmount(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>환급 기준 최소출석률(%)</label>
-          <input
-            type="number"
-            value={minRate}
-            onChange={(e) => setMinRate(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>참여 멤버 (쉼표 구분)</label>
-          <input
+        <FormField label="참여 멤버 (쉼표 구분)" htmlFor="members" required>
+          <Input
+            id="members"
             type="text"
             value={memberNamesInput}
             onChange={(e) => setMemberNamesInput(e.target.value)}
             placeholder="예: 이철수, 김영희, 박지성"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            그룹 개설
-          </button>
-        </div>
-      </form>
-
-      {isLoading ? (
-        <div>로딩 중...</div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {items.map((group) => {
-            const totalPenalty = calculateGroupTotalPenalty(group);
-            return (
-              <div
-                key={group.id}
-                style={{
-                  border: '1px solid #e5e7eb',
-                  borderRadius: 8,
-                  padding: 16,
-                  backgroundColor: '#fff',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <div>
-                    <h3 style={{ margin: '0 0 4px 0' }}>{group.groupName}</h3>
-                    <div style={{ fontSize: 13, color: '#666' }}>
-                      과목: {group.subject} | 최소 출석 기준: {group.minAttendanceRate}%
-                    </div>
-                  </div>
-                  <div>
-                    {group.status !== 'settled' ? (
-                      <button
-                        onClick={() => handleSettle(group)}
-                        style={{
-                          padding: '6px 14px',
-                          backgroundColor: '#059669',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: 4,
-                          cursor: 'pointer',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        보증금 정산 실행
-                      </button>
-                    ) : (
-                      <span
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: 4,
-                          fontSize: 12,
-                          backgroundColor: '#d1fae5',
-                          color: '#065f46',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        ✓ 정산 완료 (총 페널티: {totalPenalty.toLocaleString()}원)
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ backgroundColor: '#f9fafb', borderBottom: '1px solid #eee' }}>
-                      <th style={{ padding: 6, textAlign: 'left' }}>멤버</th>
-                      <th style={{ padding: 6, textAlign: 'right' }}>납부 보증금</th>
-                      <th style={{ padding: 6, textAlign: 'right' }}>출석률</th>
-                      <th style={{ padding: 6, textAlign: 'right' }}>차감 페널티</th>
-                      <th style={{ padding: 6, textAlign: 'right' }}>최종 환급액</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.members.map((m) => (
-                      <tr key={m.memberId} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                        <td style={{ padding: 6 }}>{m.memberName}</td>
-                        <td style={{ padding: 6, textAlign: 'right' }}>{m.depositAmount.toLocaleString()}원</td>
-                        <td style={{ padding: 6, textAlign: 'right' }}>{m.attendanceRate}%</td>
-                        <td style={{ padding: 6, textAlign: 'right', color: m.penaltyDeducted > 0 ? '#dc2626' : '#666' }}>
-                          {m.penaltyDeducted.toLocaleString()}원
-                        </td>
-                        <td style={{ padding: 6, textAlign: 'right', fontWeight: 'bold', color: '#047857' }}>
-                          {m.refundAmount.toLocaleString()}원
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            );
-          })}
-          {items.length === 0 && (
-            <div style={{ padding: 24, textAlign: 'center', color: '#999', backgroundColor: '#f9f9f9', borderRadius: 8 }}>
-              개설된 스터디 그룹이 없습니다.
-            </div>
-          )}
-        </div>
-      )}
+        </FormField>
+      </FormModal>
     </div>
   );
 };

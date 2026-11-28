@@ -19,7 +19,7 @@ interface PageListSkeletonProps {
 
 export const PageListSkeleton: React.FC<PageListSkeletonProps> = ({
   rows = 4,
-  message = '불러오는 중...',
+  message = '목록 로딩',
 }) => (
   <div className="space-y-3" role="status" aria-live="polite" aria-label={message}>
     {Array.from({ length: rows }, (_, i) => (
@@ -37,7 +37,7 @@ export const TableRowSkeleton: React.FC<{ rows?: number; cols?: number }> = ({
   rows = 5,
   cols = 5,
 }) => (
-  <tbody className="divide-y divide-slate-100" role="status" aria-label="테이블 데이터 불러오는 중">
+  <tbody className="divide-y divide-slate-100" role="status" aria-label="테이블 데이터 로딩">
     {Array.from({ length: rows }, (_, r) => (
       <tr key={r} className="animate-pulse">
         {Array.from({ length: cols }, (_, c) => (
@@ -84,7 +84,7 @@ export const InlineBusy: React.FC<InlineBusyProps> = ({ label = '새로고침 �
 
 export function CardListSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="space-y-3 lg:hidden" aria-busy="true" aria-label="목록을 불러오는 중">
+    <div className="space-y-3 lg:hidden" aria-busy="true" aria-label="목록 로딩">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
           <Skeleton className="h-4 w-1/3" />
@@ -98,7 +98,7 @@ export function CardListSkeleton({ count = 4 }: { count?: number }) {
 
 export function TableSkeleton({ rows = 5, columns = 4 }: { rows?: number; columns?: number }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white lg:block" aria-busy="true" aria-label="표를 불러오는 중">
+    <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white lg:block" aria-busy="true" aria-label="표 로딩">
       <div className="grid gap-3 border-b bg-slate-50 p-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {Array.from({ length: columns }, (_, index) => (
           <Skeleton key={index} className="h-3 w-16" />

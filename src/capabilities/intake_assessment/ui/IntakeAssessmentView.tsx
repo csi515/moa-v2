@@ -4,6 +4,7 @@ import {
   assembleIntakeSummaryCard,
   type IntakeSubmission,
 } from '../domain/intakeAssessmentEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const IntakeAssessmentView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'submissions' | 'new'>('submissions');
@@ -153,7 +154,7 @@ export const IntakeAssessmentView: React.FC = () => {
       {activeTab === 'submissions' ? (
         <div>
           {isLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>문진표 내역 로딩 중...</div>
+            <PageListSkeleton rows={4} message="문진표 내역 로딩" />
           ) : submissions.length === 0 ? (
             <div
               style={{

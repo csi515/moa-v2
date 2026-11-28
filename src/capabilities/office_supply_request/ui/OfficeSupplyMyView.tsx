@@ -19,6 +19,7 @@ import {
   upsertMyRequestLines,
 } from '../officeSupplyRequestService';
 import { useOfficeSupplyManageAccess } from './OfficeSupplyAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const OfficeSupplyMyView: React.FC = () => {
   const { currentOrganization, selectedMembership } = useOrganization();
@@ -190,7 +191,7 @@ export const OfficeSupplyMyView: React.FC = () => {
       )}
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={4} message="신청 품목 로딩" />
       ) : catalog.length === 0 ? (
         <p className="text-sm text-slate-500">구매 가능 품목이 없습니다.</p>
       ) : (

@@ -3,6 +3,7 @@ import { useList, useGetIdentity } from '@refinedev/core';
 import { FileCheck, Clock, CheckCircle2, XCircle, Plus, Search, FileText } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 import { summarizeApprovalMetrics } from '../domain/approvalEngine';
 import { ApprovalDraftModal } from './ApprovalDraftModal';
 import { ApprovalRequestTable } from './ApprovalRequestTable';
@@ -160,7 +161,11 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
   });
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">전자결재 문서를 불러오는 중...</div>;
+    return (
+      <div className="p-4 sm:p-6">
+        <PageListSkeleton rows={5} message="전자결재 문서 로딩" />
+      </div>
+    );
   }
 
   return (

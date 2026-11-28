@@ -21,6 +21,7 @@ import {
   FormField,
   FORM_CONTROL_CLASS,
 } from '@/shared/components';
+import { PageListSkeleton } from '@/shared/components/ui';
 import {
   UnifiedScheduleCalendar,
   type CalendarEventItem,
@@ -571,7 +572,7 @@ export function ScheduleCalendarPage() {
           {/* 회원 목록 */}
           <div className="space-y-1.5 max-h-[560px] overflow-y-auto pr-1">
             {isLoadingCustomers ? (
-              <p className="text-xs text-slate-400 text-center py-6">회원 목록 로딩 중...</p>
+              <PageListSkeleton rows={4} message="회원 목록 로딩" />
             ) : filteredMembers.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-6">
                 검색된 활성 회원이 없습니다.

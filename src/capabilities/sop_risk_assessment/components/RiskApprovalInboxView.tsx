@@ -14,6 +14,7 @@ import {
 } from '../services/riskAssessmentApprovalService';
 import { readDocumentBody, type OrgMemberOption } from '../domain/sopStepDocument';
 import type { ApprovalStepState } from '../domain/approvalEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 type Identity = { id?: string };
 
@@ -87,7 +88,7 @@ export const RiskApprovalInboxView: React.FC = () => {
         </p>
       </header>
 
-      {loading ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
+      {loading ? <PageListSkeleton rows={4} message="결재 대기함 로딩" /> : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
       {pending.length === 0 && !loading ? (

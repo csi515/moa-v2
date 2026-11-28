@@ -80,7 +80,7 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
       setRejectionReason('');
       showToast(`'${rejectingPr.prNumber}'가 반려 처리되었습니다.`, 'info');
     } catch (err: any) {
-      showToast(err.message, 'error');
+      showToast.error(err, '반려 처리에 실패했습니다.');
     }
   };
 

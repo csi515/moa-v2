@@ -2,7 +2,8 @@
  * Moa-v2 초고속 증분 가드레일 감사기 (Fast Incremental Guardrail Auditor)
  *
  * 전체 99개 테스트를 실행하지 않고, Git에 변경된 파일(Staged 또는 Working tree)만
- * 0.1~0.5초 이내에 5대 핵심 불변성(아키텍처, 타임존, 용어, 타입안전, UI일관성)을 검사합니다.
+ * 핵심 불변성(아키텍처, 타임존, 용어, 타입안전, UI일관성)을 검사합니다.
+ * UI는 인라인 overlay 라인 검사 + check-ui-consistency 전체 규칙을 변경 파일에 교차 적용합니다.
  *
  * 사용법:
  *   node scripts/check-incremental.mjs           # Working tree 변경 파일 검사
@@ -15,7 +16,12 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALLOWED_MODAL_FILES, LEGACY_MODAL_BASELINE } from './check-ui-consistency.mjs';
+import {
+  ALLOWED_MODAL_FILES,
+  LEGACY_MODAL_BASELINE,
+  LEGACY_OVERLAY_BASELINE,
+  scanUiConsistencyViolations,
+} from './check-ui-consistency.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -199,7 +205,8 @@ export function inspectFile(filePath, contentOverride = null, changedLines = nul
     !relPath.includes('LobbyAttendanceKioskView') &&
     !relPath.includes('CompanyAppLauncherDashboard') &&
     !ALLOWED_MODAL_FILES.has(relPath) &&
-    !LEGACY_MODAL_BASELINE.has(relPath)
+    !LEGACY_MODAL_BASELINE.has(relPath) &&
+    !LEGACY_OVERLAY_BASELINE.has(relPath)
   ) {
     const lines = cleanContent.split('\n');
     lines.forEach((line, idx) => {
@@ -259,6 +266,20 @@ export function runIncrementalCheck(options = {}) {
     const changedLines = getChangedLineNumbers(file, mode);
     const fileViolations = inspectFile(file, null, changedLines);
     allViolations.push(...fileViolations);
+  }
+
+  // UI-CONSISTENCY 전체 규칙(Money/StatusBadge/Skeleton/Hub/Settings 등)을
+  // 변경 파일에 한해 교차 검증 — baseline 우회·신규 안티패턴 재발 차단
+  const changedSet = new Set(files.map((f) => f.replace(/\\/g, '/')));
+  for (const v of scanUiConsistencyViolations()) {
+    if (!changedSet.has(v.file)) continue;
+    allViolations.push({
+      rule: 'UI-CONSISTENCY-FULL',
+      file: v.file,
+      line: 0,
+      message: v.message,
+      snippet: `[${v.type}]`,
+    });
   }
 
   const duration = Date.now() - startTime;

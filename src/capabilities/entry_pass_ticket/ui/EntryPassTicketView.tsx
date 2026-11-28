@@ -6,6 +6,7 @@ import {
   type EntryPassTicket,
   type TicketType,
 } from '../domain/entryPassTicketEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const EntryPassTicketView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tickets' | 'issue'>('tickets');
@@ -144,7 +145,7 @@ export const EntryPassTicketView: React.FC = () => {
       {activeTab === 'tickets' ? (
         <div>
           {isLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>티켓 목록 로딩 중...</div>
+            <PageListSkeleton rows={4} message="티켓 목록 로딩" />
           ) : tickets.length === 0 ? (
             <div
               style={{

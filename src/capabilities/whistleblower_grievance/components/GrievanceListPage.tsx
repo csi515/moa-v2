@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { HelpCircle, Plus, ShieldCheck, MessageSquare } from 'lucide-react';
+import { HelpCircle, Plus, MessageSquare, Search } from 'lucide-react';
 import {
   generateTicketCode,
   hashAccessPin,
@@ -8,9 +8,9 @@ import {
   validateGrievanceSubmission,
   generateBlindReceiptToken,
   sanitizeGrievanceSubmission,
-  getMaskedGrievanceAuthor,
   type AnonymousGrievanceRecord,
   type GrievanceCategory,
+  type GrievanceStatus,
   type GrievanceVisibility,
 } from '../domain/grievanceEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
@@ -18,7 +18,19 @@ import { canReadAllFeedbacks, type AccessMember } from '@/domain/permissions';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Modal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
 
 function resolveAccessMember(): AccessMember {
   const active = useActiveUser();
@@ -38,31 +50,47 @@ function useCanManageGrievances(): boolean {
 
 function resolveDefaultGrievanceVisibility(
   settings: Record<string, unknown> | null,
-  industryType: string | null | undefined,
+  industryType: string | null | undefined
 ): GrievanceVisibility {
   if (settings?.grievances_named_default === true) return 'named';
   if (settings?.grievances_named_default === false) return 'anonymous';
-
-
+  void industryType;
   return 'named';
 }
+
+const STATUS_UI: Record<GrievanceStatus, { label: string; tone: StatusBadgeTone }> = {
+  SUBMITTED: { label: '접수 대기', tone: 'warning' },
+  UNDER_INVESTIGATION: { label: '조사 진행중', tone: 'info' },
+  RESOLVED: { label: '조치 완료', tone: 'success' },
+  DISMISSED: { label: '기각', tone: 'neutral' },
+};
+
+const CATEGORY_LABELS: Record<GrievanceCategory, string> = {
+  WORKPLACE_HARASSMENT: '직장 내 괴롭힘',
+  SEXUAL_HARASSMENT: '성희롱/성추행',
+  FRAUD_EMBEZZLEMENT: '횡령 및 부정회계',
+  SAFETY_VIOLATION: '안전 보건 위반',
+  GENERAL_GRIEVANCE: '일반 인사 고충',
+};
 
 export const GrievanceListPage: React.FC = () => {
   const { user } = useAuth();
   const { currentOrganization } = useOrganization();
-  const settings = (currentOrganization?.settings ?? null) as Record<string, unknown> | null;
+  const settings =
+    currentOrganization?.settings != null &&
+    typeof currentOrganization.settings === 'object' &&
+    !Array.isArray(currentOrganization.settings)
+      ? (currentOrganization.settings as Record<string, unknown>)
+      : null;
+
   const defaultVisibility = useMemo(
     () => resolveDefaultGrievanceVisibility(settings, currentOrganization?.industry_type),
-    [settings, currentOrganization?.industry_type],
+    [settings, currentOrganization?.industry_type]
   );
   const isHandler = useCanManageGrievances();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visibility, setVisibility] = useState<GrievanceVisibility>(defaultVisibility);
-
-  useEffect(() => {
-    if (!isModalOpen) setVisibility(defaultVisibility);
-  }, [defaultVisibility, isModalOpen]);
   const [category, setCategory] = useState<GrievanceCategory>('GENERAL_GRIEVANCE');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -79,6 +107,9 @@ export const GrievanceListPage: React.FC = () => {
   const [inquiryResult, setInquiryResult] = useState<AnonymousGrievanceRecord | null>(null);
   const [inquiryError, setInquiryError] = useState('');
 
+  useEffect(() => {
+    if (!isModalOpen) setVisibility(defaultVisibility);
+  }, [defaultVisibility, isModalOpen]);
 
   const { query } = useList<AnonymousGrievanceRecord>({
     resource: 'anonymous_grievances',
@@ -87,7 +118,7 @@ export const GrievanceListPage: React.FC = () => {
     pagination: { pageSize: 50 },
   });
 
-  const records = (query?.data?.data as AnonymousGrievanceRecord[]) || [];
+  const records = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -102,6 +133,14 @@ export const GrievanceListPage: React.FC = () => {
     );
   }, [records, isHandler, user?.id]);
 
+  const resetCreateForm = () => {
+    setTitle('');
+    setContent('');
+    setPin('');
+    setCategory('GENERAL_GRIEVANCE');
+    setVisibility(defaultVisibility);
+  };
+
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     const val = validateGrievanceSubmission(title, content, pin, visibility);
@@ -111,27 +150,22 @@ export const GrievanceListPage: React.FC = () => {
     }
 
     const ticketCode = generateTicketCode(records.length + 1);
-    const values: Record<string, unknown> = {
+    const draft = {
       ticket_code: ticketCode,
       category,
       subject_title: title.trim(),
       incident_content: content.trim(),
       evidence_attached: false,
-      status: 'SUBMITTED',
+      status: 'SUBMITTED' as const,
       submitted_at: new Date().toISOString(),
       visibility,
+      author_user_id: visibility === 'named' ? (user?.id ?? null) : null,
+      access_pin_hash: visibility === 'anonymous' ? hashAccessPin(pin.trim()) : null,
     };
 
-    if (visibility === 'named') {
-      values.author_user_id = user?.id ?? null;
-      values.access_pin_hash = null;
-    } else {
-      values.author_user_id = null;
-      values.access_pin_hash = hashAccessPin(pin.trim());
-    }
-
-    const sanitizedValues = sanitizeGrievanceSubmission(values);
-    const receiptToken = visibility === 'anonymous' ? generateBlindReceiptToken(ticketCode, pin.trim()) : '';
+    const sanitizedValues = sanitizeGrievanceSubmission(draft);
+    const receiptToken =
+      visibility === 'anonymous' ? generateBlindReceiptToken(ticketCode, pin.trim()) : '';
 
     createRecord(
       { resource: 'anonymous_grievances', values: sanitizedValues, meta: { schema: 'core' } },
@@ -147,10 +181,7 @@ export const GrievanceListPage: React.FC = () => {
           if (visibility === 'anonymous') {
             setIssuedReceipt({ ticketCode, token: receiptToken });
           }
-          setTitle('');
-          setContent('');
-          setPin('');
-          setVisibility(defaultVisibility);
+          resetCreateForm();
           refetch();
         },
         onError: (err) => {
@@ -160,7 +191,6 @@ export const GrievanceListPage: React.FC = () => {
     );
   };
 
-  
   const handleInquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setInquiryError('');
@@ -208,255 +238,370 @@ export const GrievanceListPage: React.FC = () => {
           setFeedbackText('');
           refetch();
         },
+        onError: (err) => {
+          showToast.error(err, '회신 등록 실패');
+        },
       }
     );
   };
 
-  const getCategoryLabel = (cat: GrievanceCategory) => {
-    switch (cat) {
-      case 'WORKPLACE_HARASSMENT':
-        return '직장 내 괴롭힘';
-      case 'SEXUAL_HARASSMENT':
-        return '성희롱/성추행';
-      case 'FRAUD_EMBEZZLEMENT':
-        return '횡령 및 부정회계';
-      case 'SAFETY_VIOLATION':
-        return '안전 보건 위반';
-      case 'GENERAL_GRIEVANCE':
-        return '일반 인사 고충';
-    }
+  const renderStatus = (status: GrievanceStatus) => {
+    const meta = STATUS_UI[status];
+    return (
+      <StatusBadge status={meta.tone} dot size="sm">
+        {meta.label}
+      </StatusBadge>
+    );
   };
 
-  return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6" data-testid="grievance-list-page">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
-            <HelpCircle className="h-7 w-7 text-rose-600" aria-hidden />
-            {isHandler ? '노경 건의 접수함' : '내 건의함'}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {isHandler
-              ? '기명·익명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
-              : '본인이 접수한 기명 건의를 확인하고, 새 건의를 작성할 수 있습니다.'}
-          </p>
+  const openReply = (record: AnonymousGrievanceRecord) => {
+    setSelectedTicket(record);
+    setFeedbackText(record.investigation_feedback || '');
+    setReplyModalOpen(true);
+  };
+
+  const baseColumns: ResponsiveColumn<AnonymousGrievanceRecord>[] = [
+    {
+      key: 'ticket_code',
+      header: '접수 번호',
+      render: (r) => <span className="font-mono font-bold text-rose-600">{r.ticket_code}</span>,
+    },
+    {
+      key: 'visibility',
+      header: '유형',
+      render: (r) => (
+        <StatusBadge status={r.visibility === 'anonymous' ? 'neutral' : 'info'} size="sm">
+          {r.visibility === 'anonymous' ? '익명' : '기명'}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'category',
+      header: '분류',
+      render: (r) => (
+        <StatusBadge status="danger" size="sm">
+          {CATEGORY_LABELS[r.category]}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'subject_title',
+      header: '제목',
+      render: (r) => <span className="font-medium text-slate-900 max-w-xs truncate block">{r.subject_title}</span>,
+    },
+    {
+      key: 'submitted_at',
+      header: '접수일',
+      render: (r) => (
+        <span className="text-slate-500 tabular-nums">
+          {new Date(r.submitted_at).toLocaleDateString('ko-KR')}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (r) => (
+        <div className="space-y-1">
+          {renderStatus(r.status)}
+          {r.investigation_feedback && !isHandler ? (
+            <p className="text-xs text-slate-500 max-w-xs">{r.investigation_feedback}</p>
+          ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 font-medium text-white hover:bg-rose-700"
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-          새 건의
-        </button>
-      </div>
+      ),
+    },
+  ];
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-slate-50 font-semibold text-slate-600">
-            <tr>
-              <th className="p-3">접수 번호</th>
-              <th className="p-3">유형</th>
-              <th className="p-3">분류</th>
-              <th className="p-3">제목</th>
-              <th className="p-3">접수일</th>
-              <th className="p-3">상태</th>
-              {isHandler ? <th className="p-3 text-right">조사 / 회신</th> : null}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {isLoading ? (
-              <tr>
-                <td colSpan={isHandler ? 7 : 6} className="p-8 text-center text-slate-400">
-                  불러오는 중...
-                </td>
-              </tr>
-            ) : visibleRecords.length === 0 ? (
-              <tr>
-                <td colSpan={isHandler ? 7 : 6} className="p-8 text-center text-slate-400">
-                  접수된 건의가 없습니다.
-                </td>
-              </tr>
-            ) : (
-              visibleRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="p-3 font-mono font-bold text-rose-600">{r.ticket_code}</td>
-                  <td className="p-3 text-xs">{r.visibility === 'anonymous' ? '익명' : '기명'}</td>
-                  <td className="p-3">
-                    <span className="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
-                      {getCategoryLabel(r.category)}
-                    </span>
-                  </td>
-                  <td className="max-w-sm truncate p-3 font-medium">{r.subject_title}</td>
-                  <td className="p-3 text-slate-500">
-                    {new Date(r.submitted_at).toLocaleDateString('ko-KR')}
-                  </td>
-                  <td className="p-3">
-                    {r.status === 'SUBMITTED' && (
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                        접수 대기
-                      </span>
-                    )}
-                    {r.status === 'UNDER_INVESTIGATION' && (
-                      <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
-                        조사 진행중
-                      </span>
-                    )}
-                    {r.status === 'RESOLVED' && (
-                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        조치 완료
-                      </span>
-                    )}
-                    {r.investigation_feedback && !isHandler ? (
-                      <p className="mt-1 text-xs text-slate-500">{r.investigation_feedback}</p>
-                    ) : null}
-                  </td>
-                  {isHandler ? (
-                    <td className="p-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedTicket(r);
-                          setFeedbackText(r.investigation_feedback || '');
-                          setReplyModalOpen(true);
-                        }}
-                        className="inline-flex min-h-11 items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                      >
-                        <MessageSquare className="h-3.5 w-3.5" aria-hidden /> 회신
-                      </button>
-                    </td>
-                  ) : null}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+  const columns: ResponsiveColumn<AnonymousGrievanceRecord>[] = isHandler
+    ? [
+        ...baseColumns,
+        {
+          key: 'actions',
+          header: '조사 / 회신',
+          align: 'right',
+          render: (r) => (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              leftIcon={<MessageSquare className="w-3.5 h-3.5" aria-hidden />}
+              onClick={() => openReply(r)}
+            >
+              회신
+            </Button>
+          ),
+        },
+      ]
+    : baseColumns;
 
-      {replyModalOpen && selectedTicket && isHandler ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-rose-700">
-              <MessageSquare className="h-5 w-5" aria-hidden />
-              [{selectedTicket.ticket_code}] 조치 회신
-            </h2>
+  const renderMobileCard = (record: AnonymousGrievanceRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 shadow-2xs">
+      <div className="flex items-start justify-between gap-2">
+        <span className="font-mono font-bold text-rose-600">{record.ticket_code}</span>
+        {renderStatus(record.status)}
+      </div>
+      <p className="font-medium text-slate-900">{record.subject_title}</p>
+      <StatusBadge status="danger" size="sm">
+        {CATEGORY_LABELS[record.category]}
+      </StatusBadge>
+      {isHandler && (
+        <Button type="button" variant="outline" size="sm" className="min-h-11 w-full" onClick={() => openReply(record)}>
+          회신
+        </Button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6 max-w-6xl mx-auto" data-testid="grievance-list-page">
+      <PageHeader
+        density="compact"
+        icon={<HelpCircle className="w-5 h-5 text-rose-600" aria-hidden />}
+        title={isHandler ? '노경 건의 접수함' : '내 건의함'}
+        description={
+          isHandler
+            ? '기명·익명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
+            : '본인이 접수한 기명 건의를 확인하고, 새 건의를 작성할 수 있습니다.'
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="min-h-11"
+              leftIcon={<Search className="w-4 h-4" aria-hidden />}
+              onClick={() => {
+                setInquiryTicketCode('');
+                setInquiryPin('');
+                setInquiryResult(null);
+                setInquiryError('');
+                setInquiryModalOpen(true);
+              }}
+            >
+              접수 조회
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              className="min-h-11 bg-rose-600 hover:bg-rose-700 border-rose-600"
+              leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+              onClick={() => setIsModalOpen(true)}
+            >
+              새 건의
+            </Button>
+          </div>
+        }
+      />
+
+      <StandardListView<AnonymousGrievanceRecord>
+        data={visibleRecords}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        searchable={{
+          placeholder: '접수번호·제목 검색',
+          searchFields: ['ticket_code', 'subject_title'],
+        }}
+        emptyState={{
+          title: '접수된 건의가 없습니다',
+          description: '새 건의를 작성하여 접수할 수 있습니다.',
+          actionLabel: '새 건의',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetCreateForm();
+        }}
+        title="새 건의 작성"
+        description="기명 또는 익명(PIN) 방식으로 건의를 접수합니다."
+        onSubmit={handleCreate}
+        submitLabel="접수"
+        maxWidth="md"
+      >
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-semibold text-slate-700 mb-1">접수 방식 *</legend>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="visibility"
+                checked={visibility === 'named'}
+                onChange={() => setVisibility('named')}
+              />
+              기명 (본인만·담당자 조회)
+            </label>
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="visibility"
+                checked={visibility === 'anonymous'}
+                onChange={() => setVisibility('anonymous')}
+              />
+              익명 (PIN)
+            </label>
+          </div>
+        </fieldset>
+        <FormField label="분류" htmlFor="grievance-category" required>
+          <select
+            id="grievance-category"
+            value={category}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v in CATEGORY_LABELS) {
+                setCategory(v as GrievanceCategory);
+              }
+            }}
+            className={FORM_CONTROL_CLASS}
+          >
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <FormField label="제목" htmlFor="grievance-title" required>
+          <Input
+            id="grievance-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
+        </FormField>
+        <FormField label="내용 (10자 이상)" htmlFor="grievance-content" required>
+          <textarea
+            id="grievance-content"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            rows={4}
+            required
+            className={`${FORM_CONTROL_CLASS} resize-none`}
+          />
+        </FormField>
+        {visibility === 'anonymous' ? (
+          <FormField label="사후 조회용 PIN (4자리 이상)" htmlFor="grievance-pin" required>
+            <Input
+              id="grievance-pin"
+              type="password"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              className="font-mono tracking-widest"
+              required
+            />
+          </FormField>
+        ) : null}
+      </FormModal>
+
+      <FormModal
+        isOpen={replyModalOpen && Boolean(selectedTicket) && isHandler}
+        onClose={() => {
+          setReplyModalOpen(false);
+          setSelectedTicket(null);
+          setFeedbackText('');
+        }}
+        title={selectedTicket ? `[${selectedTicket.ticket_code}] 조치 회신` : '조치 회신'}
+        onSubmit={handleReply}
+        submitLabel="조치 완료 회신"
+        maxWidth="lg"
+      >
+        {selectedTicket ? (
+          <>
             <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-xs">
               <p className="font-semibold text-slate-800">제목: {selectedTicket.subject_title}</p>
               <p className="whitespace-pre-wrap text-slate-600">{selectedTicket.incident_content}</p>
             </div>
-            <form onSubmit={handleReply} className="space-y-3">
-              <label className="block text-xs font-semibold text-slate-600">
-                조치 회신문 *
-                <textarea
-                  value={feedbackText}
-                  onChange={(e) => setFeedbackText(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                  rows={4}
-                  required
-                />
-              </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setReplyModalOpen(false)} className="min-h-11 rounded-lg border px-4 text-sm">
-                  취소
-                </button>
-                <button type="submit" className="min-h-11 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white">
-                  조치 완료 회신
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      ) : null}
+            <FormField label="조치 회신문" htmlFor="feedback-text" required>
+              <textarea
+                id="feedback-text"
+                value={feedbackText}
+                onChange={(e) => setFeedbackText(e.target.value)}
+                rows={4}
+                required
+                className={`${FORM_CONTROL_CLASS} resize-none`}
+              />
+            </FormField>
+          </>
+        ) : null}
+      </FormModal>
 
-      {isModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-xl bg-white p-6">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-rose-600">
-              <ShieldCheck className="h-5 w-5" aria-hidden />
-              새 건의 작성
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <fieldset>
-                <legend className="mb-1 text-xs font-semibold text-slate-600">접수 방식 *</legend>
-                <div className="flex gap-3">
-                  <label className="flex min-h-11 items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="visibility"
-                      checked={visibility === 'named'}
-                      onChange={() => setVisibility('named')}
-                    />
-                    기명 (본인만·담당자 조회)
-                  </label>
-                  <label className="flex min-h-11 items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="visibility"
-                      checked={visibility === 'anonymous'}
-                      onChange={() => setVisibility('anonymous')}
-                    />
-                    익명 (PIN)
-                  </label>
-                </div>
-              </fieldset>
-              <label className="block text-xs font-semibold text-slate-600">
-                분류 *
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as GrievanceCategory)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                >
-                  <option value="WORKPLACE_HARASSMENT">직장 내 괴롭힘</option>
-                  <option value="SEXUAL_HARASSMENT">성희롱/성추행</option>
-                  <option value="FRAUD_EMBEZZLEMENT">횡령 및 부정회계</option>
-                  <option value="SAFETY_VIOLATION">안전 보건 위반</option>
-                  <option value="GENERAL_GRIEVANCE">일반 근무조건 고충</option>
-                </select>
-              </label>
-              <label className="block text-xs font-semibold text-slate-600">
-                제목 *
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                  required
-                />
-              </label>
-              <label className="block text-xs font-semibold text-slate-600">
-                내용 (10자 이상) *
-                <textarea
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                  rows={4}
-                  required
-                />
-              </label>
-              {visibility === 'anonymous' ? (
-                <label className="block text-xs font-semibold text-slate-600">
-                  사후 조회용 PIN (4자리 이상) *
-                  <input
-                    type="password"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm tracking-widest"
-                    required
-                  />
-                </label>
-              ) : null}
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="min-h-11 rounded-lg border px-4 text-sm">
-                  취소
-                </button>
-                <button type="submit" className="min-h-11 rounded-lg bg-rose-600 px-4 text-sm font-medium text-white">
-                  접수
-                </button>
-              </div>
-            </form>
+      <FormModal
+        isOpen={inquiryModalOpen}
+        onClose={() => {
+          setInquiryModalOpen(false);
+          setInquiryResult(null);
+          setInquiryError('');
+        }}
+        title="건의 접수 조회"
+        description="접수 코드로 진행 상태를 확인합니다. 익명 건의는 PIN이 필요합니다."
+        onSubmit={handleInquirySubmit}
+        submitLabel="조회"
+        maxWidth="md"
+      >
+        <FormField label="접수 코드" htmlFor="inquiry-code" required>
+          <Input
+            id="inquiry-code"
+            type="text"
+            value={inquiryTicketCode}
+            onChange={(e) => setInquiryTicketCode(e.target.value)}
+            className="font-mono"
+            required
+          />
+        </FormField>
+        <FormField label="PIN (익명 건의)" htmlFor="inquiry-pin">
+          <Input
+            id="inquiry-pin"
+            type="password"
+            value={inquiryPin}
+            onChange={(e) => setInquiryPin(e.target.value)}
+            className="font-mono"
+          />
+        </FormField>
+        {inquiryError ? <p className="text-sm text-rose-600">{inquiryError}</p> : null}
+        {inquiryResult ? (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm space-y-2">
+            <p className="font-mono font-bold text-rose-600">{inquiryResult.ticket_code}</p>
+            <p className="font-medium text-slate-900">{inquiryResult.subject_title}</p>
+            {renderStatus(inquiryResult.status)}
+            {inquiryResult.investigation_feedback ? (
+              <p className="text-slate-600 whitespace-pre-wrap">{inquiryResult.investigation_feedback}</p>
+            ) : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </FormModal>
+
+      <Modal
+        isOpen={issuedReceipt != null}
+        onClose={() => setIssuedReceipt(null)}
+        title="익명 접수 영수증"
+        description="접수 코드와 토큰을 안전한 곳에 보관하세요."
+        maxWidth="sm"
+        footer={
+          <Button type="button" variant="primary" size="md" className="min-h-11" onClick={() => setIssuedReceipt(null)}>
+            확인
+          </Button>
+        }
+      >
+        {issuedReceipt ? (
+          <div className="space-y-2 text-sm">
+            <p>
+              <span className="text-slate-500">접수코드: </span>
+              <span className="font-mono font-bold text-slate-900">{issuedReceipt.ticketCode}</span>
+            </p>
+            <p className="break-all font-mono text-xs text-slate-700">{issuedReceipt.token}</p>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 };

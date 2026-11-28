@@ -37,10 +37,12 @@ import { useApp } from '@/context/AppContext';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useTabGuard } from '@/shared/navigation/useTabGuard';
 import { accountViewEntry, financeViewEntries } from '@/core/industry/commonViewEntries';
+import { isOwnerOnlyFinanceTab } from '@/core/auth/permissions';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { BusinessHealthWidget } from '@/shared/components/diagnostics';
 import { CompanyAppLauncherDashboard } from '@/pages/workspace/CompanyAppLauncherDashboard';
+import { FinanceAccessDenied } from '@/capabilities/billing/finance/components/FinanceAccessDenied';
 
 const WorkplaceCalendarView = lazy(() =>
   import('@/capabilities/scheduling/calendar').then((m) => ({ default: m.WorkplaceCalendarView }))
@@ -521,7 +523,8 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
 /** 모듈 미개발 업종 및 신규 업종용 확장형 공통 셸 */
 export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode>; Overlays?: React.ComponentType | null }> = ({ viewMap: externalViewMap, Overlays }) => {
   const { activeTab, setActiveTab, currentUser } = useApp();
-  const { allowedTabs, roleLabel, roleBadge, industry, isOwner } = usePermissions();
+  const { allowedTabs, roleLabel, roleBadge, industry, isOwner, canAccess, defaultTab } =
+    usePermissions();
   const { currentOrganization, activeCapabilities = [], hiddenCapabilities = [] } = useOrganization();
   const { t } = useTerminology(currentOrganization?.industry_type || industry);
 
@@ -1256,21 +1259,44 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
         candidateTab = parts[0];
       }
     }
-    if (candidateTab) {
-      const canonicalTab = moduleChrome?.resolveCanonicalTab?.(candidateTab) || candidateTab;
-      if (canonicalTab !== candidateTab) {
-        navigate(`/workspace/${canonicalTab}${location.search}`, { replace: true });
-        setActiveTab(canonicalTab);
-      } else {
-        setActiveTab(candidateTab);
+    if (!candidateTab) return;
+
+    const canonicalTab = moduleChrome?.resolveCanonicalTab?.(candidateTab) || candidateTab;
+    const targetTab = canonicalTab;
+    if (!canAccess(targetTab)) {
+      const fallback = canAccess(defaultTab) ? defaultTab : 'dashboard';
+      setActiveTab(fallback);
+      if (location.pathname.startsWith('/workspace')) {
+        navigate(`/workspace/${fallback}${location.search}`, { replace: true });
       }
+      return;
     }
-  }, [urlTab, location.pathname, location.search, setActiveTab, navigate, moduleChrome]);
+
+    if (canonicalTab !== candidateTab) {
+      navigate(`/workspace/${canonicalTab}${location.search}`, { replace: true });
+      setActiveTab(canonicalTab);
+    } else {
+      setActiveTab(candidateTab);
+    }
+  }, [
+    urlTab,
+    location.pathname,
+    location.search,
+    setActiveTab,
+    navigate,
+    moduleChrome,
+    canAccess,
+    defaultTab,
+  ]);
 
   const isCurrentTabAllowed = Boolean(externalViewMap?.[activeTab]) || isTabAllowedForCapabilities(activeTab, enabledCaps);
 
   const renderViewContent = () => {
     const tabMeta = getTabMetadata(activeTab);
+
+    if (isOwnerOnlyFinanceTab(activeTab) && !canAccess(activeTab)) {
+      return <FinanceAccessDenied />;
+    }
 
     if (!isCurrentTabAllowed) {
       return (

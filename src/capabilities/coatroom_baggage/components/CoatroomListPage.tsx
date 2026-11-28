@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { Briefcase, Plus, CheckCircle, Search } from 'lucide-react';
+import { Briefcase, Plus } from 'lucide-react';
 import {
   validateTagAvailability,
   claimBaggage,
@@ -9,8 +9,26 @@ import {
   type BaggageType,
 } from '../domain/coatroomEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const CLAIM_STATUS_META: Record<
+  BaggageClaimRecord['status'],
+  { label: string; tone: StatusBadgeTone }
+> = {
+  CHECKED_IN: { label: '보관중', tone: 'success' },
+  CLAIMED: { label: '회수 완료', tone: 'neutral' },
+};
 
 export const CoatroomListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,7 +43,7 @@ export const CoatroomListPage: React.FC = () => {
     pagination: { pageSize: 30 },
   });
 
-  const claims = (query?.data?.data as BaggageClaimRecord[]) || [];
+  const claims = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -35,6 +53,11 @@ export const CoatroomListPage: React.FC = () => {
   const activeTags = claims
     .filter((c) => c.status === 'CHECKED_IN')
     .map((c) => c.tag_number);
+
+  const resetForm = () => {
+    setOwnerName('');
+    setDescription('');
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,8 +84,7 @@ export const CoatroomListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`태그 [${tagNumber}번] 보관 접수 완료`, 'success');
           setIsModalOpen(false);
-          setDescription('');
-          setOwnerName('');
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -97,19 +119,43 @@ export const CoatroomListPage: React.FC = () => {
     );
   };
 
-  const columns: StandardColumn<BaggageClaimRecord>[] = [
+  const renderStatusBadge = (status: BaggageClaimRecord['status']) => {
+    const meta = CLAIM_STATUS_META[status];
+    return (
+      <StatusBadge status={meta.tone} dot>
+        {meta.label}
+      </StatusBadge>
+    );
+  };
+
+  const renderActions = (record: BaggageClaimRecord) => (
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
+      {record.status === 'CHECKED_IN' && (
+        <Button
+          type="button"
+          variant="success"
+          size="sm"
+          onClick={() => handleClaim(record)}
+        >
+          고객 인도 완료
+        </Button>
+      )}
+    </div>
+  );
+
+  const columns: ResponsiveColumn<BaggageClaimRecord>[] = [
     {
       key: 'tag_number',
       header: '태그 번호',
-      render: (c) => <span className="font-bold text-slate-800">No. {c.tag_number}</span>,
+      render: (c) => <span className="font-bold text-slate-800 tabular-nums">No. {c.tag_number}</span>,
     },
     {
       key: 'baggage_type',
       header: '보관 분류',
       render: (c) => (
-        <span className="px-2 py-0.5 rounded text-xs bg-slate-50 text-slate-700 font-medium border border-slate-200">
+        <StatusBadge status="neutral" size="sm">
           {getBaggageTypeLabel(c.baggage_type)}
-        </span>
+        </StatusBadge>
       ),
     },
     {
@@ -125,142 +171,133 @@ export const CoatroomListPage: React.FC = () => {
     {
       key: 'checked_in_at',
       header: '보관 일시',
-      render: (c) => <span className="text-xs font-mono text-slate-400">{new Date(c.checked_in_at).toLocaleTimeString('ko-KR')}</span>,
+      render: (c) => (
+        <span className="text-xs font-mono text-slate-400">
+          {new Date(c.checked_in_at).toLocaleTimeString('ko-KR')}
+        </span>
+      ),
     },
     {
       key: 'status',
       header: '상태',
-      render: (c) => (
-        <>
-          {c.status === 'CHECKED_IN' ? (
-            <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-medium">보관중</span>
-          ) : (
-            <span className="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">회수 완료</span>
-          )}
-        </>
-      ),
+      render: (c) => renderStatusBadge(c.status),
     },
     {
       key: 'actions',
       header: '회수 처리',
       align: 'right',
-      render: (c) => (
-        <>
-          {c.status === 'CHECKED_IN' && (
-            <button
-              onClick={() => handleClaim(c)}
-              className="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700 font-medium cursor-pointer"
-            >
-              고객 인도 완료
-            </button>
-          )}
-        </>
-      ),
+      render: (c) => renderActions(c),
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Briefcase className="w-7 h-7 text-slate-800" />
-            외투 및 단기 수하물 보관 번호표 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            행거 번호표 및 캐리어/수하물 보관 접수와 회수 상태를 관리합니다.
-          </p>
+  const renderMobileCard = (record: BaggageClaimRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-bold text-slate-900 tabular-nums">No. {record.tag_number}</p>
+          <p className="text-sm font-medium text-slate-800 mt-0.5">{record.owner_name || '(미기재)'}</p>
+          <p className="text-xs text-slate-500 mt-1">{getBaggageTypeLabel(record.baggage_type)}</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 물품 보관 접수
-        </button>
+        {renderStatusBadge(record.status)}
       </div>
+      {record.description && <p className="text-xs text-slate-500">{record.description}</p>}
+      <div className="pt-2 border-t border-slate-100">{renderActions(record)}</div>
+    </div>
+  );
 
-      <StandardDataTable
-        data={claims}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="현재 보관 중인 물품이 없습니다"
-        emptyDescription="신규 물품 보관 접수 버튼을 눌러 첫 외투나 가방을 보관 등록하세요."
-        keyExtractor={(c) => c.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Briefcase className="w-5 h-5" aria-hidden />}
+        title="외투 및 단기 수하물 보관 번호표 대장"
+        description="행거 번호표 및 캐리어/수하물 보관 접수와 회수 상태를 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 물품 보관 접수
+          </Button>
+        }
       />
 
-      <Modal
+      <StandardListView<BaggageClaimRecord>
+        data={claims}
+        columns={columns}
+        keyExtractor={(c) => c.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '현재 보관 중인 물품이 없습니다',
+          description: '신규 물품 보관 접수 버튼을 눌러 첫 외투나 가방을 보관 등록하세요.',
+          actionLabel: '신규 물품 보관 접수',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
         title="외투 및 수하물 보관 접수"
+        description="행거/태그 번호와 품목 분류로 보관을 접수합니다."
+        onSubmit={handleCreate}
+        submitLabel="접수 완료"
         maxWidth="md"
       >
-        <div className="p-1">
-          <form onSubmit={handleCreate} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">행거/태그 번호 *</label>
-                  <input
-                    type="number"
-                    value={tagNumber}
-                    onChange={(e) => setTagNumber(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-700"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">보관 품목 분류 *</label>
-                  <select
-                    value={baggageType}
-                    onChange={(e) => setBaggageType(e.target.value as BaggageType)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  >
-                    <option value="COAT">외투/의류</option>
-                    <option value="LUGGAGE">캐리어/가방</option>
-                    <option value="STROLLER">유모차</option>
-                    <option value="INSTRUMENT">악기/장비</option>
-                    <option value="OTHER">기타</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">고객명 (선택)</label>
-                <input
-                  type="text"
-                  value={ownerName}
-                  onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder="예: 김민준"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">물품 특징 / 브랜드 (선택)</label>
-                <input
-                  type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="예: 검정색 롱패딩, 리모와 은색 캐리어"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800"
-                >
-                  접수 완료
-                </button>
-              </div>
-            </form>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="행거/태그 번호" htmlFor="tag-number" required>
+            <Input
+              id="tag-number"
+              type="number"
+              value={tagNumber}
+              onChange={(e) => setTagNumber(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+          <FormField label="보관 품목 분류" htmlFor="baggage-type" required>
+            <select
+              id="baggage-type"
+              value={baggageType}
+              onChange={(e) => setBaggageType(e.target.value as BaggageType)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="COAT">외투/의류</option>
+              <option value="LUGGAGE">캐리어/가방</option>
+              <option value="STROLLER">유모차</option>
+              <option value="INSTRUMENT">악기/장비</option>
+              <option value="OTHER">기타</option>
+            </select>
+          </FormField>
         </div>
-      </Modal>
+        <FormField label="고객명 (선택)" htmlFor="owner-name">
+          <Input
+            id="owner-name"
+            type="text"
+            value={ownerName}
+            onChange={(e) => setOwnerName(e.target.value)}
+            placeholder="예: 김민준"
+          />
+        </FormField>
+        <FormField label="물품 특징 / 브랜드 (선택)" htmlFor="description">
+          <Input
+            id="description"
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="예: 검정색 롱패딩, 리모와 은색 캐리어"
+          />
+        </FormField>
+      </FormModal>
     </div>
   );
 };

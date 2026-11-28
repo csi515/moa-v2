@@ -661,7 +661,7 @@ export const ProductListView: FC = () => {
         />
       ) : (
         <>
-          <ul className="space-y-2.5 sm:hidden">
+          <ul className="space-y-2.5 md:hidden">
             {filtered.map((item) => (
               <li
                 key={item.id}
@@ -704,8 +704,8 @@ export const ProductListView: FC = () => {
             ))}
           </ul>
 
-          <div className="hidden sm:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-sm">
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
                 <tr>
                   <th className="p-4">{COPY.nameLabel}</th>

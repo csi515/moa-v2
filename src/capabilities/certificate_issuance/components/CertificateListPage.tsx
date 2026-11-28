@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
-import { Award, Plus, Printer, Check, Search, ShieldCheck } from 'lucide-react';
+import { Award, Plus, Printer, ShieldCheck } from 'lucide-react';
 import {
   formatCertificateNumber,
   generateVerificationHash,
-  verifyCertificateIntegrity,
   getCertificateTypeLabel,
   type IssuedCertificateRecord,
   type CertificateType,
 } from '../domain/certificateEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 export const CertificateListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,11 +38,17 @@ export const CertificateListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const certificates = (query?.data?.data as IssuedCertificateRecord[]) || [];
+  const certificates = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createCert } = useCreate();
+
+  const resetCreateForm = () => {
+    setRecipientName('');
+    setCourseName('');
+    setTuitionAmount(0);
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,9 +81,7 @@ export const CertificateListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`증명서 [${certNumber}] 발급 완료 (검증코드: ${hash})`, 'success');
           setIsModalOpen(false);
-          setRecipientName('');
-          setCourseName('');
-          setTuitionAmount(0);
+          resetCreateForm();
           refetch();
         },
         onError: (err) => {
@@ -78,7 +91,7 @@ export const CertificateListPage: React.FC = () => {
     );
   };
 
-  const handlePrint = (cert: IssuedCertificateRecord) => {
+  const handlePrint = () => {
     window.print();
   };
 
@@ -87,26 +100,29 @@ export const CertificateListPage: React.FC = () => {
     const found = certificates.find((c) => c.verification_hash === verifyCode.trim().toUpperCase());
     if (found) {
       setVerifyResult(true);
-      showToast(`[진본 확인] ${found.recipient_name}님의 ${getCertificateTypeLabel(found.cert_type)}입니다.`, 'success');
+      showToast(
+        `[진본 확인] ${found.recipient_name}님의 ${getCertificateTypeLabel(found.cert_type)}입니다.`,
+        'success'
+      );
     } else {
       setVerifyResult(false);
       showToast('일치하는 정품 발급 이력이 없습니다 (위변조 의심).', 'error');
     }
   };
 
-  const columns: StandardColumn<IssuedCertificateRecord>[] = [
+  const columns: ResponsiveColumn<IssuedCertificateRecord>[] = [
     {
       key: 'cert_number',
       header: '발급 번호',
-      render: (cert) => <span className="font-mono font-bold text-amber-600">{cert.cert_number}</span>,
+      render: (cert) => <span className="font-mono font-bold text-slate-800">{cert.cert_number}</span>,
     },
     {
       key: 'cert_type',
       header: '문서 종류',
       render: (cert) => (
-        <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 font-medium border border-amber-200">
+        <StatusBadge status="info" size="sm">
           {getCertificateTypeLabel(cert.cert_type)}
-        </span>
+        </StatusBadge>
       ),
     },
     {
@@ -119,7 +135,8 @@ export const CertificateListPage: React.FC = () => {
       header: '과정명 / 비고',
       render: (cert) => (
         <span className="text-slate-500">
-          {cert.course_name || (cert.issued_amount ? `${cert.issued_amount.toLocaleString()}원` : '-')}
+          {cert.course_name ||
+            (cert.issued_amount ? <Money amount={cert.issued_amount} format="won" /> : '-')}
         </span>
       ),
     },
@@ -131,187 +148,180 @@ export const CertificateListPage: React.FC = () => {
     {
       key: 'verification_hash',
       header: '검증 해시',
-      render: (cert) => <span className="font-mono text-xs font-bold text-slate-600">{cert.verification_hash}</span>,
+      render: (cert) => (
+        <span className="font-mono text-xs font-bold text-slate-600">{cert.verification_hash}</span>
+      ),
     },
     {
       key: 'print',
       header: '출력',
       align: 'right',
-      render: (cert) => (
-        <button
-          onClick={() => handlePrint(cert)}
-          className="px-2.5 py-1 text-xs border border-slate-200 rounded hover:bg-slate-100 font-medium inline-flex items-center gap-1 cursor-pointer"
-        >
-          <Printer className="w-3.5 h-3.5" /> 인쇄
-        </button>
+      render: () => (
+        <Button type="button" variant="outline" size="sm" leftIcon={<Printer className="w-3.5 h-3.5" />} onClick={handlePrint}>
+          인쇄
+        </Button>
       ),
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Award className="w-7 h-7 text-amber-500" />
-            증명서·수료증 채번 및 위변조 검증 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            재원증명서, 교육 수료증, 교육비납입증명서 고유 번호 채번 및 사후 검증 해시를 관리합니다.
-          </p>
+  const renderMobileCard = (cert: IssuedCertificateRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-mono text-sm font-bold text-slate-900">{cert.cert_number}</p>
+          <p className="text-sm font-semibold text-slate-800 mt-0.5">{cert.recipient_name}</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => {
-              setVerifyModalOpen(true);
-              setVerifyResult(null);
-            }}
-            className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50"
-          >
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            위변조 검증 조회
-          </button>
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium"
-          >
-            <Plus className="w-4 h-4" />
-            신규 증명서 발급
-          </button>
-        </div>
+        <StatusBadge status="info" size="sm">
+          {getCertificateTypeLabel(cert.cert_type)}
+        </StatusBadge>
       </div>
+      <p className="text-xs font-mono text-slate-500">{cert.verification_hash}</p>
+      <Button type="button" variant="outline" size="sm" onClick={handlePrint}>
+        인쇄
+      </Button>
+    </div>
+  );
 
-      <StandardDataTable
-        data={certificates}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="발급된 증명서가 없습니다"
-        emptyDescription="신규 증명서 발급 버튼을 눌러 첫 증명서를 채번하고 발급하세요."
-        keyExtractor={(cert) => cert.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Award className="w-5 h-5" aria-hidden />}
+        title="증명서·수료증 채번 및 위변조 검증 대장"
+        description="재원증명서, 교육 수료증, 교육비납입증명서 고유 번호 채번 및 사후 검증 해시를 관리합니다."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              leftIcon={<ShieldCheck className="w-4 h-4" aria-hidden />}
+              onClick={() => {
+                setVerifyModalOpen(true);
+                setVerifyResult(null);
+                setVerifyCode('');
+              }}
+            >
+              위변조 검증 조회
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+              onClick={() => setIsModalOpen(true)}
+            >
+              신규 증명서 발급
+            </Button>
+          </div>
+        }
       />
 
-      {/* 발급 모달 */}
-      <Modal
+      <StandardListView<IssuedCertificateRecord>
+        data={certificates}
+        columns={columns}
+        keyExtractor={(cert) => cert.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '발급된 증명서가 없습니다',
+          description: '신규 증명서 발급 버튼을 눌러 첫 증명서를 채번하고 발급하세요.',
+          actionLabel: '신규 증명서 발급',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetCreateForm();
+        }}
         title="신규 증명서 채번 및 발급"
+        description="문서 종류와 발급 대상 정보를 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="발급 및 채번"
         maxWidth="md"
       >
-        <div className="p-1">
-          <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">문서 종류 선택 *</label>
-                <select
-                  value={certType}
-                  onChange={(e) => setCertType(e.target.value as CertificateType)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                >
-                  <option value="COURSE_COMPLETION">교육 수료증</option>
-                  <option value="ENROLLMENT_VERIFICATION">재원/수강 증명서</option>
-                  <option value="TUITION_RECEIPT">교육비 납입증명서</option>
-                  <option value="ATTENDANCE_CONFIRMATION">출석 확인서</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">발급 대상자 성명 *</label>
-                <input
-                  type="text"
-                  value={recipientName}
-                  onChange={(e) => setRecipientName(e.target.value)}
-                  placeholder="예: 홍길동"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">과정명 / 수료 과정</label>
-                <input
-                  type="text"
-                  value={courseName}
-                  onChange={(e) => setCourseName(e.target.value)}
-                  placeholder="예: 필라테스 지도자 레벨 1 과정"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              {certType === 'TUITION_RECEIPT' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">연간 납입 총액(원)</label>
-                  <input
-                    type="number"
-                    value={tuitionAmount}
-                    onChange={(e) => setTuitionAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                  />
-                </div>
-              )}
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600"
-                >
-                  발급 및 채번
-                </button>
-              </div>
-            </form>
-        </div>
-      </Modal>
+        <FormField label="문서 종류 선택" htmlFor="cert-type" required>
+          <select
+            id="cert-type"
+            value={certType}
+            onChange={(e) => setCertType(e.target.value as CertificateType)}
+            className={FORM_CONTROL_CLASS}
+          >
+            <option value="COURSE_COMPLETION">교육 수료증</option>
+            <option value="ENROLLMENT_VERIFICATION">재원/수강 증명서</option>
+            <option value="TUITION_RECEIPT">교육비 납입증명서</option>
+            <option value="ATTENDANCE_CONFIRMATION">출석 확인서</option>
+          </select>
+        </FormField>
+        <FormField label="발급 대상자 성명" htmlFor="recipient-name" required>
+          <Input
+            id="recipient-name"
+            type="text"
+            value={recipientName}
+            onChange={(e) => setRecipientName(e.target.value)}
+            placeholder="예: 홍길동"
+            required
+          />
+        </FormField>
+        <FormField label="과정명 / 수료 과정" htmlFor="course-name">
+          <Input
+            id="course-name"
+            type="text"
+            value={courseName}
+            onChange={(e) => setCourseName(e.target.value)}
+            placeholder="예: 필라테스 지도자 레벨 1 과정"
+          />
+        </FormField>
+        {certType === 'TUITION_RECEIPT' && (
+          <FormField label="연간 납입 총액(원)" htmlFor="tuition-amount">
+            <Input
+              id="tuition-amount"
+              type="number"
+              value={tuitionAmount}
+              onChange={(e) => setTuitionAmount(Number(e.target.value))}
+              className="font-bold"
+            />
+          </FormField>
+        )}
+      </FormModal>
 
-      {/* 진본 검증 모달 */}
-      <Modal
+      <FormModal
         isOpen={verifyModalOpen}
         onClose={() => setVerifyModalOpen(false)}
         title="증명서 위변조 진본 확인"
+        description="발급 시 부여된 검증 해시코드로 원본 여부를 대조합니다."
+        onSubmit={handleVerify}
+        submitLabel="진본 대조 확인"
         maxWidth="sm"
       >
-        <div className="p-1">
-          <form onSubmit={handleVerify} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">검증 해시코드 (6자리)</label>
-                <input
-                  type="text"
-                  value={verifyCode}
-                  onChange={(e) => setVerifyCode(e.target.value)}
-                  placeholder="예: 7F2B1A"
-                  className="w-full px-3 py-2 border rounded-lg font-mono text-center tracking-widest text-lg font-bold"
-                  maxLength={6}
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700"
-              >
-                진본 대조 확인
-              </button>
-              {verifyResult === true && (
-                <div className="p-3 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-medium text-center">
-                  정상 등록된 원본 증명서입니다.
-                </div>
-              )}
-              {verifyResult === false && (
-                <div className="p-3 bg-rose-50 text-rose-800 rounded-lg text-xs font-medium text-center">
-                  검증 실패: 등록되지 않은 위조 코드입니다.
-                </div>
-              )}
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setVerifyModalOpen(false)}
-                  className="text-xs text-slate-500 hover:underline"
-                >
-                  닫기
-                </button>
-              </div>
-            </form>
-        </div>
-      </Modal>
+        <FormField label="검증 해시코드 (6자리)" htmlFor="verify-code" required>
+          <Input
+            id="verify-code"
+            type="text"
+            value={verifyCode}
+            onChange={(e) => setVerifyCode(e.target.value)}
+            placeholder="예: 7F2B1A"
+            className="font-mono text-center tracking-widest text-lg font-bold"
+            maxLength={6}
+            required
+          />
+        </FormField>
+        {verifyResult === true && (
+          <div className="p-3 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-medium text-center">
+            정상 등록된 원본 증명서입니다.
+          </div>
+        )}
+        {verifyResult === false && (
+          <div className="p-3 bg-rose-50 text-rose-800 rounded-lg text-xs font-medium text-center">
+            검증 실패: 등록되지 않은 위조 코드입니다.
+          </div>
+        )}
+      </FormModal>
     </div>
   );
 };

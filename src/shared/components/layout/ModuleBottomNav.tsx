@@ -49,7 +49,7 @@ export function ModuleBottomNav({
 
   return (
     <>
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1 flex items-center justify-around no-print safe-area-pb">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1 flex items-center justify-around no-print safe-area-pb">
         {mainTabs.map((item) => {
           const isActive = isItemActive(item.tab, activeTab) && !moreOpen;
           return (
@@ -86,7 +86,7 @@ export function ModuleBottomNav({
       <AnimatePresence>
         {moreOpen && (
           <div
-            className="md:hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end"
+            className="lg:hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end"
             onClick={() => setMoreOpen(false)}
             role="presentation"
           >

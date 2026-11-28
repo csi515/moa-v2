@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Users } from 'lucide-react';
-import { SearchField } from '@/shared/components/ui';
+import { InlineBusy, SearchField } from '@/shared/components/ui';
 import type { CalendarStaffMember } from './calendarMembersService';
 
 export interface StaffFilterContentProps {
@@ -103,7 +103,9 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
       {/* 직원 체크박스 리스트 */}
       <div className="space-y-1 max-h-72 md:max-h-[calc(100dvh-26rem)] overflow-y-auto pr-0.5">
         {loading ? (
-          <p className="text-xs text-slate-400 py-4 text-center">직원 목록 불러오는 중...</p>
+          <div className="flex justify-center py-4">
+            <InlineBusy label="직원 목록 로딩" />
+          </div>
         ) : sortedMembers.length === 0 ? (
           <p className="text-xs text-slate-400 py-4 text-center">일치하는 직원이 없습니다.</p>
         ) : (

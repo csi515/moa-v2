@@ -166,7 +166,7 @@ export const ShuttleRoutesPage: React.FC = () => {
             setRouteModalOpen(false);
             void routesQuery.refetch();
           },
-          onError: (e) => showToast(e.message, 'error'),
+          onError: (e) => showToast.error(e, '저장에 실패했습니다.'),
         },
       );
       return;
@@ -182,7 +182,7 @@ export const ShuttleRoutesPage: React.FC = () => {
           if (created?.id) setSelectedRouteId(created.id);
           void routesQuery.refetch();
         },
-        onError: (e) => showToast(e.message, 'error'),
+        onError: (e) => showToast.error(e, '저장에 실패했습니다.'),
       },
     );
   }
@@ -198,7 +198,7 @@ export const ShuttleRoutesPage: React.FC = () => {
           setSelectedRouteId(null);
           void routesQuery.refetch();
         },
-        onError: (e) => showToast(e.message, 'error'),
+        onError: (e) => showToast.error(e, '삭제에 실패했습니다.'),
       },
     );
   }

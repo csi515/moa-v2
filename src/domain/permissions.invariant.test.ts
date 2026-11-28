@@ -13,6 +13,7 @@ import {
   canManageResourceCatalog,
   canReadAllFeedbacks,
   evaluatePermission,
+  isNavTabAllowed,
   normalizeRolePermissions,
   type AccessMember,
   type RolePermissionMap,
@@ -354,6 +355,18 @@ assert.ok(rndFiltered.some((r) => r.id === 'res_rnd_01'), '본인 부서 자원 
 
 // 4) 빈 배열 안전성 검증
 assert.deepEqual(filterByDepartmentScope([], 'dept_production'), [], '빈 배열 입력 시 빈 배열 반환');
+
+// 재무 탭 NAV_RESOURCE → billing_invoices (사업주만)
+assert.equal(isNavTabAllowed('tuition', { role: 'owner' }), true);
+assert.equal(isNavTabAllowed('finance', { role: 'director' }), true);
+assert.equal(
+  isNavTabAllowed('tuition', { role: 'staff', customRole: { permissions: financeOn } }),
+  false
+);
+assert.equal(
+  isNavTabAllowed('income', { role: 'manager', customRole: { permissions: financeOn } }),
+  false
+);
 
 console.log('permissions.invariant.test.ts: ok');
 

@@ -1,4 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 import React, { useState } from 'react';
 import { useList, useUpdate, useCreate } from '@refinedev/core';
 import {
@@ -112,7 +113,11 @@ export const TrialFunnelKanbanView: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">리드 파이프라인 정보를 불러오는 중...</div>;
+    return (
+      <div className="mx-auto max-w-7xl p-6">
+        <PageListSkeleton rows={5} message="리드 파이프라인 로딩" />
+      </div>
+    );
   }
 
   return (

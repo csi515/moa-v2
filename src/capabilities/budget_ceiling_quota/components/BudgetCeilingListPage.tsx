@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
+import { Wallet, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 import {
   type BudgetItemQuota,
   type OverbudgetPolicy,
@@ -11,10 +23,11 @@ import {
 } from '../domain/budgetCeilingEngine';
 
 export const BudgetCeilingListPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { query } = useList<BudgetItemQuota>({
     resource: 'budget_quotas',
   });
-  const items = (query?.data?.data as BudgetItemQuota[]) || [];
+  const items = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -28,6 +41,10 @@ export const BudgetCeilingListPage: React.FC = () => {
 
   const [checkCategory, setCheckCategory] = useState('');
   const [checkExpense, setCheckExpense] = useState(100000);
+
+  const resetForm = () => {
+    setCategoryName('');
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +67,8 @@ export const BudgetCeilingListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('예산 한도가 등록되었습니다.', 'success');
-          setCategoryName('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
         },
       }
@@ -67,7 +85,7 @@ export const BudgetCeilingListPage: React.FC = () => {
       )
     : undefined;
 
-  const columns: StandardColumn<BudgetItemQuota>[] = [
+  const columns: ResponsiveColumn<BudgetItemQuota>[] = [
     {
       key: 'yearMonth',
       header: '연월',
@@ -82,13 +100,17 @@ export const BudgetCeilingListPage: React.FC = () => {
       key: 'monthlyLimit',
       header: '월 한도액',
       align: 'right',
-      render: (item) => <span className="tabular-nums font-mono text-slate-700">{item.monthlyLimit.toLocaleString()}원</span>,
+      render: (item) => (
+        <Money amount={item.monthlyLimit} format="won" className="text-slate-700" />
+      ),
     },
     {
       key: 'currentSpent',
       header: '현재 지출액',
       align: 'right',
-      render: (item) => <span className="tabular-nums font-mono text-slate-600">{item.currentSpent.toLocaleString()}원</span>,
+      render: (item) => (
+        <Money amount={item.currentSpent} format="won" className="text-slate-600" />
+      ),
     },
     {
       key: 'remaining',
@@ -97,9 +119,11 @@ export const BudgetCeilingListPage: React.FC = () => {
       render: (item) => {
         const remaining = calculateRemainingBudget(item.monthlyLimit, item.currentSpent);
         return (
-          <span className={`tabular-nums font-mono font-bold ${remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-            {remaining.toLocaleString()}원
-          </span>
+          <Money
+            amount={remaining}
+            format="won"
+            className={`font-bold ${remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}
+          />
         );
       },
     },
@@ -113,7 +137,7 @@ export const BudgetCeilingListPage: React.FC = () => {
             <div className="text-xs font-mono mb-1">{usageRate}%</div>
             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full ${usageRate >= 100 ? 'bg-rose-500' : usageRate >= 85 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full rounded-full ${usageRate >= 100 ? 'bg-rose-500' : usageRate >= 85 ? 'bg-slate-400' : 'bg-emerald-500'}`}
                 style={{ width: `${Math.min(100, usageRate)}%` }}
               />
             </div>
@@ -125,35 +149,66 @@ export const BudgetCeilingListPage: React.FC = () => {
       key: 'overbudgetPolicy',
       header: '초과 정책',
       align: 'center',
-      render: (item) => (
-        <span
-          className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
-            item.overbudgetPolicy === 'block'
-              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-              : 'bg-amber-50 text-amber-700 border border-amber-200'
-          }`}
-        >
-          {item.overbudgetPolicy === 'block' ? '엄격 차단' : '경고 허용'}
-        </span>
-      ),
+      render: (item) =>
+        item.overbudgetPolicy === 'block' ? (
+          <StatusBadge status="danger" size="sm">
+            엄격 차단
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="warning" size="sm">
+            경고 허용
+          </StatusBadge>
+        ),
     },
   ];
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>부서/항목별 월 예산 한도 통제기</h2>
-      <p style={{ color: '#666' }}>
-        간식비, 마케팅비, 소모품비 등 계정과목별 월 지출 한도를 설정하고 한도 초과 시 결재를 사전 차단하거나 경고합니다.
-      </p>
+  const renderMobileCard = (item: BudgetItemQuota) => {
+    const remaining = calculateRemainingBudget(item.monthlyLimit, item.currentSpent);
+    const usageRate = calculateBudgetUsageRate(item.monthlyLimit, item.currentSpent);
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+        <p className="font-semibold text-slate-900">{item.categoryName}</p>
+        <p className="text-xs font-mono text-slate-500">{item.yearMonth}</p>
+        <p className="text-sm tabular-nums">
+          잔여{' '}
+          <Money
+            amount={remaining}
+            format="won"
+            className={remaining >= 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}
+          />{' '}
+          · 소진 {usageRate}%
+        </p>
+      </div>
+    );
+  };
 
-      {/* 지출 전 한도 시뮬레이션 */}
-      <div style={{ padding: 16, backgroundColor: '#fdf4ff', borderRadius: 8, marginBottom: 24, border: '1px solid #f0abfc' }}>
-        <h4 style={{ margin: '0 0 8px 0', color: '#86198f' }}>💡 지출 결재 전 예산 한도 사전 시뮬레이션</h4>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Wallet className="w-5 h-5" aria-hidden />}
+        title="부서/항목별 월 예산 한도 통제기"
+        description="간식비, 마케팅비, 소모품비 등 계정과목별 월 지출 한도를 설정하고 한도 초과 시 결재를 사전 차단하거나 경고합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            예산 항목 등록
+          </Button>
+        }
+      />
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+        <h4 className="text-sm font-semibold text-slate-800">지출 결재 전 예산 한도 사전 시뮬레이션</h4>
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
           <select
             value={checkCategory}
             onChange={(e) => setCheckCategory(e.target.value)}
-            style={{ padding: 8 }}
+            className={FORM_CONTROL_CLASS}
           >
             <option value="">항목 선택...</option>
             {items.map((i) => (
@@ -162,113 +217,103 @@ export const BudgetCeilingListPage: React.FC = () => {
               </option>
             ))}
           </select>
-          <input
+          <Input
             type="number"
             value={checkExpense}
             onChange={(e) => setCheckExpense(Number(e.target.value))}
             placeholder="지출 예정 금액"
-            style={{ width: 160, padding: 8 }}
+            className="sm:w-40"
           />
           {eligibilityResult && (
-            <div style={{ fontSize: 13 }}>
+            <div className="text-sm">
               {eligibilityResult.isAllowed ? (
-                <span style={{ color: '#047857', fontWeight: 'bold' }}>✓ 지출 승인 가능 (집행 후 잔여 예산 정상)</span>
+                <span className="text-emerald-700 font-semibold">지출 승인 가능 (집행 후 잔여 예산 정상)</span>
               ) : (
-                <span style={{ color: '#dc2626', fontWeight: 'bold' }}>
-                  🚨 {eligibilityResult.warningMessage}
-                </span>
+                <span className="text-rose-700 font-semibold">{eligibilityResult.warningMessage}</span>
               )}
             </div>
           )}
         </div>
       </div>
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
+      <StandardListView<BudgetItemQuota>
+        data={items}
+        columns={columns}
+        keyExtractor={(item) => item.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '설정된 예산 한도가 없습니다',
+          description: '새로운 예산 항목 및 월 한도액을 등록하여 지출 통제를 시작하세요.',
+          actionLabel: '예산 항목 등록',
+          onAction: () => setIsModalOpen(true),
         }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="월 예산 한도 설정"
+        description="항목별 월 한도·당월 지출·초과 정책을 등록합니다."
+        onSubmit={handleRegister}
+        submitLabel="예산 설정"
+        maxWidth="lg"
       >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>예산 항목명</label>
-          <input
+        <FormField label="예산 항목명" htmlFor="category-name" required>
+          <Input
+            id="category-name"
             type="text"
             value={categoryName}
             onChange={(e) => setCategoryName(e.target.value)}
             placeholder="예: 직원 복리후생비(간식)"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="월 한도액 (원)" htmlFor="monthly-limit">
+            <Input
+              id="monthly-limit"
+              type="number"
+              value={monthlyLimit}
+              onChange={(e) => setMonthlyLimit(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField label="당월 누적 지출 (원)" htmlFor="current-spent">
+            <Input
+              id="current-spent"
+              type="number"
+              value={currentSpent}
+              onChange={(e) => setCurrentSpent(Number(e.target.value))}
+            />
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>월 한도액 (원)</label>
-          <input
-            type="number"
-            value={monthlyLimit}
-            onChange={(e) => setMonthlyLimit(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="적용 연월" htmlFor="year-month">
+            <Input
+              id="year-month"
+              type="month"
+              value={yearMonth}
+              onChange={(e) => setYearMonth(e.target.value)}
+            />
+          </FormField>
+          <FormField label="초과 통제 정책" htmlFor="overbudget-policy">
+            <select
+              id="overbudget-policy"
+              value={overbudgetPolicy}
+              onChange={(e) => setOverbudgetPolicy(e.target.value as OverbudgetPolicy)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="block">결재 차단 (Block)</option>
+              <option value="warn_only">경고 후 특별승인 허용 (Warn Only)</option>
+            </select>
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>당월 누적 지출 (원)</label>
-          <input
-            type="number"
-            value={currentSpent}
-            onChange={(e) => setCurrentSpent(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>적용 연월</label>
-          <input
-            type="month"
-            value={yearMonth}
-            onChange={(e) => setYearMonth(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>초과 통제 정책</label>
-          <select
-            value={overbudgetPolicy}
-            onChange={(e) => setOverbudgetPolicy(e.target.value as OverbudgetPolicy)}
-            style={{ width: '100%', padding: 8 }}
-          >
-            <option value="block">결재 차단 (Block)</option>
-            <option value="warn_only">경고 후 특별승인 허용 (Warn Only)</option>
-          </select>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            예산 설정
-          </button>
-        </div>
-      </form>
-
-      <StandardDataTable
-        data={items}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="설정된 예산 한도가 없습니다"
-        emptyDescription="새로운 예산 항목 및 월 한도액을 등록하여 지출 통제를 시작하세요."
-        keyExtractor={(item) => item.id}
-      />
+      </FormModal>
     </div>
   );
 };

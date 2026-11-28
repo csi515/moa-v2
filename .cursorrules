@@ -35,4 +35,14 @@ Core -> Capability -> Preset. (No Domain Capability layer allowed).
 ## 5. TESTING & VERIFICATION
 - Framework: Native `node:assert/strict` with `npx tsx` (No Vitest/Jest).
 - Run targeted checks during development: `npm run lint` or `npx tsx <test-file>`.
-- Full pre-commit / PR gate: `npm run check:all` MUST pass 100%.
+- UI 변경 시: `npm run check:ui` (또는 `npm run check:quick`). Full pre-commit / PR gate: `npm run check:all` MUST pass 100%.
+
+## 6. UI SSOT (재발방지 — 공통 프리미티브 의무)
+- Overlay/Modal: `fixed inset-0` 인라인 금지 → `Modal` / `FormModal`.
+- Lists: capability `*ListPage` → `StandardListView` + `PageHeader` + `FormModal`.
+- Controls: raw `<button>` / `<input>` in `src/capabilities` 금지 → `Button` / `Input`+`FormField` (hidden|checkbox|radio 예외).
+- Status: 로컬 `getStatusBadge` / 파스텔 칩 금지 → `StatusBadge`.
+- Loading: 가시 텍스트 “불러오는 중…” 금지 → `PageListSkeleton` / `StandardListView.isLoading`.
+- Money / errors / confirm: `Money`, `showToast.error(err, fallback)`, `useConfirmDialog` — `window.confirm/alert` 금지.
+- Hub: 목록+상세 → `MasterDetailLayout`; 세그먼트 허브 → `ALLOWED_TAB_SHELL_HUBS` 등록; 설정 타일 → `SettingsNavTile` + `RESPONSIVE_GRIDS.settings|settingsTools`.
+- NEVER grow `LEGACY_*_BASELINE` to bypass a new violation. Fix the code; after migration shrink the Set AND lower `UI_LEGACY_BASELINE_CAPS`.

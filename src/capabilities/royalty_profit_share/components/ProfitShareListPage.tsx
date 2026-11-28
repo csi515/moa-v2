@@ -1,18 +1,35 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { PieChart, Plus, DollarSign, Users, CheckCircle, Calculator } from 'lucide-react';
+import { PieChart, Plus } from 'lucide-react';
 import {
   computeProfitDistribution,
-  validateEquityRatios,
   type ProfitShareRecord,
   type EquityPartner,
 } from '../domain/profitShareEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  Money,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
 
 const DEFAULT_PARTNERS: EquityPartner[] = [
   { partner_id: 'p-1', partner_name: '김공동대표', equity_ratio_percent: 60 },
   { partner_id: 'p-2', partner_name: '이공동대표', equity_ratio_percent: 40 },
 ];
+
+const CONFIRM_META: { label: string; tone: StatusBadgeTone } = {
+  label: '확정 배당완료',
+  tone: 'success',
+};
 
 export const ProfitShareListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,14 +44,21 @@ export const ProfitShareListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const distributions = (query?.data?.data as ProfitShareRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const distributions = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createRecord } = useCreate();
   const { mutate: updateRecord } = useUpdate();
 
   const preview = computeProfitDistribution(totalRevenue, totalExpenses, reserveRate, DEFAULT_PARTNERS);
+
+  const resetForm = () => {
+    setMonth('2026-10');
+    setTotalRevenue(35000000);
+    setTotalExpenses(15000000);
+    setReserveRate(10);
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +82,7 @@ export const ProfitShareListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`${month}월 파트너 손익 배당안이 등록되었습니다.`, 'success');
           setIsModalOpen(false);
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -79,192 +104,237 @@ export const ProfitShareListPage: React.FC = () => {
           showToast(`[${rec.settlement_month}월] 동업자 배당이 최종 확정되었습니다.`, 'success');
           refetch();
         },
+        onError: (err) => {
+          showToast.error(err, '배당 확정 실패');
+        },
       }
     );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
+  const renderConfirmCell = (d: ProfitShareRecord) =>
+    d.is_confirmed ? (
+      <StatusBadge status={CONFIRM_META.tone} size="sm" dot>
+        {CONFIRM_META.label}
+      </StatusBadge>
+    ) : (
+      <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => handleConfirm(d)}>
+        배당 확정 서명
+      </Button>
+    );
+
+  const columns: ResponsiveColumn<ProfitShareRecord>[] = [
+    {
+      key: 'settlement_month',
+      header: '정산 연월',
+      render: (d) => <span className="font-mono font-bold text-slate-800">{d.settlement_month}</span>,
+    },
+    {
+      key: 'total_revenue',
+      header: '총매출액',
+      align: 'right',
+      render: (d) => <Money amount={d.total_revenue} format="won" className="font-medium" />,
+    },
+    {
+      key: 'total_expenses',
+      header: '총운영비용',
+      align: 'right',
+      render: (d) => (
+        <Money amount={d.total_expenses} format="won" className="text-slate-500" />
+      ),
+    },
+    {
+      key: 'net_profit',
+      header: '당월 순이익',
+      align: 'right',
+      render: (d) => (
+        <Money amount={d.net_profit} format="won" className="font-bold text-slate-900" />
+      ),
+    },
+    {
+      key: 'reserve_amount',
+      header: '사내 유보금',
+      align: 'right',
+      render: (d) => (
+        <span className="text-xs text-slate-500">
+          <Money amount={d.reserve_amount} format="won" /> ({d.reserve_rate_percent}%)
+        </span>
+      ),
+    },
+    {
+      key: 'distributions',
+      header: '파트너별 배당 안분 내역',
+      render: (d) => (
+        <div className="space-y-1 text-xs">
+          {d.distributions.map((dist) => (
+            <div key={dist.partner_id} className="flex justify-between gap-3">
+              <span className="font-semibold text-slate-700">
+                {dist.partner_name} ({dist.equity_ratio_percent}%)
+              </span>
+              <Money amount={dist.dividend_amount} format="won" className="font-bold text-slate-800" />
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: 'is_confirmed',
+      header: '확정 여부',
+      align: 'center',
+      render: (d) => renderConfirmCell(d),
+    },
+  ];
+
+  const renderMobileCard = (d: ProfitShareRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <PieChart className="w-7 h-7 text-slate-800" />
-            동업자·파트너 지분별 손익 안분 계산기
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            월간 총매출-총지출 순이익에서 비상 유보금을 공제한 후 약정 지분율(6:4 등)에 따라 배당액을 안분합니다.
+          <p className="font-mono font-bold text-slate-900">{d.settlement_month}</p>
+          <p className="text-sm font-bold text-slate-800 mt-1">
+            순이익 <Money amount={d.net_profit} format="won" />
           </p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 월간 손익 배당안 산출
-        </button>
+        {d.is_confirmed ? (
+          <StatusBadge status={CONFIRM_META.tone} size="sm" dot>
+            {CONFIRM_META.label}
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="warning" size="sm">
+            미확정
+          </StatusBadge>
+        )}
       </div>
-
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 font-semibold border-b">
-            <tr>
-              <th className="p-3">정산 연월</th>
-              <th className="p-3 text-right">총매출액</th>
-              <th className="p-3 text-right">총운영비용</th>
-              <th className="p-3 text-right font-bold">당월 순이익</th>
-              <th className="p-3 text-right">사내 유보금</th>
-              <th className="p-3">파트너별 배당 안분 내역</th>
-              <th className="p-3 text-center">확정 여부</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-            {isLoading ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">불러오는 중...</td>
-              </tr>
-            ) : distributions.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">등록된 손익 안분 배당 내역이 없습니다.</td>
-              </tr>
-            ) : (
-              distributions.map((d) => (
-                <tr key={d.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                  <td className="p-3 font-mono font-bold text-slate-800">{d.settlement_month}</td>
-                  <td className="p-3 text-right font-medium">{d.total_revenue.toLocaleString()}원</td>
-                  <td className="p-3 text-right text-slate-500">{d.total_expenses.toLocaleString()}원</td>
-                  <td className="p-3 text-right font-bold text-slate-900 dark:text-slate-100">
-                    {d.net_profit.toLocaleString()}원
-                  </td>
-                  <td className="p-3 text-right text-xs text-slate-400">
-                    {d.reserve_amount.toLocaleString()}원 ({d.reserve_rate_percent}%)
-                  </td>
-                  <td className="p-3 text-xs">
-                    <div className="space-y-1">
-                      {d.distributions.map((dist, idx) => (
-                        <div key={idx} className="flex justify-between gap-3">
-                          <span className="font-semibold text-slate-700 dark:text-slate-300">
-                            {dist.partner_name} ({dist.equity_ratio_percent}%)
-                          </span>
-                          <span className="font-bold text-slate-800">
-                            {dist.dividend_amount.toLocaleString()}원
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="p-3 text-center">
-                    {d.is_confirmed ? (
-                      <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-bold">확정 배당완료</span>
-                    ) : (
-                      <button
-                        onClick={() => handleConfirm(d)}
-                        className="px-2.5 py-1 text-xs bg-slate-50 text-slate-700 border border-slate-200 rounded hover:bg-slate-100 font-semibold"
-                      >
-                        배당 확정 서명
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="text-xs space-y-1">
+        {d.distributions.map((dist) => (
+          <div key={dist.partner_id} className="flex justify-between">
+            <span className="text-slate-600">{dist.partner_name}</span>
+            <Money amount={dist.dividend_amount} format="won" className="font-semibold" />
+          </div>
+        ))}
       </div>
+      {!d.is_confirmed && (
+        <div className="pt-2 border-t border-slate-100">{renderConfirmCell(d)}</div>
+      )}
+    </div>
+  );
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-slate-700">
-              <PieChart className="w-5 h-5" />
-              당월 파트너 손익 배당안 산출
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">정산 대상 연월 *</label>
-                  <input
-                    type="month"
-                    value={month}
-                    onChange={(e) => setMonth(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">유보금 비율 (%)</label>
-                  <input
-                    type="number"
-                    value={reserveRate}
-                    onChange={(e) => setReserveRate(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">총매출액(원) *</label>
-                  <input
-                    type="number"
-                    value={totalRevenue}
-                    onChange={(e) => setTotalRevenue(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-800"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">총운영비용(원) *</label>
-                  <input
-                    type="number"
-                    value={totalExpenses}
-                    onChange={(e) => setTotalExpenses(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-800"
-                    required
-                  />
-                </div>
-              </div>
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<PieChart className="w-5 h-5" aria-hidden />}
+        title="동업자·파트너 지분별 손익 안분 계산기"
+        description="월간 총매출-총지출 순이익에서 비상 유보금을 공제한 후 약정 지분율(6:4 등)에 따라 배당액을 안분합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 월간 손익 배당안 산출
+          </Button>
+        }
+      />
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg space-y-1.5 text-xs">
-                <div className="flex justify-between">
-                  <span>당월 순이익:</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{preview.netProfit.toLocaleString()}원</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>사내 유보금 ({reserveRate}%):</span>
-                  <span className="font-semibold text-slate-500">-{preview.reserveAmount.toLocaleString()}원</span>
-                </div>
-                <div className="flex justify-between font-bold text-slate-700">
-                  <span>배당 대상 순익:</span>
-                  <span>{preview.distributableProfit.toLocaleString()}원</span>
-                </div>
-                <div className="pt-2 border-t space-y-1">
-                  {preview.distributions.map((p, idx) => (
-                    <div key={idx} className="flex justify-between font-semibold">
-                      <span>{p.partner_name} ({p.equity_ratio_percent}%):</span>
-                      <span className="text-emerald-600 font-bold">{p.dividend_amount.toLocaleString()}원</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <StandardListView<ProfitShareRecord>
+        data={distributions}
+        columns={columns}
+        keyExtractor={(d) => d.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        paginated={{ pageSize: 20 }}
+        emptyState={{
+          title: '등록된 손익 안분 배당 내역이 없습니다',
+          description: '월간 매출·비용을 입력해 첫 배당안을 산출할 수 있습니다.',
+          actionLabel: '신규 월간 손익 배당안 산출',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800"
-                >
-                  배당안 등록
-                </button>
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="당월 파트너 손익 배당안 산출"
+        description="정산 연월과 손익 수치를 입력하면 지분율에 따른 배당 미리보기를 확인할 수 있습니다."
+        onSubmit={handleCreate}
+        submitLabel="배당안 등록"
+        maxWidth="md"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="정산 대상 연월" htmlFor="settlement-month" required>
+            <Input
+              id="settlement-month"
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="font-mono"
+              required
+            />
+          </FormField>
+          <FormField label="유보금 비율 (%)" htmlFor="reserve-rate">
+            <Input
+              id="reserve-rate"
+              type="number"
+              value={reserveRate}
+              onChange={(e) => setReserveRate(Number(e.target.value))}
+              className="font-bold tabular-nums"
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="총매출액(원)" htmlFor="total-revenue" required>
+            <Input
+              id="total-revenue"
+              type="number"
+              value={totalRevenue}
+              onChange={(e) => setTotalRevenue(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+          <FormField label="총운영비용(원)" htmlFor="total-expenses" required>
+            <Input
+              id="total-expenses"
+              type="number"
+              value={totalExpenses}
+              onChange={(e) => setTotalExpenses(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+        </div>
+        <div className="p-3 bg-slate-50 rounded-lg space-y-1.5 text-xs">
+          <div className="flex justify-between">
+            <span>당월 순이익:</span>
+            <Money amount={preview.netProfit} format="won" className="font-bold text-slate-800" />
+          </div>
+          <div className="flex justify-between">
+            <span>사내 유보금 ({reserveRate}%):</span>
+            <Money amount={-preview.reserveAmount} format="won" className="font-semibold text-slate-500" />
+          </div>
+          <div className="flex justify-between font-bold text-slate-700">
+            <span>배당 대상 순익:</span>
+            <Money amount={preview.distributableProfit} format="won" />
+          </div>
+          <div className="pt-2 border-t border-slate-200 space-y-1">
+            {preview.distributions.map((p) => (
+              <div key={p.partner_id} className="flex justify-between font-semibold">
+                <span>
+                  {p.partner_name} ({p.equity_ratio_percent}%):
+                </span>
+                <Money amount={p.dividend_amount} format="won" className="text-emerald-700 font-bold" />
               </div>
-            </form>
+            ))}
           </div>
         </div>
-      )}
+      </FormModal>
     </div>
   );
 };

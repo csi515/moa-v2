@@ -31,7 +31,8 @@ export function ModuleSidebar({
   onNavigate,
   theme,
   user,
-  className = 'hidden md:flex',
+  /** 데스크톱(≥1024)부터 사이드바 — 태블릿은 하단 독과 동일 셸 (3_COMMERCIAL_UX) */
+  className = 'hidden lg:flex',
   showProfileFooter = false,
   isItemActive = isNavItemActive,
 }: ModuleSidebarProps) {

@@ -7,6 +7,7 @@ import {
   type MakeupToken,
   type MakeupSlot,
 } from '../domain/makeupLessonEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const MakeupLessonPassView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tokens' | 'slots' | 'issue'>('tokens');
@@ -166,7 +167,7 @@ export const MakeupLessonPassView: React.FC = () => {
       {activeTab === 'tokens' && (
         <div>
           {isTokensLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>보강권 목록 로딩 중...</div>
+            <PageListSkeleton rows={4} message="보강권 목록 로딩" />
           ) : tokens.length === 0 ? (
             <div
               style={{

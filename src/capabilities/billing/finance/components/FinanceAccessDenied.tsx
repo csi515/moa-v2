@@ -26,7 +26,7 @@ export const FinanceAccessDenied: FC<Props> = ({
     <div
       role="alert"
       data-testid="finance-access-denied"
-      className="bg-white rounded-xl border border-slate-200 p-8 text-center max-w-md mx-auto my-12 shadow-sm space-y-4"
+      className="bg-white rounded-xl border border-slate-200 p-5 sm:p-8 text-center max-w-md mx-4 sm:mx-auto my-6 sm:my-12 shadow-sm space-y-4"
     >
       <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
         <ShieldAlert className="w-6 h-6" />

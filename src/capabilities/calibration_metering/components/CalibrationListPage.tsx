@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
-import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { Gauge, Plus, AlertTriangle, CheckCircle2, RotateCw } from 'lucide-react';
+import { useList, useCreate } from '@refinedev/core';
+import { Gauge, Plus } from 'lucide-react';
 import {
   evaluateDeviceCalibration,
   validateDeviceInput,
   type CalibrationDeviceRecord,
+  type CalibrationStatus,
 } from '../domain/calibrationEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const CALIBRATION_STATUS_META: Record<CalibrationStatus, { label: string; tone: StatusBadgeTone }> = {
+  CALIBRATED_VALID: { label: '교정 유효', tone: 'success' },
+  WARNING_EXPIRING_SOON: { label: '만료 임박', tone: 'warning' },
+  EXPIRED_OVERDUE: { label: '기한 경과', tone: 'danger' },
+  OUT_OF_TOLERANCE: { label: '오차 불합격', tone: 'danger' },
+};
 
 export const CalibrationListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,11 +44,17 @@ export const CalibrationListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const devices = (query?.data?.data as CalibrationDeviceRecord[]) || [];
+  const devices = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createDevice } = useCreate();
+
+  const resetForm = () => {
+    setDeviceName('');
+    setSerialNumber('');
+    setCertNumber('');
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,9 +92,7 @@ export const CalibrationListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`[${deviceName}] 계측기 교정 대장 등록 완료`, 'success');
           setIsModalOpen(false);
-          setDeviceName('');
-          setSerialNumber('');
-          setCertNumber('');
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -81,11 +102,20 @@ export const CalibrationListPage: React.FC = () => {
     );
   };
 
-  const columns: StandardColumn<CalibrationDeviceRecord>[] = [
+  const renderStatusBadge = (status: CalibrationStatus) => {
+    const meta = CALIBRATION_STATUS_META[status];
+    return (
+      <StatusBadge status={meta.tone} dot>
+        {meta.label}
+      </StatusBadge>
+    );
+  };
+
+  const columns: ResponsiveColumn<CalibrationDeviceRecord>[] = [
     {
       key: 'device_name',
       header: '장비명',
-      render: (d) => <span className="font-semibold text-emerald-700 dark:text-emerald-400">{d.device_name}</span>,
+      render: (d) => <span className="font-semibold text-slate-900">{d.device_name}</span>,
     },
     {
       key: 'serial_number',
@@ -95,7 +125,7 @@ export const CalibrationListPage: React.FC = () => {
     {
       key: 'location',
       header: '설치 위치',
-      render: (d) => <span className="text-slate-600 dark:text-slate-300">{d.location}</span>,
+      render: (d) => <span className="text-slate-600">{d.location}</span>,
     },
     {
       key: 'measured_error_percent',
@@ -103,7 +133,7 @@ export const CalibrationListPage: React.FC = () => {
       align: 'center',
       render: (d) => (
         <span className="font-mono">
-          <span className="font-bold text-slate-700 dark:text-slate-200">{d.measured_error_percent}%</span>
+          <span className="font-bold text-slate-700">{d.measured_error_percent}%</span>
           <span className="text-xs text-slate-400"> (한도: ±{d.tolerance_max_percent}%)</span>
         </span>
       ),
@@ -116,173 +146,163 @@ export const CalibrationListPage: React.FC = () => {
     {
       key: 'next_calibration_due',
       header: '차기 교정 만료일',
-      render: (d) => <span className="font-semibold font-mono text-slate-800 dark:text-slate-100">{d.next_calibration_due}</span>,
+      render: (d) => <span className="font-semibold font-mono text-slate-800">{d.next_calibration_due}</span>,
     },
     {
       key: 'status',
       header: '상태',
       align: 'center',
-      render: (d) => (
-        <>
-          {d.status === 'CALIBRATED_VALID' && (
-            <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-medium">교정 유효</span>
-          )}
-          {d.status === 'WARNING_EXPIRING_SOON' && (
-            <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-bold animate-pulse">만료 임박</span>
-          )}
-          {d.status === 'EXPIRED_OVERDUE' && (
-            <span className="px-2 py-0.5 rounded text-xs bg-rose-100 text-rose-800 font-bold">기한 경과</span>
-          )}
-          {d.status === 'OUT_OF_TOLERANCE' && (
-            <span className="px-2 py-0.5 rounded text-xs bg-red-200 text-red-900 font-bold">오차 불합격</span>
-          )}
-        </>
-      ),
+      render: (d) => renderStatusBadge(d.status),
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Gauge className="w-7 h-7 text-emerald-600" />
-            정밀 계측기·의료장비 정기 검교정 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            체성분분석기, 정밀 저울, 레이저 기기의 허용 오차 검증 및 정기 교정 유효 기한을 관리합니다.
-          </p>
+  const renderMobileCard = (device: CalibrationDeviceRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-slate-900">{device.device_name}</p>
+          <p className="text-xs font-mono text-slate-500 mt-0.5">{device.serial_number}</p>
+          <p className="text-xs text-slate-500 mt-1">{device.location}</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 계측 장비 등록
-        </button>
+        {renderStatusBadge(device.status)}
       </div>
+      <p className="text-xs text-slate-600">
+        차기 만료: <span className="font-mono font-semibold">{device.next_calibration_due}</span>
+      </p>
+    </div>
+  );
 
-      <StandardDataTable
-        data={devices}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="등록된 정밀 계측기가 없습니다"
-        emptyDescription="새로운 계측기 및 교정 주기 정보를 등록하여 관리하세요."
-        keyExtractor={(d) => d.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Gauge className="w-5 h-5" aria-hidden />}
+        title="정밀 계측기·의료장비 정기 검교정 대장"
+        description="체성분분석기, 정밀 저울, 레이저 기기의 허용 오차 검증 및 정기 교정 유효 기한을 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 계측 장비 등록
+          </Button>
+        }
       />
 
-      <Modal
+      <StandardListView<CalibrationDeviceRecord>
+        data={devices}
+        columns={columns}
+        keyExtractor={(d) => d.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 정밀 계측기가 없습니다',
+          description: '새로운 계측기 및 교정 주기 정보를 등록하여 관리하세요.',
+          actionLabel: '신규 계측 장비 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
         title="신규 정밀 계측기 교정 대장 등록"
+        description="장비 정보와 교정 주기·오차율을 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="장비 등록"
         maxWidth="md"
       >
-        <div className="p-1">
-          <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">장비명 *</label>
-                <input
-                  type="text"
-                  value={deviceName}
-                  onChange={(e) => setDeviceName(e.target.value)}
-                  placeholder="예: 인바디 770 체성분분석기"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">제조번호 (S/N) *</label>
-                  <input
-                    type="text"
-                    value={serialNumber}
-                    onChange={(e) => setSerialNumber(e.target.value)}
-                    placeholder="예: IB-88120"
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">설치 위치</label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">최근 교정일 *</label>
-                  <input
-                    type="date"
-                    value={lastCalibratedAt}
-                    onChange={(e) => setLastCalibratedAt(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">교정 주기 (개월)</label>
-                  <input
-                    type="number"
-                    value={cycleMonths}
-                    onChange={(e) => setCycleMonths(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">실측 오차율 (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={measuredError}
-                    onChange={(e) => setMeasuredError(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">허용 최대오차 (±%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={maxTolerance}
-                    onChange={(e) => setMaxTolerance(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">교정성적서 번호 (선택)</label>
-                <input
-                  type="text"
-                  value={certNumber}
-                  onChange={(e) => setCertNumber(e.target.value)}
-                  placeholder="예: KTL-2026-CAL-1044"
-                  className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
-                >
-                  장비 등록
-                </button>
-              </div>
-            </form>
+        <FormField label="장비명" htmlFor="device-name" required>
+          <Input
+            id="device-name"
+            type="text"
+            value={deviceName}
+            onChange={(e) => setDeviceName(e.target.value)}
+            placeholder="예: 인바디 770 체성분분석기"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="제조번호 (S/N)" htmlFor="serial-number" required>
+            <Input
+              id="serial-number"
+              type="text"
+              value={serialNumber}
+              onChange={(e) => setSerialNumber(e.target.value)}
+              placeholder="예: IB-88120"
+              className="font-mono"
+              required
+            />
+          </FormField>
+          <FormField label="설치 위치" htmlFor="location">
+            <Input
+              id="location"
+              type="text"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
         </div>
-      </Modal>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="최근 교정일" htmlFor="last-calibrated" required>
+            <Input
+              id="last-calibrated"
+              type="date"
+              value={lastCalibratedAt}
+              onChange={(e) => setLastCalibratedAt(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="교정 주기 (개월)" htmlFor="cycle-months">
+            <Input
+              id="cycle-months"
+              type="number"
+              value={cycleMonths}
+              onChange={(e) => setCycleMonths(Number(e.target.value))}
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="실측 오차율 (%)" htmlFor="measured-error">
+            <Input
+              id="measured-error"
+              type="number"
+              step="0.1"
+              value={measuredError}
+              onChange={(e) => setMeasuredError(Number(e.target.value))}
+              className="font-bold"
+            />
+          </FormField>
+          <FormField label="허용 최대오차 (±%)" htmlFor="max-tolerance">
+            <Input
+              id="max-tolerance"
+              type="number"
+              step="0.1"
+              value={maxTolerance}
+              onChange={(e) => setMaxTolerance(Number(e.target.value))}
+              className="font-bold"
+            />
+          </FormField>
+        </div>
+        <FormField label="교정성적서 번호 (선택)" htmlFor="cert-number">
+          <Input
+            id="cert-number"
+            type="text"
+            value={certNumber}
+            onChange={(e) => setCertNumber(e.target.value)}
+            placeholder="예: KTL-2026-CAL-1044"
+            className="font-mono"
+          />
+        </FormField>
+      </FormModal>
     </div>
   );
 };

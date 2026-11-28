@@ -14,6 +14,7 @@ import {
 import { validateVolunteerActivityDraft } from '../domain/volunteerActivityEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
 import { VolunteerManageGate } from './VolunteerAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 function VolunteerManageInner() {
   const { currentOrganization, selectedMembership } = useOrganization();
@@ -216,8 +217,10 @@ function VolunteerManageInner() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold">게시된 활동 {loading ? '(불러오는 중…)' : ''}</h2>
-        {activities.length === 0 ? (
+        <h2 className="text-base font-bold">게시된 활동</h2>
+        {loading ? (
+          <PageListSkeleton rows={4} message="게시 활동 목록 로딩" />
+        ) : activities.length === 0 ? (
           <p className="text-sm text-slate-400">게시된 봉사활동이 없습니다.</p>
         ) : (
           activities.map((act) => {

@@ -29,6 +29,7 @@ import {
   upsertMealSurveyResponse,
 } from '../mealSurveyService';
 import { useMealSurveyManageAccess } from './MealSurveyAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 type ViewMode = 'month' | 'week' | 'day';
 
@@ -243,7 +244,7 @@ export const MealSurveyMyView: React.FC = () => {
       </div>
 
       {loading && !settings ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={5} message="내 식수 신청 로딩" />
       ) : !settings || slots.length === 0 ? (
         <p className="text-sm text-slate-500">제공 중인 식사가 없습니다. 관리자에게 설정을 요청하세요.</p>
       ) : (

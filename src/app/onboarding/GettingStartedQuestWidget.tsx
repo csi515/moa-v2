@@ -30,6 +30,8 @@ import {
   setQuestWidgetDismissed,
 } from './questCompletion';
 import { EDUCATION_ROLE_BLURB } from '@/core/help/educationCopy';
+import { usePermissions } from '@/core/auth/usePermissions';
+import { isOwnerOnlyFinanceTab } from '@/core/auth/permissions';
 
 interface GettingStartedQuestWidgetProps {
   onNavigate: (tab: string) => void;
@@ -62,10 +64,14 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
   onOpenCustomerModal,
   compactWhenComplete = true,
 }) => {
-  const quests = useMemo(
-    () => getPresetQuests(industryType, customerWord, placeWord),
-    [industryType, customerWord, placeWord]
-  );
+  const { canAccess } = usePermissions();
+  const quests = useMemo(() => {
+    const all = getPresetQuests(industryType, customerWord, placeWord);
+    // 재무·수납 탭 퀘스트는 사업주(canAccess)만 노출
+    return all.filter(
+      (q) => !isOwnerOnlyFinanceTab(q.targetTab) || canAccess(q.targetTab as never)
+    );
+  }, [industryType, customerWord, placeWord, canAccess]);
 
   const storageKey = useMemo(() => getQuestStorageKey(organizationId), [organizationId]);
 
@@ -149,6 +155,7 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
       onOpenCustomerModal();
       return;
     }
+    if (!canAccess(quest.targetTab as never)) return;
     onNavigate(quest.targetTab);
   };
 

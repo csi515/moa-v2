@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
+import { Package, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
 import {
   type LotItemRecord,
   determineLotStatus,
@@ -9,11 +20,24 @@ import {
   getFefoRecommendedLot,
 } from '../domain/fefoLotEngine';
 
+type LotDisplayStatus = ReturnType<typeof determineLotStatus>;
+
+const LOT_STATUS_META: Record<
+  LotDisplayStatus,
+  { label: string; tone: StatusBadgeTone }
+> = {
+  available: { label: '정상', tone: 'success' },
+  expiring_soon: { label: '임박', tone: 'warning' },
+  expired: { label: '폐기대상', tone: 'danger' },
+  depleted: { label: '소진됨', tone: 'neutral' },
+};
+
 export const FefoLotListPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { query } = useList<LotItemRecord>({
     resource: 'fefo_lots',
   });
-  const items = (query?.data?.data as LotItemRecord[]) || [];
+  const items = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -29,6 +53,11 @@ export const FefoLotListPage: React.FC = () => {
   const [lookupItemCode, setLookupItemCode] = useState('');
 
   const todayStr = new Date().toISOString().split('T')[0];
+
+  const resetForm = () => {
+    setItemName('');
+    setLotNumber('');
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,8 +84,8 @@ export const FefoLotListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('신규 로트 및 유통기한이 등록되었습니다.', 'success');
-          setItemName('');
-          setLotNumber('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
         },
       }
@@ -65,13 +94,24 @@ export const FefoLotListPage: React.FC = () => {
 
   const recommendedLot = lookupItemCode ? getFefoRecommendedLot(items, lookupItemCode, todayStr) : undefined;
 
-  const columns: StandardColumn<LotItemRecord>[] = [
+  const renderLotStatus = (lot: LotItemRecord) => {
+    const status = determineLotStatus(lot.expiryDate, lot.currentStockQty, todayStr, 30);
+    const meta = LOT_STATUS_META[status];
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+      </StatusBadge>
+    );
+  };
+
+  const columns: ResponsiveColumn<LotItemRecord>[] = [
     {
       key: 'itemName',
       header: '품목명 / 코드',
       render: (lot) => (
         <span className="font-semibold text-slate-900">
-          {lot.itemName} <span className="text-slate-500 text-xs font-normal font-mono">({lot.itemCode})</span>
+          {lot.itemName}{' '}
+          <span className="text-slate-500 text-xs font-normal font-mono">({lot.itemCode})</span>
         </span>
       ),
     },
@@ -112,163 +152,162 @@ export const FefoLotListPage: React.FC = () => {
       key: 'currentStockQty',
       header: '재고 수량',
       align: 'right',
-      render: (lot) => <span className="font-mono tabular-nums font-semibold text-slate-800">{lot.currentStockQty}개</span>,
+      render: (lot) => (
+        <span className="font-mono tabular-nums font-semibold text-slate-800">{lot.currentStockQty}개</span>
+      ),
     },
     {
       key: 'status',
       header: '상태',
       align: 'center',
-      render: (lot) => {
-        const status = determineLotStatus(lot.expiryDate, lot.currentStockQty, todayStr, 30);
-        return (
-          <span
-            className={`px-2 py-0.5 rounded text-xs font-medium ${
-              status === 'available'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : status === 'expiring_soon'
-                ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                : status === 'expired'
-                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                : 'bg-slate-100 text-slate-600'
-            }`}
-          >
-            {status === 'available'
-              ? '정상'
-              : status === 'expiring_soon'
-              ? '⚠️ 임박'
-              : status === 'expired'
-              ? '🚨 폐기대상'
-              : '소진됨'}
-          </span>
-        );
-      },
+      render: (lot) => renderLotStatus(lot),
     },
   ];
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>원자재 FEFO 유통기한 선출 & 로트 추적 대장</h2>
-      <p style={{ color: '#666' }}>
-        피부관리용 앰플, 화장품, 식품 등의 입고 로트별 유통기한을 기록하고 가장 빠른 제품을 우선 출고(FEFO)하도록 통제합니다.
+  const renderMobileCard = (lot: LotItemRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <div className="flex justify-between gap-2">
+        <div>
+          <p className="font-semibold text-slate-900">{lot.itemName}</p>
+          <p className="text-xs font-mono text-slate-500">{lot.lotNumber}</p>
+        </div>
+        {renderLotStatus(lot)}
+      </div>
+      <p className="text-xs text-slate-600">
+        EXP {lot.expiryDate} · {lot.locationRack}
       </p>
+    </div>
+  );
 
-      {/* FEFO 우선 출고 추천 조회창 */}
-      <div style={{ padding: 16, backgroundColor: '#eff6ff', borderRadius: 8, marginBottom: 24, border: '1px solid #bfdbfe' }}>
-        <h4 style={{ margin: '0 0 8px 0', color: '#1e40af' }}>⚡ FEFO 최우선 출고 권고 로트 조회</h4>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Package className="w-5 h-5" aria-hidden />}
+        title="원자재 FEFO 유통기한 선출 & 로트 추적 대장"
+        description="피부관리용 앰플, 화장품, 식품 등의 입고 로트별 유통기한을 기록하고 가장 빠른 제품을 우선 출고(FEFO)하도록 통제합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            로트 등록
+          </Button>
+        }
+      />
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+        <h4 className="text-sm font-semibold text-slate-800">FEFO 최우선 출고 권고 로트 조회</h4>
+        <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+          <Input
             type="text"
             value={lookupItemCode}
             onChange={(e) => setLookupItemCode(e.target.value)}
-            placeholder="품목 코드 입력 (예: AMP-01, LOT-001)"
-            style={{ width: 250, padding: 8 }}
+            placeholder="품목 코드 입력 (예: AMP-01)"
+            className="sm:max-w-xs"
           />
           {lookupItemCode && recommendedLot ? (
-            <div style={{ fontSize: 13, color: '#1d4ed8' }}>
-              👉 <strong>[{recommendedLot.lotNumber}]</strong> 로트(유통기한: {recommendedLot.expiryDate}, 잔여:{' '}
+            <p className="text-sm text-slate-700">
+              <strong>[{recommendedLot.lotNumber}]</strong> 로트(유통기한: {recommendedLot.expiryDate}, 잔여:{' '}
               {recommendedLot.currentStockQty}개, 위치: {recommendedLot.locationRack})를 먼저 사용하세요.
-            </div>
+            </p>
           ) : lookupItemCode ? (
-            <div style={{ fontSize: 13, color: '#999' }}>출고 가능한 잔여 로트가 없습니다.</div>
+            <p className="text-sm text-slate-500">출고 가능한 잔여 로트가 없습니다.</p>
           ) : null}
         </div>
       </div>
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
-        }}
-      >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>품목 코드</label>
-          <input
-            type="text"
-            value={itemCode}
-            onChange={(e) => setItemCode(e.target.value)}
-            placeholder="예: AMP-01"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>품목명</label>
-          <input
-            type="text"
-            value={itemName}
-            onChange={(e) => setItemName(e.target.value)}
-            placeholder="예: 히알루론 재생 앰플"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>로트 번호 (Lot No.)</label>
-          <input
-            type="text"
-            value={lotNumber}
-            onChange={(e) => setLotNumber(e.target.value)}
-            placeholder="자동 채번 (미입력 시)"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>유통기한 (EXP)</label>
-          <input
-            type="date"
-            value={expiryDate}
-            onChange={(e) => setExpiryDate(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>입고 수량</label>
-          <input
-            type="number"
-            value={currentStockQty}
-            onChange={(e) => setCurrentStockQty(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>보관 랙/선반 위치</label>
-          <input
-            type="text"
-            value={locationRack}
-            onChange={(e) => setLocationRack(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            로트 등록
-          </button>
-        </div>
-      </form>
-
-      <StandardDataTable
+      <StandardListView<LotItemRecord>
         data={items}
         columns={columns}
-        isLoading={isLoading}
-        emptyTitle="등록된 로트가 없습니다"
-        emptyDescription="신규 로트 및 유통기한 정보를 등록하여 선입선출 관리를 시작하세요."
         keyExtractor={(lot) => lot.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 로트가 없습니다',
+          description: '신규 로트 및 유통기한 정보를 등록하여 선입선출 관리를 시작하세요.',
+          actionLabel: '로트 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
       />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="신규 로트 등록"
+        description="품목·로트·유통기한 및 보관 위치를 입력합니다."
+        onSubmit={handleRegister}
+        submitLabel="로트 등록"
+        maxWidth="lg"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="품목 코드" htmlFor="item-code" required>
+            <Input
+              id="item-code"
+              type="text"
+              value={itemCode}
+              onChange={(e) => setItemCode(e.target.value)}
+              placeholder="예: AMP-01"
+              required
+            />
+          </FormField>
+          <FormField label="품목명" htmlFor="item-name" required>
+            <Input
+              id="item-name"
+              type="text"
+              value={itemName}
+              onChange={(e) => setItemName(e.target.value)}
+              placeholder="예: 히알루론 재생 앰플"
+              required
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="로트 번호 (Lot No.)" htmlFor="lot-number">
+            <Input
+              id="lot-number"
+              type="text"
+              value={lotNumber}
+              onChange={(e) => setLotNumber(e.target.value)}
+              placeholder="자동 채번 (미입력 시)"
+            />
+          </FormField>
+          <FormField label="유통기한 (EXP)" htmlFor="expiry-date">
+            <Input
+              id="expiry-date"
+              type="date"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="입고 수량" htmlFor="stock-qty">
+            <Input
+              id="stock-qty"
+              type="number"
+              value={currentStockQty}
+              onChange={(e) => setCurrentStockQty(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField label="보관 랙/선반 위치" htmlFor="location-rack">
+            <Input
+              id="location-rack"
+              type="text"
+              value={locationRack}
+              onChange={(e) => setLocationRack(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </FormModal>
     </div>
   );
 };

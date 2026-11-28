@@ -10,6 +10,7 @@ import {
   type CatalogItemRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 const CatalogInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -141,7 +142,7 @@ const CatalogInner: React.FC = () => {
       </form>
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={4} message="품목 카탈로그 로딩" />
       ) : (
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {rows.map((row) => {

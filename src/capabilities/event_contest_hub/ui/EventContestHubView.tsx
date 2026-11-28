@@ -7,6 +7,7 @@ import {
   type EventContest,
   type ContestEntry,
 } from '../domain/eventContestEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const EventContestHubView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'contests' | 'entries' | 'create'>('contests');
@@ -202,7 +203,7 @@ export const EventContestHubView: React.FC = () => {
       {activeTab === 'contests' && (
         <div>
           {isLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>행사 목록 로딩 중...</div>
+            <PageListSkeleton rows={4} message="행사 목록 로딩" />
           ) : contests.length === 0 ? (
             <div
               style={{

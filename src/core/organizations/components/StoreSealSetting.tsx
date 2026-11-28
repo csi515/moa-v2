@@ -44,10 +44,7 @@ export const StoreSealSetting: FC<StoreSealSettingProps> = ({
       onChange(dataUrl);
       showToast('직인 이미지가 등록되었습니다. (200×200 / 200KB 이하로 최적화)', 'success');
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : '직인 이미지 처리에 실패했습니다.',
-        'error'
-      );
+      showToast.error(err, '직인 이미지 처리에 실패했습니다.');
     } finally {
       setIsProcessing(false);
       if (inputRef.current) inputRef.current.value = '';

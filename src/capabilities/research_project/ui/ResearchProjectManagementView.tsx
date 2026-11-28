@@ -14,6 +14,7 @@ import {
 import { useResearchProjectWorkspace } from '../hooks/useResearchProjectWorkspace';
 import { ResearchProjectDetailPanel } from './ResearchProjectDetailPanel';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 type Identity = { id?: string; name?: string };
 
@@ -91,7 +92,11 @@ export const ResearchProjectManagementView: React.FC = () => {
   const maxLoad = Math.max(1, ...workload.map((w) => w.projectCount));
 
   if (ws.isLoading) {
-    return <div className="p-8 text-center text-slate-400">연구과제를 불러오는 중...</div>;
+    return (
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
+        <PageListSkeleton rows={5} message="연구과제 로딩" />
+      </div>
+    );
   }
 
   if (!ws.orgId) {

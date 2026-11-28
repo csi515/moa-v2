@@ -15,6 +15,7 @@ import {
   remainingVolunteerSlots,
 } from '../domain/volunteerActivityEngine';
 import { useVolunteerManageAccess } from './VolunteerAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const VolunteerListView: React.FC = () => {
   const { currentOrganization, selectedMembership } = useOrganization();
@@ -112,7 +113,7 @@ export const VolunteerListView: React.FC = () => {
         ) : null}
       </header>
 
-      {loading ? <p className="text-sm text-slate-400">불러오는 중…</p> : null}
+      {loading ? <PageListSkeleton rows={4} message="봉사활동 목록 로딩" /> : null}
 
       <ul className="space-y-3">
         {activities.length === 0 && !loading ? (

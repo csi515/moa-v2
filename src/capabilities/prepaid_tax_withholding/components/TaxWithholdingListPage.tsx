@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { Percent, Plus, FileText, CheckCircle, Calculator } from 'lucide-react';
+import { Percent, Plus } from 'lucide-react';
 import {
   calculateWithholdingTax,
   validatePaymentInput,
   type WithholdingTaxRecord,
 } from '../domain/taxWithholdingEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 export const TaxWithholdingListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -20,8 +31,8 @@ export const TaxWithholdingListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const ledgers = (query?.data?.data as WithholdingTaxRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const ledgers = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createLedger } = useCreate();
@@ -55,7 +66,10 @@ export const TaxWithholdingListPage: React.FC = () => {
       },
       {
         onSuccess: () => {
-          showToast(`[${freelancerName}] 3.3% 원천징수 원장 등록 완료 (실지급: ${preview.netPay.toLocaleString()}원)`, 'success');
+          showToast(
+            `[${freelancerName}] 3.3% 원천징수 등록 (실지급: ${preview.netPay.toLocaleString()}원)`,
+            'success'
+          );
           setIsModalOpen(false);
           setFreelancerName('');
           refetch();
@@ -76,160 +90,197 @@ export const TaxWithholdingListPage: React.FC = () => {
       },
       {
         onSuccess: () => {
-          showToast(`세무서 신고납부 상태가 ${!ledger.is_remitted ? '완료' : '미납'}로 변경되었습니다.`, 'success');
+          showToast(
+            `세무서 신고납부 상태가 ${!ledger.is_remitted ? '완료' : '미납'}로 변경되었습니다.`,
+            'success'
+          );
           refetch();
+        },
+        onError: (err) => {
+          showToast.error(err, '상태 변경 실패');
         },
       }
     );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
+  const renderRemitAction = (l: WithholdingTaxRecord) => (
+    <div className="flex flex-col items-center gap-1.5">
+      <StatusBadge status={l.is_remitted ? 'success' : 'warning'} size="sm" dot>
+        {l.is_remitted ? '신고납부 완료' : '미납 (신고예정)'}
+      </StatusBadge>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-h-11"
+        onClick={() => handleToggleRemit(l)}
+      >
+        상태 전환
+      </Button>
+    </div>
+  );
+
+  const columns: ResponsiveColumn<WithholdingTaxRecord>[] = [
+    {
+      key: 'payment_month',
+      header: '지급 연월',
+      render: (l) => <span className="font-mono font-medium">{l.payment_month}</span>,
+    },
+    {
+      key: 'freelancer_name',
+      header: '소득자',
+      render: (l) => <span className="font-semibold text-slate-900">{l.freelancer_name}</span>,
+    },
+    {
+      key: 'gross_pay',
+      header: '세전 총액',
+      align: 'right',
+      render: (l) => <Money amount={l.gross_pay} format="won" />,
+    },
+    {
+      key: 'income_tax',
+      header: '소득세(3%)',
+      align: 'right',
+      render: (l) => <Money amount={l.income_tax} format="won" className="text-slate-500" />,
+    },
+    {
+      key: 'local_tax',
+      header: '지방세(0.3%)',
+      align: 'right',
+      render: (l) => <Money amount={l.local_tax} format="won" className="text-slate-500" />,
+    },
+    {
+      key: 'net_pay',
+      header: '차인 실지급액',
+      align: 'right',
+      render: (l) => (
+        <Money amount={l.net_pay} format="won" className="font-bold text-teal-800" />
+      ),
+    },
+    {
+      key: 'is_remitted',
+      header: '세무 신고',
+      align: 'center',
+      render: (l) => renderRemitAction(l),
+    },
+  ];
+
+  const renderMobileCard = (l: WithholdingTaxRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Percent className="w-7 h-7 text-teal-600" />
-            강사·프리랜서 3.3% 사업소득세 원천징수 원장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            강사료 및 프리랜서 정산 시 소득세(3.0%) 및 지방소득세(0.3%) 원단위 절사 공제와 지급명세를 관리합니다.
-          </p>
+          <p className="font-semibold text-slate-900">{l.freelancer_name}</p>
+          <p className="text-xs font-mono text-slate-500 mt-0.5">{l.payment_month}</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 원천징수 정산 등록
-        </button>
+        <StatusBadge status={l.is_remitted ? 'success' : 'warning'} size="sm" dot>
+          {l.is_remitted ? '납부 완료' : '미납'}
+        </StatusBadge>
       </div>
+      <p className="text-sm">
+        세전 <Money amount={l.gross_pay} format="won" /> → 실지급{' '}
+        <Money amount={l.net_pay} format="won" className="font-bold text-teal-800" />
+      </p>
+      <div className="pt-2">{renderRemitAction(l)}</div>
+    </div>
+  );
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 font-semibold border-b">
-            <tr>
-              <th className="p-3">지급 연월</th>
-              <th className="p-3">소득자 성명</th>
-              <th className="p-3 text-right">세전 총액</th>
-              <th className="p-3 text-right">소득세(3%)</th>
-              <th className="p-3 text-right">지방세(0.3%)</th>
-              <th className="p-3 text-right font-bold text-teal-700 dark:text-teal-400">차인 실지급액</th>
-              <th className="p-3 text-center">세무 신고</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-            {isLoading ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">불러오는 중...</td>
-              </tr>
-            ) : ledgers.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">등록된 원천징수 내역이 없습니다.</td>
-              </tr>
-            ) : (
-              ledgers.map((l) => (
-                <tr key={l.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                  <td className="p-3 font-mono font-medium">{l.payment_month}</td>
-                  <td className="p-3 font-semibold text-slate-800 dark:text-slate-100">{l.freelancer_name}</td>
-                  <td className="p-3 text-right font-medium">{l.gross_pay.toLocaleString()}원</td>
-                  <td className="p-3 text-right text-slate-500">{l.income_tax.toLocaleString()}원</td>
-                  <td className="p-3 text-right text-slate-500">{l.local_tax.toLocaleString()}원</td>
-                  <td className="p-3 text-right font-bold text-teal-700 dark:text-teal-400 text-base">
-                    {l.net_pay.toLocaleString()}원
-                  </td>
-                  <td className="p-3 text-center">
-                    <button
-                      onClick={() => handleToggleRemit(l)}
-                      className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                        l.is_remitted
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {l.is_remitted ? '신고납부 완료' : '미납 (신고예정)'}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Percent className="w-5 h-5" aria-hidden />}
+        title="강사·프리랜서 3.3% 사업소득세 원천징수 원장"
+        description="강사료 및 프리랜서 정산 시 소득세·지방소득세 원단위 절사 공제와 지급명세를 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 원천징수 정산 등록
+          </Button>
+        }
+      />
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-teal-700">
-              <Percent className="w-5 h-5" />
-              신규 강사료 3.3% 원천징수 등록
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">프리랜서/강사 성명 *</label>
-                <input
-                  type="text"
-                  value={freelancerName}
-                  onChange={(e) => setFreelancerName(e.target.value)}
-                  placeholder="예: 김선생"
-                  className="w-full px-3 py-2 border rounded-lg text-sm font-semibold"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">지급 대상 연월 *</label>
-                  <input
-                    type="month"
-                    value={paymentMonth}
-                    onChange={(e) => setPaymentMonth(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">세전 지급 총액(원) *</label>
-                  <input
-                    type="number"
-                    value={grossPay}
-                    onChange={(e) => setGrossPay(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-800"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="p-3 bg-teal-50 dark:bg-teal-950/40 rounded-lg space-y-1.5 text-xs">
-                <div className="flex justify-between">
-                  <span>소득세 (3.0% 원단위 절사):</span>
-                  <span className="font-semibold text-rose-600">-{preview.incomeTax.toLocaleString()}원</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>지방소득세 (0.3% 원단위 절사):</span>
-                  <span className="font-semibold text-rose-600">-{preview.localTax.toLocaleString()}원</span>
-                </div>
-                <div className="pt-2 border-t flex justify-between text-sm font-bold text-teal-900 dark:text-teal-200">
-                  <span>강사 실지급액:</span>
-                  <span>{preview.netPay.toLocaleString()}원</span>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-medium hover:bg-teal-700"
-                >
-                  정산 저장
-                </button>
-              </div>
-            </form>
+      <StandardListView<WithholdingTaxRecord>
+        data={ledgers}
+        columns={columns}
+        keyExtractor={(l) => l.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 원천징수 내역이 없습니다',
+          description: '강사료 정산 시 3.3% 원천징수 원장을 등록하세요.',
+          actionLabel: '신규 원천징수 정산 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setFreelancerName('');
+        }}
+        title="신규 강사료 3.3% 원천징수 등록"
+        description="지급 연월과 세전 총액을 입력하면 공제액이 미리 계산됩니다."
+        onSubmit={handleCreate}
+        submitLabel="정산 저장"
+        maxWidth="md"
+      >
+        <FormField label="프리랜서/강사 성명" htmlFor="tax-freelancer" required>
+          <Input
+            id="tax-freelancer"
+            type="text"
+            value={freelancerName}
+            onChange={(e) => setFreelancerName(e.target.value)}
+            placeholder="예: 김선생"
+            className="font-semibold"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="지급 대상 연월" htmlFor="tax-month" required>
+            <Input
+              id="tax-month"
+              type="month"
+              value={paymentMonth}
+              onChange={(e) => setPaymentMonth(e.target.value)}
+              className="font-mono"
+              required
+            />
+          </FormField>
+          <FormField label="세전 지급 총액(원)" htmlFor="tax-gross" required>
+            <Input
+              id="tax-gross"
+              type="number"
+              value={grossPay}
+              onChange={(e) => setGrossPay(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+        </div>
+        <div className="p-3 bg-teal-50 rounded-lg space-y-1.5 text-xs">
+          <div className="flex justify-between">
+            <span>소득세 (3.0% 원단위 절사):</span>
+            <Money amount={-preview.incomeTax} format="won" className="font-semibold text-rose-700" />
+          </div>
+          <div className="flex justify-between">
+            <span>지방소득세 (0.3% 원단위 절사):</span>
+            <Money amount={-preview.localTax} format="won" className="font-semibold text-rose-700" />
+          </div>
+          <div className="pt-2 border-t border-teal-100 flex justify-between text-sm font-bold text-teal-900">
+            <span>강사 실지급액:</span>
+            <Money amount={preview.netPay} format="won" />
           </div>
         </div>
-      )}
+      </FormModal>
     </div>
   );
 };

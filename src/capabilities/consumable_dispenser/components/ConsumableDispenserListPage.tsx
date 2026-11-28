@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
-import { Box, Plus, TrendingDown, Users, CheckCircle } from 'lucide-react';
+import { Box, Plus } from 'lucide-react';
 import {
   computeDispenseCost,
   validateDispenseInput,
   type ConsumableDispenseRecord,
 } from '../domain/consumableDispenserEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 export const ConsumableDispenserListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,13 +33,17 @@ export const ConsumableDispenserListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const records = (query?.data?.data as ConsumableDispenseRecord[]) || [];
+  const records = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createRecord } = useCreate();
 
   const totalCost = computeDispenseCost(unitCost, quantity);
+
+  const resetForm = () => {
+    setStaffName('');
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +71,7 @@ export const ConsumableDispenserListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`[${itemName} x ${quantity}] 불출 등록 완료 (${department})`, 'success');
           setIsModalOpen(false);
-          setStaffName('');
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -68,16 +81,20 @@ export const ConsumableDispenserListPage: React.FC = () => {
     );
   };
 
-  const columns: StandardColumn<ConsumableDispenseRecord>[] = [
+  const columns: ResponsiveColumn<ConsumableDispenseRecord>[] = [
     {
       key: 'dispensed_at',
       header: '불출 일시',
-      render: (r) => <span className="text-xs font-mono text-slate-500">{new Date(r.dispensed_at).toLocaleString('ko-KR')}</span>,
+      render: (r) => (
+        <span className="text-xs font-mono text-slate-500">
+          {new Date(r.dispensed_at).toLocaleString('ko-KR')}
+        </span>
+      ),
     },
     {
       key: 'item_name',
       header: '품목명',
-      render: (r) => <span className="font-semibold text-orange-700 dark:text-orange-400">{r.item_name}</span>,
+      render: (r) => <span className="font-semibold text-slate-900">{r.item_name}</span>,
     },
     {
       key: 'quantity',
@@ -89,21 +106,25 @@ export const ConsumableDispenserListPage: React.FC = () => {
       key: 'unit_cost',
       header: '단가',
       align: 'right',
-      render: (r) => <span className="text-slate-500 tabular-nums font-mono">{r.unit_cost.toLocaleString()}원</span>,
+      render: (r) => (
+        <Money amount={r.unit_cost} format="won" className="text-slate-500" />
+      ),
     },
     {
       key: 'total_cost',
       header: '배부 금액',
       align: 'right',
-      render: (r) => <span className="font-bold tabular-nums font-mono text-slate-800 dark:text-slate-100">{r.total_cost.toLocaleString()}원</span>,
+      render: (r) => (
+        <Money amount={r.total_cost} format="won" className="font-bold text-slate-800" />
+      ),
     },
     {
       key: 'department',
       header: '비용 귀속 부서',
       render: (r) => (
-        <span className="px-2 py-0.5 rounded text-xs bg-orange-50 text-orange-800 font-medium border border-orange-200">
+        <StatusBadge status="neutral" size="sm">
           {r.department}
-        </span>
+        </StatusBadge>
       ),
     },
     {
@@ -113,123 +134,125 @@ export const ConsumableDispenserListPage: React.FC = () => {
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Box className="w-7 h-7 text-orange-600" />
-            사내 소모품 자율 불출 및 부서별 비용 배부
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            A4용지, 음료 캡슐, 테이핑, 타월 등 직원 자율 불출 기록과 부서별 예산 소진을 추적합니다.
-          </p>
-        </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 소모품 불출 기록
-        </button>
+  const renderMobileCard = (record: ConsumableDispenseRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <p className="font-semibold text-slate-900">{record.item_name}</p>
+      <p className="text-xs text-slate-500">
+        {record.department} · {record.staff_name}
+      </p>
+      <div className="flex justify-between text-sm">
+        <span className="tabular-nums">x{record.quantity}</span>
+        <Money amount={record.total_cost} format="won" className="font-bold" />
       </div>
+    </div>
+  );
 
-      <StandardDataTable
-        data={records}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="등록된 소모품 불출 이력이 없습니다"
-        emptyDescription="신규 소모품 불출 버튼을 눌러 첫 불출 내역을 등록하세요."
-        keyExtractor={(r) => r.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Box className="w-5 h-5" aria-hidden />}
+        title="사내 소모품 자율 불출 및 부서별 비용 배부"
+        description="A4용지, 음료 캡슐, 테이핑, 타월 등 직원 자율 불출 기록과 부서별 예산 소진을 추적합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 소모품 불출 기록
+          </Button>
+        }
       />
 
-      <Modal
+      <StandardListView<ConsumableDispenseRecord>
+        data={records}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 소모품 불출 이력이 없습니다',
+          description: '신규 소모품 불출 버튼을 눌러 첫 불출 내역을 등록하세요.',
+          actionLabel: '신규 소모품 불출 기록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
         title="사내 소모품 불출 등록"
+        description="품목·수량과 귀속 부서를 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="불출 등록"
         maxWidth="md"
       >
-        <div className="p-1">
-          <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">소모품 품목명 *</label>
-                <input
-                  type="text"
-                  value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
-                  placeholder="예: 복사용지 A4, 네스프레소 캡슐"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">불출 수량 *</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={quantity}
-                    onChange={(e) => setQuantity(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">단위 단가(원)</label>
-                  <input
-                    type="number"
-                    value={unitCost}
-                    onChange={(e) => setUnitCost(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="p-2 bg-orange-50 dark:bg-orange-950/30 rounded-lg flex justify-between text-xs font-bold text-orange-800 dark:text-orange-200">
-                <span>총 소모 비용:</span>
-                <span>{totalCost.toLocaleString()}원</span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">비용 귀속 부서 *</label>
-                  <input
-                    type="text"
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    placeholder="예: 초등영어부"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">불출 직원 성명 *</label>
-                  <input
-                    type="text"
-                    value={staffName}
-                    onChange={(e) => setStaffName(e.target.value)}
-                    placeholder="예: 정선생"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700"
-                >
-                  불출 등록
-                </button>
-              </div>
-            </form>
+        <FormField label="소모품 품목명" htmlFor="item-name" required>
+          <Input
+            id="item-name"
+            type="text"
+            value={itemName}
+            onChange={(e) => setItemName(e.target.value)}
+            placeholder="예: 복사용지 A4, 네스프레소 캡슐"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="불출 수량" htmlFor="quantity" required>
+            <Input
+              id="quantity"
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+              className="font-bold"
+              required
+            />
+          </FormField>
+          <FormField label="단위 단가(원)" htmlFor="unit-cost">
+            <Input
+              id="unit-cost"
+              type="number"
+              value={unitCost}
+              onChange={(e) => setUnitCost(Number(e.target.value))}
+            />
+          </FormField>
         </div>
-      </Modal>
+        <div className="p-2 bg-slate-50 rounded-lg flex justify-between text-xs font-bold text-slate-700">
+          <span>총 소모 비용:</span>
+          <Money amount={totalCost} format="won" />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="비용 귀속 부서" htmlFor="department" required>
+            <Input
+              id="department"
+              type="text"
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              placeholder="예: 초등영어부"
+              required
+            />
+          </FormField>
+          <FormField label="불출 직원 성명" htmlFor="staff-name" required>
+            <Input
+              id="staff-name"
+              type="text"
+              value={staffName}
+              onChange={(e) => setStaffName(e.target.value)}
+              placeholder="예: 정선생"
+              required
+            />
+          </FormField>
+        </div>
+      </FormModal>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { Hammer, Plus, CheckCircle, ArrowRight, Package, Clock } from 'lucide-react';
+import { Hammer, Plus, ArrowRight } from 'lucide-react';
 import {
   computeOrderPayments,
   advanceCraftStage,
@@ -9,8 +9,26 @@ import {
   type CraftStage,
 } from '../domain/customOrderEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  Money,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const STAGE_META: Record<CraftStage, { label: string; tone: StatusBadgeTone }> = {
+  ORDER_RECEIVED: { label: '1. 사양 확정', tone: 'neutral' },
+  IN_PRODUCTION: { label: '2. 공방 제작중', tone: 'warning' },
+  QUALITY_INSPECTED: { label: '3. 품질 검수완료', tone: 'info' },
+  READY_FOR_PICKUP: { label: '4. 픽업 대기', tone: 'warning' },
+  FULFILLED: { label: '5. 전달 완료', tone: 'success' },
+};
 
 export const CustomOrderListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,7 +47,7 @@ export const CustomOrderListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const orders = (query?.data?.data as CustomCraftOrderRecord[]) || [];
+  const orders = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -37,6 +55,12 @@ export const CustomOrderListPage: React.FC = () => {
   const { mutate: updateOrder } = useUpdate();
 
   const payPreview = computeOrderPayments(totalPrice, 50);
+
+  const resetForm = () => {
+    setCustomerName('');
+    setItemTitle('');
+    setCustomText('');
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,9 +93,7 @@ export const CustomOrderListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`[${customerName}] 맞춤 제작 주문이 접수되었습니다.`, 'success');
           setIsModalOpen(false);
-          setCustomerName('');
-          setItemTitle('');
-          setCustomText('');
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -98,26 +120,32 @@ export const CustomOrderListPage: React.FC = () => {
     );
   };
 
-  const getStageBadge = (stage: CraftStage) => {
-    switch (stage) {
-      case 'ORDER_RECEIVED':
-        return <span className="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700 font-semibold">1. 사양 확정</span>;
-      case 'IN_PRODUCTION':
-        return <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-bold">2. 공방 제작중</span>;
-      case 'QUALITY_INSPECTED':
-        return <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-semibold">3. 품질 검수완료</span>;
-      case 'READY_FOR_PICKUP':
-        return <span className="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-800 font-bold animate-pulse">4. 픽업 대기</span>;
-      case 'FULFILLED':
-        return <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-bold">5. 전달 완료</span>;
-    }
+  const renderStageBadge = (stage: CraftStage) => {
+    const meta = STAGE_META[stage];
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+      </StatusBadge>
+    );
   };
 
-  const columns: StandardColumn<CustomCraftOrderRecord>[] = [
+  const renderActions = (order: CustomCraftOrderRecord) => (
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
+      {order.stage !== 'FULFILLED' ? (
+        <Button type="button" variant="outline" size="sm" onClick={() => handleAdvance(order)}>
+          공정 진행 <ArrowRight className="w-3 h-3 ml-1" />
+        </Button>
+      ) : (
+        <span className="text-xs text-slate-400 font-medium">완료됨</span>
+      )}
+    </div>
+  );
+
+  const columns: ResponsiveColumn<CustomCraftOrderRecord>[] = [
     {
       key: 'target_delivery_date',
       header: '수령 희망일',
-      render: (o) => <span className="font-semibold text-amber-700 dark:text-amber-400 font-mono">{o.target_delivery_date}</span>,
+      render: (o) => <span className="font-semibold text-slate-800 font-mono">{o.target_delivery_date}</span>,
     },
     {
       key: 'customer_name',
@@ -127,7 +155,7 @@ export const CustomOrderListPage: React.FC = () => {
     {
       key: 'item_title',
       header: '맞춤 제작 품목명',
-      render: (o) => <span className="font-bold text-slate-800 dark:text-slate-100">{o.item_title}</span>,
+      render: (o) => <span className="font-bold text-slate-800">{o.item_title}</span>,
     },
     {
       key: 'specs',
@@ -142,195 +170,187 @@ export const CustomOrderListPage: React.FC = () => {
       key: 'total_price',
       header: '총 주문금액',
       align: 'right',
-      render: (o) => <span className="tabular-nums font-mono text-slate-700">{o.total_price.toLocaleString()}원</span>,
+      render: (o) => (
+        <Money amount={o.total_price} format="won" className="text-slate-700" />
+      ),
     },
     {
       key: 'balance_due',
       header: '잔금(픽업시)',
       align: 'right',
-      render: (o) => <span className="tabular-nums font-mono font-bold text-rose-600">{o.balance_due.toLocaleString()}원</span>,
+      render: (o) => (
+        <Money amount={o.balance_due} format="won" className="font-bold text-rose-600" />
+      ),
     },
     {
       key: 'stage',
       header: '공정 상태',
-      render: (o) => getStageBadge(o.stage),
+      render: (o) => renderStageBadge(o.stage),
     },
     {
       key: 'actions',
       header: '다음 공정',
       align: 'right',
-      render: (o) => (
-        <>
-          {o.stage !== 'FULFILLED' ? (
-            <button
-              onClick={() => handleAdvance(o)}
-              className="px-2.5 py-1 text-xs bg-amber-50 text-amber-800 border border-amber-300 rounded hover:bg-amber-100 font-semibold inline-flex items-center gap-1 cursor-pointer"
-            >
-              공정 진행 <ArrowRight className="w-3 h-3" />
-            </button>
-          ) : (
-            <span className="text-xs text-slate-400 font-medium">완료됨</span>
-          )}
-        </>
-      ),
+      render: (o) => renderActions(o),
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Hammer className="w-7 h-7 text-amber-600" />
-            주문 제작 맞춤 사양서 및 단계별 공정 트래커
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            레터링 케이크, 수제 가죽/가구 등 고객 맞춤 사양 등록, 착수금/잔금 및 5단계 제작 공정을 관리합니다.
-          </p>
+  const renderMobileCard = (order: CustomCraftOrderRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-bold text-slate-900">{order.item_title}</p>
+          <p className="text-sm text-slate-700">{order.customer_name}</p>
+          <p className="text-xs font-mono text-slate-500 mt-1">{order.target_delivery_date}</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 맞춤 주문 접수
-        </button>
+        {renderStageBadge(order.stage)}
       </div>
+      <div className="pt-2 border-t border-slate-100">{renderActions(order)}</div>
+    </div>
+  );
 
-      <StandardDataTable
-        data={orders}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="진행 중인 주문 제작 건이 없습니다"
-        emptyDescription="신규 맞춤 주문 접수 버튼을 눌러 첫 주문을 등록하세요."
-        keyExtractor={(o) => o.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Hammer className="w-5 h-5" aria-hidden />}
+        title="주문 제작 맞춤 사양서 및 단계별 공정 트래커"
+        description="레터링 케이크, 수제 가죽/가구 등 고객 맞춤 사양 등록, 착수금/잔금 및 5단계 제작 공정을 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 맞춤 주문 접수
+          </Button>
+        }
       />
 
-      <Modal
+      <StandardListView<CustomCraftOrderRecord>
+        data={orders}
+        columns={columns}
+        keyExtractor={(o) => o.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '진행 중인 주문 제작 건이 없습니다',
+          description: '신규 맞춤 주문 접수 버튼을 눌러 첫 주문을 등록하세요.',
+          actionLabel: '신규 맞춤 주문 접수',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
         title="신규 맞춤 제작 주문서 접수"
+        description="고객 정보와 제작 사양·금액을 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="주문서 저장"
         maxWidth="md"
       >
-        <div className="p-1">
-          <form onSubmit={handleCreate} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">고객 성명 *</label>
-                  <input
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="예: 장서연"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">연락처 *</label>
-                  <input
-                    type="text"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="예: 010-8812-3344"
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                    required
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">주문 제작 품목명 *</label>
-                <input
-                  type="text"
-                  value={itemTitle}
-                  onChange={(e) => setItemTitle(e.target.value)}
-                  placeholder="예: 수제 딸기 2단 생화 레터링 케이크"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">레터링 / 각인 문구</label>
-                <input
-                  type="text"
-                  value={customText}
-                  onChange={(e) => setCustomText(e.target.value)}
-                  placeholder="예: Happy 10th Anniversary"
-                  className="w-full px-3 py-2 border rounded-lg text-sm font-medium"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">사이즈/규격</label>
-                  <input
-                    type="text"
-                    value={dimensions}
-                    onChange={(e) => setDimensions(e.target.value)}
-                    placeholder="예: 2호 (지름 18cm)"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">색상/가죽톤</label>
-                  <input
-                    type="text"
-                    value={colorPalette}
-                    onChange={(e) => setColorPalette(e.target.value)}
-                    placeholder="예: 파스텔 핑크 & 화이트"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">총 제작 금액(원) *</label>
-                  <input
-                    type="number"
-                    value={totalPrice}
-                    onChange={(e) => setTotalPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-800"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">수령 희망일자 *</label>
-                  <input
-                    type="date"
-                    value={deliveryDate}
-                    onChange={(e) => setDeliveryDate(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg space-y-1 text-xs">
-                <div className="flex justify-between">
-                  <span>착수 계약금 (50% 선납):</span>
-                  <span className="font-bold text-emerald-600">{payPreview.requiredDownPayment.toLocaleString()}원</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>수령 시 결제 잔금 (50%):</span>
-                  <span className="font-bold text-rose-600">{payPreview.balanceDue.toLocaleString()}원</span>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700"
-                >
-                  주문서 저장
-                </button>
-              </div>
-            </form>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="고객 성명" htmlFor="customer-name" required>
+            <Input
+              id="customer-name"
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="예: 장서연"
+              required
+            />
+          </FormField>
+          <FormField label="연락처" htmlFor="customer-phone" required>
+            <Input
+              id="customer-phone"
+              type="text"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              placeholder="예: 010-8812-3344"
+              className="font-mono"
+              required
+            />
+          </FormField>
         </div>
-      </Modal>
+        <FormField label="주문 제작 품목명" htmlFor="item-title" required>
+          <Input
+            id="item-title"
+            type="text"
+            value={itemTitle}
+            onChange={(e) => setItemTitle(e.target.value)}
+            placeholder="예: 수제 딸기 2단 생화 레터링 케이크"
+            required
+          />
+        </FormField>
+        <FormField label="레터링 / 각인 문구" htmlFor="custom-text">
+          <Input
+            id="custom-text"
+            type="text"
+            value={customText}
+            onChange={(e) => setCustomText(e.target.value)}
+            placeholder="예: Happy 10th Anniversary"
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="사이즈/규격" htmlFor="dimensions">
+            <Input
+              id="dimensions"
+              type="text"
+              value={dimensions}
+              onChange={(e) => setDimensions(e.target.value)}
+              placeholder="예: 2호 (지름 18cm)"
+            />
+          </FormField>
+          <FormField label="색상/가죽톤" htmlFor="color-palette">
+            <Input
+              id="color-palette"
+              type="text"
+              value={colorPalette}
+              onChange={(e) => setColorPalette(e.target.value)}
+              placeholder="예: 파스텔 핑크 & 화이트"
+            />
+          </FormField>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="총 제작 금액(원)" htmlFor="total-price" required>
+            <Input
+              id="total-price"
+              type="number"
+              value={totalPrice}
+              onChange={(e) => setTotalPrice(Number(e.target.value))}
+              className="font-bold"
+              required
+            />
+          </FormField>
+          <FormField label="수령 희망일자" htmlFor="delivery-date" required>
+            <Input
+              id="delivery-date"
+              type="date"
+              value={deliveryDate}
+              onChange={(e) => setDeliveryDate(e.target.value)}
+              required
+            />
+          </FormField>
+        </div>
+        <div className="p-3 bg-slate-50 rounded-lg space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span>착수 계약금 (50% 선납):</span>
+            <Money amount={payPreview.requiredDownPayment} format="won" className="font-bold text-emerald-600" />
+          </div>
+          <div className="flex justify-between">
+            <span>수령 시 결제 잔금 (50%):</span>
+            <Money amount={payPreview.balanceDue} format="won" className="font-bold text-rose-600" />
+          </div>
+        </div>
+      </FormModal>
     </div>
   );
 };

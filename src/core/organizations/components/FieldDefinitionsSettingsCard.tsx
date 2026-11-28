@@ -94,7 +94,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
       });
       setRows(list);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
       setRows([]);
     } finally {
       setLoading(false);
@@ -159,7 +159,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
       setEditorOpen(false);
       await load();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.saveError, 'error');
+      showToast.error(err, COPY.saveError);
     } finally {
       setBusy(false);
     }
@@ -181,7 +181,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
             showToast(COPY.deleted, 'success');
             await load();
           } catch (err) {
-            showToast(err instanceof Error ? err.message : COPY.saveError, 'error');
+            showToast.error(err, COPY.saveError);
           } finally {
             setBusy(false);
           }
@@ -202,7 +202,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
       }
       await load();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.saveError, 'error');
+      showToast.error(err, COPY.saveError);
     } finally {
       setBusy(false);
     }

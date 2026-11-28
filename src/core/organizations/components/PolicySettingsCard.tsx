@@ -65,7 +65,7 @@ export const PolicySettingsCard: FC = () => {
       setTax(t);
       setLifecycle(life);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
       setAllocation(defaultAllocationPolicy(organizationId));
       setTax(defaultTaxPolicy(organizationId));
     } finally {
@@ -100,7 +100,7 @@ export const PolicySettingsCard: FC = () => {
       showToast(COPY.saved, 'success');
       await load();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.saveError, 'error');
+      showToast.error(err, COPY.saveError);
     } finally {
       setBusy(false);
     }

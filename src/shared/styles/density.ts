@@ -108,6 +108,8 @@ export const RESPONSIVE_GRIDS = {
   metrics: 'grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3',
   /** 설정 메뉴/타일 버튼 2열 그리드 */
   settings: 'grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5',
+  /** 설정·도구 바로가기 타일 3열 그리드 (수업 도구 허브 등) */
+  settingsTools: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3',
   /** 입력 폼 2열 그리드 */
   form2Col: 'grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4',
   /** 마스터(좌 4~5) - 디테일(우 7~8) 12그리드 분할 스플릿 */

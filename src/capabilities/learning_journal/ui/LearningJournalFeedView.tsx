@@ -5,6 +5,7 @@ import {
   calculateJournalStats,
   type LearningJournal,
 } from '../domain/learningJournalEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const LearningJournalFeedView: React.FC = () => {
   const { query } = useList<LearningJournal>({
@@ -60,7 +61,11 @@ export const LearningJournalFeedView: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">수업 일지 피드를 불러오는 중...</div>;
+    return (
+      <div className="p-6 max-w-5xl mx-auto">
+        <PageListSkeleton rows={5} message="수업 일지 피드 로딩" />
+      </div>
+    );
   }
 
   return (

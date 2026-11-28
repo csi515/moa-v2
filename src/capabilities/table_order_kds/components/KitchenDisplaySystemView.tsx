@@ -119,7 +119,7 @@ export function KitchenDisplaySystemView() {
 
       showToast(msg, 'success');
     } catch (e: any) {
-      showToast(e.message, 'error');
+      showToast.error(e, '주문 상태 변경에 실패했습니다.');
     }
   };
 

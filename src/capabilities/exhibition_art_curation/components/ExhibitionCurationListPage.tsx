@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
+import { Palette, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 import {
   type ArtExhibitionPiece,
   calculateMonthlyRentalTotal,
@@ -9,10 +20,11 @@ import {
 } from '../domain/exhibitionCurationEngine';
 
 export const ExhibitionCurationListPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { query } = useList<ArtExhibitionPiece>({
     resource: 'art_exhibitions',
   });
-  const items = (query?.data?.data as ArtExhibitionPiece[]) || [];
+  const items = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -29,6 +41,12 @@ export const ExhibitionCurationListPage: React.FC = () => {
 
   const monthlyTotal = calculateMonthlyRentalTotal(items);
   const totalInsured = calculateTotalInsuredValue(items);
+
+  const resetForm = () => {
+    setTitle('');
+    setArtistName('');
+    setArtworkCode('');
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,16 +75,15 @@ export const ExhibitionCurationListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('예술품 전시/렌탈 정보가 등록되었습니다.', 'success');
-          setTitle('');
-          setArtistName('');
-          setArtworkCode('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
         },
       }
     );
   };
 
-  const columns: StandardColumn<ArtExhibitionPiece>[] = [
+  const columns: ResponsiveColumn<ArtExhibitionPiece>[] = [
     {
       key: 'artworkCode',
       header: '관리번호',
@@ -77,7 +94,8 @@ export const ExhibitionCurationListPage: React.FC = () => {
       header: '작품명 / 작가',
       render: (piece) => (
         <span className="font-semibold text-slate-900">
-          {piece.title} <span className="text-slate-500 text-xs font-normal">({piece.artistName})</span>
+          {piece.title}{' '}
+          <span className="text-slate-500 text-xs font-normal">({piece.artistName})</span>
         </span>
       ),
     },
@@ -94,29 +112,32 @@ export const ExhibitionCurationListPage: React.FC = () => {
     {
       key: 'status',
       header: '상태',
-      render: (piece) => (
-        <span
-          className={`px-2 py-0.5 rounded text-xs font-medium ${
-            piece.status === 'on_display'
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              : 'bg-slate-100 text-slate-600'
-          }`}
-        >
-          {piece.status === 'on_display' ? '전시 중' : piece.status}
-        </span>
-      ),
+      render: (piece) =>
+        piece.status === 'on_display' ? (
+          <StatusBadge status="success" size="sm" dot>
+            전시 중
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="neutral" size="sm">
+            {piece.status}
+          </StatusBadge>
+        ),
     },
     {
       key: 'rentalFeeMonthly',
       header: '월 렌탈료',
       align: 'right',
-      render: (piece) => <span className="tabular-nums font-mono text-slate-700">{piece.rentalFeeMonthly.toLocaleString()}원</span>,
+      render: (piece) => (
+        <Money amount={piece.rentalFeeMonthly} format="won" className="text-slate-700" />
+      ),
     },
     {
       key: 'insuranceValue',
       header: '보험가액',
       align: 'right',
-      render: (piece) => <span className="tabular-nums font-mono text-slate-600">{piece.insuranceValue.toLocaleString()}원</span>,
+      render: (piece) => (
+        <Money amount={piece.insuranceValue} format="won" className="text-slate-600" />
+      ),
     },
     {
       key: 'endDate',
@@ -125,144 +146,161 @@ export const ExhibitionCurationListPage: React.FC = () => {
     },
   ];
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>원내 작품 전시·아트 렌탈 및 캡션 대장</h2>
-      <p style={{ color: '#666' }}>
-        시설 내 갤러리/로비 전시 작품의 렌탈 비용, 위치, 보험평가액 및 만료 일정을 관리합니다.
-      </p>
+  const renderMobileCard = (piece: ArtExhibitionPiece) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <div className="flex justify-between gap-2">
+        <div>
+          <p className="font-semibold text-slate-900">{piece.title}</p>
+          <p className="text-xs text-slate-500">{piece.artistName}</p>
+        </div>
+        {piece.status === 'on_display' ? (
+          <StatusBadge status="success" size="sm" dot>
+            전시 중
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="neutral" size="sm">
+            {piece.status}
+          </StatusBadge>
+        )}
+      </div>
+      <p className="text-xs text-slate-600">{piece.zoneLocation}</p>
+    </div>
+  );
 
-      {/* 요약 카드 */}
-      <div style={{ display: 'flex', gap: 16, marginBottom: 24 }}>
-        <div style={{ flex: 1, padding: 16, backgroundColor: '#f0fdf4', borderRadius: 8, border: '1px solid #bbf7d0' }}>
-          <div style={{ fontSize: 13, color: '#166534' }}>전시 중 월간 렌탈료 총액</div>
-          <div style={{ fontSize: 24, fontWeight: 'bold', color: '#15803d' }}>
-            {monthlyTotal.toLocaleString()}원 / 월
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Palette className="w-5 h-5" aria-hidden />}
+        title="원내 작품 전시·아트 렌탈 및 캡션 대장"
+        description="시설 내 갤러리/로비 전시 작품의 렌탈 비용, 위치, 보험평가액 및 만료 일정을 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            작품 등록
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="text-sm text-slate-600">전시 중 월간 렌탈료 총액</div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">
+            <Money amount={monthlyTotal} format="won" className="text-2xl" /> / 월
           </div>
         </div>
-        <div style={{ flex: 1, padding: 16, backgroundColor: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe' }}>
-          <div style={{ fontSize: 13, color: '#1e40af' }}>원내 보관/전시 총 보험평가액</div>
-          <div style={{ fontSize: 24, fontWeight: 'bold', color: '#1d4ed8' }}>
-            {totalInsured.toLocaleString()}원
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="text-sm text-slate-600">원내 보관/전시 총 보험평가액</div>
+          <div className="text-2xl font-bold text-slate-900 mt-1">
+            <Money amount={totalInsured} format="won" className="text-2xl" />
           </div>
         </div>
       </div>
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
+      <StandardListView<ArtExhibitionPiece>
+        data={items}
+        columns={columns}
+        keyExtractor={(piece) => piece.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '전시 등록된 예술품이 없습니다',
+          description: '신규 작품 정보를 등록하여 전시 및 렌탈 관리를 시작하세요.',
+          actionLabel: '작품 등록',
+          onAction: () => setIsModalOpen(true),
         }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="전시 작품 등록"
+        description="작품 정보·렌탈료·보험가액 및 전시 일정을 입력합니다."
+        onSubmit={handleRegister}
+        submitLabel="작품 등록"
+        maxWidth="lg"
       >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>작품 관리번호</label>
-          <input
-            type="text"
-            value={artworkCode}
-            onChange={(e) => setArtworkCode(e.target.value)}
-            placeholder="자동 채번 (미입력 시)"
-            style={{ width: '100%', padding: 8 }}
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="작품 관리번호" htmlFor="artwork-code">
+            <Input
+              id="artwork-code"
+              type="text"
+              value={artworkCode}
+              onChange={(e) => setArtworkCode(e.target.value)}
+              placeholder="자동 채번 (미입력 시)"
+            />
+          </FormField>
+          <FormField label="전시 구역" htmlFor="zone-location">
+            <Input
+              id="zone-location"
+              type="text"
+              value={zoneLocation}
+              onChange={(e) => setZoneLocation(e.target.value)}
+              placeholder="예: 1층 메인 로비"
+            />
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>작품명</label>
-          <input
+        <FormField label="작품명" htmlFor="title" required>
+          <Input
+            id="title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="예: 푸른 잔향"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>작가명</label>
-          <input
+        </FormField>
+        <FormField label="작가명" htmlFor="artist-name" required>
+          <Input
+            id="artist-name"
             type="text"
             value={artistName}
             onChange={(e) => setArtistName(e.target.value)}
             placeholder="예: 이우환"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>기법 / 매체</label>
-          <input
+        </FormField>
+        <FormField label="기법 / 매체" htmlFor="medium">
+          <Input
+            id="medium"
             type="text"
             value={medium}
             onChange={(e) => setMedium(e.target.value)}
             placeholder="예: 유채, 청동, 판화"
-            style={{ width: '100%', padding: 8 }}
           />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="월 렌탈료 (원)" htmlFor="rental-fee">
+            <Input
+              id="rental-fee"
+              type="number"
+              value={rentalFeeMonthly}
+              onChange={(e) => setRentalFeeMonthly(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField label="보험 평가액 (원)" htmlFor="insurance-value">
+            <Input
+              id="insurance-value"
+              type="number"
+              value={insuranceValue}
+              onChange={(e) => setInsuranceValue(Number(e.target.value))}
+            />
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>전시 구역</label>
-          <input
-            type="text"
-            value={zoneLocation}
-            onChange={(e) => setZoneLocation(e.target.value)}
-            placeholder="예: 1층 메인 로비"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>월 렌탈료 (원)</label>
-          <input
-            type="number"
-            value={rentalFeeMonthly}
-            onChange={(e) => setRentalFeeMonthly(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>보험 평가액 (원)</label>
-          <input
-            type="number"
-            value={insuranceValue}
-            onChange={(e) => setInsuranceValue(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>전시 종료 예정일</label>
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            작품 등록
-          </button>
-        </div>
-      </form>
-
-      <StandardDataTable
-        data={items}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="전시 등록된 예술품이 없습니다"
-        emptyDescription="신규 작품 정보를 등록하여 전시 및 렌탈 관리를 시작하세요."
-        keyExtractor={(piece) => piece.id}
-      />
+        <FormField label="전시 종료 예정일" htmlFor="end-date">
+          <Input id="end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </FormField>
+      </FormModal>
     </div>
   );
 };

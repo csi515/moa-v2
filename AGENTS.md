@@ -29,7 +29,7 @@ Moa-v2의 최종 아키텍처는 다음 3개 계층으로 단일화된다. **중
 2. **정상 동작 보존**: 기존에 정상 동작하는 코드(레거시 업종 모듈 등)를 함부로 삭제하거나 재작성하지 않는다.
 3. **DB 안전**: 승인 없는 DB 마이그레이션을 금지하며, 데이터 무결성은 Supabase RLS와 원자적 RPC로 담보한다.
 4. **원스톱 무회귀 검증**: 배포 전 반드시 `npm run check:all`을 통해 아키텍처, 타입, 비즈니스 불변성 테스트를 통과해야 한다.
-5. **UI 일관성 및 공통 프리미티브 의무화**: 화면마다 임의의 인라인 팝업(`fixed inset-0` 등)이나 상태 뱃지를 새로 작성하는 것을 금지하며, 반드시 `@/shared/components/ui/`의 공통 컴포넌트(`Modal`, `AttendanceBadge`, `Button` 등)를 상속한다. 위반 시 `node scripts/check-ui-consistency.mjs`에 의해 CI가 차단된다.
+5. **UI 일관성 및 공통 프리미티브 의무화**: 화면마다 임의의 인라인 팝업(`fixed inset-0` 등)이나 상태 뱃지를 새로 작성하는 것을 금지하며, 반드시 `@/shared/components/ui/`의 공통 컴포넌트(`Modal`, `FormModal`, `StandardListView`, `Button`, `Input`, `StatusBadge`, `Money`, `SettingsNavTile`, `PageListSkeleton` 등)와 Hub 셸(`MasterDetailLayout` / 세그먼트 `ALLOWED_TAB_SHELL_HUBS`)을 사용한다. 위반 시 `npm run check:ui` / `check:all`의 `check-ui-consistency`가 CI를 차단한다. **`LEGACY_*_BASELINE`에 경로를 추가해 우회하지 않는다**(축소만 허용, `UI_LEGACY_BASELINE_CAPS` 동기화 필수). 상세: [`docs/rules/3_COMMERCIAL_UX.md`](docs/rules/3_COMMERCIAL_UX.md).
 
 ---
 
@@ -67,5 +67,5 @@ Moa-v2의 최종 아키텍처는 다음 3개 계층으로 단일화된다. **중
 
 ## 5. 검증 규칙 (유연한 개발 및 최종 배포 전 검증)
 
-- **일상 개발 시 유연성**: 일반적인 UI 수정이나 기능 개선 작업 시에는 매번 전체 검증(`npm run check:all`)을 돌릴 필요 없이, 작업 내용에 맞춰 필요한 검사(예: `npm run lint` 또는 해당 단위 테스트)만 가볍게 확인하며 개발 속도를 우선한다.
+- **일상 개발 시 유연성**: 일반적인 UI 수정이나 기능 개선 작업 시에는 매번 전체 검증(`npm run check:all`)을 돌릴 필요 없이, 작업 내용에 맞춰 필요한 검사(예: `npm run check:ui`, `npm run check:quick`, `npm run lint` 또는 해당 단위 테스트)만 가볍게 확인하며 개발 속도를 우선한다.
 - **최종 배포 전 일괄 검증**: 대규모 리팩토링이나 최종 릴리스/PR 전 단계에서 단일 원스톱 통합 명령(`npm run check:all`)을 실행하여 최종 회귀 여부를 점검한다.

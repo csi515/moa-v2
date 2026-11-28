@@ -7,6 +7,7 @@ import {
   generateCertificateSvg,
   type RubricItem,
 } from '../domain/levelAssessmentEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 interface AssessmentRow {
   id: string;
@@ -83,7 +84,11 @@ export const LevelAssessmentView: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">승급 심사 정보를 불러오는 중...</div>;
+    return (
+      <div className="p-6 max-w-5xl mx-auto">
+        <PageListSkeleton rows={5} message="승급 심사 정보 로딩" />
+      </div>
+    );
   }
 
   return (

@@ -1,11 +1,12 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { reservationService } from '@/core/schedules';
 import type { MyReservation, ReservationStatus } from '@/core/schedules/types';
-import { 
-  Calendar, 
+import {
+  Calendar,
   Clock,
   Building2,
   CheckCircle2,
@@ -14,6 +15,15 @@ import {
   ChevronRight,
   RefreshCw,
 } from 'lucide-react';
+
+const RESERVATION_STATUS_UI: Record<
+  ReservationStatus,
+  { label: string; tone: StatusBadgeTone; icon: typeof CheckCircle2 }
+> = {
+  requested: { label: '신청됨', tone: 'warning', icon: HelpCircle },
+  confirmed: { label: '확정됨', tone: 'success', icon: CheckCircle2 },
+  cancelled: { label: '취소됨', tone: 'neutral', icon: XCircle },
+};
 
 export interface ParentBookingsViewProps {
   student?: any; // Optional for compatibility with parent portal tabs
@@ -76,39 +86,6 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
     });
   };
 
-  const getStatusBadge = (status: ReservationStatus) => {
-    const badges = {
-      requested: {
-        bg: 'bg-yellow-100',
-        text: 'text-yellow-700',
-        icon: HelpCircle,
-        label: '신청됨',
-      },
-      confirmed: {
-        bg: 'bg-green-100',
-        text: 'text-green-700',
-        icon: CheckCircle2,
-        label: '확정됨',
-      },
-      cancelled: {
-        bg: 'bg-slate-100',
-        text: 'text-slate-700',
-        icon: XCircle,
-        label: '취소됨',
-      },
-    };
-
-    const badge = badges[status];
-    const Icon = badge.icon;
-    
-    return (
-      <span className={`inline-flex items-center gap-1 px-3 py-1 ${badge.bg} ${badge.text} text-sm font-semibold rounded-full`}>
-        <Icon className="w-4 h-4" />
-        {badge.label}
-      </span>
-    );
-  };
-
   const upcomingReservations = reservations.filter(
     (r) => r.status !== 'cancelled' && new Date(r.schedule_starts_at) > new Date()
   );
@@ -120,10 +97,7 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-center">
-          <div className="inline-block w-8 h-8 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
-          <PageListSkeleton rows={3} message="예약 목록을 불러오는 중..." />
-        </div>
+        <PageListSkeleton rows={4} message="예약 목록 로딩" />
       </div>
     );
   }
@@ -213,7 +187,6 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
                   onCancel={handleCancelReservation}
                   formatDateTime={formatDateTime}
                   formatDate={formatDate}
-                  getStatusBadge={getStatusBadge}
                 />
               ))}
             </div>
@@ -232,7 +205,6 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
                   onCancel={handleCancelReservation}
                   formatDateTime={formatDateTime}
                   formatDate={formatDate}
-                  getStatusBadge={getStatusBadge}
                   isPast
                 />
               ))}
@@ -252,7 +224,6 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
                   onCancel={handleCancelReservation}
                   formatDateTime={formatDateTime}
                   formatDate={formatDate}
-                  getStatusBadge={getStatusBadge}
                   isCancelled
                 />
               ))}
@@ -271,7 +242,6 @@ export const MyReservationsView: React.FC<ParentBookingsViewProps> = () => {
                   onCancel={handleCancelReservation}
                   formatDateTime={formatDateTime}
                   formatDate={formatDate}
-                  getStatusBadge={getStatusBadge}
                   isPast={new Date(reservation.schedule_starts_at) <= new Date()}
                   isCancelled={reservation.status === 'cancelled'}
                 />
@@ -289,7 +259,6 @@ interface ReservationCardProps {
   onCancel: (reservation: MyReservation) => void;
   formatDateTime: (isoString: string) => string;
   formatDate: (isoString: string) => string;
-  getStatusBadge: (status: ReservationStatus) => React.ReactNode;
   isPast?: boolean;
   isCancelled?: boolean;
 }
@@ -299,10 +268,12 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   onCancel,
   formatDateTime,
   formatDate,
-  getStatusBadge,
   isPast,
   isCancelled,
 }) => {
+  const statusUi = RESERVATION_STATUS_UI[reservation.status];
+  const StatusIcon = statusUi.icon;
+
   return (
     <div
       className={`bg-white rounded-xl border p-4 sm:p-6 transition-all ${
@@ -316,7 +287,14 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
               <h3 className="text-lg font-bold text-slate-900 truncate">
                 {reservation.schedule_title}
               </h3>
-              {getStatusBadge(reservation.status)}
+              <StatusBadge
+                status={statusUi.tone}
+                size="md"
+                pill
+                icon={<StatusIcon className="w-4 h-4" aria-hidden />}
+              >
+                {statusUi.label}
+              </StatusBadge>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600 mb-2">
               <Building2 className="w-4 h-4 text-slate-400" />

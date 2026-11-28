@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { usePermissions } from '@/core/auth/usePermissions';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { useTenantTerms } from '@/core/terms/useTenantTerms';
 
@@ -39,6 +40,7 @@ export function MobileBottomDock() {
   const org = useOptionalOrganization();
   const currentOrg = org?.currentOrganization;
   const terms = useTenantTerms();
+  const { isOwner } = usePermissions();
 
   const preset = useMemo(() => {
     return currentOrg?.industry_type ? getIndustryPreset(currentOrg.industry_type) : null;
@@ -116,9 +118,13 @@ export function MobileBottomDock() {
       };
     }
 
-    // 4. 수납/상담 탭
+    // 4. 수납/상담 탭 — 장부·정산은 사업주 전용
     let t4: BottomTab;
-    if (capabilities.has('billing_invoicing') || capabilities.has('ledger_simple') || capabilities.has('billing')) {
+    const hasBillingCap =
+      capabilities.has('billing_invoicing') ||
+      capabilities.has('ledger_simple') ||
+      capabilities.has('billing');
+    if (isOwner && hasBillingCap) {
       t4 = {
         href: '/billing',
         label: '장부/정산',
@@ -130,11 +136,17 @@ export function MobileBottomDock() {
         label: '상담관리',
         icon: MessageSquare,
       };
+    } else if (capabilities.has('roster') || capabilities.has('attendance')) {
+      t4 = {
+        href: '/roster',
+        label: terms.customerTerm || '고객',
+        icon: FileSpreadsheet,
+      };
     } else {
       t4 = {
-        href: '/billing',
-        label: '장부',
-        icon: Wallet,
+        href: '/workspace/settings',
+        label: '설정',
+        icon: Menu,
       };
     }
 
@@ -146,7 +158,7 @@ export function MobileBottomDock() {
     };
 
     return [t1, t2, t3, t4, t5];
-  }, [capabilities, terms]);
+  }, [capabilities, terms, isOwner]);
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 border-t border-slate-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">

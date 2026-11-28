@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { UserCheck, Plus, CheckSquare, Award, Clock, Users } from 'lucide-react';
+import { UserCheck, Plus } from 'lucide-react';
 import {
   calculateOnboardingProgress,
-  evaluateProbationPass,
   validateOnboardingInput,
   type StaffOnboardingRecord,
   type OnboardingTask,
 } from '../domain/onboardingEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 const DEFAULT_TASKS: OnboardingTask[] = [
   { id: 'task-1', title: '사규 및 근로계약서 확인/서명', category: 'ORIENTATION', is_completed: false },
@@ -30,8 +39,8 @@ export const OnboardingListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const records = (query?.data?.data as StaffOnboardingRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const records = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createRecord } = useCreate();
@@ -78,7 +87,9 @@ export const OnboardingListPage: React.FC = () => {
 
   const handleToggleTask = (record: StaffOnboardingRecord, taskId: string) => {
     const nextTasks = record.tasks.map((t) =>
-      t.id === taskId ? { ...t, is_completed: !t.is_completed, completed_at: new Date().toISOString() } : t
+      t.id === taskId
+        ? { ...t, is_completed: !t.is_completed, completed_at: new Date().toISOString() }
+        : t
     );
     const prog = calculateOnboardingProgress(nextTasks);
 
@@ -96,174 +107,203 @@ export const OnboardingListPage: React.FC = () => {
           showToast('과제 상태가 업데이트되었습니다.', 'success');
           refetch();
         },
+        onError: (err) => {
+          showToast.error(err, '업데이트 실패');
+        },
       }
     );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
+  const renderProgress = (r: StaffOnboardingRecord) => {
+    const prog = calculateOnboardingProgress(r.tasks);
+    return (
+      <div className="min-w-[120px]">
+        <p className="text-xs text-slate-500 mb-1 font-semibold tabular-nums">
+          {prog.percent}% ({prog.completed}/{prog.total})
+        </p>
+        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div
+            className="bg-sky-600 h-2 rounded-full transition-all"
+            style={{ width: `${prog.percent}%` }}
+            role="progressbar"
+            aria-valuenow={prog.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const renderTaskList = (r: StaffOnboardingRecord) => (
+    <ul className="space-y-1.5 max-w-md">
+      {r.tasks.map((task) => (
+        <li key={task.id}>
+          <label className="flex items-start gap-2 text-xs cursor-pointer min-h-11 py-1">
+            <input
+              type="checkbox"
+              checked={task.is_completed}
+              onChange={() => handleToggleTask(r, task.id)}
+              className="mt-0.5 rounded"
+            />
+            <span className={task.is_completed ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}>
+              {task.title}
+            </span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const columns: ResponsiveColumn<StaffOnboardingRecord>[] = [
+    {
+      key: 'staff_name',
+      header: '입사자',
+      render: (r) => (
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <UserCheck className="w-7 h-7 text-sky-600" />
-            신규 강사·직원 입문 교육 및 수습 평가 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            신규 입사자 단계별 온보딩 체크리스트, 전담 멘토 지정 및 3개월 수습 통과를 관리합니다.
+          <p className="font-semibold text-slate-900">{r.staff_name}</p>
+          <p className="text-xs text-slate-500">
+            {r.role_title} · 멘토 {r.mentor_name}
           </p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 입사자 온보딩 등록
-        </button>
-      </div>
+      ),
+    },
+    {
+      key: 'hire_date',
+      header: '입사일',
+      render: (r) => <span className="text-slate-500 text-sm">{r.hire_date}</span>,
+    },
+    {
+      key: 'progress',
+      header: '진척도',
+      render: (r) => renderProgress(r),
+    },
+    {
+      key: 'probation_result',
+      header: '수습',
+      render: (r) => (
+        <StatusBadge status={r.probation_result === 'PASSED' ? 'success' : 'info'} size="sm" dot>
+          {r.probation_result === 'PASSED' ? '수습 통과' : '온보딩 진행중'}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'tasks',
+      header: '체크리스트',
+      render: (r) => renderTaskList(r),
+    },
+  ];
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {isLoading ? (
-          <div className="col-span-2 p-8 text-center text-slate-400">불러오는 중...</div>
-        ) : records.length === 0 ? (
-          <div className="col-span-2 p-8 text-center text-slate-400">진행 중인 온보딩 직원이 없습니다.</div>
-        ) : (
-          records.map((r) => {
-            const prog = calculateOnboardingProgress(r.tasks);
-            return (
-              <div
-                key={r.id}
-                className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 p-5 space-y-4"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{r.staff_name}</h3>
-                    <p className="text-xs text-slate-500">
-                      {r.role_title} · 멘토: <strong className="text-sky-600">{r.mentor_name}</strong>
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                      r.probation_result === 'PASSED'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-sky-100 text-sky-800'
-                    }`}
-                  >
-                    {r.probation_result === 'PASSED' ? '수습 통과' : '온보딩 진행중'}
-                  </span>
-                </div>
-
-                {/* 프로그레스 바 */}
-                <div>
-                  <div className="flex justify-between text-xs text-slate-500 mb-1">
-                    <span>온보딩 진척도</span>
-                    <span className="font-bold text-sky-600">{prog.percent}% ({prog.completed}/{prog.total})</span>
-                  </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-sky-600 h-2 rounded-full transition-all"
-                      style={{ width: `${prog.percent}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* 태스크 체크리스트 */}
-                <div className="space-y-2 border-t pt-3">
-                  {r.tasks.map((task) => (
-                    <div
-                      key={task.id}
-                      onClick={() => handleToggleTask(r, task.id)}
-                      className="flex items-center gap-2.5 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 p-1.5 rounded"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={task.is_completed}
-                        onChange={() => {}}
-                        className="rounded text-sky-600 cursor-pointer"
-                      />
-                      <span className={task.is_completed ? 'line-through text-slate-400 font-normal' : 'font-medium text-slate-700 dark:text-slate-200'}>
-                        {task.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-sky-600">
-              <UserCheck className="w-5 h-5" />
-              신규 직원 온보딩 등록
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">입사자 성명 *</label>
-                <input
-                  type="text"
-                  value={staffName}
-                  onChange={(e) => setStaffName(e.target.value)}
-                  placeholder="예: 김신입"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">직무/직책 *</label>
-                  <input
-                    type="text"
-                    value={roleTitle}
-                    onChange={(e) => setRoleTitle(e.target.value)}
-                    placeholder="예: 피아노 전임강사"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">전담 멘토/사수 성명 *</label>
-                  <input
-                    type="text"
-                    value={mentorName}
-                    onChange={(e) => setMentorName(e.target.value)}
-                    placeholder="예: 박팀장"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">입사일자 *</label>
-                <input
-                  type="date"
-                  value={hireDate}
-                  onChange={(e) => setHireDate(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-sky-600 text-white rounded-lg text-sm font-medium hover:bg-sky-700"
-                >
-                  온보딩 시작
-                </button>
-              </div>
-            </form>
-          </div>
+  const renderMobileCard = (r: StaffOnboardingRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold text-slate-900">{r.staff_name}</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {r.role_title} · 멘토 {r.mentor_name}
+          </p>
         </div>
-      )}
+        <StatusBadge status={r.probation_result === 'PASSED' ? 'success' : 'info'} size="sm" dot>
+          {r.probation_result === 'PASSED' ? '수습 통과' : '진행중'}
+        </StatusBadge>
+      </div>
+      {renderProgress(r)}
+      {renderTaskList(r)}
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<UserCheck className="w-5 h-5" aria-hidden />}
+        title="신규 강사·직원 입문 교육 및 수습 평가 대장"
+        description="신규 입사자 단계별 온보딩 체크리스트, 전담 멘토 지정 및 3개월 수습 통과를 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 입사자 온보딩 등록
+          </Button>
+        }
+      />
+
+      <StandardListView<StaffOnboardingRecord>
+        data={records}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '진행 중인 온보딩 직원이 없습니다',
+          description: '신규 입사자를 등록해 체크리스트와 수습 평가를 시작하세요.',
+          actionLabel: '신규 입사자 온보딩 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setStaffName('');
+          setMentorName('');
+        }}
+        title="신규 직원 온보딩 등록"
+        description="입사자·직무·멘토 정보를 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="온보딩 시작"
+        maxWidth="md"
+      >
+        <FormField label="입사자 성명" htmlFor="onboard-staff" required>
+          <Input
+            id="onboard-staff"
+            type="text"
+            value={staffName}
+            onChange={(e) => setStaffName(e.target.value)}
+            placeholder="예: 김신입"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="직무/직책" htmlFor="onboard-role" required>
+            <Input
+              id="onboard-role"
+              type="text"
+              value={roleTitle}
+              onChange={(e) => setRoleTitle(e.target.value)}
+              placeholder="예: 피아노 전임강사"
+              required
+            />
+          </FormField>
+          <FormField label="전담 멘토/사수" htmlFor="onboard-mentor" required>
+            <Input
+              id="onboard-mentor"
+              type="text"
+              value={mentorName}
+              onChange={(e) => setMentorName(e.target.value)}
+              placeholder="예: 박팀장"
+              required
+            />
+          </FormField>
+        </div>
+        <FormField label="입사일자" htmlFor="onboard-hire-date" required>
+          <Input
+            id="onboard-hire-date"
+            type="date"
+            value={hireDate}
+            onChange={(e) => setHireDate(e.target.value)}
+            required
+          />
+        </FormField>
+      </FormModal>
     </div>
   );
 };

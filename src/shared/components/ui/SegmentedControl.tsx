@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             id={`segment-${opt.value}`}
             onClick={() => onChange(opt.value)}
-            className={`px-3 sm:px-4 py-1.5 text-xs rounded-md min-h-[36px] whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 text-xs rounded-md min-h-[44px] whitespace-nowrap transition-all cursor-pointer ${
               fullWidth ? 'flex-1 text-center' : 'shrink-0'
             } ${active ? activeClassName : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-200/50'}`}
           >

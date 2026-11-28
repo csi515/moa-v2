@@ -21,7 +21,7 @@ import { getPlaceLabel } from '@/core/industry/industryUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useStaffScope } from '@/hooks';
 import { Button, FilterBar, FilterTabs, Modal, PageHeader } from '@/shared/components';
-import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { PageListSkeleton } from '@/shared/components/ui';
 import { useAsyncLock } from '@/shared/hooks';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { todayIsoLocal } from '@/shared/utils/localDate';
@@ -691,7 +691,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
       </FilterBar>
 
       {eventsLoading ? (
-        <PageListSkeleton rows={4} message="일정을 불러오는 중입니다..." />
+        <PageListSkeleton rows={4} message="일정 로딩" />
       ) : (
         <>
           {/* 모바일: 상단 직원 선택 칩 바 + 날짜 선택 + 해당 일 일정 */}

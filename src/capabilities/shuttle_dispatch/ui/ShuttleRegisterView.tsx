@@ -133,7 +133,7 @@ export const ShuttleRegisterView: React.FC = () => {
         { resource: 'shuttle_registrations', id: existing.id, values, meta: { schema: 'core' } },
         {
           onSuccess: () => showToast('셔틀 이용 설정이 저장되었습니다.', 'success'),
-          onError: (e) => showToast(e.message ?? '저장 실패', 'error'),
+          onError: (e) => showToast.error(e, '저장 실패'),
         },
       );
       return;
@@ -143,7 +143,7 @@ export const ShuttleRegisterView: React.FC = () => {
       { resource: 'shuttle_registrations', values, meta: { schema: 'core' } },
       {
         onSuccess: () => showToast('셔틀 이용 설정이 저장되었습니다.', 'success'),
-        onError: (e) => showToast(e.message ?? '저장 실패', 'error'),
+        onError: (e) => showToast.error(e, '저장 실패'),
       },
     );
   }

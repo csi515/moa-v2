@@ -378,7 +378,7 @@ export const PracticeRoomBookingView: FC = () => {
             showToast('연습실 예약이 취소되었습니다.', 'success');
             setBookings((prev) => removeById(prev, row.id));
           })
-          .catch((err: Error) => showToast(err.message, 'error'));
+          .catch((err: Error) => showToast.error(err, '예약 취소에 실패했습니다.'));
       },
     });
   };
@@ -468,7 +468,7 @@ export const PracticeRoomBookingView: FC = () => {
             showToast(`${roomName} 퇴실 처리가 완료되었습니다.`, 'success');
             setBookings((prev) => removeById(prev, row.id));
           })
-          .catch((err: Error) => showToast(err.message, 'error'));
+          .catch((err: Error) => showToast.error(err, '퇴실 처리에 실패했습니다.'));
       },
     });
   };

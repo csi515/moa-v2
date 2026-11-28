@@ -76,7 +76,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
       setGrants(rows);
       setFailClosed(readScopeFailClosed(org.currentOrganization?.settings));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
     } finally {
       setLoading(false);
     }
@@ -101,7 +101,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
       setScopeId('');
       await load();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
     } finally {
       setBusy(false);
     }
@@ -121,7 +121,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
       showToast(COPY.removed, 'success');
       await load();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
     } finally {
       setBusy(false);
     }
@@ -145,7 +145,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
       });
     } catch (err) {
       setFailClosed(!next);
-      showToast(err instanceof Error ? err.message : COPY.loadError, 'error');
+      showToast.error(err, COPY.loadError);
     } finally {
       setBusy(false);
     }

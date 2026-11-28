@@ -6,6 +6,7 @@ import { useActiveUser } from '@/shared/session/useActiveUser';
 import { listResources, setResourceActive, upsertBookableResource } from '../resourceService';
 import type { Resource } from '../types';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const VEHICLE_RESOURCE_KIND = 'vehicle';
 
@@ -147,7 +148,7 @@ export function SharedVehicleCatalogView() {
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={4} message="차량 목록 로딩" />
       ) : rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
           등록된 공용차량이 없습니다.

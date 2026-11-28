@@ -421,13 +421,15 @@ export const RetailHomeView: FC = () => {
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-800">{COPY.recentSales}</h2>
-              <button
-                type="button"
-                onClick={() => setActiveTab('income')}
-                className="text-xs font-bold text-teal-700 min-h-[44px] px-2"
-              >
-                {COPY.goSalesHistory}
-              </button>
+              {(canAccess('income') || canAccess('reports')) && (
+                <button
+                  type="button"
+                  onClick={goSalesHistory}
+                  className="text-xs font-bold text-teal-700 min-h-[44px] px-2"
+                >
+                  {COPY.goSalesHistory}
+                </button>
+              )}
             </div>
             {recentSales.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">
@@ -439,7 +441,7 @@ export const RetailHomeView: FC = () => {
                   <li key={row.id}>
                     <button
                       type="button"
-                      onClick={() => setActiveTab('income')}
+                      onClick={goSalesHistory}
                       className="w-full min-h-[56px] rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left hover:bg-slate-50"
                     >
                       <div className="flex justify-between gap-2">

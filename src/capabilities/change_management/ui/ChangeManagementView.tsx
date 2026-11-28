@@ -8,6 +8,7 @@ import {
   type EvaluatorRole,
   type ChangeOrderEvaluation,
 } from '../domain/changeManagementEngine';
+import { StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
 
 export interface ChangeOrderRecord {
   id: string;
@@ -257,21 +258,25 @@ export const ChangeManagementView: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (status: ChangeOrderRecord['status']) => {
-    switch (status) {
-      case 'draft':
-        return <span className="px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-600">임시저장</span>;
-      case 'reviewing':
-        return <span className="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700">부서검토중</span>;
-      case 'approved':
-        return <span className="px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-700 font-semibold">승인완료</span>;
-      case 'applied':
-        return <span className="px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700 font-bold">현장적용됨</span>;
-      case 'rejected':
-        return <span className="px-2 py-0.5 text-xs rounded bg-rose-100 text-rose-700">반려됨</span>;
-      default:
-        return <span className="px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700">{status}</span>;
-    }
+  const ORDER_STATUS_UI: Record<
+    ChangeOrderRecord['status'],
+    { label: string; tone: StatusBadgeTone }
+  > = {
+    draft: { label: '임시저장', tone: 'neutral' },
+    reviewing: { label: '부서검토중', tone: 'warning' },
+    approved: { label: '승인완료', tone: 'success' },
+    applied: { label: '현장적용됨', tone: 'info' },
+    rejected: { label: '반려됨', tone: 'danger' },
+    cancelled: { label: '취소됨', tone: 'neutral' },
+  };
+
+  const renderOrderStatus = (status: ChangeOrderRecord['status']) => {
+    const ui = ORDER_STATUS_UI[status] ?? { label: status, tone: 'neutral' as StatusBadgeTone };
+    return (
+      <StatusBadge status={ui.tone} size="sm">
+        {ui.label}
+      </StatusBadge>
+    );
   };
 
   return (
@@ -350,7 +355,7 @@ export const ChangeManagementView: React.FC = () => {
                       <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
                         {order.change_number}
                       </span>
-                      {getStatusBadge(order.status)}
+                      {renderOrderStatus(order.status)}
                     </div>
                     <div className="mt-1.5 font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
                       {order.title}
@@ -398,7 +403,7 @@ export const ChangeManagementView: React.FC = () => {
                     기안자: {selectedOrder.requester_name} | 등록일: {selectedOrder.created_at.slice(0, 10)}
                   </p>
                 </div>
-                <div>{getStatusBadge(selectedOrder.status)}</div>
+                <div>{renderOrderStatus(selectedOrder.status)}</div>
               </div>
 
               {/* 변경 전/후 비교 카드 */}

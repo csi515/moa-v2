@@ -46,7 +46,7 @@ export const DirectorTodayHome: FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useApp();
   const { currentOrganization } = useOrganization();
-  const { isAdmin, isOwner } = usePermissions();
+  const { isOwner } = usePermissions();
   const navigate = usePianoNavigate();
   const data = useDirectorTodayDashboard();
 
@@ -244,7 +244,7 @@ export const DirectorTodayHome: FC = () => {
         </div>
       </section>
 
-      {isAdmin && (
+      {isOwner && (
         <GettingStartedQuestWidget
           onNavigate={handleQuestNavigate}
           organizationId={currentOrganization?.id}

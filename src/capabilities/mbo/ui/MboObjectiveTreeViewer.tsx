@@ -14,6 +14,24 @@ import {
   type MboStatus,
   type MboLevel,
 } from '../domain/mboEngine';
+import { StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
+
+const MBO_STATUS_UI: Record<MboStatus, { label: string; tone: StatusBadgeTone }> = {
+  draft: { label: '작성 중', tone: 'neutral' },
+  submitted: { label: '승인 요청', tone: 'warning' },
+  approved: { label: '승인 완료', tone: 'info' },
+  rejected: { label: '반려됨', tone: 'danger' },
+  in_progress: { label: '실행 중', tone: 'success' },
+  completed: { label: '목표 달성', tone: 'neutral' },
+  canceled: { label: '취소됨', tone: 'neutral' },
+};
+
+const MBO_LEVEL_UI: Record<MboLevel, { label: string; tone: StatusBadgeTone }> = {
+  company: { label: '전사 목표', tone: 'brand' },
+  department: { label: '부서 목표', tone: 'info' },
+  individual: { label: '개인 KPI', tone: 'success' },
+  project: { label: '프로젝트', tone: 'warning' },
+};
 
 export interface ObjectiveNode {
   id: string;
@@ -64,36 +82,23 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
     objectives.map((o) => ({ weight: o.weight, progressRate: o.progressRate }))
   );
 
-  const getStatusBadge = (status: MboStatus) => {
-    switch (status) {
-      case 'draft':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">작성 중</span>;
-      case 'submitted':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">승인 요청</span>;
-      case 'approved':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">승인 완료</span>;
-      case 'rejected':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700">반려됨</span>;
-      case 'in_progress':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">실행 중</span>;
-      case 'completed':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700">목표 달성</span>;
-      default:
-        return null;
-    }
+  const renderStatus = (status: MboStatus) => {
+    const ui = MBO_STATUS_UI[status];
+    if (!ui) return null;
+    return (
+      <StatusBadge status={ui.tone} size="sm">
+        {ui.label}
+      </StatusBadge>
+    );
   };
 
-  const getLevelBadge = (level: MboLevel) => {
-    switch (level) {
-      case 'company':
-        return <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-50 text-slate-700">전사 목표</span>;
-      case 'department':
-        return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">부서 목표</span>;
-      case 'individual':
-        return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700">개인 KPI</span>;
-      case 'project':
-        return <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">프로젝트</span>;
-    }
+  const renderLevel = (level: MboLevel) => {
+    const ui = MBO_LEVEL_UI[level];
+    return (
+      <StatusBadge status={ui.tone} size="sm">
+        {ui.label}
+      </StatusBadge>
+    );
   };
 
   return (
@@ -147,7 +152,7 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  {getLevelBadge(obj.level)}
+                  {renderLevel(obj.level)}
                   <span className="text-xs font-bold text-slate-500">{obj.departmentName}</span>
                   <span className="text-slate-300">·</span>
                   <span className="text-xs font-semibold text-slate-700">{obj.ownerName}</span>
@@ -168,7 +173,7 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
                       ⚠️ {(obj.revisionCount ?? obj.revision)}회 수정됨
                     </button>
                   )}
-                  {getStatusBadge(obj.status)}
+                  {renderStatus(obj.status)}
                   <span className="text-[10px] text-slate-400 font-mono">v{obj.revision}</span>
                 </div>
               </div>

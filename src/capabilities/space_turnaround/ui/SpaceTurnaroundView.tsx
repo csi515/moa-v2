@@ -1,4 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 import React from 'react';
 import { useList, useUpdate } from '@refinedev/core';
 import {
@@ -67,7 +68,11 @@ export const SpaceTurnaroundView: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">공간 정비 현황을 불러오는 중...</div>;
+    return (
+      <div className="mx-auto max-w-5xl p-6">
+        <PageListSkeleton rows={4} message="공간 정비 현황 로딩" />
+      </div>
+    );
   }
 
   return (

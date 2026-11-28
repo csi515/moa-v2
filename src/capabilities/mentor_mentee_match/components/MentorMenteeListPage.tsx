@@ -1,27 +1,56 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { GraduationCap, Plus } from 'lucide-react';
 import {
   type MentoringPair,
   calculateCompletionRate,
   isEligibleForReward,
 } from '../domain/mentorMenteeEngine';
+import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const PAIR_STATUS_UI: Record<MentoringPair['status'], { label: string; tone: StatusBadgeTone }> = {
+  active: { label: '진행 중', tone: 'info' },
+  completed: { label: '수료 완료', tone: 'success' },
+  paused: { label: '일시 중지', tone: 'warning' },
+};
 
 export const MentorMenteeListPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mentorName, setMentorName] = useState('');
+  const [menteeName, setMenteeName] = useState('');
+  const [topic, setTopic] = useState('');
+  const [targetSessions, setTargetSessions] = useState(8);
+
   const { query } = useList<MentoringPair>({
     resource: 'mentoring_pairs',
+    sorters: [{ field: 'mentorName', order: 'asc' }],
+    pagination: { pageSize: 30 },
   });
-  const items = (query?.data?.data as MentoringPair[]) || [];
+
+  const items = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createPair } = useCreate();
   const { mutate: updatePair } = useUpdate();
 
-  const [mentorName, setMentorName] = useState('');
-  const [menteeName, setMenteeName] = useState('');
-  const [topic, setTopic] = useState('');
-  const [targetSessions, setTargetSessions] = useState(8);
+  const resetForm = () => {
+    setMentorName('');
+    setMenteeName('');
+    setTopic('');
+    setTargetSessions(8);
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,10 +75,12 @@ export const MentorMenteeListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('새로운 멘토-멘티 매칭이 생성되었습니다.', 'success');
-          setMentorName('');
-          setMenteeName('');
-          setTopic('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
+        },
+        onError: (err) => {
+          showToast.error(err, '멘토링 등록 실패');
         },
       }
     );
@@ -78,178 +109,208 @@ export const MentorMenteeListPage: React.FC = () => {
     );
   };
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>회원 선후배 멘토링 매칭 및 활동 평가 대장</h2>
-      <p style={{ color: '#666' }}>
-        선배와 신규 멘티 간의 1:1 멘토링 진행률, 세션 출석, 피드백 평점 및 우수 멘토 장학 혜택 자격을 관리합니다.
-      </p>
+  const renderStatusBadge = (status: MentoringPair['status']) => {
+    const meta = PAIR_STATUS_UI[status];
+    return (
+      <StatusBadge status={meta.tone} dot size="sm">
+        {meta.label}
+      </StatusBadge>
+    );
+  };
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
+  const renderProgress = (pair: MentoringPair) => {
+    const completionRate = calculateCompletionRate(pair);
+    return (
+      <div className="space-y-1">
+        <div className="text-xs text-slate-600 tabular-nums">
+          {pair.completedSessions} / {pair.targetSessions}회 ({completionRate}%)
+        </div>
+        <div className="h-1.5 w-24 max-w-full rounded-full bg-slate-100 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-slate-900 transition-all"
+            style={{ width: `${completionRate}%` }}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const renderActions = (pair: MentoringPair) =>
+    pair.status === 'active' ? (
+      <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => handleAddSession(pair)}>
+        + 세션 1회 완료
+      </Button>
+    ) : null;
+
+  const columns: ResponsiveColumn<MentoringPair>[] = [
+    {
+      key: 'mentorName',
+      header: '멘토 / 멘티',
+      render: (pair) => (
+        <span className="font-semibold text-slate-800">
+          {pair.mentorName} → {pair.menteeName}
+        </span>
+      ),
+    },
+    { key: 'topic', header: '멘토링 주제', render: (pair) => <span className="text-slate-700">{pair.topic}</span> },
+    {
+      key: 'completedSessions',
+      header: '진행률',
+      render: (pair) => renderProgress(pair),
+    },
+    {
+      key: 'menteeRating',
+      header: '만족도 평점',
+      render: (pair) => (
+        <span className="font-bold text-amber-600 tabular-nums">★ {pair.menteeRating.toFixed(1)}</span>
+      ),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (pair) => renderStatusBadge(pair.status),
+    },
+    {
+      key: 'reward',
+      header: '우수 장학 자격',
+      render: (pair) => {
+        const eligible = isEligibleForReward(pair, pair.targetSessions, 4.5);
+        return eligible ? (
+          <StatusBadge status="success" size="sm">
+            장학 포인트 대상
+          </StatusBadge>
+        ) : (
+          <span className="text-xs text-slate-400">-</span>
+        );
+      },
+    },
+    {
+      key: 'actions',
+      header: '세션 기록',
+      align: 'right',
+      render: (pair) => renderActions(pair),
+    },
+  ];
+
+  const renderMobileCard = (pair: MentoringPair) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-slate-900">
+            {pair.mentorName} → {pair.menteeName}
+          </p>
+          <p className="text-sm text-slate-600 mt-0.5">{pair.topic}</p>
+          <p className="text-xs text-amber-600 font-bold mt-1">★ {pair.menteeRating.toFixed(1)}</p>
+        </div>
+        {renderStatusBadge(pair.status)}
+      </div>
+      {renderProgress(pair)}
+      {isEligibleForReward(pair, pair.targetSessions, 4.5) && (
+        <StatusBadge status="success" size="sm">
+          장학 포인트 대상
+        </StatusBadge>
+      )}
+      <div className="pt-2 border-t border-slate-100">{renderActions(pair)}</div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<GraduationCap className="w-5 h-5" aria-hidden />}
+        title="회원 선후배 멘토링 매칭 및 활동 평가 대장"
+        description="선배와 신규 멘티 간 1:1 멘토링 진행률, 세션 출석, 피드백 평점 및 우수 멘토 장학 혜택 자격을 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            멘토링 매칭 등록
+          </Button>
+        }
+      />
+
+      <StandardListView<MentoringPair>
+        data={items}
+        columns={columns}
+        keyExtractor={(pair) => pair.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        searchable={{
+          placeholder: '멘토·멘티·주제 검색',
+          searchFields: ['mentorName', 'menteeName', 'topic'],
         }}
+        emptyState={{
+          title: '등록된 멘토링 매칭 내역이 없습니다',
+          description: '멘토와 멘티를 매칭하여 세션 진행률과 장학 자격을 추적할 수 있습니다.',
+          actionLabel: '멘토링 매칭 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="멘토링 매칭 등록"
+        description="멘토·멘티 정보와 목표 세션 수를 입력합니다."
+        onSubmit={handleRegister}
+        submitLabel="매칭 등록"
+        maxWidth="lg"
       >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>멘토 (선배)</label>
-          <input
-            type="text"
-            value={mentorName}
-            onChange={(e) => setMentorName(e.target.value)}
-            placeholder="예: 김선배"
-            style={{ width: '100%', padding: 8 }}
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FormField label="멘토 (선배)" htmlFor="mentor-name" required>
+            <Input
+              id="mentor-name"
+              type="text"
+              value={mentorName}
+              onChange={(e) => setMentorName(e.target.value)}
+              placeholder="예: 김선배"
+              required
+            />
+          </FormField>
+          <FormField label="멘티 (후배)" htmlFor="mentee-name" required>
+            <Input
+              id="mentee-name"
+              type="text"
+              value={menteeName}
+              onChange={(e) => setMenteeName(e.target.value)}
+              placeholder="예: 이신입"
+              required
+            />
+          </FormField>
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>멘티 (후배)</label>
-          <input
-            type="text"
-            value={menteeName}
-            onChange={(e) => setMenteeName(e.target.value)}
-            placeholder="예: 이신입"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>멘토링 주제</label>
-          <input
+        <FormField label="멘토링 주제" htmlFor="mentoring-topic" required>
+          <Input
+            id="mentoring-topic"
             type="text"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="예: 체르니 30번 테크닉 코칭"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>목표 세션 수 (회)</label>
-          <input
+        </FormField>
+        <FormField label="목표 세션 수 (회)" htmlFor="target-sessions" required>
+          <Input
+            id="target-sessions"
             type="number"
+            min={1}
             value={targetSessions}
             onChange={(e) => setTargetSessions(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
+            className="tabular-nums"
+            required
           />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            멘토링 매칭 등록
-          </button>
-        </div>
-      </form>
-
-      {isLoading ? (
-        <div>로딩 중...</div>
-      ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid #ddd', backgroundColor: '#f3f4f6' }}>
-              <th style={{ padding: 8 }}>멘토 / 멘티</th>
-              <th style={{ padding: 8 }}>멘토링 주제</th>
-              <th style={{ padding: 8 }}>진행률</th>
-              <th style={{ padding: 8 }}>만족도 평점</th>
-              <th style={{ padding: 8 }}>상태</th>
-              <th style={{ padding: 8 }}>우수 장학 자격</th>
-              <th style={{ padding: 8 }}>세션 기록</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((pair) => {
-              const completionRate = calculateCompletionRate(pair);
-              const eligible = isEligibleForReward(pair, pair.targetSessions, 4.5);
-
-              return (
-                <tr key={pair.id} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={{ padding: 8, fontWeight: 500 }}>
-                    {pair.mentorName} ➔ {pair.menteeName}
-                  </td>
-                  <td style={{ padding: 8 }}>{pair.topic}</td>
-                  <td style={{ padding: 8 }}>
-                    <div style={{ fontSize: 12, marginBottom: 2 }}>
-                      {pair.completedSessions} / {pair.targetSessions}회 ({completionRate}%)
-                    </div>
-                    <div style={{ width: '100px', height: 6, backgroundColor: '#e5e7eb', borderRadius: 3 }}>
-                      <div
-                        style={{
-                          width: `${completionRate}%`,
-                          height: '100%',
-                          backgroundColor: '#4f46e5',
-                          borderRadius: 3,
-                        }}
-                      />
-                    </div>
-                  </td>
-                  <td style={{ padding: 8, color: '#f59e0b', fontWeight: 'bold' }}>
-                    ★ {pair.menteeRating.toFixed(1)}
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    <span
-                      style={{
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        fontSize: 12,
-                        backgroundColor: pair.status === 'completed' ? '#d1fae5' : '#eff6ff',
-                        color: pair.status === 'completed' ? '#065f46' : '#1d4ed8',
-                      }}
-                    >
-                      {pair.status === 'completed' ? '수료 완료' : '진행 중'}
-                    </span>
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    {eligible ? (
-                      <span style={{ color: '#059669', fontWeight: 'bold', fontSize: 12 }}>
-                        🏅 장학 포인트 대상
-                      </span>
-                    ) : (
-                      <span style={{ color: '#9ca3af', fontSize: 12 }}>-</span>
-                    )}
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    {pair.status === 'active' && (
-                      <button
-                        onClick={() => handleAddSession(pair)}
-                        style={{
-                          padding: '4px 8px',
-                          backgroundColor: '#f3f4f6',
-                          border: '1px solid #d1d5db',
-                          borderRadius: 4,
-                          cursor: 'pointer',
-                          fontSize: 12,
-                        }}
-                      >
-                        + 세션 1회 완료
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={7} style={{ padding: 24, textAlign: 'center', color: '#999' }}>
-                  등록된 멘토링 매칭 내역이 없습니다.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      )}
+        </FormField>
+      </FormModal>
     </div>
   );
 };

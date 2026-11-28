@@ -5,6 +5,7 @@ import {
   assembleSubstituteBroadcastMessage,
   type SubstituteRequest,
 } from '../domain/substituteDispatchEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const SubstituteDispatchView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'requests' | 'create'>('requests');
@@ -137,7 +138,7 @@ export const SubstituteDispatchView: React.FC = () => {
       {activeTab === 'requests' ? (
         <div>
           {isLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>대강 목록 로딩 중...</div>
+            <PageListSkeleton rows={4} message="대강 목록 로딩" />
           ) : requests.length === 0 ? (
             <div
               style={{

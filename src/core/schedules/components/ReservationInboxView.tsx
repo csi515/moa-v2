@@ -1,14 +1,15 @@
 import { EmptyState } from '@/shared/components';
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
+import { PageListSkeleton, StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
 import type { ReservationDetail, ReservationStatus } from '@/core/schedules/types';
-import { 
-  Inbox, 
-  CheckCircle2, 
-  XCircle, 
+import {
+  Inbox,
+  CheckCircle2,
+  XCircle,
   Clock,
   User,
   Phone,
@@ -17,6 +18,15 @@ import {
   Calendar,
   Filter,
 } from 'lucide-react';
+
+const RESERVATION_STATUS_UI: Record<
+  ReservationStatus,
+  { label: string; tone: StatusBadgeTone }
+> = {
+  requested: { label: '신청됨', tone: 'warning' },
+  confirmed: { label: '확정됨', tone: 'success' },
+  cancelled: { label: '취소됨', tone: 'neutral' },
+};
 
 export const ReservationInboxView: React.FC<{
   embedded?: boolean;
@@ -135,30 +145,12 @@ export const ReservationInboxView: React.FC<{
     });
   };
 
-  const getStatusBadge = (status: ReservationStatus) => {
-    const badges = {
-      requested: {
-        bg: 'bg-yellow-100',
-        text: 'text-yellow-700',
-        label: '신청됨',
-      },
-      confirmed: {
-        bg: 'bg-green-100',
-        text: 'text-green-700',
-        label: '확정됨',
-      },
-      cancelled: {
-        bg: 'bg-slate-100',
-        text: 'text-slate-700',
-        label: '취소됨',
-      },
-    };
-
-    const badge = badges[status];
+  const renderReservationStatus = (status: ReservationStatus) => {
+    const ui = RESERVATION_STATUS_UI[status];
     return (
-      <span className={`px-2 py-1 ${badge.bg} ${badge.text} text-xs font-semibold rounded-full`}>
-        {badge.label}
-      </span>
+      <StatusBadge status={ui.tone} size="sm" pill>
+        {ui.label}
+      </StatusBadge>
     );
   };
 
@@ -168,11 +160,8 @@ export const ReservationInboxView: React.FC<{
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-center">
-          <div className="inline-block w-8 h-8 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-sm text-slate-600">예약 목록을 불러오는 중...</p>
-        </div>
+      <div className="p-4 sm:p-6">
+        <PageListSkeleton rows={5} message="예약 목록 로딩" />
       </div>
     );
   }
@@ -302,7 +291,7 @@ export const ReservationInboxView: React.FC<{
                         <h3 className="text-lg font-bold text-slate-900">
                           {reservation.schedule_title}
                         </h3>
-                        {getStatusBadge(reservation.status)}
+                        {renderReservationStatus(reservation.status)}
                       </div>
                       <div className="flex items-center gap-2 text-sm text-slate-600 mb-3">
                         <Calendar className="w-4 h-4" />
@@ -438,7 +427,7 @@ export const ReservationInboxView: React.FC<{
               <div className="space-y-3 text-sm">
                 <div>
                   <div className="text-slate-500 mb-1">예약 상태</div>
-                  <div>{getStatusBadge(selectedReservation.status)}</div>
+                  <div>{renderReservationStatus(selectedReservation.status)}</div>
                 </div>
                 <div>
                   <div className="text-slate-500 mb-1">일정</div>

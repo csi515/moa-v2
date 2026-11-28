@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
 import { Clock, CreditCard, Piano, Lock, Ticket } from 'lucide-react';
 import { LobbyAttendanceKioskView } from '../kiosk/LobbyAttendanceKioskView';
 import { useApp } from '@/context/AppContext';
+import { usePermissions } from '@/core/auth/usePermissions';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
@@ -57,6 +58,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
   embedded = false,
 }) => {
   const { currentUser, showToast, openConfirmDialog, setActiveTab } = useApp();
+  const { isOwner } = usePermissions();
   const refreshKey = useStorageRefresh('lessons');
   const { staffId, scopeStudents, scopeClasses, scopeLessons } = useStaffScope();
 
@@ -494,7 +496,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          {unpaidTodayStudents > 0 && (
+          {isOwner && unpaidTodayStudents > 0 && (
             <button
               type="button"
               onClick={() => setActiveTab('finance')}
@@ -532,11 +534,15 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
           findLesson={findLesson}
           onOpenSession={setTarget}
           onQuickStatus={handleQuickStatus}
-          unpaidBadgeMap={unpaidBadgeMap}
-          onOpenBilling={(st) => {
-            showToast(`${st.name} 학생 수납 관리로 이동합니다.`, 'info');
-            setActiveTab('finance');
-          }}
+          unpaidBadgeMap={isOwner ? unpaidBadgeMap : {}}
+          onOpenBilling={
+            isOwner
+              ? (st) => {
+                  showToast(`${st.name} 학생 수납 관리로 이동합니다.`, 'info');
+                  setActiveTab('finance');
+                }
+              : undefined
+          }
           temporaryMoves={tempMoves}
           todayKoreanDay={todayKorean as DayOfWeek}
           onQuickMoveRequest={(st, cls) => setQuickMoveTarget({ student: st, fromClass: cls })}

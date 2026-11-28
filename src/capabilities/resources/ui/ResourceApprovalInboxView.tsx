@@ -20,6 +20,7 @@ import {
 } from '../reservationService';
 import { listResources, canUserApproveReservation } from '../resourceService';
 import { showToast as showGlobalToast } from '@/shared/feedback/uiFeedback';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 interface ResourceApprovalInboxViewProps {
   organizationId: string;
@@ -155,10 +156,7 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
 
       {/* 목록 컨텐츠 */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-slate-700" />
-          결재 대기 목록을 불러오는 중...
-        </div>
+        <PageListSkeleton rows={4} message="결재 대기 목록 로딩" />
       ) : myActionableList.length === 0 ? (
         <div className="p-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
           <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-slate-300" />

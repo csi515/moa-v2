@@ -10,6 +10,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { EmptyStateHero } from '@/shared/components/ui/EmptyStateHero';
+import { PageListSkeleton } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   fetchLockers,
@@ -275,9 +276,8 @@ export const LockerManagementView: React.FC<LockerManagementViewProps> = ({
 
       {/* Grid Tiles */}
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
-          <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-          <p className="mt-2 text-xs text-slate-500">사물함 목록을 불러오는 중...</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <PageListSkeleton rows={4} message="사물함 목록 로딩" />
         </div>
       ) : filteredLockers.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-8">

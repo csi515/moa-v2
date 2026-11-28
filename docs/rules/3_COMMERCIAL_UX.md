@@ -11,7 +11,9 @@
 
 모든 뷰(목록, 상세, 대시보드 위젯, 모달)는 아래 4대 상태를 완전하게 구현해야 한다:
 
-1. **Loading State**: 레이아웃 흔들림(CLS)을 방지하는 **Skeleton UI** 또는 명확한 인디케이터 제공 (`return null` 등 빈 화면 금지).
+1. **Loading State**: 레이아웃 흔들림(CLS)을 방지하는 **Skeleton UI** 제공 (`return null`·빈 화면 금지).
+   - 목록/표의 가시 텍스트 `"불러오는 중..."`, `"로딩 중..."` 퇴출. **[`PageListSkeleton`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Skeleton.tsx)** / `ListLoadingSkeleton` / `StandardListView.isLoading` 사용.
+   - 레거시는 `LEGACY_TEXT_LOADING_BASELINE`에서 제거하며 이주한다.
 2. **Empty State**: 단순 무미건조한 텍스트("내역 없음") 표시 금지. 신규 사용자가 즉시 행동을 취할 수 있는 **Actionable CTA**(예: "첫 회원 등록하기", "시간표 생성하기")와 가이드 안내 필수 제공.
 3. **Error State**: 사용자 친화적 메시지와 함께 앱 크래시 없이 복구 가능한 **[다시 시도(Retry)]** 액션 제공.
 4. **Data State**: 대량 데이터 정렬, 검색 하이라이트 및 페이징/가상화 지원.
@@ -34,9 +36,26 @@
 1. **이중 제출 락 (Double-Submit Lock)**:
    - 모든 CUD(생성/수정/삭제), 결제 승인, 출결 체크 버튼은 **클릭 즉시 `disabled` 처리 및 로딩 스피너**를 띄워 중복 요청을 원천 차단한다.
 2. **파괴적 작업 이중 확인 (Destructive Confirmation)**:
-   - 데이터 삭제, 퇴원 처리, 환불/취소, 권한 회수 등 되돌릴 수 없는 작업은 브라우저 기본 `alert/confirm` 대신 공통 **[`ConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ConfirmDialog.tsx)** 컴포넌트를 사용한다.
+   - 데이터 삭제, 퇴원 처리, 환불/취소, 권한 회수 등 되돌릴 수 없는 작업은 브라우저 기본 `alert/confirm` 대신 **[`useConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/feedback/useConfirmDialog.ts)** / `openConfirmDialog` + **[`ConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ConfirmDialog.tsx)** 를 사용한다.
 3. **멱등성(Idempotency) 보장**:
    - 네트워크 재전송 시 중복 결제, 중복 출결, 중복 차감이 발생하지 않도록 멱등 키 또는 원자적 RPC 트랜잭션을 적용한다.
+4. **인라인 오버레이 금지 (`fixed inset-0`)**:
+   - 화면에서 `fixed inset-0` 다이얼로그/시트를 직접 작성하지 않는다. **[`Modal`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Modal.tsx)** / **[`FormModal`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/FormModal.tsx)** 만 사용한다.
+   - `role="dialog"` 유무와 무관하게 `scripts/check-ui-consistency.mjs`가 차단한다. 레거시는 `LEGACY_OVERLAY_BASELINE`에서 제거하며 이주한다.
+5. **Capability 목록 표준**:
+   - 신규/이주 capability `*ListPage`는 **[`StandardListView`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/StandardListView.tsx)** + `PageHeader` + `FormModal` + `Button` + `StatusBadge` 조합을 기본으로 한다.
+6. **Capability raw control 금지**:
+   - `src/capabilities/**`에서 raw `<button>` / `<input>`을 신규 작성하지 않는다. **[`Button`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Button.tsx)** · **[`Input`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Input.tsx)** + `FormField`를 사용한다.
+   - `type="hidden"|"checkbox"|"radio"` 입력만 예외. 레거시는 `LEGACY_RAW_BUTTON_BASELINE` / `LEGACY_RAW_INPUT_BASELINE`에서 제거하며 이주한다.
+7. **StatusBadge SSOT**:
+   - 로컬 `getStatusBadge` 헬퍼와 `px-2 py-0.5` + 파스텔 `bg-*-50/100` 인라인 상태 칩을 새로 만들지 않는다. **[`StatusBadge`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/StatusBadge.tsx)** (`status` tone 또는 `semantic`)만 사용한다.
+   - 레거시 칩은 `LEGACY_STATUS_CHIP_BASELINE`에서 제거하며 이주한다.
+8. **목록 로딩 Skeleton 의무**:
+   - Refine/`useState` `isLoading` 분기에서 스피너+`"불러오는 중..."` 문장만 보여 주지 않는다. `PageListSkeleton` 또는 `StandardListView`의 내장 스켈레톤을 사용한다.
+9. **Hub / Settings 셸 표준**:
+   - **목록+상세** 허브(고객 명부·상담 등): **[`MasterDetailLayout`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/layout/MasterDetailLayout.tsx)** 의무. 커스텀 `lg:grid` 스플릿 금지.
+   - **세그먼트 허브**(수납/보육/수업 탭): `PageHeader` 1개 + `SegmentedControl` + 자식 `embedded`. MasterDetail을 억지로 끼우지 않는다. 신규 세그먼트 허브는 `scripts/check-ui-consistency.mjs`의 `ALLOWED_TAB_SHELL_HUBS`에 등록한다.
+   - **설정 바로가기 메뉴**: **[`SettingsNavTile`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/SettingsNavTile.tsx)** + `RESPONSIVE_GRIDS.settings` / `settingsTools`. ChevronRight 커스텀 타일 재작성 금지.
 
 ---
 
@@ -123,13 +142,17 @@
      - `DESKTOP_CONTAINERS.wide` (`max-w-7xl mx-auto w-full`): POS 판매대, 학생/고객 대형 명부, 마스터-디테일 스플릿 뷰
 2. **Master-Detail 2패널 스플릿 뷰 의무화 (`MasterDetailLayout`)**:
    - 고객 허브, 상담 내역, 진도 일지 등 목록과 상세가 결합된 화면은 **Phone·Tablet**에서는 화면 전환(Panel Switch)을 유지하되, **Desktop(≥1024px)에서는 반드시 좌측 목록(35~40%) + 우측 상세(60~65%) 2패널 분할 뷰**를 적용한다.
+   - 세그먼트(탭)만 전환하는 허브(`FinanceHubView`, `DaycareCareHubView`, `BookingCustomerHubView` 등)는 MasterDetail 대상이 아니다.
 3. **반응형 카드 그리드 의무화 (`RESPONSIVE_GRIDS`)**:
    - 카드 목록이나 지표 요약은 Phone 1열에 머물지 않고 Tablet(`md`)·Desktop 브레이크포인트에 따라 확장한다:
      - 일반 카드: `RESPONSIVE_GRIDS.cards` (`grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`)
      - 지표 요약: `RESPONSIVE_GRIDS.metrics` (`grid-cols-2 md:grid-cols-4 gap-3`)
      - 설정 타일: `RESPONSIVE_GRIDS.settings` (`grid-cols-1 md:grid-cols-2 gap-3.5`)
+     - 도구 바로가기: `RESPONSIVE_GRIDS.settingsTools` (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3`) + `SettingsNavTile`
 4. **전체 너비 버튼(Full-width Button) 스트레치 금지**:
-   - 설정 메뉴나 조작 버튼이 화면 전체 폭(`w-full min-h-[64px]`)으로 거대하게 늘어나는 것을 금지하며, Tablet·Desktop에서는 2열 타일 그리드 또는 고정폭 버튼 컨테이너를 적용한다.
+   - 설정 메뉴나 조작 버튼이 화면 전체 폭(`w-full min-h-[64px]`)으로 거대하게 늘어나는 것을 금지하며, Tablet·Desktop에서는 `SettingsNavTile` 그리드 또는 고정폭 버튼 컨테이너를 적용한다.
+5. **설정 바로가기 타일 SSOT (`SettingsNavTile`)**:
+   - 설정 허브·도구 메뉴의 네비게이션 칸은 `SettingsNavTile`만 사용한다. `ChevronRight` + 커스텀 `min-h-[64px]` 버튼을 화면마다 새로 만들지 않는다.
 
 ---
 
@@ -303,7 +326,40 @@ useEscapeKey(onClose, isOpen);
 </Button>
 ```
 
+### 5) 파괴적 확인 표준: `useConfirmDialog` / `openConfirmDialog`
+브라우저 `window.confirm` / `alert` 금지. Promise 기반 [`useConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/feedback/useConfirmDialog.ts) 또는 `openConfirmDialog`만 사용한다.
 
+```tsx
+import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
 
+const confirm = useConfirmDialog();
+const ok = await confirm({
+  title: '삭제 확인',
+  message: '이 항목을 삭제할까요? 복구할 수 없습니다.',
+  isDestructive: true,
+});
+if (!ok) return;
+```
 
+### 6) 가드 연계
+`scripts/check-ui-consistency.mjs` (`npm run check:ui`)가 다음을 차단한다.
+- 인라인 `fixed inset-0` 오버레이 → `Modal` / `FormModal` (`LEGACY_OVERLAY_BASELINE`)
+- raw `<table>` → `StandardListView` / `StandardDataTable` (`LEGACY_TABLE_BASELINE`)
+- capability raw `<button>` / `<input>` → `Button` / `Input` (`LEGACY_RAW_*_BASELINE`)
+- 로컬 `getStatusBadge` / 파스텔 칩 → `StatusBadge` (`LEGACY_STATUS_CHIP_BASELINE`)
+- 가시 텍스트 로딩 → `PageListSkeleton` (`LEGACY_TEXT_LOADING_BASELINE`)
+- raw 금액 표기 → `Money` (`LEGACY_RAW_MONEY_BASELINE`)
+- `showToast(err.message, 'error')` → `showToast.error` (`LEGACY_RAW_TOAST_ERROR_BASELINE`)
+- `window.confirm` / `window.alert` → `useConfirmDialog`
+- 설정 커스텀 타일 → `SettingsNavTile` (`LEGACY_SETTINGS_TILE_BASELINE`)
+- 미선언 Hub 셸 → `MasterDetailLayout` 또는 `ALLOWED_TAB_SHELL_HUBS`
+- capability `*ListPage` without `StandardListView` → `StandardListView` (`LEGACY_LISTPAGE_BASELINE`)
+
+증분 게이트(`npm run check:quick` / `check:staged`)도 변경 파일에 대해 동일 UI 규칙을 교차 검증한다.
+
+### 7) 재발방지 (LEGACY baseline 규율)
+1. **팽창 금지**: 신규 안티패턴을 `LEGACY_*_BASELINE`에 추가해 검사를 우회하지 않는다. 코드를 표준 프리미티브로 고친다.
+2. **축소만 허용**: 이주가 끝나면 Set에서 경로를 제거하고, 반드시 `UI_LEGACY_BASELINE_CAPS`의 해당 상한도 `size`와 같게 낮춘다.
+3. **CAP 동기화**: `size !== cap`이면 `check-ui-consistency`가 실패한다 (`size > cap` = 우회 시도, `size < cap` = CAP 미갱신).
+4. **일상 검증**: UI 작업 중 `npm run check:ui` 또는 `npm run check:quick`. PR/`check:all` 전 전체 통과 필수.
 

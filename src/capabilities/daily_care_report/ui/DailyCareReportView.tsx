@@ -11,6 +11,7 @@ import {
   type MealStatus,
   type PottyStatus,
 } from '../domain/dailyCareReportEngine';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 export const DailyCareReportView: React.FC = () => {
   const { t } = useTerminology();
@@ -180,7 +181,7 @@ export const DailyCareReportView: React.FC = () => {
       {activeTab === 'logs' ? (
         <div>
           {isLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: '#6B7280' }}>알림장 목록 로딩 중...</div>
+            <PageListSkeleton rows={4} message="알림장 목록 로딩" />
           ) : logs.length === 0 ? (
             <div
               style={{

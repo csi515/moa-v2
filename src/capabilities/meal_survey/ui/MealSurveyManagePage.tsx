@@ -19,6 +19,7 @@ import {
   type MealSurveyOverview,
 } from '../mealSurveyService';
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 function overviewSettings(overview: MealSurveyOverview | null): MealSurveySettings {
   if (!overview) return { ...DEFAULT_MEAL_SURVEY_SETTINGS };
@@ -148,7 +149,7 @@ const MealSurveyManageInner: React.FC = () => {
       </div>
 
       {loading && !overview ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={5} message="식수 현황 로딩" />
       ) : (
         <>
           <section className="space-y-2">

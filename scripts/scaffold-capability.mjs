@@ -133,6 +133,10 @@ import { Button } from '@/shared/components/ui/Button';
  *
  * Phase 3 선언형 AutoDataTable & AutoEntityModal을 상속하여
  * 4-State UI, 테넌트 격리, 360px 모바일 카드 뷰, 고정폭 숫자 처리가 내장되어 있습니다.
+ *
+ * UI SSOT: *ListPage는 StandardListView를 사용. raw button/input·fixed inset-0·
+ * 파스텔 상태 칩·금액 수기 포맷·Settings 커스텀 타일을 추가하지 말 것.
+ * (scripts/check-ui-consistency.mjs / npm run check:ui)
  */
 export function ${pascalName}ManagementView() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);

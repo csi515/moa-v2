@@ -1,13 +1,42 @@
 import React, { useState } from 'react';
-import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { GraduationCap, Plus, Award, AlertCircle, CheckCircle, ShieldAlert } from 'lucide-react';
+import { useList, useCreate } from '@refinedev/core';
+import { GraduationCap, Plus, Award } from 'lucide-react';
 import {
   checkCertificationExpiry,
   type StaffSkillsMatrixRecord,
   type StaffCertification,
   type StaffSkillItem,
+  type CertExpiryStatus,
 } from '../domain/skillsMatrixEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const PROFICIENCY_LEVELS = [1, 2, 3, 4, 5] as const;
+type ProficiencyLevel = (typeof PROFICIENCY_LEVELS)[number];
+
+const CERT_STATUS_META: Record<CertExpiryStatus, { label: string; tone: StatusBadgeTone }> = {
+  ACTIVE: { label: '유효', tone: 'success' },
+  EXPIRING_SOON: { label: '갱신 임박', tone: 'warning' },
+  EXPIRED: { label: '만료됨', tone: 'danger' },
+};
+
+const parseProficiencyLevel = (raw: number): ProficiencyLevel | null => {
+  if (PROFICIENCY_LEVELS.includes(raw as ProficiencyLevel)) {
+    return raw as ProficiencyLevel;
+  }
+  return null;
+};
 
 export const SkillsMatrixListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,7 +45,7 @@ export const SkillsMatrixListPage: React.FC = () => {
   const [issuingBody, setIssuingBody] = useState('국민체육진흥공단');
   const [expiresAt, setExpiresAt] = useState('2027-12-31');
   const [skillName, setSkillName] = useState('체형 교정 및 재활');
-  const [level, setLevel] = useState<1 | 2 | 3 | 4 | 5>(3);
+  const [level, setLevel] = useState<ProficiencyLevel>(3);
 
   const { query } = useList<StaffSkillsMatrixRecord>({
     resource: 'staff_skills_matrix',
@@ -24,11 +53,15 @@ export const SkillsMatrixListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const records = (query?.data?.data as StaffSkillsMatrixRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const records = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createRecord } = useCreate();
+
+  const resetForm = () => {
+    setStaffName('');
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +99,7 @@ export const SkillsMatrixListPage: React.FC = () => {
         onSuccess: () => {
           showToast(`[${staffName}] 직무 자격/스킬이 등록되었습니다.`, 'success');
           setIsModalOpen(false);
-          setStaffName('');
+          resetForm();
           refetch();
         },
         onError: (err) => {
@@ -76,199 +109,221 @@ export const SkillsMatrixListPage: React.FC = () => {
     );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <GraduationCap className="w-7 h-7 text-slate-800" />
-            직원 법정 자격증 갱신 및 직무 스킬 매트릭스
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            CPR/스포츠지도사 등 법정 자격증 유효기한 D-60 만료 알림과 지도 역량 레벨을 관리합니다.
-          </p>
-        </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 직원 자격/스킬 등록
-        </button>
-      </div>
+  const renderCertBadge = (expStatus: CertExpiryStatus, daysRemaining: number | null) => {
+    const meta = CERT_STATUS_META[expStatus];
+    const suffix =
+      expStatus === 'EXPIRING_SOON' && daysRemaining !== null ? ` (D-${daysRemaining})` : '';
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+        {suffix}
+      </StatusBadge>
+    );
+  };
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {isLoading ? (
-          <div className="col-span-2 p-8 text-center text-slate-400">불러오는 중...</div>
-        ) : records.length === 0 ? (
-          <div className="col-span-2 p-8 text-center text-slate-400">등록된 직원 자격증/스킬 데이터가 없습니다.</div>
-        ) : (
-          records.map((r) => (
-            <div
-              key={r.id}
-              className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 p-5 space-y-4"
-            >
-              <div className="flex justify-between items-center border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{r.staff_name}</h3>
-                <span className="text-xs text-slate-400">최근 갱신: {r.updated_at.split('T')[0]}</span>
-              </div>
-
-              {/* 자격증 리스트 */}
-              <div>
-                <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-slate-800" /> 보유 자격증 및 갱신 현황
-                </h4>
-                <div className="space-y-1.5">
-                  {r.certifications.map((c) => {
-                    const exp = checkCertificationExpiry(c.expires_at);
-                    return (
-                      <div
-                        key={c.id}
-                        className="flex justify-between items-center text-xs p-2 bg-slate-50 dark:bg-slate-700/40 rounded-lg"
-                      >
-                        <div>
-                          <p className="font-semibold text-slate-800 dark:text-slate-200">{c.cert_name}</p>
-                          <p className="text-slate-400">{c.issuing_body}</p>
-                        </div>
-                        <div>
-                          {exp.status === 'ACTIVE' && (
-                            <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-medium">유효</span>
-                          )}
-                          {exp.status === 'EXPIRING_SOON' && (
-                            <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-bold animate-pulse">
-                              갱신 임박 (D-{exp.daysRemaining})
-                            </span>
-                          )}
-                          {exp.status === 'EXPIRED' && (
-                            <span className="px-2 py-0.5 rounded text-xs bg-rose-100 text-rose-800 font-bold">만료됨</span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 스킬 매트릭스 */}
-              <div>
-                <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  직무 스킬 레벨 (1~5)
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {r.skills.map((s, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 rounded-lg text-xs bg-slate-50 text-slate-800 font-semibold border border-slate-200 flex items-center gap-1.5"
-                    >
-                      {s.skill_name}
-                      <span className="bg-slate-900 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
-                        L{s.proficiency_level}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
+  const renderCertifications = (r: StaffSkillsMatrixRecord) => (
+    <div className="space-y-1.5">
+      {r.certifications.map((c) => {
+        const exp = checkCertificationExpiry(c.expires_at);
+        return (
+          <div
+            key={c.id}
+            className="flex flex-wrap items-center justify-between gap-2 text-xs p-2 bg-slate-50 rounded-lg"
+          >
+            <div>
+              <p className="font-semibold text-slate-800">{c.cert_name}</p>
+              <p className="text-slate-400">{c.issuing_body}</p>
             </div>
-          ))
-        )}
-      </div>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-slate-700">
-              <GraduationCap className="w-5 h-5" />
-              신규 직원 자격증 및 스킬 등록
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">직원 성명 *</label>
-                <input
-                  type="text"
-                  value={staffName}
-                  onChange={(e) => setStaffName(e.target.value)}
-                  placeholder="예: 강동원 강사"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">자격증명 *</label>
-                  <input
-                    type="text"
-                    value={certName}
-                    onChange={(e) => setCertName(e.target.value)}
-                    placeholder="예: CPR 응급처치 수료증"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">발급/인증 기관</label>
-                  <input
-                    type="text"
-                    value={issuingBody}
-                    onChange={(e) => setIssuingBody(e.target.value)}
-                    placeholder="예: 대한적십자사"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">자격증 만료/갱신 기한일</label>
-                <input
-                  type="date"
-                  value={expiresAt}
-                  onChange={(e) => setExpiresAt(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">직무 지도 역량</label>
-                  <input
-                    type="text"
-                    value={skillName}
-                    onChange={(e) => setSkillName(e.target.value)}
-                    placeholder="예: 산전산후 필라테스"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">숙련 레벨</label>
-                  <select
-                    value={level}
-                    onChange={(e) => setLevel(Number(e.target.value) as any)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                  >
-                    <option value={1}>L1 (초급)</option>
-                    <option value={2}>L2 (중급)</option>
-                    <option value={3}>L3 (숙련)</option>
-                    <option value={4}>L4 (전문)</option>
-                    <option value={5}>L5 (마스터)</option>
-                  </select>
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800"
-                >
-                  등록 완료
-                </button>
-              </div>
-            </form>
+            {renderCertBadge(exp.status, exp.daysRemaining)}
           </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderSkills = (r: StaffSkillsMatrixRecord) => (
+    <div className="flex flex-wrap gap-2">
+      {r.skills.map((s) => (
+        <span
+          key={`${s.skill_name}-${s.proficiency_level}`}
+          className="px-2.5 py-1 rounded-lg text-xs bg-slate-50 text-slate-800 font-semibold border border-slate-200 flex items-center gap-1.5"
+        >
+          {s.skill_name}
+          <span className="bg-slate-900 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
+            L{s.proficiency_level}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+
+  const columns: ResponsiveColumn<StaffSkillsMatrixRecord>[] = [
+    {
+      key: 'staff_name',
+      header: '직원',
+      render: (r) => <span className="font-bold text-slate-800">{r.staff_name}</span>,
+    },
+    {
+      key: 'certifications',
+      header: '보유 자격증',
+      render: (r) => renderCertifications(r),
+    },
+    {
+      key: 'skills',
+      header: '직무 스킬',
+      render: (r) => renderSkills(r),
+    },
+    {
+      key: 'updated_at',
+      header: '최근 갱신',
+      render: (r) => (
+        <span className="text-xs text-slate-400">{r.updated_at.split('T')[0]}</span>
+      ),
+    },
+  ];
+
+  const renderMobileCard = (r: StaffSkillsMatrixRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+      <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 className="text-base font-bold text-slate-800">{r.staff_name}</h3>
+        <span className="text-xs text-slate-400">갱신 {r.updated_at.split('T')[0]}</span>
+      </div>
+      <div>
+        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
+          <Award className="w-3.5 h-3.5" aria-hidden />
+          보유 자격증
+        </h4>
+        {renderCertifications(r)}
+      </div>
+      <div>
+        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+          직무 스킬 레벨
+        </h4>
+        {renderSkills(r)}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<GraduationCap className="w-5 h-5" aria-hidden />}
+        title="직원 법정 자격증 갱신 및 직무 스킬 매트릭스"
+        description="CPR/스포츠지도사 등 법정 자격증 유효기한 D-60 만료 알림과 지도 역량 레벨을 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 직원 자격/스킬 등록
+          </Button>
+        }
+      />
+
+      <StandardListView<StaffSkillsMatrixRecord>
+        data={records}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        searchable={{
+          placeholder: '직원명 검색',
+          searchFields: ['staff_name'],
+        }}
+        emptyState={{
+          title: '등록된 직원 자격증/스킬 데이터가 없습니다',
+          description: '직원별 자격증과 스킬 레벨을 등록해 매트릭스를 구성할 수 있습니다.',
+          actionLabel: '신규 직원 자격/스킬 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="신규 직원 자격증 및 스킬 등록"
+        onSubmit={handleCreate}
+        submitLabel="등록 완료"
+        maxWidth="md"
+      >
+        <FormField label="직원 성명" htmlFor="staff-name" required>
+          <Input
+            id="staff-name"
+            type="text"
+            value={staffName}
+            onChange={(e) => setStaffName(e.target.value)}
+            placeholder="예: 강동원 강사"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="자격증명" htmlFor="cert-name" required>
+            <Input
+              id="cert-name"
+              type="text"
+              value={certName}
+              onChange={(e) => setCertName(e.target.value)}
+              placeholder="예: CPR 응급처치 수료증"
+              required
+            />
+          </FormField>
+          <FormField label="발급/인증 기관" htmlFor="issuing-body">
+            <Input
+              id="issuing-body"
+              type="text"
+              value={issuingBody}
+              onChange={(e) => setIssuingBody(e.target.value)}
+              placeholder="예: 대한적십자사"
+            />
+          </FormField>
         </div>
-      )}
+        <FormField label="자격증 만료/갱신 기한일" htmlFor="expires-at">
+          <Input
+            id="expires-at"
+            type="date"
+            value={expiresAt}
+            onChange={(e) => setExpiresAt(e.target.value)}
+          />
+        </FormField>
+        <div className="grid grid-cols-3 gap-2">
+          <FormField label="직무 지도 역량" htmlFor="skill-name" className="col-span-2">
+            <Input
+              id="skill-name"
+              type="text"
+              value={skillName}
+              onChange={(e) => setSkillName(e.target.value)}
+              placeholder="예: 산전산후 필라테스"
+            />
+          </FormField>
+          <FormField label="숙련 레벨" htmlFor="skill-level">
+            <select
+              id="skill-level"
+              value={level}
+              onChange={(e) => {
+                const parsed = parseProficiencyLevel(Number(e.target.value));
+                if (parsed !== null) setLevel(parsed);
+              }}
+              className={`${FORM_CONTROL_CLASS} font-bold`}
+            >
+              <option value={1}>L1 (초급)</option>
+              <option value={2}>L2 (중급)</option>
+              <option value={3}>L3 (숙련)</option>
+              <option value={4}>L4 (전문)</option>
+              <option value={5}>L5 (마스터)</option>
+            </select>
+          </FormField>
+        </div>
+      </FormModal>
     </div>
   );
 };

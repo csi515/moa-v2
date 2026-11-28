@@ -1,13 +1,49 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { Receipt, Plus, CheckCircle2, XCircle, DollarSign } from 'lucide-react';
+import { Receipt, Plus } from 'lucide-react';
 import {
   validateExpenseClaim,
   type PettyCashExpenseRecord,
   type ExpenseCategory,
-  type ExpenseApprovalStatus,
 } from '../domain/pettyCashEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  Money,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const getCategoryLabel = (cat: ExpenseCategory) => {
+  switch (cat) {
+    case 'SUPPLIES':
+      return '사무/비품';
+    case 'SNACKS_BEVERAGE':
+      return '다과/음료';
+    case 'MAINTENANCE_REPAIR':
+      return '긴급 수리비';
+    case 'DELIVERY_FEE':
+      return '택배/우편';
+    case 'MISCELLANEOUS':
+      return '기타 잡비';
+  }
+};
+
+const EXPENSE_STATUS_META: Record<
+  PettyCashExpenseRecord['status'],
+  { label: string; tone: StatusBadgeTone }
+> = {
+  PENDING_REVIEW: { label: '결재 대기', tone: 'warning' },
+  APPROVED: { label: '승인 완료', tone: 'success' },
+  REJECTED: { label: '반려', tone: 'danger' },
+};
 
 export const PettyCashListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,8 +59,8 @@ export const PettyCashListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const expenses = (query?.data?.data as PettyCashExpenseRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const expenses = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createExpense } = useCreate();
@@ -81,207 +117,222 @@ export const PettyCashListPage: React.FC = () => {
           showToast(`지출이 ${status === 'APPROVED' ? '승인' : '반려'}되었습니다.`, 'success');
           refetch();
         },
+        onError: (err) => {
+          showToast.error(err, '결재 실패');
+        },
       }
     );
   };
 
-  const getCategoryLabel = (cat: ExpenseCategory) => {
-    switch (cat) {
-      case 'SUPPLIES':
-        return '사무/비품';
-      case 'SNACKS_BEVERAGE':
-        return '다과/음료';
-      case 'MAINTENANCE_REPAIR':
-        return '긴급 수리비';
-      case 'DELIVERY_FEE':
-        return '택배/우편';
-      case 'MISCELLANEOUS':
-        return '기타 잡비';
-    }
+  const renderStatusBadge = (status: PettyCashExpenseRecord['status']) => {
+    const meta = EXPENSE_STATUS_META[status];
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+      </StatusBadge>
+    );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
+  const renderActions = (exp: PettyCashExpenseRecord) =>
+    exp.status === 'PENDING_REVIEW' ? (
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
+        <Button
+          type="button"
+          variant="success"
+          size="sm"
+          className="min-h-11"
+          onClick={() => handleApprove(exp, 'APPROVED')}
+        >
+          승인
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
+          onClick={() => handleApprove(exp, 'REJECTED')}
+        >
+          반려
+        </Button>
+      </div>
+    ) : null;
+
+  const columns: ResponsiveColumn<PettyCashExpenseRecord>[] = [
+    {
+      key: 'spent_at',
+      header: '지출 일시',
+      render: (exp) => (
+        <span className="text-slate-500 text-sm">{new Date(exp.spent_at).toLocaleDateString('ko-KR')}</span>
+      ),
+    },
+    { key: 'claimant_name', header: '신청자', render: (exp) => <span className="font-medium">{exp.claimant_name}</span> },
+    {
+      key: 'category',
+      header: '세목',
+      render: (exp) => (
+        <StatusBadge status="neutral" size="sm">
+          {getCategoryLabel(exp.category)}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'expense_title',
+      header: '지출 내역',
+      render: (exp) => (
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Receipt className="w-7 h-7 text-emerald-600" />
-            소액 현금 지출 증빙 및 영수증 실사 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            비품 구매, 다과비, 배달비 등 현장 전도금 소액 지출 영수증을 품의하고 승인합니다.
+          <p className="font-semibold text-slate-900">{exp.expense_title}</p>
+          {exp.merchant_name ? <p className="text-xs text-slate-400">{exp.merchant_name}</p> : null}
+        </div>
+      ),
+    },
+    {
+      key: 'amount',
+      header: '금액',
+      align: 'right',
+      render: (exp) => (
+        <Money amount={exp.amount} format="won" className="font-bold text-emerald-800" />
+      ),
+    },
+    {
+      key: 'status',
+      header: '승인 상태',
+      align: 'center',
+      render: (exp) => renderStatusBadge(exp.status),
+    },
+    {
+      key: 'actions',
+      header: '결재',
+      align: 'right',
+      render: (exp) => renderActions(exp),
+    },
+  ];
+
+  const renderMobileCard = (exp: PettyCashExpenseRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold text-slate-900">{exp.expense_title}</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {exp.claimant_name} · {getCategoryLabel(exp.category)}
           </p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 소액 지출 품의
-        </button>
+        {renderStatusBadge(exp.status)}
       </div>
+      <p className="font-bold text-emerald-800">
+        <Money amount={exp.amount} format="won" />
+      </p>
+      {exp.merchant_name ? <p className="text-xs text-slate-400">{exp.merchant_name}</p> : null}
+      {renderActions(exp)}
+    </div>
+  );
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 font-semibold border-b">
-            <tr>
-              <th className="p-3">지출 일시</th>
-              <th className="p-3">신청자</th>
-              <th className="p-3">세목 분류</th>
-              <th className="p-3">지출 내역 / 상호</th>
-              <th className="p-3 text-right font-bold">지출 금액</th>
-              <th className="p-3 text-center">승인 상태</th>
-              <th className="p-3 text-right">결재</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-            {isLoading ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">불러오는 중...</td>
-              </tr>
-            ) : expenses.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">등록된 소액 지출 내역이 없습니다.</td>
-              </tr>
-            ) : (
-              expenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                  <td className="p-3 text-slate-500">{new Date(exp.spent_at).toLocaleDateString('ko-KR')}</td>
-                  <td className="p-3 font-medium">{exp.claimant_name}</td>
-                  <td className="p-3">
-                    <span className="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700 font-medium">
-                      {getCategoryLabel(exp.category)}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <p className="font-semibold text-slate-800 dark:text-slate-200">{exp.expense_title}</p>
-                    {exp.merchant_name && <p className="text-xs text-slate-400">{exp.merchant_name}</p>}
-                  </td>
-                  <td className="p-3 text-right font-bold text-emerald-700 dark:text-emerald-400">
-                    {exp.amount.toLocaleString()}원
-                  </td>
-                  <td className="p-3 text-center">
-                    {exp.status === 'PENDING_REVIEW' && (
-                      <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-semibold">결재 대기</span>
-                    )}
-                    {exp.status === 'APPROVED' && (
-                      <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-bold">승인 완료</span>
-                    )}
-                    {exp.status === 'REJECTED' && (
-                      <span className="px-2 py-0.5 rounded text-xs bg-rose-100 text-rose-800 font-semibold">반려</span>
-                    )}
-                  </td>
-                  <td className="p-3 text-right space-x-1">
-                    {exp.status === 'PENDING_REVIEW' && (
-                      <>
-                        <button
-                          onClick={() => handleApprove(exp, 'APPROVED')}
-                          className="px-2.5 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700 font-medium"
-                        >
-                          승인
-                        </button>
-                        <button
-                          onClick={() => handleApprove(exp, 'REJECTED')}
-                          className="px-2.5 py-1 text-xs bg-rose-50 text-rose-600 border border-rose-200 rounded hover:bg-rose-100 font-medium"
-                        >
-                          반려
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Receipt className="w-5 h-5" aria-hidden />}
+        title="소액 현금 지출 증빙 및 영수증 실사 대장"
+        description="비품 구매, 다과비, 배달비 등 현장 전도금 소액 지출 영수증을 품의하고 승인합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 소액 지출 품의
+          </Button>
+        }
+      />
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-emerald-600">
-              <Receipt className="w-5 h-5" />
-              신규 소액 현금 지출 품의
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">지출 직원 *</label>
-                  <input
-                    type="text"
-                    value={claimantName}
-                    onChange={(e) => setClaimantName(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">세목 분류 *</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  >
-                    <option value="SUPPLIES">사무/비품비</option>
-                    <option value="SNACKS_BEVERAGE">다과/음료비</option>
-                    <option value="MAINTENANCE_REPAIR">긴급 수리비</option>
-                    <option value="DELIVERY_FEE">택배/우편비</option>
-                    <option value="MISCELLANEOUS">기타 잡비</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">지출 항목명 *</label>
-                <input
-                  type="text"
-                  value={expenseTitle}
-                  onChange={(e) => setExpenseTitle(e.target.value)}
-                  placeholder="예: 다이소 멀티탭 및 청소용품 구매"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">지출 금액 (원) *</label>
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={(e) => setAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-emerald-700"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">거래처 상호</label>
-                  <input
-                    type="text"
-                    value={merchantName}
-                    onChange={(e) => setMerchantName(e.target.value)}
-                    placeholder="예: 다이소 강남점"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
-                >
-                  품의 제출
-                </button>
-              </div>
-            </form>
-          </div>
+      <StandardListView<PettyCashExpenseRecord>
+        data={expenses}
+        columns={columns}
+        keyExtractor={(exp) => exp.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 소액 지출 내역이 없습니다',
+          description: '영수증과 함께 소액 지출 품의를 등록하세요.',
+          actionLabel: '신규 소액 지출 품의',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setExpenseTitle('');
+          setMerchantName('');
+        }}
+        title="신규 소액 현금 지출 품의"
+        description="지출 항목과 금액을 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="품의 제출"
+        maxWidth="md"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="지출 직원" htmlFor="petty-claimant" required>
+            <Input
+              id="petty-claimant"
+              type="text"
+              value={claimantName}
+              onChange={(e) => setClaimantName(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="세목 분류" htmlFor="petty-category" required>
+            <select
+              id="petty-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="SUPPLIES">사무/비품비</option>
+              <option value="SNACKS_BEVERAGE">다과/음료비</option>
+              <option value="MAINTENANCE_REPAIR">긴급 수리비</option>
+              <option value="DELIVERY_FEE">택배/우편비</option>
+              <option value="MISCELLANEOUS">기타 잡비</option>
+            </select>
+          </FormField>
         </div>
-      )}
+        <FormField label="지출 항목명" htmlFor="petty-title" required>
+          <Input
+            id="petty-title"
+            type="text"
+            value={expenseTitle}
+            onChange={(e) => setExpenseTitle(e.target.value)}
+            placeholder="예: 청소용품 구매"
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="지출 금액 (원)" htmlFor="petty-amount" required>
+            <Input
+              id="petty-amount"
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+          <FormField label="거래처 상호" htmlFor="petty-merchant">
+            <Input
+              id="petty-merchant"
+              type="text"
+              value={merchantName}
+              onChange={(e) => setMerchantName(e.target.value)}
+              placeholder="예: 다이소 강남점"
+            />
+          </FormField>
+        </div>
+      </FormModal>
     </div>
   );
 };

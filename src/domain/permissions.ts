@@ -353,6 +353,12 @@ export function evaluateMemberAccess(
 
 const NAV_RESOURCE: Record<string, RolePermissionKey> = {
   billing: 'billing_invoices',
+  tuition: 'billing_invoices',
+  unpaid: 'billing_invoices',
+  finance: 'billing_invoices',
+  income: 'billing_invoices',
+  expenses: 'billing_invoices',
+  payroll: 'billing_invoices',
   schedules: 'booking',
   bookings: 'booking',
   passes: 'passes',

@@ -27,6 +27,7 @@
     "check:type-safety": "node scripts/check-type-safety.mjs",
     "check:production-quality": "node scripts/check-production-quality.mjs",
     "check:desktop-responsive": "node scripts/check-desktop-responsive.mjs",
+    "check:ui": "node scripts/check-ui-consistency.mjs --self-test && node scripts/check-ui-consistency.mjs",
     "check:quick": "node scripts/check-incremental.mjs",
     "check:staged": "node scripts/check-incremental.mjs --staged",
     "test:changed": "node scripts/test-changed.mjs",

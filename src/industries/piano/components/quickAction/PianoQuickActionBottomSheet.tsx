@@ -71,7 +71,7 @@ export const PianoQuickActionBottomSheet: FC = () => {
   return (
     <>
       {/* 1. 모바일 한 손 플로팅 퀵 액션 버튼 (FAB) - 하단바 위 골든 터치존 */}
-      <aside aria-label="모바일 바로 처리 액션" className="md:hidden fixed bottom-18 right-3 sm:right-5 z-40">
+      <aside aria-label="모바일 바로 처리 액션" className="lg:hidden fixed bottom-18 right-3 sm:right-5 z-40">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -89,7 +89,7 @@ export const PianoQuickActionBottomSheet: FC = () => {
       {/* 2. 한 손 엄지 전용 바텀 액션 시트 오버레이 */}
       {isOpen && (
         <div
-          className="md:hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end transition-opacity"
+          className="lg:hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col justify-end transition-opacity"
           onClick={() => setIsOpen(false)}
           role="dialog"
           aria-modal="true"

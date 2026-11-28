@@ -26,7 +26,7 @@ import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherPayType } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate } from '@/capabilities/billing/finance/teacherPayroll';
-import { EMPTY_STAFF_GRANTS, type StaffGrants } from '@/core/staff/staffGrants';
+import { EMPTY_STAFF_GRANTS, normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
 import { formatCurrency } from '@/utils/formatters';
 import {
   GraduationCap,
@@ -310,7 +310,6 @@ export const TeacherManagementView: React.FC = () => {
         }, {
           onSuccess: () => showToast(`${labels.staff.singular} 정보가 삭제되었습니다.`, 'success'),
         });
-        showToast('선생님 정보가 삭제되었습니다.', 'info');
       }
     });
   };
@@ -342,6 +341,8 @@ export const TeacherManagementView: React.FC = () => {
     };
 
     if (editingTeacher) {
+      const legacyGrants = normalizeStaffGrants(editingTeacher.grants);
+      const hadLegacyGrants = Object.values(legacyGrants).some(Boolean);
       updateStaff({
         resource: 'staff',
         id: editingTeacher.id,
@@ -349,6 +350,12 @@ export const TeacherManagementView: React.FC = () => {
       }, {
         onSuccess: () => {
           showToast(`${labels.staff.singular} 정보가 수정되었습니다.`, 'success');
+          if (hadLegacyGrants) {
+            showToast(
+              '강사별 세부 권한은 더 이상 사용하지 않으며 저장 시 초기화됩니다.',
+              'info'
+            );
+          }
           setIsModalOpen(false);
           loadAccountStatuses();
         }
@@ -419,8 +426,7 @@ export const TeacherManagementView: React.FC = () => {
       }
       await loadAccountStatuses();
     } catch (err) {
-      const message = err instanceof Error ? err.message : '초대에 실패했습니다.';
-      showToast(message, 'error');
+      showToast.error(err, '초대에 실패했습니다.');
     } finally {
       setInvitingStaffId(null);
     }
@@ -885,14 +891,14 @@ export const TeacherManagementView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
             >
               취소
             </button>
             <button
               type="submit"
               form="teacher-form"
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
             >
               저장
             </button>

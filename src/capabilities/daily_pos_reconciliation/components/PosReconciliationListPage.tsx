@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
-import { Calculator, Plus, AlertTriangle, CheckCircle, DollarSign } from 'lucide-react';
+import { Calculator, Plus } from 'lucide-react';
 import {
   computeExpectedCash,
   computeDiscrepancy,
@@ -8,8 +8,18 @@ import {
   type PosReconciliationRecord,
 } from '../domain/posReconciliationEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StandardDataTable, type StandardColumn } from '@/shared/components/ui/StandardDataTable';
-import { Modal } from '@/shared/components/ui/Modal';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  Money,
+  type ResponsiveColumn,
+} from '@/shared/components/ui';
 
 export const PosReconciliationListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,7 +37,7 @@ export const PosReconciliationListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const reconciliations = (query?.data?.data as PosReconciliationRecord[]) || [];
+  const reconciliations = query?.data?.data ?? [];
   const isLoading = query?.isLoading;
   const refetch = query?.refetch ?? (() => {});
 
@@ -74,11 +84,15 @@ export const PosReconciliationListPage: React.FC = () => {
     );
   };
 
-  const columns: StandardColumn<PosReconciliationRecord>[] = [
+  const columns: ResponsiveColumn<PosReconciliationRecord>[] = [
     {
       key: 'reconciled_at',
       header: '일시',
-      render: (rec) => <span className="text-xs font-mono text-slate-500">{new Date(rec.reconciled_at).toLocaleString('ko-KR')}</span>,
+      render: (rec) => (
+        <span className="text-xs font-mono text-slate-500">
+          {new Date(rec.reconciled_at).toLocaleString('ko-KR')}
+        </span>
+      ),
     },
     {
       key: 'register_name',
@@ -89,209 +103,211 @@ export const PosReconciliationListPage: React.FC = () => {
       key: 'opening_cash',
       header: '개점 준비금',
       align: 'right',
-      render: (rec) => <span className="tabular-nums font-mono text-slate-600">{rec.opening_cash.toLocaleString()}원</span>,
+      render: (rec) => (
+        <Money amount={rec.opening_cash} format="won" className="text-slate-600" />
+      ),
     },
     {
       key: 'expected_cash',
       header: '기대 시재액',
       align: 'right',
-      render: (rec) => <span className="tabular-nums font-mono text-slate-700">{rec.expected_cash.toLocaleString()}원</span>,
+      render: (rec) => (
+        <Money amount={rec.expected_cash} format="won" className="text-slate-700" />
+      ),
     },
     {
       key: 'actual_cash',
       header: '실사 현금',
       align: 'right',
-      render: (rec) => <span className="tabular-nums font-mono font-semibold text-slate-900">{rec.actual_cash.toLocaleString()}원</span>,
+      render: (rec) => (
+        <Money amount={rec.actual_cash} format="won" className="font-semibold text-slate-900" />
+      ),
     },
     {
       key: 'difference',
       header: '차액(과부족)',
       align: 'right',
       render: (rec) => (
-        <span
-          className={`tabular-nums font-mono font-bold ${
-            rec.difference === 0
-              ? 'text-slate-600 dark:text-slate-400'
-              : rec.difference > 0
-              ? 'text-blue-600'
-              : 'text-rose-600'
+        <Money
+          amount={rec.difference}
+          format="won"
+          showPositiveSign
+          className={`font-bold ${
+            rec.difference === 0 ? 'text-slate-600' : rec.difference > 0 ? 'text-blue-600' : 'text-rose-600'
           }`}
-        >
-          {rec.difference > 0 ? `+${rec.difference.toLocaleString()}` : rec.difference.toLocaleString()}원
-        </span>
+        />
       ),
     },
     {
       key: 'status',
       header: '상태',
       align: 'center',
-      render: (rec) => (
-        <>
-          {rec.difference === 0 ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-              <CheckCircle className="w-3.5 h-3.5" /> 시재 일치
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
-              <AlertTriangle className="w-3.5 h-3.5" /> 차액 발생
-            </span>
-          )}
-        </>
-      ),
+      render: (rec) =>
+        rec.difference === 0 ? (
+          <StatusBadge status="success" dot>
+            시재 일치
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="danger" dot>
+            차액 발생
+          </StatusBadge>
+        ),
     },
   ];
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <Calculator className="w-7 h-7 text-emerald-600" />
-            일일 현금 시재금 마감 및 금고 실사
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            당일 영업 시작 준비금과 현금 매출·지출 내역을 금고 실사액과 대조하여 마감합니다.
-          </p>
-        </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          신규 시재금 실사 등록
-        </button>
+  const renderMobileCard = (rec: PosReconciliationRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-medium text-slate-900">{rec.register_name}</p>
+        {rec.difference === 0 ? (
+          <StatusBadge status="success" size="sm" dot>
+            시재 일치
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="danger" size="sm" dot>
+            차액 발생
+          </StatusBadge>
+        )}
       </div>
+      <p className="text-xs font-mono text-slate-500">
+        {new Date(rec.reconciled_at).toLocaleString('ko-KR')}
+      </p>
+      <p className="text-sm font-bold tabular-nums">
+        차액: <Money amount={rec.difference} format="won" showPositiveSign className="font-bold" />
+      </p>
+    </div>
+  );
 
-      {/* 목록 테이블 */}
-      <StandardDataTable
-        data={reconciliations}
-        columns={columns}
-        isLoading={isLoading}
-        emptyTitle="등록된 시재 마감 내역이 없습니다"
-        emptyDescription="신규 마감 실사 버튼을 눌러 오늘 일일 시재를 점검하세요."
-        keyExtractor={(rec) => rec.id}
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Calculator className="w-5 h-5" aria-hidden />}
+        title="일일 현금 시재금 마감 및 금고 실사"
+        description="당일 영업 시작 준비금과 현금 매출·지출 내역을 금고 실사액과 대조하여 마감합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 시재금 실사 등록
+          </Button>
+        }
       />
 
-      {/* 등록 모달 */}
-      <Modal
+      <StandardListView<PosReconciliationRecord>
+        data={reconciliations}
+        columns={columns}
+        keyExtractor={(rec) => rec.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 시재 마감 내역이 없습니다',
+          description: '신규 마감 실사 버튼을 눌러 오늘 일일 시재를 점검하세요.',
+          actionLabel: '신규 시재금 실사 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="신규 시재금 실사 마감"
+        description="개점 준비금·현금 매출·지출과 실사 금액을 입력합니다."
+        onSubmit={handleSubmit}
+        submitLabel="마감 저장"
         maxWidth="lg"
       >
-        <div className="p-1">
-          <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">포스/금고 식별명</label>
-                <input
-                  type="text"
-                  value={registerName}
-                  onChange={(e) => setRegisterName(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  required
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">개점 준비금(원)</label>
-                  <input
-                    type="number"
-                    value={openingCash}
-                    onChange={(e) => setOpeningCash(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">현금 매출 합계(원)</label>
-                  <input
-                    type="number"
-                    value={cashSales}
-                    onChange={(e) => setCashSales(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">현금 환불 합계(원)</label>
-                  <input
-                    type="number"
-                    value={cashRefunds}
-                    onChange={(e) => setCashRefunds(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">현금 소액 지출(원)</label>
-                  <input
-                    type="number"
-                    value={cashExpenses}
-                    onChange={(e) => setCashExpenses(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-              <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg space-y-1">
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>장부상 기대 시재:</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
-                    {expected.toLocaleString()}원
-                  </span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1">
-                  실제 실사 금고 현금(원) *
-                </label>
-                <input
-                  type="number"
-                  value={actualCash}
-                  onChange={(e) => setActualCash(Number(e.target.value))}
-                  className="w-full px-3 py-2 border-2 border-emerald-500 rounded-lg text-base font-bold text-slate-800"
-                  required
-                />
-              </div>
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg text-xs flex justify-between items-center">
-                <span>차액 (실사 - 장부):</span>
-                <span
-                  className={`font-bold ${
-                    discrepancy.difference === 0
-                      ? 'text-emerald-600'
-                      : discrepancy.difference > 0
-                      ? 'text-blue-600'
-                      : 'text-rose-600'
-                  }`}
-                >
-                  {discrepancy.difference > 0 ? `+${discrepancy.difference}` : discrepancy.difference}원
-                </span>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">특이사항 메모</label>
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                  rows={2}
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
-                >
-                  마감 저장
-                </button>
-              </div>
-            </form>
+        <FormField label="포스/금고 식별명" htmlFor="register-name" required>
+          <Input
+            id="register-name"
+            type="text"
+            value={registerName}
+            onChange={(e) => setRegisterName(e.target.value)}
+            required
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="개점 준비금(원)" htmlFor="opening-cash">
+            <Input
+              id="opening-cash"
+              type="number"
+              value={openingCash}
+              onChange={(e) => setOpeningCash(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField label="현금 매출 합계(원)" htmlFor="cash-sales">
+            <Input
+              id="cash-sales"
+              type="number"
+              value={cashSales}
+              onChange={(e) => setCashSales(Number(e.target.value))}
+            />
+          </FormField>
         </div>
-      </Modal>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="현금 환불 합계(원)" htmlFor="cash-refunds">
+            <Input
+              id="cash-refunds"
+              type="number"
+              value={cashRefunds}
+              onChange={(e) => setCashRefunds(Number(e.target.value))}
+            />
+          </FormField>
+          <FormField label="현금 소액 지출(원)" htmlFor="cash-expenses">
+            <Input
+              id="cash-expenses"
+              type="number"
+              value={cashExpenses}
+              onChange={(e) => setCashExpenses(Number(e.target.value))}
+            />
+          </FormField>
+        </div>
+        <div className="p-3 bg-slate-50 rounded-lg">
+          <div className="flex justify-between text-xs text-slate-500">
+            <span>장부상 기대 시재:</span>
+            <Money amount={expected} format="won" className="font-semibold text-slate-800" />
+          </div>
+        </div>
+        <FormField label="실제 실사 금고 현금(원)" htmlFor="actual-cash" required>
+          <Input
+            id="actual-cash"
+            type="number"
+            value={actualCash}
+            onChange={(e) => setActualCash(Number(e.target.value))}
+            className="font-bold"
+            required
+          />
+        </FormField>
+        <div className="p-3 bg-slate-50 rounded-lg text-xs flex justify-between items-center">
+          <span>차액 (실사 - 장부):</span>
+          <span
+            className={`font-bold tabular-nums ${
+              discrepancy.difference === 0
+                ? 'text-emerald-600'
+                : discrepancy.difference > 0
+                ? 'text-blue-600'
+                : 'text-rose-600'
+            }`}
+          >
+            {discrepancy.difference > 0 ? `+${discrepancy.difference}` : discrepancy.difference}원
+          </span>
+        </div>
+        <FormField label="특이사항 메모" htmlFor="notes">
+          <textarea
+            id="notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className={`${FORM_CONTROL_CLASS} resize-none`}
+            rows={2}
+          />
+        </FormField>
+      </FormModal>
     </div>
   );
 };

@@ -29,13 +29,13 @@ export const PianoFloatingActionMenu: React.FC<PianoFloatingActionMenuProps> = (
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-2xs z-40 transition-opacity md:hidden"
+          className="fixed inset-0 bg-slate-900/30 backdrop-blur-2xs z-40 transition-opacity lg:hidden"
         />
       )}
 
       {/* FAB 컨테이너 (모바일/소형 화면 우하단 고정) */}
       <div
-        className={`fixed right-4 bottom-20 z-50 flex flex-col items-end gap-2.5 md:hidden select-none ${className}`}
+        className={`fixed right-4 bottom-20 z-50 flex flex-col items-end gap-2.5 lg:hidden select-none ${className}`}
       >
         {/* 펼쳐지는 하위 액션 버튼들 */}
         {isOpen && (

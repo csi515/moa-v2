@@ -1,22 +1,34 @@
 import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { Building2, Plus } from 'lucide-react';
 import {
   type VendorEvaluationRecord,
+  type VendorTier,
   calculateCompositeScore,
   determineVendorTier,
 } from '../domain/vendorScorecardEngine';
+import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const TIER_UI: Record<VendorTier, { label: string; tone: StatusBadgeTone }> = {
+  A_EXCELLENT: { label: 'A (최우수)', tone: 'success' },
+  B_GOOD: { label: 'B (우수)', tone: 'info' },
+  C_AVERAGE: { label: 'C (보통)', tone: 'warning' },
+  D_PROBATION: { label: 'D (재검토)', tone: 'danger' },
+};
 
 export const VendorScorecardListPage: React.FC = () => {
-  const { query } = useList<VendorEvaluationRecord>({
-    resource: 'vendor_evaluations',
-  });
-  const items = (query?.data?.data as VendorEvaluationRecord[]) || [];
-  const isLoading = query?.isLoading;
-  const refetch = query?.refetch ?? (() => {});
-
-  const { mutate: createEvaluation } = useCreate();
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [vendorCode, setVendorCode] = useState('');
   const [vendorName, setVendorName] = useState('');
   const [category, setCategory] = useState('화훼/식물');
@@ -25,6 +37,23 @@ export const VendorScorecardListPage: React.FC = () => {
   const [priceScore, setPriceScore] = useState(4);
   const [csScore, setCsScore] = useState(5);
   const [period, setPeriod] = useState('2026-Q3');
+
+  const { query } = useList<VendorEvaluationRecord>({
+    resource: 'vendor_evaluations',
+    pagination: { pageSize: 30 },
+  });
+
+  const items = query?.data?.data ?? [];
+  const isLoading = query?.isLoading;
+  const refetch = query?.refetch ?? (() => {});
+
+  const { mutate: createEvaluation } = useCreate();
+
+  const resetForm = () => {
+    setVendorCode('');
+    setVendorName('');
+    setCategory('화훼/식물');
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,220 +79,248 @@ export const VendorScorecardListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('거래처 다면 평가가 등록되었습니다.', 'success');
-          setVendorName('');
-          setVendorCode('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
+        },
+        onError: (err) => {
+          showToast.error(err, '평가 등록 실패');
         },
       }
     );
   };
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>거래처 공급업체 다면 평가표</h2>
-      <p style={{ color: '#666' }}>
-        화원, 에스테틱 앰플 도매상, 교재 출판사 등 정기 납품업체의 납기 준수율, 불량률, 단가 및 CS 점수를 가중 종합 평가합니다.
-      </p>
+  const renderTierBadge = (tier: VendorTier) => {
+    const meta = TIER_UI[tier];
+    return (
+      <StatusBadge status={meta.tone} dot size="sm">
+        {meta.label}
+      </StatusBadge>
+    );
+  };
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
-        }}
-      >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>거래처 관리코드</label>
-          <input
-            type="text"
-            value={vendorCode}
-            onChange={(e) => setVendorCode(e.target.value)}
-            placeholder="자동 채번 (미입력 시)"
-            style={{ width: '100%', padding: 8 }}
-          />
+  const columns: ResponsiveColumn<VendorEvaluationRecord>[] = [
+    {
+      key: 'vendorCode',
+      header: '거래처 코드',
+      render: (r) => <span className="font-mono text-slate-800">{r.vendorCode}</span>,
+    },
+    {
+      key: 'vendorName',
+      header: '거래처명 / 분류',
+      render: (r) => (
+        <span className="font-medium text-slate-900">
+          {r.vendorName} <span className="text-xs font-normal text-slate-500">({r.category})</span>
+        </span>
+      ),
+    },
+    {
+      key: 'evaluationPeriod',
+      header: '평가 기간',
+      render: (r) => <span className="text-slate-700">{r.evaluationPeriod}</span>,
+    },
+    {
+      key: 'deliveryPunctualityRate',
+      header: '납기준수 / 불량률',
+      render: (r) => (
+        <span className="text-sm text-slate-700 tabular-nums">
+          준수 {r.deliveryPunctualityRate}% / 불량 {r.defectRate}%
+        </span>
+      ),
+    },
+    {
+      key: 'priceCompetitivenessScore',
+      header: '단가 / CS 평점',
+      render: (r) => (
+        <span className="text-sm text-slate-700">
+          단가 {r.priceCompetitivenessScore}점 / CS {r.csResponsivenessScore}점
+        </span>
+      ),
+    },
+    {
+      key: 'composite',
+      header: '종합 점수',
+      render: (r) => {
+        const score = calculateCompositeScore(
+          r.deliveryPunctualityRate,
+          r.defectRate,
+          r.priceCompetitivenessScore,
+          r.csResponsivenessScore
+        );
+        return <span className="font-bold text-slate-900 tabular-nums">{score}점</span>;
+      },
+    },
+    {
+      key: 'tier',
+      header: '파트너 등급',
+      render: (r) => {
+        const score = calculateCompositeScore(
+          r.deliveryPunctualityRate,
+          r.defectRate,
+          r.priceCompetitivenessScore,
+          r.csResponsivenessScore
+        );
+        return renderTierBadge(determineVendorTier(score));
+      },
+    },
+  ];
+
+  const renderMobileCard = (record: VendorEvaluationRecord) => {
+    const score = calculateCompositeScore(
+      record.deliveryPunctualityRate,
+      record.defectRate,
+      record.priceCompetitivenessScore,
+      record.csResponsivenessScore
+    );
+    const tier = determineVendorTier(score);
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2 shadow-2xs">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="font-mono text-xs text-slate-500">{record.vendorCode}</p>
+            <p className="font-semibold text-slate-900">{record.vendorName}</p>
+            <p className="text-xs text-slate-500">{record.category}</p>
+          </div>
+          {renderTierBadge(tier)}
         </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>거래처명</label>
-          <input
-            type="text"
-            value={vendorName}
-            onChange={(e) => setVendorName(e.target.value)}
-            placeholder="예: 서울화훼종묘협동조합"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>품목 분류</label>
-          <input
-            type="text"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="예: 화훼, 화장품, 악기교재"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>납기 준수율 (%)</label>
-          <input
-            type="number"
-            value={deliveryPunctualityRate}
-            onChange={(e) => setDeliveryPunctualityRate(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>불량/파손율 (%)</label>
-          <input
-            type="number"
-            value={defectRate}
-            onChange={(e) => setDefectRate(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>단가 경쟁력 (1~5점)</label>
-          <input
-            type="number"
-            min={1}
-            max={5}
-            value={priceScore}
-            onChange={(e) => setPriceScore(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>CS 응대 만족도 (1~5점)</label>
-          <input
-            type="number"
-            min={1}
-            max={5}
-            value={csScore}
-            onChange={(e) => setCsScore(Number(e.target.value))}
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>평가 분기/기간</label>
-          <input
-            type="text"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            placeholder="예: 2026-Q3"
-            style={{ width: '100%', padding: 8 }}
-          />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
+        <p className="text-sm font-bold text-slate-900">종합 {score}점</p>
+        <p className="text-xs text-slate-600">
+          납기 {record.deliveryPunctualityRate}% · 불량 {record.defectRate}%
+        </p>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Building2 className="w-5 h-5" aria-hidden />}
+        title="거래처 공급업체 다면 평가표"
+        description="납기 준수율, 불량률, 단가 및 CS 점수를 가중 종합 평가합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
           >
             평가 등록
-          </button>
+          </Button>
+        }
+      />
+
+      <StandardListView<VendorEvaluationRecord>
+        data={items}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        searchable={{
+          placeholder: '거래처명·코드·분류 검색',
+          searchFields: ['vendorName', 'vendorCode', 'category'],
+        }}
+        emptyState={{
+          title: '등록된 거래처 평가 내역이 없습니다',
+          description: '공급업체 평가를 등록하면 파트너 등급을 자동 산출합니다.',
+          actionLabel: '평가 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="거래처 평가 등록"
+        onSubmit={handleRegister}
+        submitLabel="등록"
+        maxWidth="2xl"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FormField label="거래처 관리코드" htmlFor="vendor-code">
+            <Input
+              id="vendor-code"
+              type="text"
+              value={vendorCode}
+              onChange={(e) => setVendorCode(e.target.value)}
+              placeholder="자동 채번 (미입력 시)"
+            />
+          </FormField>
+          <FormField label="거래처명" htmlFor="vendor-name" required>
+            <Input
+              id="vendor-name"
+              type="text"
+              value={vendorName}
+              onChange={(e) => setVendorName(e.target.value)}
+              placeholder="예: 서울화훼종묘협동조합"
+              required
+            />
+          </FormField>
+          <FormField label="품목 분류" htmlFor="category" required>
+            <Input
+              id="category"
+              type="text"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="평가 분기/기간" htmlFor="period" required>
+            <Input id="period" type="text" value={period} onChange={(e) => setPeriod(e.target.value)} required />
+          </FormField>
+          <FormField label="납기 준수율 (%)" htmlFor="punctuality" required>
+            <Input
+              id="punctuality"
+              type="number"
+              min={0}
+              max={100}
+              value={deliveryPunctualityRate}
+              onChange={(e) => setDeliveryPunctualityRate(Number(e.target.value))}
+              required
+            />
+          </FormField>
+          <FormField label="불량/파손율 (%)" htmlFor="defect" required>
+            <Input
+              id="defect"
+              type="number"
+              min={0}
+              max={100}
+              value={defectRate}
+              onChange={(e) => setDefectRate(Number(e.target.value))}
+              required
+            />
+          </FormField>
+          <FormField label="단가 경쟁력 (1~5)" htmlFor="price-score" required>
+            <Input
+              id="price-score"
+              type="number"
+              min={1}
+              max={5}
+              value={priceScore}
+              onChange={(e) => setPriceScore(Number(e.target.value))}
+              required
+            />
+          </FormField>
+          <FormField label="CS 응대 (1~5)" htmlFor="cs-score" required>
+            <Input
+              id="cs-score"
+              type="number"
+              min={1}
+              max={5}
+              value={csScore}
+              onChange={(e) => setCsScore(Number(e.target.value))}
+              required
+            />
+          </FormField>
         </div>
-      </form>
-
-      {isLoading ? (
-        <div>로딩 중...</div>
-      ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid #ddd', backgroundColor: '#f3f4f6' }}>
-              <th style={{ padding: 8 }}>거래처 코드</th>
-              <th style={{ padding: 8 }}>거래처명 / 분류</th>
-              <th style={{ padding: 8 }}>평가 기간</th>
-              <th style={{ padding: 8 }}>납기준수율 / 불량률</th>
-              <th style={{ padding: 8 }}>단가 / CS 평점</th>
-              <th style={{ padding: 8 }}>종합 평가 점수</th>
-              <th style={{ padding: 8 }}>파트너 등급</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((record) => {
-              const score = calculateCompositeScore(
-                record.deliveryPunctualityRate,
-                record.defectRate,
-                record.priceCompetitivenessScore,
-                record.csResponsivenessScore
-              );
-              const tier = determineVendorTier(score);
-
-              return (
-                <tr key={record.id} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={{ padding: 8, fontFamily: 'monospace' }}>{record.vendorCode}</td>
-                  <td style={{ padding: 8, fontWeight: 500 }}>
-                    {record.vendorName}{' '}
-                    <span style={{ fontSize: 12, color: '#666' }}>({record.category})</span>
-                  </td>
-                  <td style={{ padding: 8 }}>{record.evaluationPeriod}</td>
-                  <td style={{ padding: 8 }}>
-                    준수 {record.deliveryPunctualityRate}% / 불량 {record.defectRate}%
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    단가 {record.priceCompetitivenessScore}점 / CS {record.csResponsivenessScore}점
-                  </td>
-                  <td style={{ padding: 8, fontWeight: 'bold', fontSize: 15, color: '#1d4ed8' }}>
-                    {score}점
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    <span
-                      style={{
-                        padding: '3px 8px',
-                        borderRadius: 4,
-                        fontSize: 12,
-                        fontWeight: 'bold',
-                        backgroundColor:
-                          tier === 'A_EXCELLENT'
-                            ? '#d1fae5'
-                            : tier === 'B_GOOD'
-                            ? '#e0e7ff'
-                            : tier === 'C_AVERAGE'
-                            ? '#fef3c7'
-                            : '#fee2e2',
-                        color:
-                          tier === 'A_EXCELLENT'
-                            ? '#065f46'
-                            : tier === 'B_GOOD'
-                            ? '#3730a3'
-                            : tier === 'C_AVERAGE'
-                            ? '#92400e'
-                            : '#991b1b',
-                      }}
-                    >
-                      {tier === 'A_EXCELLENT'
-                        ? '★ A (최우수)'
-                        : tier === 'B_GOOD'
-                        ? 'B (우수)'
-                        : tier === 'C_AVERAGE'
-                        ? 'C (보통)'
-                        : '🚨 D (재검토)'}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={7} style={{ padding: 24, textAlign: 'center', color: '#999' }}>
-                  등록된 거래처 평가 내역이 없습니다.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      )}
+      </FormModal>
     </div>
   );
 };

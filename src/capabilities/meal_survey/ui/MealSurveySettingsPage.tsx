@@ -13,6 +13,7 @@ import {
   upsertMealSurveySettings,
 } from '../mealSurveyService';
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 const MealSurveySettingsInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -70,7 +71,7 @@ const MealSurveySettingsInner: React.FC = () => {
       </header>
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={4} message="식수 설정 로딩" />
       ) : (
         <>
           <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
+import { Image, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
   type MediaAssetRecord,
@@ -9,24 +10,61 @@ import {
   filterMediaByTags,
   validateMediaAssetInput,
 } from '../domain/mediaDamEngine';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const CONSENT_META: Record<PortraitConsentStatus, { label: string; tone: StatusBadgeTone }> = {
+  CONSENT_PENDING: { label: '동의 대기', tone: 'warning' },
+  CONSENT_OBTAINED: { label: '동의 완료', tone: 'success' },
+  ANONYMIZED_MOSAIC: { label: '모자이크/익명', tone: 'info' },
+};
+
+const TAG_FILTERS = ['정기공연', '바이올린', '수업현장', '시술비포애프터'] as const;
+
+const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
+  PHOTO: '사진',
+  VIDEO: '동영상',
+  BANNER_DESIGN: '홍보물/디자인',
+};
 
 export const MediaDamListPage: React.FC = () => {
-  const { query } = useList<MediaAssetRecord>({
-    resource: 'media_assets',
-  });
-  const items = (query?.data?.data as MediaAssetRecord[]) || [];
-  const isLoading = query?.isLoading;
-  const refetch = query?.refetch ?? (() => {});
-
-  const { mutate: createAsset } = useCreate();
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [mediaType, setMediaType] = useState<MediaType>('PHOTO');
   const [consentStatus, setConsentStatus] = useState<PortraitConsentStatus>('CONSENT_PENDING');
   const [tagsInput, setTagsInput] = useState('');
   const [selectedTag, setSelectedTag] = useState('');
 
-  const filteredItems = selectedTag ? filterMediaByTags(items, selectedTag) : items;
+  const { query } = useList<MediaAssetRecord>({
+    resource: 'media_assets',
+    pagination: { pageSize: 20 },
+  });
+
+  const items = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
+  const refetch = query?.refetch ?? (() => {});
+
+  const { mutate: createAsset } = useCreate();
+
+  const filteredItems = useMemo(
+    () => (selectedTag ? filterMediaByTags(items, selectedTag) : items),
+    [items, selectedTag]
+  );
+
+  const resetForm = () => {
+    setTitle('');
+    setTagsInput('');
+  };
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,212 +96,242 @@ export const MediaDamListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast('미디어 자산이 아카이빙 대장에 등록되었습니다.', 'success');
-          setTitle('');
-          setTagsInput('');
+          setIsModalOpen(false);
+          resetForm();
           refetch();
+        },
+        onError: (err) => {
+          showToast.error(err, '자산 등록 실패');
         },
       }
     );
   };
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h2>시설 홍보용 미디어 자산 및 초상권 동의 대장</h2>
-      <p style={{ color: '#666' }}>
-        수업, 공연, 시술 결과물 원본 사진/영상을 아카이빙하고 피사체의 초상권 동의 여부를 추적합니다.
-      </p>
+  const renderConsentBadge = (status: PortraitConsentStatus) => {
+    const meta = CONSENT_META[status];
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+      </StatusBadge>
+    );
+  };
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: 12,
-          padding: 16,
-          backgroundColor: '#f9f9f9',
-          borderRadius: 8,
-          marginBottom: 24,
-        }}
+  const tagFilterBar = (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm font-semibold text-slate-700">태그 필터</span>
+      <Button
+        type="button"
+        variant={selectedTag === '' ? 'primary' : 'outline'}
+        size="sm"
+        className="min-h-11"
+        onClick={() => setSelectedTag('')}
       >
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>자산 명칭 / 촬영 주제</label>
-          <input
+        전체 보기
+      </Button>
+      {TAG_FILTERS.map((tag) => (
+        <Button
+          key={tag}
+          type="button"
+          variant={selectedTag === tag ? 'primary' : 'outline'}
+          size="sm"
+          className="min-h-11"
+          onClick={() => setSelectedTag(tag)}
+        >
+          #{tag}
+        </Button>
+      ))}
+    </div>
+  );
+
+  const columns: ResponsiveColumn<MediaAssetRecord>[] = [
+    {
+      key: 'title',
+      header: '파일명/주제',
+      render: (asset) => <span className="font-medium text-slate-800">{asset.title}</span>,
+    },
+    {
+      key: 'media_type',
+      header: '유형',
+      render: (asset) => (
+        <StatusBadge status="neutral" size="sm">
+          {MEDIA_TYPE_LABELS[asset.media_type] ?? asset.media_type}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'portrait_consent_status',
+      header: '초상권 상태',
+      render: (asset) => renderConsentBadge(asset.portrait_consent_status),
+    },
+    {
+      key: 'is_marketing_ready',
+      header: '마케팅 활용',
+      render: (asset) => {
+        const eligible = isMarketingUsagePermitted(asset.portrait_consent_status, true);
+        return eligible ? (
+          <StatusBadge status="success" size="sm">
+            홍보 가능
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="danger" size="sm">
+            대외 사용 금지
+          </StatusBadge>
+        );
+      },
+    },
+    {
+      key: 'tags',
+      header: '태그',
+      render: (asset) => (
+        <div className="flex flex-wrap gap-1">
+          {asset.tags.map((t) => (
+            <span
+              key={t}
+              className="inline-block bg-slate-100 rounded-full px-2 py-0.5 text-[11px] text-slate-700"
+            >
+              #{t}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: 'uploaded_at',
+      header: '등록일시',
+      render: (asset) => (
+        <span className="text-xs text-slate-500">
+          {new Date(asset.uploaded_at).toLocaleString('ko-KR')}
+        </span>
+      ),
+    },
+  ];
+
+  const renderMobileCard = (asset: MediaAssetRecord) => {
+    const eligible = isMarketingUsagePermitted(asset.portrait_consent_status, true);
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+        <div className="flex justify-between gap-2">
+          <p className="font-semibold text-slate-900">{asset.title}</p>
+          {renderConsentBadge(asset.portrait_consent_status)}
+        </div>
+        <p className="text-xs text-slate-500">{MEDIA_TYPE_LABELS[asset.media_type]}</p>
+        {eligible ? (
+          <StatusBadge status="success" size="sm">
+            홍보 가능
+          </StatusBadge>
+        ) : (
+          <StatusBadge status="danger" size="sm">
+            대외 사용 금지
+          </StatusBadge>
+        )}
+        <div className="flex flex-wrap gap-1">
+          {asset.tags.map((t) => (
+            <span key={t} className="text-[11px] bg-slate-100 rounded-full px-2 py-0.5 text-slate-600">
+              #{t}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<Image className="w-5 h-5" aria-hidden />}
+        title="시설 홍보용 미디어 자산 및 초상권 동의 대장"
+        description="수업, 공연, 시술 결과물 원본 사진/영상을 아카이빙하고 피사체의 초상권 동의 여부를 추적합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            자산 등록
+          </Button>
+        }
+      />
+
+      <StandardListView<MediaAssetRecord>
+        data={filteredItems}
+        columns={columns}
+        keyExtractor={(asset) => asset.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        headerActions={tagFilterBar}
+        searchable={{
+          placeholder: '제목·태그 검색',
+          searchFields: ['title'],
+        }}
+        emptyState={{
+          title: '등록된 미디어 자산이 없습니다',
+          description: '촬영 자산을 등록하고 초상권 동의 상태를 관리할 수 있습니다.',
+          actionLabel: '자산 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        title="미디어 자산 등록"
+        onSubmit={handleRegister}
+        submitLabel="자산 등록"
+        maxWidth="md"
+      >
+        <FormField label="자산 명칭 / 촬영 주제" htmlFor="media-title" required>
+          <Input
+            id="media-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="예: 2026 여름 정기 연주회 하이라이트"
-            style={{ width: '100%', padding: 8 }}
+            required
           />
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>미디어 유형</label>
+        </FormField>
+        <FormField label="미디어 유형" htmlFor="media-type">
           <select
+            id="media-type"
             value={mediaType}
             onChange={(e) => setMediaType(e.target.value as MediaType)}
-            style={{ width: '100%', padding: 8 }}
+            className={FORM_CONTROL_CLASS}
           >
             <option value="PHOTO">사진 (PHOTO)</option>
             <option value="VIDEO">동영상 (VIDEO)</option>
             <option value="BANNER_DESIGN">홍보물/디자인 (BANNER_DESIGN)</option>
           </select>
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>초상권/이용 동의 상태</label>
+        </FormField>
+        <FormField label="초상권/이용 동의 상태" htmlFor="consent-status">
           <select
+            id="consent-status"
             value={consentStatus}
             onChange={(e) => setConsentStatus(e.target.value as PortraitConsentStatus)}
-            style={{ width: '100%', padding: 8 }}
+            className={FORM_CONTROL_CLASS}
           >
             <option value="CONSENT_PENDING">동의 대기 (PENDING)</option>
             <option value="CONSENT_OBTAINED">동의 완료 (OBTAINED - 홍보 가능)</option>
             <option value="ANONYMIZED_MOSAIC">모자이크/익명 처리 (MOSAIC - 홍보 가능)</option>
           </select>
-        </div>
-        <div>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>태그 (쉼표 구분)</label>
-          <input
+        </FormField>
+        <FormField label="태그 (쉼표 구분)" htmlFor="tags-input">
+          <Input
+            id="tags-input"
             type="text"
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder="예: 정기공연, 바이올린, 무대"
-            style={{ width: '100%', padding: 8 }}
           />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '8px 16px',
-              backgroundColor: '#4f46e5',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            자산 등록
-          </button>
-        </div>
-      </form>
-
-      <div style={{ marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center' }}>
-        <span style={{ fontSize: 14, fontWeight: 'bold' }}>태그 필터:</span>
-        <button
-          onClick={() => setSelectedTag('')}
-          style={{
-            padding: '4px 8px',
-            backgroundColor: selectedTag === '' ? '#4f46e5' : '#e5e7eb',
-            color: selectedTag === '' ? '#fff' : '#000',
-            border: 'none',
-            borderRadius: 4,
-            cursor: 'pointer',
-          }}
-        >
-          전체 보기
-        </button>
-        {['정기공연', '바이올린', '수업현장', '시술비포애프터'].map((tag) => (
-          <button
-            key={tag}
-            onClick={() => setSelectedTag(tag)}
-            style={{
-              padding: '4px 8px',
-              backgroundColor: selectedTag === tag ? '#4f46e5' : '#e5e7eb',
-              color: selectedTag === tag ? '#fff' : '#000',
-              border: 'none',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-          >
-            #{tag}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div>로딩 중...</div>
-      ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid #ddd', backgroundColor: '#f3f4f6' }}>
-              <th style={{ padding: 8 }}>파일명/주제</th>
-              <th style={{ padding: 8 }}>유형</th>
-              <th style={{ padding: 8 }}>초상권 상태</th>
-              <th style={{ padding: 8 }}>마케팅 활용 자격</th>
-              <th style={{ padding: 8 }}>태그</th>
-              <th style={{ padding: 8 }}>등록일시</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredItems.map((asset) => {
-              const eligible = isMarketingUsagePermitted(asset.portrait_consent_status, true);
-              return (
-                <tr key={asset.id} style={{ borderBottom: '1px solid #eee' }}>
-                  <td style={{ padding: 8, fontWeight: 500 }}>{asset.title}</td>
-                  <td style={{ padding: 8 }}>{asset.media_type}</td>
-                  <td style={{ padding: 8 }}>
-                    <span
-                      style={{
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        fontSize: 12,
-                        backgroundColor:
-                          asset.portrait_consent_status === 'CONSENT_OBTAINED'
-                            ? '#d1fae5'
-                            : asset.portrait_consent_status === 'ANONYMIZED_MOSAIC'
-                            ? '#e0e7ff'
-                            : '#fef3c7',
-                        color:
-                          asset.portrait_consent_status === 'CONSENT_OBTAINED'
-                            ? '#065f46'
-                            : asset.portrait_consent_status === 'ANONYMIZED_MOSAIC'
-                            ? '#3730a3'
-                            : '#92400e',
-                      }}
-                    >
-                      {asset.portrait_consent_status}
-                    </span>
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    {eligible ? (
-                      <span style={{ color: '#059669', fontWeight: 'bold' }}>✓ 홍보 가능</span>
-                    ) : (
-                      <span style={{ color: '#dc2626' }}>✗ 대외 사용 금지</span>
-                    )}
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    {asset.tags.map((t) => (
-                      <span
-                        key={t}
-                        style={{
-                          display: 'inline-block',
-                          backgroundColor: '#e5e7eb',
-                          borderRadius: 12,
-                          padding: '2px 8px',
-                          fontSize: 11,
-                          marginRight: 4,
-                        }}
-                      >
-                        #{t}
-                      </span>
-                    ))}
-                  </td>
-                  <td style={{ padding: 8, fontSize: 12, color: '#666' }}>
-                    {new Date(asset.uploaded_at).toLocaleString()}
-                  </td>
-                </tr>
-              );
-            })}
-            {filteredItems.length === 0 && (
-              <tr>
-                <td colSpan={6} style={{ padding: 24, textAlign: 'center', color: '#999' }}>
-                  등록된 미디어 자산이 없습니다.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      )}
+        </FormField>
+      </FormModal>
     </div>
   );
 };

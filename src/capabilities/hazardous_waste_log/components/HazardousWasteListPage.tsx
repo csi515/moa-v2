@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
-import { AlertOctagon, Plus, Calendar, Clock, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { AlertOctagon, Plus, ShieldAlert } from 'lucide-react';
 import {
   calculateStorageLimitDday,
   validateDischargeInput,
@@ -9,6 +9,37 @@ import {
   type WasteContainerStatus,
 } from '../domain/hazardousWasteEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  PageHeader,
+  StandardListView,
+  FormModal,
+  Button,
+  FormField,
+  Input,
+  StatusBadge,
+  FORM_CONTROL_CLASS,
+  type ResponsiveColumn,
+  type StatusBadgeTone,
+} from '@/shared/components/ui';
+
+const WASTE_STATUS_META: Record<WasteContainerStatus, { label: string; tone: StatusBadgeTone }> = {
+  STORING: { label: '보관 적재중', tone: 'warning' },
+  SEALED: { label: '용기 밀봉완료', tone: 'info' },
+  HANDED_OVER: { label: '수거 인계완료', tone: 'success' },
+};
+
+const getCategoryLabel = (cat: WasteCategory) => {
+  switch (cat) {
+    case 'INFECTIOUS_NEEDLE':
+      return '손상성 (주사바늘/침)';
+    case 'INFECTIOUS_GENERAL':
+      return '일반 의료 (거즈/붕대)';
+    case 'CHEMICAL_REAGENT':
+      return '화학 폐약제 (염색/파마)';
+    case 'MEDICATION_EXPIRED':
+      return '폐의약품';
+  }
+};
 
 export const HazardousWasteListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,8 +54,8 @@ export const HazardousWasteListPage: React.FC = () => {
     pagination: { pageSize: 20 },
   });
 
-  const records = (query?.data?.data as WasteDischargeRecord[]) || [];
-  const isLoading = query?.isLoading;
+  const records = query?.data?.data ?? [];
+  const isLoading = Boolean(query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const { mutate: createRecord } = useCreate();
@@ -71,7 +102,8 @@ export const HazardousWasteListPage: React.FC = () => {
         values: {
           status: nextStatus,
           sealed_date: nextStatus === 'SEALED' ? new Date().toISOString().split('T')[0] : record.sealed_date,
-          handed_over_date: nextStatus === 'HANDED_OVER' ? new Date().toISOString().split('T')[0] : undefined,
+          handed_over_date:
+            nextStatus === 'HANDED_OVER' ? new Date().toISOString().split('T')[0] : undefined,
           collector_name: nextStatus === 'HANDED_OVER' ? '한국의료폐기물공사' : undefined,
         },
       },
@@ -80,203 +112,224 @@ export const HazardousWasteListPage: React.FC = () => {
           showToast(`용기 상태가 [${nextStatus}]로 변경되었습니다.`, 'success');
           refetch();
         },
+        onError: (err) => {
+          showToast.error(err, '상태 변경 실패');
+        },
       }
     );
   };
 
-  const getCategoryLabel = (cat: WasteCategory) => {
-    switch (cat) {
-      case 'INFECTIOUS_NEEDLE':
-        return '손상성 (주사바늘/침)';
-      case 'INFECTIOUS_GENERAL':
-        return '일반 의료 (거즈/붕대)';
-      case 'CHEMICAL_REAGENT':
-        return '화학 폐약제 (염색/파마)';
-      case 'MEDICATION_EXPIRED':
-        return '폐의약품';
-    }
+  const renderStatusBadge = (status: WasteContainerStatus) => {
+    const meta = WASTE_STATUS_META[status];
+    return (
+      <StatusBadge status={meta.tone} size="sm" dot>
+        {meta.label}
+      </StatusBadge>
+    );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <AlertOctagon className="w-7 h-7 text-red-600" />
-            의료·유해 폐기물 및 폐약제 배출 대장
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            법정 최대 보관 기한(15일) D-Day 추적 및 전용 수거업체 위탁 인계를 관리합니다.
-          </p>
-        </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+  const renderDeadline = (r: WasteDischargeRecord) => {
+    if (r.status === 'HANDED_OVER') {
+      return <span className="text-xs text-slate-400">인계 완료됨</span>;
+    }
+    const dday = calculateStorageLimitDday(r.first_discharge_date, 15);
+    if (dday.isOverdue) {
+      return (
+        <span className="text-xs text-rose-700 font-bold inline-flex items-center gap-1">
+          <ShieldAlert className="w-3.5 h-3.5" aria-hidden />
+          기한초과 ({Math.abs(dday.daysRemaining)}일)
+        </span>
+      );
+    }
+    return (
+      <span className="text-xs text-amber-800 font-medium">
+        {dday.deadlineDate} (D-{dday.daysRemaining})
+      </span>
+    );
+  };
+
+  const renderActions = (r: WasteDischargeRecord) => (
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
+      {r.status === 'STORING' ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
+          onClick={() => handleStatusChange(r, 'SEALED')}
         >
-          <Plus className="w-4 h-4" />
-          신규 배출 용기 등록
-        </button>
-      </div>
+          용기 밀봉
+        </Button>
+      ) : null}
+      {r.status === 'SEALED' ? (
+        <Button
+          type="button"
+          variant="success"
+          size="sm"
+          className="min-h-11"
+          onClick={() => handleStatusChange(r, 'HANDED_OVER')}
+        >
+          수거업체 인계
+        </Button>
+      ) : null}
+    </div>
+  );
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 font-semibold border-b">
-            <tr>
-              <th className="p-3">용기 식별 코드</th>
-              <th className="p-3">폐기물 분류</th>
-              <th className="p-3 text-right">중량(kg)</th>
-              <th className="p-3">최초 투입일</th>
-              <th className="p-3">보관 기한 (15일)</th>
-              <th className="p-3">상태</th>
-              <th className="p-3 text-right">인계 작업</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-            {isLoading ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">불러오는 중...</td>
-              </tr>
-            ) : records.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400">등록된 유해 폐기물 용기가 없습니다.</td>
-              </tr>
-            ) : (
-              records.map((r) => {
-                const dday = calculateStorageLimitDday(r.first_discharge_date, 15);
-                return (
-                  <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-                    <td className="p-3 font-mono font-bold text-red-600">{r.container_code}</td>
-                    <td className="p-3">
-                      <span className="px-2 py-0.5 rounded text-xs bg-red-50 text-red-700 font-medium border border-red-200">
-                        {getCategoryLabel(r.category)}
-                      </span>
-                    </td>
-                    <td className="p-3 text-right font-semibold">{r.weight_kg} kg</td>
-                    <td className="p-3 text-slate-500">{r.first_discharge_date}</td>
-                    <td className="p-3">
-                      {r.status === 'HANDED_OVER' ? (
-                        <span className="text-slate-400 text-xs">인계 완료됨</span>
-                      ) : dday.isOverdue ? (
-                        <span className="text-rose-600 font-bold text-xs flex items-center gap-1">
-                          <ShieldAlert className="w-3.5 h-3.5" /> 기한초과 ({Math.abs(dday.daysRemaining)}일 위반)
-                        </span>
-                      ) : (
-                        <span className="text-amber-700 font-medium text-xs">
-                          {dday.deadlineDate} (D-{dday.daysRemaining})
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      {r.status === 'STORING' && (
-                        <span className="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-medium">보관 적재중</span>
-                      )}
-                      {r.status === 'SEALED' && (
-                        <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-semibold">용기 밀봉완료</span>
-                      )}
-                      {r.status === 'HANDED_OVER' && (
-                        <span className="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-medium">수거 인계완료</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-right space-x-1">
-                      {r.status === 'STORING' && (
-                        <button
-                          onClick={() => handleStatusChange(r, 'SEALED')}
-                          className="px-2.5 py-1 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 font-medium"
-                        >
-                          용기 밀봉
-                        </button>
-                      )}
-                      {r.status === 'SEALED' && (
-                        <button
-                          onClick={() => handleStatusChange(r, 'HANDED_OVER')}
-                          className="px-2.5 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700 font-medium"
-                        >
-                          수거업체 인계
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+  const columns: ResponsiveColumn<WasteDischargeRecord>[] = [
+    {
+      key: 'container_code',
+      header: '용기 코드',
+      render: (r) => <span className="font-mono font-bold text-slate-900">{r.container_code}</span>,
+    },
+    {
+      key: 'category',
+      header: '폐기물 분류',
+      render: (r) => (
+        <StatusBadge status="danger" size="sm">
+          {getCategoryLabel(r.category)}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: 'weight_kg',
+      header: '중량(kg)',
+      align: 'right',
+      render: (r) => <span className="font-semibold tabular-nums">{r.weight_kg} kg</span>,
+    },
+    {
+      key: 'first_discharge_date',
+      header: '최초 투입일',
+      render: (r) => <span className="text-slate-500">{r.first_discharge_date}</span>,
+    },
+    {
+      key: 'deadline',
+      header: '보관 기한',
+      render: (r) => renderDeadline(r),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (r) => renderStatusBadge(r.status),
+    },
+    {
+      key: 'actions',
+      header: '인계 작업',
+      align: 'right',
+      render: (r) => renderActions(r),
+    },
+  ];
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2 text-red-600">
-              <AlertOctagon className="w-5 h-5" />
-              신규 유해 폐기물 전용 용기 등록
-            </h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">용기 바코드 / 식별 코드 *</label>
-                <input
-                  type="text"
-                  value={containerCode}
-                  onChange={(e) => setContainerCode(e.target.value)}
-                  placeholder="예: MED-BOX-2026-04"
-                  className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">폐기물 분류 *</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as WasteCategory)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                >
-                  <option value="INFECTIOUS_NEEDLE">손상성 (주사바늘, 침, 메스)</option>
-                  <option value="INFECTIOUS_GENERAL">일반 의료 (거즈, 붕대, 탈지면)</option>
-                  <option value="CHEMICAL_REAGENT">화학 폐액 (파마약, 염색약, 시약)</option>
-                  <option value="MEDICATION_EXPIRED">폐의약품</option>
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">배출 중량 (kg) *</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm font-bold"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">최초 투입일 *</label>
-                  <input
-                    type="date"
-                    value={firstDate}
-                    onChange={(e) => setFirstDate(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700"
-                >
-                  등록
-                </button>
-              </div>
-            </form>
-          </div>
+  const renderMobileCard = (r: WasteDischargeRecord) => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-mono font-bold text-slate-900">{r.container_code}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{getCategoryLabel(r.category)}</p>
         </div>
-      )}
+        {renderStatusBadge(r.status)}
+      </div>
+      <p className="text-sm tabular-nums">{r.weight_kg} kg · 투입 {r.first_discharge_date}</p>
+      {renderDeadline(r)}
+      <div className="pt-2 border-t border-slate-100">{renderActions(r)}</div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 pb-6">
+      <PageHeader
+        density="compact"
+        icon={<AlertOctagon className="w-5 h-5" aria-hidden />}
+        title="의료·유해 폐기물 및 폐약제 배출 대장"
+        description="법정 최대 보관 기한(15일) D-Day 추적 및 전용 수거업체 위탁 인계를 관리합니다."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="min-h-11"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            신규 배출 용기 등록
+          </Button>
+        }
+      />
+
+      <StandardListView<WasteDischargeRecord>
+        data={records}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        renderMobileCard={renderMobileCard}
+        isLoading={isLoading}
+        error={query?.error}
+        onRetry={() => refetch()}
+        emptyState={{
+          title: '등록된 유해 폐기물 용기가 없습니다',
+          description: '배출 용기를 등록하면 보관 기한과 인계 상태를 추적할 수 있습니다.',
+          actionLabel: '신규 배출 용기 등록',
+          onAction: () => setIsModalOpen(true),
+        }}
+      />
+
+      <FormModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setContainerCode('');
+        }}
+        title="신규 유해 폐기물 전용 용기 등록"
+        description="용기 코드와 폐기물 분류를 입력합니다."
+        onSubmit={handleCreate}
+        submitLabel="등록"
+        maxWidth="md"
+      >
+        <FormField label="용기 바코드 / 식별 코드" htmlFor="waste-container-code" required>
+          <Input
+            id="waste-container-code"
+            type="text"
+            value={containerCode}
+            onChange={(e) => setContainerCode(e.target.value)}
+            placeholder="예: MED-BOX-2026-04"
+            className="font-mono"
+            required
+          />
+        </FormField>
+        <FormField label="폐기물 분류" htmlFor="waste-category" required>
+          <select
+            id="waste-category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as WasteCategory)}
+            className={FORM_CONTROL_CLASS}
+          >
+            <option value="INFECTIOUS_NEEDLE">손상성 (주사바늘, 침, 메스)</option>
+            <option value="INFECTIOUS_GENERAL">일반 의료 (거즈, 붕대)</option>
+            <option value="CHEMICAL_REAGENT">화학 폐액 (파마약, 염색약)</option>
+            <option value="MEDICATION_EXPIRED">폐의약품</option>
+          </select>
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="배출 중량 (kg)" htmlFor="waste-weight" required>
+            <Input
+              id="waste-weight"
+              type="number"
+              step="0.1"
+              value={weightKg}
+              onChange={(e) => setWeightKg(Number(e.target.value))}
+              className="font-bold tabular-nums"
+              required
+            />
+          </FormField>
+          <FormField label="최초 투입일" htmlFor="waste-first-date" required>
+            <Input
+              id="waste-first-date"
+              type="date"
+              value={firstDate}
+              onChange={(e) => setFirstDate(e.target.value)}
+              required
+            />
+          </FormField>
+        </div>
+      </FormModal>
     </div>
   );
 };

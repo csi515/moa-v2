@@ -134,7 +134,7 @@ export const FavoriteMenuQuickDock: FC<Props> = ({ onNavigate, activeTab }) => {
           <button
             type="button"
             onClick={handleOpenEdit}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition-all shadow-2xs cursor-pointer hover:border-amber-300"
+            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition-all shadow-2xs cursor-pointer hover:border-amber-300"
           >
             <Settings2 className="w-3.5 h-3.5 text-slate-500" />
             <span>메뉴 편집</span>
@@ -151,7 +151,7 @@ export const FavoriteMenuQuickDock: FC<Props> = ({ onNavigate, activeTab }) => {
                 type="button"
                 onClick={() => onNavigate(item.tab)}
                 title={item.description}
-                className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-2xs ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-2xs ${
                   isActive
                     ? 'bg-slate-900 text-white shadow-xs scale-[1.02]'
                     : 'bg-white hover:bg-slate-50/60 text-slate-700 border border-slate-200/90 hover:border-slate-300'
@@ -179,7 +179,7 @@ export const FavoriteMenuQuickDock: FC<Props> = ({ onNavigate, activeTab }) => {
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>기본값 복원</span>
@@ -189,14 +189,14 @@ export const FavoriteMenuQuickDock: FC<Props> = ({ onNavigate, activeTab }) => {
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={handleSaveFavorites}
-                className="px-5 py-2.5 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition-colors cursor-pointer"
               >
                 저장하기
               </button>
