@@ -720,7 +720,10 @@ export const SalePosView: FC = () => {
       </div>
 
       {/* 모바일 하단 플로팅 장바구니 바 */}
-      <div className="md:hidden fixed left-0 right-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+      <div className={cn(
+        'md:hidden fixed left-0 right-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(15,23,42,0.08)]',
+        checkoutOpen ? 'hidden' : ''
+      )}>
         {cart.length > 0 && (
           <div className="max-h-[35vh] overflow-y-auto px-4 pt-3 space-y-2 border-b border-slate-100">
             <div className="flex items-center justify-between pb-1">

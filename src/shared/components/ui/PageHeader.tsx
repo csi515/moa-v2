@@ -11,6 +11,8 @@ export interface PageHeaderProps {
   description?: ReactNode;
   /** 우측 주요 액션 (버튼 그룹, 탭 세그먼트 컨트롤 등) */
   actions?: ReactNode;
+  /** 설명 표시 범위. 기본은 md 이상 */
+  descriptionVisibility?: 'always' | 'md+' | 'lg+';
   /** 아이콘 추가 클래스 (기본: text-slate-700) */
   iconClassName?: string;
   /** 밀도: 실무 SaaS 기본은 compact (text-lg) */
@@ -31,6 +33,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   badge,
   description,
   actions,
+  descriptionVisibility = 'md+',
   iconClassName = 'text-slate-700',
   density = 'compact',
   className = '',
@@ -39,7 +42,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${className}`}
       data-testid="page-header"
     >
       <div className="min-w-0">
@@ -67,6 +70,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           <p
             className={`text-slate-500 mt-1 leading-normal ${
               isCompact ? 'text-xs' : 'text-xs sm:text-sm'
+            } ${
+              descriptionVisibility === 'always'
+                ? 'block'
+                : descriptionVisibility === 'lg+'
+                  ? 'hidden lg:block'
+                  : 'hidden md:block'
             }`}
           >
             {description}

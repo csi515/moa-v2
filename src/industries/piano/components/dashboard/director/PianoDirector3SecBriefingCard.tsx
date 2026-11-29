@@ -3,24 +3,17 @@ import {
   resolveTodayBirthdayStudents,
   resolveTodayPaymentBriefing,
   buildDailyOneLineSummary,
-  type TodayAttendanceBriefing,
   type TodayCareAlertBriefing,
   type BriefingStudentLike,
   type BriefingInvoiceLike,
 } from './pianoTodayBriefingHelpers';
-import { Calendar, Cake, CreditCard, AlertTriangle, ArrowRight, BarChart2 } from 'lucide-react';
+import { Cake, CreditCard, AlertTriangle, ArrowRight, BarChart2 } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
 
 export interface PianoDirector3SecBriefingCardProps {
   students: BriefingStudentLike[];
   invoices: BriefingInvoiceLike[];
   todayIso: string;
-  attendanceCounts: {
-    total: number;
-    present: number;
-    unchecked: number;
-    absent: number;
-  };
   makeupPendingCount: number;
   onNavigate: (tab: NavTab) => void;
   /** false면 수납·미납 브리핑 타일 숨김 (사업주 전용) */
@@ -34,7 +27,6 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
   students,
   invoices,
   todayIso,
-  attendanceCounts,
   makeupPendingCount,
   onNavigate,
   showFinance = true,
@@ -51,31 +43,20 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
     [students, invoices, todayIso]
   );
 
-  // 3. 오늘 출결 브리핑
-  const attendance: TodayAttendanceBriefing = useMemo(
-    () => ({
-      totalExpected: attendanceCounts.total,
-      presentCount: attendanceCounts.present,
-      uncheckedCount: attendanceCounts.unchecked,
-      absentCount: attendanceCounts.absent,
-    }),
-    [attendanceCounts]
-  );
-
-  // 4. 안심 케어 / 보강 주의
+  // 3. 안심 케어 / 보강 주의
   const careAlert: TodayCareAlertBriefing = useMemo(
     () => ({
       makeupPendingCount,
-      absentCount: attendanceCounts.absent,
-      needsAttentionCount: makeupPendingCount + attendanceCounts.absent,
+      absentCount: 0,
+      needsAttentionCount: makeupPendingCount,
     }),
-    [makeupPendingCount, attendanceCounts.absent]
+    [makeupPendingCount]
   );
 
-  // 5. 3초 한줄 브리핑 멘트
+  // 4. 3초 한줄 브리핑 멘트
   const oneLineSummary = useMemo(
-    () => buildDailyOneLineSummary(attendance, birthdays, payment, careAlert),
-    [attendance, birthdays, payment, careAlert]
+    () => buildDailyOneLineSummary(birthdays, payment, careAlert),
+    [birthdays, payment, careAlert]
   );
 
   return (
@@ -100,35 +81,10 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
       {/* 핵심 브리핑 지표 카드 그리드 (재무 타일은 사업주만) */}
       <div
         className={`grid grid-cols-2 gap-2.5 sm:gap-3.5 pt-3.5 ${
-          showFinance ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+          showFinance ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
         }`}
       >
-        {/* 1. 출결 / 등원 예정 */}
-        <div
-          onClick={() => onNavigate('attendance')}
-          className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"
-        >
-          <div>
-            <div className="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-                <span>오늘 등원 예정</span>
-              </span>
-              <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
-            </div>
-            <div className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-              {attendance.totalExpected}
-              <span className="text-xs font-normal text-slate-500 ml-1">명</span>
-            </div>
-          </div>
-          <div className="text-[11px] text-slate-600 mt-2 font-medium flex items-center gap-1.5">
-            <span className="text-emerald-700 font-semibold">출석 {attendance.presentCount}</span>
-            <span className="text-slate-300">·</span>
-            <span>미체크 {attendance.uncheckedCount}</span>
-          </div>
-        </div>
-
-        {/* 2. 오늘 생일 원생 */}
+        {/* 1. 오늘 생일 원생 */}
         <div
           onClick={() => onNavigate('students')}
           className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"
@@ -163,7 +119,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
           </div>
         </div>
 
-        {/* 3. 오늘 수강료 결제 & 미납 (사업주 전용) */}
+        {/* 2. 오늘 수강료 결제 & 미납 (사업주 전용) */}
         {showFinance ? (
           <div
             onClick={() => onNavigate('unpaid')}
@@ -194,7 +150,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
           </div>
         ) : null}
 
-        {/* 4. 안심 케어 / 보강 주의 */}
+        {/* 3. 안심 케어 / 보강 주의 */}
         <div
           onClick={() => onNavigate('makeups')}
           className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"

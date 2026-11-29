@@ -6,7 +6,6 @@ import {
   buildDailyOneLineSummary,
   type BriefingStudentLike,
   type BriefingInvoiceLike,
-  type TodayAttendanceBriefing,
   type TodayCareAlertBriefing,
 } from './pianoTodayBriefingHelpers';
 
@@ -65,12 +64,6 @@ describe('pianoTodayBriefingHelpers', () => {
   });
 
   it('3초 한줄 브리핑 요약 멘트를 알맞게 조합해야 한다', () => {
-    const attendance: TodayAttendanceBriefing = {
-      totalExpected: 18,
-      presentCount: 5,
-      uncheckedCount: 13,
-      absentCount: 0,
-    };
     const birthdays = [{ id: 's-1', name: '김민준', birthDate: '2015-11-08', isToday: true }];
     const payment = {
       todayDueCount: 2,
@@ -85,9 +78,8 @@ describe('pianoTodayBriefingHelpers', () => {
       needsAttentionCount: 1,
     };
 
-    const summary = buildDailyOneLineSummary(attendance, birthdays, payment, careAlert);
+    const summary = buildDailyOneLineSummary(birthdays, payment, careAlert);
     assert.ok(summary.includes('김민준 원생의 생일입니다!'));
-    assert.ok(summary.includes('총 18명의 원생 등원이 예정'));
     assert.ok(summary.includes('보강 대기 원생이 1명'));
     assert.ok(summary.includes('오늘 수강료 결제 예정 원생은 2명'));
   });

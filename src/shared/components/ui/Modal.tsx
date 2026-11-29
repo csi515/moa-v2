@@ -1,4 +1,5 @@
-import React, { ReactNode, useCallback, useEffect, useId, useRef } from 'react';
+import React, { ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { focusInitialElement, trapTabKey } from './modalFocus';
 import { openConfirmDialog } from '@/shared/feedback/uiFeedback';
@@ -79,9 +80,14 @@ export const Modal: React.FC<ModalProps> = ({
   }, [confirmClose, dirty, intent, onClose]);
 
   const requestCloseRef = useRef(requestClose);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     requestCloseRef.current = requestClose;
   });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -112,18 +118,18 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted || typeof document === 'undefined') return null;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={requestClose}
       role="presentation"
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-300 sm:duration-200`}
+        className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-300 sm:duration-200`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -157,11 +163,13 @@ export const Modal: React.FC<ModalProps> = ({
         )}
         <div className="overflow-y-auto flex-1 min-h-0">{children}</div>
         {footer ? (
-          <div className="shrink-0 border-t border-slate-100 bg-white px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-slate-100 bg-white px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-manipulation">
             {footer}
           </div>
         ) : null}
       </div>
     </div>
   );
+
+  return createPortal(content, document.body);
 };

@@ -49,7 +49,7 @@ export function ModuleBottomNav({
 
   return (
     <>
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1 flex items-center justify-around no-print safe-area-pb">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1 pb-[env(safe-area-inset-bottom)] flex items-center justify-around no-print">
         {mainTabs.map((item) => {
           const isActive = isItemActive(item.tab, activeTab) && !moreOpen;
           return (
@@ -115,7 +115,7 @@ export function ModuleBottomNav({
                 </button>
               </div>
 
-              <div className="mt-3 pb-4 space-y-4 safe-area-pb">
+              <div className="mt-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4">
                 {groupMoreNavItems(moreTabs).map((section, sectionIdx) => (
                   <div key={section.title || `more-${sectionIdx}`}>
                     {section.title ? (

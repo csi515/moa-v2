@@ -19,13 +19,6 @@ export interface BriefingInvoiceLike {
   dueDate?: string;
 }
 
-export interface TodayAttendanceBriefing {
-  totalExpected: number;
-  presentCount: number;
-  uncheckedCount: number;
-  absentCount: number;
-}
-
 export interface TodayBirthdayStudent {
   id: string;
   name: string;
@@ -50,7 +43,6 @@ export interface TodayCareAlertBriefing {
 }
 
 export interface Director3SecBriefingData {
-  attendance: TodayAttendanceBriefing;
   birthdays: TodayBirthdayStudent[];
   payment: TodayPaymentBriefing;
   careAlert: TodayCareAlertBriefing;
@@ -130,7 +122,6 @@ export function resolveTodayPaymentBriefing(
  * 오늘의 3초 한줄 브리핑 멘트 생성
  */
 export function buildDailyOneLineSummary(
-  attendance: TodayAttendanceBriefing,
   birthdays: TodayBirthdayStudent[],
   payment: TodayPaymentBriefing,
   careAlert: TodayCareAlertBriefing
@@ -140,12 +131,6 @@ export function buildDailyOneLineSummary(
   if (birthdays.length > 0) {
     const names = birthdays.map(b => b.name).join(', ');
     parts.push(`🎂 오늘 ${names} 원생의 생일입니다! 특별한 축하를 전해주세요.`);
-  }
-
-  if (attendance.totalExpected > 0) {
-    parts.push(`오늘 총 ${attendance.totalExpected}명의 원생 등원이 예정되어 있습니다.`);
-  } else {
-    parts.push('오늘은 정규 수업 예정이 없는 날입니다.');
   }
 
   if (careAlert.makeupPendingCount > 0) {

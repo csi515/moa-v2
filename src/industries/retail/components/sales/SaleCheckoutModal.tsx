@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FC } from 'react';
 import { Banknote, Calculator, Wallet } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
@@ -312,8 +312,7 @@ export const SaleCheckoutModal: FC<Props> = ({
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (saving) return;
     if (lines.length === 0) {
       onError(COPY.needItems);
@@ -380,6 +379,35 @@ export const SaleCheckoutModal: FC<Props> = ({
     }
   };
 
+  const footer = (
+    <div className="flex flex-wrap items-center justify-end gap-2 w-full">
+      <Button
+        type="button"
+        variant="outline"
+        size="touch"
+        className={FORM_ACTION_BUTTON_CLASS}
+        onClick={handleSafeClose}
+      >
+        {COPY.cancel}
+      </Button>
+      <Button
+        type="button"
+        variant="primary"
+        size="touch"
+        className={FORM_ACTION_BUTTON_CLASS}
+        onClick={() => void handleSubmit()}
+        disabled={
+          saving ||
+          lines.length === 0 ||
+          (selectedMethod === 'deposit' && (!customer || depositBalance < payable))
+        }
+        isLoading={saving}
+      >
+        {COPY.confirmSale}
+      </Button>
+    </div>
+  );
+
   return (
     <Modal
       isOpen={isOpen}
@@ -389,9 +417,9 @@ export const SaleCheckoutModal: FC<Props> = ({
       intent="form"
       dirty={isDirty}
       confirmClose={handleModalConfirmClose}
+      footer={footer}
     >
-      <form onSubmit={handleSubmit} className="flex flex-col max-h-[85vh]">
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-4">
           <section className="space-y-2">
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wide">
               {COPY.itemsLabel}
@@ -889,34 +917,7 @@ export const SaleCheckoutModal: FC<Props> = ({
               )}
             </section>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-2 p-4 sm:p-6 border-t border-slate-100 bg-white">
-          <Button
-            type="button"
-            variant="outline"
-            size="touch"
-            className={FORM_ACTION_BUTTON_CLASS}
-            onClick={handleSafeClose}
-          >
-            {COPY.cancel}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="touch"
-            className={FORM_ACTION_BUTTON_CLASS}
-            disabled={
-              saving ||
-              lines.length === 0 ||
-              (selectedMethod === 'deposit' && (!customer || depositBalance < payable))
-            }
-            isLoading={saving}
-          >
-            {COPY.confirmSale}
-          </Button>
-        </div>
-      </form>
+      </div>
     </Modal>
   );
 };

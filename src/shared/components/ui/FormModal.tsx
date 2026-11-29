@@ -1,4 +1,4 @@
-import React, { type FormEvent, type ReactNode } from 'react';
+import React, { useId, type FormEvent, type ReactNode } from 'react';
 import { Modal, type ModalIntent } from './Modal';
 import { Button } from './Button';
 
@@ -19,6 +19,7 @@ export interface FormModalProps {
   dirty?: boolean;
   confirmClose?: (proceed: () => void) => void;
   intent?: ModalIntent;
+  formId?: string;
 }
 
 /**
@@ -42,7 +43,11 @@ export const FormModal: React.FC<FormModalProps> = ({
   dirty = false,
   confirmClose,
   intent = 'form',
+  formId,
 }) => {
+  const autoFormId = useId();
+  const resolvedFormId = formId ?? `form-modal-${autoFormId}`;
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (isSubmitting || submitDisabled) return;
@@ -66,6 +71,7 @@ export const FormModal: React.FC<FormModalProps> = ({
         </Button>
         <Button
           type="submit"
+          form={resolvedFormId}
           variant="primary"
           size="md"
           isLoading={isSubmitting}
@@ -89,7 +95,7 @@ export const FormModal: React.FC<FormModalProps> = ({
       confirmClose={confirmClose}
       footer={footer}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={resolvedFormId} onSubmit={handleSubmit} className="space-y-4">
         {children}
       </form>
     </Modal>

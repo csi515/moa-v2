@@ -2,46 +2,19 @@ import { useCallback, useMemo, useState, type FC } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { StorageService } from '@/services/storage';
 import { formatCurrency, formatKoreanDate } from '@/utils/formatters';
-import {
-  requestOpenConsultationInquiries,
-  requestOpenConsultationReservations,
-} from '@/core/customer/studentJoinInbox';
 import { usePianoNavigate } from '@/industries/piano/layout/usePianoNavigate';
 import { useDirectorTodayDashboard } from './useDirectorTodayDashboard';
 import { DirectorTodayScheduleSection } from './DirectorTodayScheduleSection';
-import { DirectorTodayAttendanceSection } from './DirectorTodayAttendanceSection';
-import { DirectorTodayTasksSection, type DirectorTodayTaskItem } from './DirectorTodayTasksSection';
 import { DirectorTodayUnpaidSection } from './DirectorTodayUnpaidSection';
 import { PianoDirector3SecBriefingCard } from './PianoDirector3SecBriefingCard';
 import { DirectorInteractiveOnboardingWizard } from './DirectorInteractiveOnboardingWizard';
-import { FavoriteMenuQuickDock } from './FavoriteMenuQuickDock';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { usePermissions } from '@/core/auth/usePermissions';
 import type { NavTab } from '@/context/AppContext';
-import { mapExpectedWithDayStatus } from '../../attendance/usePianoExpectedDay';
-import { countDayStatuses } from '../../attendance/pianoAttendanceHelpers';
-
-/** 홈 업무 항목 → 기존 처리 화면 탭 + (필요 시) 딥링크 플래그 */
-function openDirectorTodayTask(
-  item: DirectorTodayTaskItem,
-  navigate: (tab: DirectorTodayTaskItem['tab']) => void
-) {
-  switch (item.id) {
-    case 'inquiry':
-      requestOpenConsultationInquiries();
-      break;
-    case 'reservation':
-      requestOpenConsultationReservations();
-      break;
-    default:
-      break;
-  }
-  navigate(item.tab);
-}
-
-/** 원장 홈 — Getting Started → 오늘 일정 → 출결 요약 → 처리할 업무 → 미납 */
+import { todayIsoLocal } from '../../attendance/pianoAttendanceHelpers';
+/** 원장 홈 — Getting Started → 오늘 일정 → 미납 */
 export const DirectorTodayHome: FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useApp();
@@ -64,114 +37,12 @@ export const DirectorTodayHome: FC = () => {
     unpaidInvoices,
     unpaidTotal,
     unpaidStudentCount,
-    today,
-    expectedDay,
-    pendingInquiryCount,
-    pendingEnrollmentCount,
-    pendingJoinCount,
     makeupPendingCount,
-    pendingReservationCount,
   } = data;
+  const today = todayIsoLocal();
 
   const isEmpty = stats.activeStudents === 0;
   const [isOnboardingWizardOpen, setIsOnboardingWizardOpen] = useState(false);
-
-  const todayAttendanceCounts = useMemo(() => {
-    const { expected, dayRecordMap, pinCheckInIds } = expectedDay;
-    const rows = mapExpectedWithDayStatus(expected, dayRecordMap, pinCheckInIds);
-    return countDayStatuses(rows.map((r) => r.status));
-  }, [expectedDay]);
-
-  const taskItems = useMemo((): DirectorTodayTaskItem[] => {
-    const items: DirectorTodayTaskItem[] = [];
-
-    // 1. 오늘 출결 미체크 (당일 등원 확인 우선)
-    if (todayAttendanceCounts.unchecked > 0) {
-      items.push({
-        id: 'attendance',
-        label: '오늘 출결 미체크',
-        count: todayAttendanceCounts.unchecked,
-        tab: 'attendance',
-        tone: 'indigo',
-      });
-    }
-
-    // 2. 미납 원생 수납/독촉 안내 (사업주만 — 재무 탭 접근 가능)
-    if (isOwner && unpaidStudentCount > 0) {
-      items.push({
-        id: 'unpaid',
-        label: '미납 수납 대상',
-        count: unpaidStudentCount,
-        tab: 'unpaid',
-        tone: 'rose',
-      });
-    }
-
-    // 3. 신규 상담 문의
-    if (pendingInquiryCount > 0) {
-      items.push({
-        id: 'inquiry',
-        label: '신규 상담 문의',
-        count: pendingInquiryCount,
-        tab: 'consultations',
-        tone: 'indigo',
-      });
-    }
-
-    // 4. 상담 예약 대기
-    if (pendingReservationCount > 0) {
-      items.push({
-        id: 'reservation',
-        label: '상담 예약 대기',
-        count: pendingReservationCount,
-        tab: 'consultations',
-        tone: 'emerald',
-      });
-    }
-
-    // 5. 보강 대기
-    if (makeupPendingCount > 0) {
-      items.push({
-        id: 'makeup',
-        label: '보강 대기',
-        count: makeupPendingCount,
-        tab: 'makeups',
-        tone: 'amber',
-      });
-    }
-
-    // 6. 보호자/원생 등록 및 가입 요청 (존재하지 않는 가상 탭 enrollment-requests 대신 실제 students 탭으로 안전하게 이동)
-    const joinTotal = pendingEnrollmentCount + pendingJoinCount;
-    if (joinTotal > 0) {
-      items.push({
-        id: 'enrollment',
-        label: '신규 가입/등록 요청',
-        count: joinTotal,
-        tab: 'students',
-        tone: 'amber',
-      });
-    }
-
-    return items;
-  }, [
-    isOwner,
-    todayAttendanceCounts.unchecked,
-    unpaidStudentCount,
-    pendingInquiryCount,
-    pendingReservationCount,
-    makeupPendingCount,
-    pendingEnrollmentCount,
-    pendingJoinCount,
-  ]);
-
-  const handleOpenTask = useCallback(
-    (item: DirectorTodayTaskItem) => {
-      openDirectorTodayTask(item, navigate);
-    },
-    [navigate]
-  );
-
-  const pendingTaskTotal = taskItems.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div className="space-y-3 sm:space-y-4 pb-4 max-w-5xl mx-auto w-full" data-testid="director-home">
@@ -179,13 +50,10 @@ export const DirectorTodayHome: FC = () => {
         students={students}
         invoices={isOwner ? unpaidInvoices : []}
         todayIso={today}
-        attendanceCounts={todayAttendanceCounts}
         makeupPendingCount={makeupPendingCount}
         onNavigate={navigate}
         showFinance={isOwner}
       />
-
-      <FavoriteMenuQuickDock onNavigate={navigate} activeTab="dashboard" />
 
       <section className="bg-white border border-slate-200 rounded-xl py-3.5 px-4 sm:p-5 shadow-xs">
         <p className="text-xs text-slate-400 font-medium">
@@ -201,10 +69,6 @@ export const DirectorTodayHome: FC = () => {
                 todayClasses.length > 0
                   ? `오늘 수업 ${todayClasses.length}개 반`
                   : '오늘 수업 없음',
-                todayAttendanceCounts.total > 0
-                  ? `등원 ${todayAttendanceCounts.present}/${todayAttendanceCounts.total}명`
-                  : null,
-                pendingTaskTotal > 0 ? `처리할 업무 ${pendingTaskTotal}건` : null,
                 isOwner
                   ? unpaidStudentCount > 0
                     ? `미납 ${unpaidStudentCount}명(${formatCurrency(unpaidTotal)})`
@@ -263,12 +127,6 @@ export const DirectorTodayHome: FC = () => {
             onOpenSchedule={() => navigate('timetable')}
           />
         </div>
-        <DirectorTodayAttendanceSection
-          today={today}
-          expectedDay={expectedDay}
-          onOpenAttendance={() => navigate('attendance')}
-        />
-        <DirectorTodayTasksSection items={taskItems} onOpen={handleOpenTask} />
         {isOwner ? (
           <div className="lg:col-span-2">
             <DirectorTodayUnpaidSection
