@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTable } from '@refinedev/core';
 import { pointQueryService } from '@/capabilities/commerce';
+import { creditWalletService } from '@/capabilities/credit_wallet';
 import { createTenantQueryKey } from '@/core/query/queryKeyFactory';
 
 export type RetailCustomerRow = {
@@ -52,36 +53,26 @@ export function useRetailCustomerDirectory(orgId: string | undefined) {
 
   const customerIdsKey = customers.map((row) => row.id).join(',');
   const [balances, setBalances] = useState<Map<string, number>>(new Map());
-
-  useEffect(() => {
-    const ids = customerIdsKey ? customerIdsKey.split(',') : [];
-    if (!orgId || ids.length === 0) {
-      setBalances(new Map());
-      return;
-    }
-    let cancelled = false;
-    void pointQueryService
-      .getPointBalances(orgId, ids)
-      .then((map) => {
-        if (!cancelled) setBalances(map);
-      })
-      .catch(() => {
-        if (!cancelled) setBalances(new Map());
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [orgId, customerIdsKey]);
+  const [creditBalances, setCreditBalances] = useState<Map<string, number>>(new Map());
 
   const refreshBalances = useCallback(async () => {
     const ids = customerIdsKey ? customerIdsKey.split(',') : [];
     if (!orgId || ids.length === 0) {
       setBalances(new Map());
+      setCreditBalances(new Map());
       return;
     }
-    const map = await pointQueryService.getPointBalances(orgId, ids);
-    setBalances(map);
+    const [points, credits] = await Promise.all([
+      pointQueryService.getPointBalances(orgId, ids).catch(() => new Map<string, number>()),
+      creditWalletService.getBalancesByCustomerIds(orgId, ids).catch(() => new Map<string, number>()),
+    ]);
+    setBalances(points);
+    setCreditBalances(credits);
   }, [orgId, customerIdsKey]);
+
+  useEffect(() => {
+    void refreshBalances();
+  }, [refreshBalances]);
 
   const refetch = useCallback(async () => {
     await tableQuery.refetch();
@@ -91,6 +82,7 @@ export function useRetailCustomerDirectory(orgId: string | undefined) {
   return {
     customers,
     balances,
+    creditBalances,
     loading: Boolean(tableQuery.isLoading),
     refetch,
     refreshBalances,

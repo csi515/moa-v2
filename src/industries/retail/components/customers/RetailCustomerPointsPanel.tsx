@@ -5,7 +5,7 @@ import {
   type PointTransaction,
 } from '@/capabilities/commerce';
 import { EmptyState, PageHeader } from '@/shared/components';
-import { FilterBar, FilterTabs } from '@/shared/components/ui';
+import { FilterBar, FilterTabs, PageListSkeleton } from '@/shared/components/ui';
 import {
   CUSTOMER_POINTS_TYPE_TABS,
   RETAIL_CUSTOMER_COPY as COPY,
@@ -70,7 +70,7 @@ export const RetailCustomerPointsPanel: FC<Props> = ({
     </FilterBar>
 
     {loading ? (
-      <p className="text-sm text-slate-500 py-8 text-center">불러오는 중…</p>
+      <PageListSkeleton rows={4} />
     ) : transactions.length === 0 ? (
       <EmptyState
         icon={<Coins className="w-10 h-10" />}

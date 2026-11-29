@@ -1,39 +1,98 @@
-﻿import { useState, type FC } from 'react';
-import { Modal, PageHeader } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+﻿import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
+import { FormModal, FormField, FORM_CONTROL_CLASS, Button } from '@/shared/components/ui';
+import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { SaleCustomerPicker } from '../sales/SaleCustomerPicker';
 import { applyPointManualAdjust } from '@/capabilities/commerce/loyalty/pointEarnService';
+import { pointQueryService } from '@/capabilities/commerce';
+import { idempotencyCapability } from '@/core/idempotency';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
+import { RETAIL_CUSTOMER_COPY as COPY } from './customerCopy';
 
 interface Props {
   isOpen: boolean;
   organizationId: string;
+  initialCustomer?: CustomerSearchResult | null;
   onClose: () => void;
   onCompleted: () => void;
   onError: (message: string) => void;
 }
 
+function phoneTail(phone: string | null | undefined): string {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  if (digits.length < 4) return digits || '-';
+  return digits.slice(-4);
+}
+
 export const ManualPointModal: FC<Props> = ({
   isOpen,
   organizationId,
+  initialCustomer = null,
   onClose,
   onCompleted,
   onError,
 }) => {
-  const [customer, setCustomer] = useState<CustomerSearchResult | null>(null);
+  const [customer, setCustomer] = useState<CustomerSearchResult | null>(initialCustomer);
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
+  const [currentBalance, setCurrentBalance] = useState(0);
   const [saving, setSaving] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customer) {
-      onError('고객을 선택해주세요.');
+  useEffect(() => {
+    if (!isOpen) return;
+    setCustomer(initialCustomer);
+    setAmount('');
+    setDescription('');
+  }, [isOpen, initialCustomer]);
+
+  useEffect(() => {
+    if (!isOpen || !organizationId || !customer) {
+      setCurrentBalance(0);
       return;
     }
-    const parsed = Number(amount);
-    if (!Number.isFinite(parsed) || parsed === 0) {
-      onError('올바른 포인트를 입력해주세요. (0 제외)');
+    let cancelled = false;
+    void pointQueryService
+      .getBalance(organizationId, customer.id)
+      .then((bal) => {
+        if (!cancelled) setCurrentBalance(bal);
+      })
+      .catch(() => {
+        if (!cancelled) setCurrentBalance(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, organizationId, customer]);
+
+  const parsedAmount = useMemo(() => {
+    const n = Number(amount);
+    return Number.isFinite(n) ? n : NaN;
+  }, [amount]);
+
+  const isDeduct = Number.isFinite(parsedAmount) && parsedAmount < 0;
+  const expectedBalance = Number.isFinite(parsedAmount)
+    ? currentBalance + parsedAmount
+    : currentBalance;
+  const insufficient = isDeduct && expectedBalance < 0;
+
+  const presets = isDeduct ? COPY.manualPointDeductPresets : COPY.manualPointGrantPresets;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    if (!customer) {
+      onError(COPY.manualPointNeedCustomer);
+      return;
+    }
+    if (!Number.isFinite(parsedAmount) || parsedAmount === 0) {
+      onError(COPY.manualPointInvalidAmount);
+      return;
+    }
+    if (insufficient) {
+      onError(COPY.manualPointInsufficient);
+      return;
+    }
+    if (isDeduct && !description.trim()) {
+      onError(COPY.manualPointNeedReason);
       return;
     }
 
@@ -42,72 +101,110 @@ export const ManualPointModal: FC<Props> = ({
       await applyPointManualAdjust({
         organizationId,
         customerId: customer.id,
-        amount: parsed,
+        amount: parsedAmount,
         description: description.trim() || '매장 수동 포인트 지급/차감',
+        idempotencyKey: idempotencyCapability.newKey(),
       });
       onCompleted();
       onClose();
-    } catch (err: any) {
-      onError(err.message || '오류가 발생했습니다.');
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : '오류가 발생했습니다.');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="포인트 수동 지급/차감">
-      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            회원 검색 (이름 또는 전화번호 뒷자리)
-          </label>
-          <SaleCustomerPicker
-            organizationId={organizationId}
-            customer={customer}
-            onChange={setCustomer}
-            onError={onError}
-          />
+    <FormModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={COPY.manualPointTitle}
+      onSubmit={handleSubmit}
+      submitLabel={saving ? '처리 중...' : COPY.manualPointSubmit}
+      isSubmitting={saving}
+      submitDisabled={!customer || insufficient || !Number.isFinite(parsedAmount) || parsedAmount === 0}
+      maxWidth="md"
+      intent="form"
+    >
+      <div>
+        <label className="block text-xs font-bold text-slate-700 mb-1">
+          {COPY.manualPointCustomer}
+        </label>
+        <SaleCustomerPicker
+          organizationId={organizationId}
+          customer={customer}
+          onChange={setCustomer}
+          onError={onError}
+        />
+      </div>
+
+      {customer ? (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm space-y-1">
+          <p className="font-bold text-slate-900">{customer.name}</p>
+          <p className="text-xs text-slate-500 font-mono">
+            {formatPhoneNumber(customer.phone ?? '') || COPY.phoneNone}
+            {' · '}뒷자리 {phoneTail(customer.phone)}
+          </p>
+          <p className="text-xs text-slate-600 tabular-nums">
+            {COPY.manualPointCurrent}{' '}
+            <span className="font-bold text-teal-700">
+              {currentBalance.toLocaleString('ko-KR')}
+              {COPY.pointsUnit}
+            </span>
+            {Number.isFinite(parsedAmount) && parsedAmount !== 0 ? (
+              <>
+                {' → '}
+                {COPY.manualPointExpected}{' '}
+                <span
+                  className={`font-bold tabular-nums ${
+                    expectedBalance < 0 ? 'text-rose-600' : 'text-slate-900'
+                  }`}
+                >
+                  {expectedBalance.toLocaleString('ko-KR')}
+                  {COPY.pointsUnit}
+                </span>
+              </>
+            ) : null}
+          </p>
+          {insufficient ? (
+            <p className="text-xs font-bold text-rose-600">{COPY.manualPointInsufficient}</p>
+          ) : null}
         </div>
+      ) : null}
 
-        <FormField label="포인트 금액 (+적립 / -차감)" required>
-          <input
-            type="number"
-            required
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className={FORM_CONTROL_CLASS + " min-h-[44px]"}
-            placeholder="예: 500 (적립), -500 (차감)"
-          />
-        </FormField>
+      <FormField label={COPY.manualPointAmount} required>
+        <input
+          type="number"
+          required
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+          placeholder="예: 500 (적립), -500 (차감)"
+        />
+      </FormField>
 
-        <FormField label="사유/메모">
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={FORM_CONTROL_CLASS + " min-h-[44px]"}
-            placeholder="예: 방문 이벤트 적립"
-          />
-        </FormField>
-
-        <div className="pt-4 flex gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="flex-1 py-3 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            disabled={saving || !customer}
-            className="flex-1 py-3 bg-teal-600 text-white text-sm font-bold rounded-xl disabled:opacity-60"
-          >
-            {saving ? '처리 중...' : '적용하기'}
-          </button>
+      <FormField label={COPY.manualPointReason} required={isDeduct}>
+        <input
+          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+          placeholder="예: 방문 이벤트 적립"
+        />
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {presets.map((label) => (
+            <Button
+              key={label}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDescription(label)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
-      </form>
-    </Modal>
+      </FormField>
+    </FormModal>
   );
 };

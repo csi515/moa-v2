@@ -22,16 +22,25 @@ export const RETAIL_CUSTOMER_COPY = {
   updated: '고객 정보가 저장되었습니다.',
   deleted: '고객이 삭제되었습니다.',
   saveError: '고객 정보를 저장하지 못했습니다.',
+  duplicatePhone: '같은 연락처의 고객이 이미 있습니다.',
   emptyFilterTitle: '검색 결과가 없습니다',
   emptyFilterDescription: '이름이나 전화번호를 바꿔 보세요',
   phoneNone: '전화 없음',
   balanceLabel: '포인트',
+  creditLabel: '예치금',
   pointsUnit: 'P',
+  creditCharge: '예치금 충전',
+  pointAdjust: '포인트 조정',
+  selectHintTitle: '고객을 선택해 주세요',
+  selectHintDescription:
+    '좌측 목록에서 고객을 클릭하면 상세 정보, 최근 구매 이력 및 적립 포인트를 바로 확인할 수 있습니다.',
 
   detailTitle: '고객 상세',
   detailBack: '목록',
   detailName: '이름',
   detailPhone: '전화번호',
+  detailMemo: '메모',
+  detailTags: '태그',
   detailPointsMenu: '포인트 전체 보기',
   detailPointsHint: '적립·사용 내역을 확인합니다',
   detailLoadError: '고객 정보를 불러오지 못했습니다',
@@ -46,6 +55,8 @@ export const RETAIL_CUSTOMER_COPY = {
   detailPointsBalance: '현재 포인트',
   detailRecentPoints: '최근 포인트 거래',
   detailPointsEmpty: '포인트 거래가 없습니다',
+  detailCreditSection: '선불 예치금',
+  detailCreditCharge: '충전하기',
   detailSaleOpen: '판매 상세',
   detailLoading: '불러오는 중…',
 
@@ -67,6 +78,26 @@ export const RETAIL_CUSTOMER_COPY = {
   filterAll: '전체',
   filterEarn: POINT_TRANSACTION_TYPE_LABELS.earn,
   filterRedeem: POINT_TRANSACTION_TYPE_LABELS.redeem,
+
+  manualPointTitle: '포인트 수동 지급/차감',
+  manualPointCustomer: '회원 검색 (이름 또는 전화번호 뒷자리)',
+  manualPointAmount: '포인트 금액 (+적립 / -차감)',
+  manualPointReason: '사유/메모',
+  manualPointSubmit: '적용하기',
+  manualPointNeedCustomer: '고객을 선택해주세요.',
+  manualPointInvalidAmount: '올바른 포인트를 입력해주세요. (0 제외)',
+  manualPointNeedReason: '차감 시 사유를 입력해 주세요.',
+  manualPointInsufficient: '잔여 포인트가 부족합니다.',
+  manualPointCurrent: '현재 잔액',
+  manualPointExpected: '적용 후 예상',
+  manualPointDone: '수동 포인트 지급/차감이 완료되었습니다.',
+  manualPointGrantPresets: ['이벤트 보너스', '컴플레인 보상'] as const,
+  manualPointDeductPresets: ['오지급 회수', '정책 차감'] as const,
+
+  creditChargeTitle: '예치금 / 선입금 충전',
+  creditChargeDone: '예치금이 성공적으로 충전되었습니다.',
+
+  suggestedTags: ['단골', 'VIP', '주의', '도매', '택배'] as const,
 } as const;
 
 export type CustomerPointsTypeFilter = 'ALL' | Extract<PointTransactionType, 'earn' | 'redeem'>;

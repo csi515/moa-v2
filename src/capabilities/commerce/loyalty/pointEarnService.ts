@@ -212,6 +212,7 @@ export async function applyPointManualAdjust(params: {
   customerId: string;
   amount: number;
   description?: string;
+  idempotencyKey?: string;
 }) {
   const client = getCoreClient();
   const { data, error } = await callRpc<Record<string, unknown>>(client, 'apply_point_manual_adjust', {
@@ -219,6 +220,7 @@ export async function applyPointManualAdjust(params: {
     p_customer_id: params.customerId,
     p_amount: params.amount,
     p_description: params.description || null,
+    p_idempotency_key: params.idempotencyKey || null,
   });
 
   if (error) {

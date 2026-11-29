@@ -71,7 +71,8 @@ export const RetailCustomerHubView: FC = () => {
   const [saleModalOpen, setSaleModalOpen] = useState(false);
   const [saleModalData, setSaleModalData] = useState<SaleDetailData | null>(null);
 
-  const { customers, balances, loading } = directory;
+  const { customers, balances, creditBalances, loading } = directory;
+  const [manualPointTarget, setManualPointTarget] = useState<CustomerSearchResult | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -92,19 +93,31 @@ export const RetailCustomerHubView: FC = () => {
       if (!orgId) return;
       setDetailLoading(true);
       try {
-        const [profile, txs, balMap, salesRes, wallet, creditTxs, masked] = await Promise.all([
-          customerLinkService.getCustomerProfile(orgId, customerId),
-          pointQueryService.listPointTransactions(orgId, customerId, {
-            limit: DETAIL_RECENT_TXS,
-          }),
-          pointQueryService.getPointBalances(orgId, [customerId]),
-          customerPurchaseService.listCustomerPurchases(orgId, customerId, {
-            limit: DETAIL_RECENT_SALES,
-          }),
-          creditWalletService.getWallet(orgId, customerId).catch(() => ({ totalBalance: 0, cashBalance: 0, bonusBalance: 0, customerId, id: '', lastUpdatedAt: '' })),
-          creditWalletService.listTransactions(orgId, customerId).catch(() => []),
-          getCustomerMasked(orgId, customerId).catch(() => null),
-        ]);
+        const [profile, txs, balMap, purchaseSummary, wallet, creditTxs, masked] =
+          await Promise.all([
+            customerLinkService.getCustomerProfile(orgId, customerId),
+            pointQueryService.listPointTransactions(orgId, customerId, {
+              limit: DETAIL_RECENT_TXS,
+            }),
+            pointQueryService.getPointBalances(orgId, [customerId]),
+            customerPurchaseService.getCustomerPurchaseSummary({
+              organizationId: orgId,
+              customerId,
+              recentLimit: DETAIL_RECENT_SALES,
+            }),
+            creditWalletService
+              .getWallet(orgId, customerId)
+              .catch(() => ({
+                totalBalance: 0,
+                cashBalance: 0,
+                bonusBalance: 0,
+                customerId,
+                id: '',
+                lastUpdatedAt: '',
+              })),
+            creditWalletService.listTransactions(orgId, customerId).catch(() => []),
+            getCustomerMasked(orgId, customerId).catch(() => null),
+          ]);
         if (!profile) throw new Error('고객을 찾을 수 없습니다.');
         const displayProfile =
           masked?.pii_masked === true
@@ -117,12 +130,12 @@ export const RetailCustomerHubView: FC = () => {
         setDetailData({
           profile: displayProfile,
           recentTransactions: txs,
-          recentSales: salesRes.data,
+          recentSales: purchaseSummary.recentSales,
           balance: balMap.get(customerId) ?? 0,
           creditBalance: wallet.totalBalance ?? 0,
           recentCreditTransactions: creditTxs.slice(0, 5),
-          purchaseCount: salesRes.data.length,
-          latestAmount: salesRes.data[0]?.totalAmount || 0,
+          purchaseCount: purchaseSummary.totalCount,
+          latestAmount: purchaseSummary.latestAmount,
         });
       } catch (err) {
         showToast.error(err, '오류가 발생했습니다.');
@@ -184,7 +197,14 @@ export const RetailCustomerHubView: FC = () => {
                 void loadDetail(created.id);
               }
             },
-            onError: (err) => showToast.error(err, COPY.saveError),
+            onError: (err) => {
+              const msg = err instanceof Error ? err.message : String(err);
+              if (/unique|duplicate|phone/i.test(msg)) {
+                showToast(COPY.duplicatePhone, 'error');
+                return;
+              }
+              showToast.error(err, COPY.saveError);
+            },
           }
         );
         return;
@@ -211,7 +231,14 @@ export const RetailCustomerHubView: FC = () => {
             void directory.refetch();
             void loadDetail(selectedCustomer.id);
           },
-            onError: (err) => showToast.error(err, COPY.saveError),
+          onError: (err) => {
+            const msg = err instanceof Error ? err.message : String(err);
+            if (/unique|duplicate|phone/i.test(msg)) {
+              showToast(COPY.duplicatePhone, 'error');
+              return;
+            }
+            showToast.error(err, COPY.saveError);
+          },
         }
       );
     },
@@ -247,16 +274,17 @@ export const RetailCustomerHubView: FC = () => {
   }, [selectedCustomer, openConfirmDialog, deleteCustomer, showToast, resetSelection, directory]);
 
   const loadPoints = useCallback(
-    async (customerId: string, _type: CustomerPointsTypeFilter) => {
+    async (customerId: string, type: CustomerPointsTypeFilter) => {
       if (!orgId) return;
       setPointLoading(true);
       try {
         const txs = await pointQueryService.listPointTransactions(orgId, customerId, {
           limit: 100,
+          type,
         });
         setPointTxs(txs);
       } catch (err) {
-        showToast.error(err, '오류가 발생했습니다.');
+        showToast.error(err, COPY.pointsLoadError);
       } finally {
         setPointLoading(false);
       }
@@ -303,10 +331,14 @@ export const RetailCustomerHubView: FC = () => {
       customers={customers}
       filtered={filtered}
       balances={balances}
+      creditBalances={creditBalances}
       onSelect={handleSelectCustomer}
-      onOpenManualPoint={() => setManualPointOpen(true)}
+      onOpenManualPoint={() => {
+        setManualPointTarget(selectedCustomer);
+        setManualPointOpen(true);
+      }}
       onOpenCreditCharge={() => {
-        setCreditChargeTarget(null);
+        setCreditChargeTarget(selectedCustomer);
         setCreditChargeOpen(true);
       }}
       onCreate={() => setFormMode('create')}
@@ -348,6 +380,10 @@ export const RetailCustomerHubView: FC = () => {
           setCreditChargeTarget(selectedCustomer);
           setCreditChargeOpen(true);
         }}
+        onOpenManualPoint={() => {
+          setManualPointTarget(selectedCustomer);
+          setManualPointOpen(true);
+        }}
         onEdit={() => setFormMode('edit')}
         onDelete={handleDelete}
         isDeleting={deleteMutation.isPending}
@@ -360,9 +396,9 @@ export const RetailCustomerHubView: FC = () => {
       <div className="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
         <Users className="w-6 h-6" />
       </div>
-      <p className="text-sm font-bold text-slate-700">고객을 선택해 주세요</p>
+      <p className="text-sm font-bold text-slate-700">{COPY.selectHintTitle}</p>
       <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
-        좌측 목록에서 고객을 클릭하면 상세 정보, 최근 구매 이력 및 적립 포인트를 바로 확인할 수 있습니다.
+        {COPY.selectHintDescription}
       </p>
     </div>
   );
@@ -393,10 +429,15 @@ export const RetailCustomerHubView: FC = () => {
         <ManualPointModal
           isOpen={manualPointOpen}
           organizationId={orgId!}
-          onClose={() => setManualPointOpen(false)}
+          initialCustomer={manualPointTarget}
+          onClose={() => {
+            setManualPointOpen(false);
+            setManualPointTarget(null);
+          }}
           onCompleted={() => {
-            showToast('수동 포인트 지급/차감이 완료되었습니다.', 'success');
+            showToast(COPY.manualPointDone, 'success');
             void directory.refreshBalances();
+            if (selectedCustomer) void loadDetail(selectedCustomer.id);
           }}
           onError={(msg) => showToast(msg, 'error')}
         />
@@ -409,7 +450,8 @@ export const RetailCustomerHubView: FC = () => {
           initialCustomer={creditChargeTarget}
           onClose={() => setCreditChargeOpen(false)}
           onCompleted={() => {
-            showToast('예치금이 성공적으로 충전되었습니다.', 'success');
+            showToast(COPY.creditChargeDone, 'success');
+            void directory.refreshBalances();
             if (selectedCustomer) {
               void loadDetail(selectedCustomer.id);
             }

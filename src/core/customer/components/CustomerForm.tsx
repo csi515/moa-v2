@@ -25,9 +25,15 @@ type Props = {
   isSubmitting?: boolean;
   submitLabel?: string;
   idPrefix?: string;
+  /** Modal/FormModal footer에 액션을 둘 때 내부 버튼 숨김 */
+  hideActions?: boolean;
+  /** Preset/Industry 추천 태그 */
+  suggestedTags?: string[];
+  formId?: string;
 };
 
 const EMPTY: CustomerFormValues = { name: '', phone: '', memo: '', tags: [] };
+const MIN_PHONE_DIGITS = 10;
 
 export function readCustomerTags(metadata: unknown): string[] {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return [];
@@ -83,6 +89,9 @@ export function CustomerForm({
   isSubmitting = false,
   submitLabel,
   idPrefix = 'customer-form',
+  hideActions = false,
+  suggestedTags = [],
+  formId,
 }: Props) {
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '고객');
@@ -94,6 +103,7 @@ export function CustomerForm({
   });
   const [tagDraft, setTagDraft] = useState('');
   const [nameError, setNameError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   const addTag = (raw: string) => {
     const next = raw.trim();
@@ -122,20 +132,37 @@ export function CustomerForm({
       if (field instanceof HTMLElement) field.focus();
       return;
     }
+    const digits = values.phone.replace(/\D/g, '');
+    if (digits.length > 0 && digits.length < MIN_PHONE_DIGITS) {
+      setPhoneError(`연락처는 숫자 ${MIN_PHONE_DIGITS}자리 이상 입력해 주세요.`);
+      const field = document.getElementById(`${idPrefix}-phone`);
+      field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
     setNameError('');
+    setPhoneError('');
     const pendingTag = tagDraft.trim();
-    const tags = pendingTag && !values.tags.includes(pendingTag)
-      ? [...values.tags, pendingTag]
-      : values.tags;
+    const tags =
+      pendingTag && !values.tags.includes(pendingTag)
+        ? [...values.tags, pendingTag]
+        : values.tags;
     void onSubmit({ ...values, name, tags });
   };
 
   const resolvedSubmit =
     submitLabel ?? (mode === 'create' ? `${customerWord} 등록` : '저장');
 
+  const unusedSuggested = suggestedTags.filter((tag) => !values.tags.includes(tag));
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <FormField label={`${customerWord} 이름`} htmlFor={`${idPrefix}-name`} required error={nameError}>
+    <form id={formId} onSubmit={handleSubmit} className="space-y-4 pt-1">
+      <FormField
+        label={`${customerWord} 이름`}
+        htmlFor={`${idPrefix}-name`}
+        required
+        error={nameError}
+      >
         <input
           id={`${idPrefix}-name`}
           type="text"
@@ -151,18 +178,25 @@ export function CustomerForm({
         />
       </FormField>
 
-      <FormField label="연락처" htmlFor={`${idPrefix}-phone`} hint="숫자만 입력하면 자동으로 나뉩니다.">
+      <FormField
+        label="연락처"
+        htmlFor={`${idPrefix}-phone`}
+        hint="숫자만 입력하면 자동으로 나뉩니다."
+        error={phoneError}
+      >
         <input
           id={`${idPrefix}-phone`}
           type="text"
           inputMode="numeric"
           autoComplete="tel"
           value={values.phone}
-          onChange={(event) =>
-            setValues((prev) => ({ ...prev, phone: formatPhoneNumber(event.target.value) }))
-          }
+          onChange={(event) => {
+            setValues((prev) => ({ ...prev, phone: formatPhoneNumber(event.target.value) }));
+            if (phoneError) setPhoneError('');
+          }}
           className={FIELD_CLASS}
           placeholder="010-0000-0000"
+          aria-invalid={Boolean(phoneError)}
         />
       </FormField>
 
@@ -176,7 +210,11 @@ export function CustomerForm({
         />
       </FormField>
 
-      <FormField label="특이사항 태그" htmlFor={`${idPrefix}-tag`} hint="입력 후 Enter. 예: 단골, 알러지">
+      <FormField
+        label="특이사항 태그"
+        htmlFor={`${idPrefix}-tag`}
+        hint="입력 후 Enter 또는 추천 태그를 눌러 추가합니다."
+      >
         <input
           id={`${idPrefix}-tag`}
           type="text"
@@ -186,7 +224,23 @@ export function CustomerForm({
           onBlur={() => addTag(tagDraft)}
           className={FIELD_CLASS}
           placeholder="태그 추가"
+          enterKeyHint="done"
         />
+        {unusedSuggested.length > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {unusedSuggested.map((tag) => (
+              <Button
+                key={tag}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => addTag(tag)}
+              >
+                + {tag}
+              </Button>
+            ))}
+          </div>
+        ) : null}
         {values.tags.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {values.tags.map((tag) => (
@@ -196,7 +250,10 @@ export function CustomerForm({
                   variant="secondary"
                   size="sm"
                   onClick={() =>
-                    setValues((prev) => ({ ...prev, tags: prev.tags.filter((item) => item !== tag) }))
+                    setValues((prev) => ({
+                      ...prev,
+                      tags: prev.tags.filter((item) => item !== tag),
+                    }))
                   }
                   rightIcon={<X className="w-3 h-3" aria-hidden />}
                   aria-label={`${tag} 제거`}
@@ -209,30 +266,32 @@ export function CustomerForm({
         )}
       </FormField>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-        {onCancel && (
+      {!hideActions ? (
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1 sticky bottom-0 bg-white pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              className={FORM_ACTION_BUTTON_CLASS}
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
+              취소
+            </Button>
+          )}
           <Button
-            type="button"
-            variant="outline"
+            type="submit"
+            variant="primary"
             size="default"
             className={FORM_ACTION_BUTTON_CLASS}
-            onClick={onCancel}
+            isLoading={isSubmitting}
             disabled={isSubmitting}
           >
-            취소
+            {resolvedSubmit}
           </Button>
-        )}
-        <Button
-          type="submit"
-          variant="primary"
-          size="default"
-          className={FORM_ACTION_BUTTON_CLASS}
-          isLoading={isSubmitting}
-          disabled={isSubmitting}
-        >
-          {resolvedSubmit}
-        </Button>
-      </div>
+        </div>
+      ) : null}
     </form>
   );
 }

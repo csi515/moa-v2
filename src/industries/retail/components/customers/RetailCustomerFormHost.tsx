@@ -1,12 +1,12 @@
 import type { FC } from 'react';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/shared/components';
-import { AppDrawer } from '@/shared/components/commandPalette/AppDrawer';
+import { Button } from '@/shared/components/ui';
 import {
   CustomerForm,
   type CustomerFormMode,
   type CustomerFormValues,
 } from '@/core/customer/components/CustomerForm';
+import { RETAIL_CUSTOMER_COPY as COPY } from './customerCopy';
 
 type Props = {
   open: boolean;
@@ -18,7 +18,9 @@ type Props = {
   onSubmit: (values: CustomerFormValues) => void | Promise<void>;
 };
 
-/** 데스크톱은 모달, 모바일은 하단 드로어로 같은 고객 폼을 연다. */
+const FORM_ID = 'retail-customer-form-host';
+
+/** 데스크톱·모바일 모두 Modal(모바일=바텀시트) + sticky footer. */
 export const RetailCustomerFormHost: FC<Props> = ({
   open,
   mode,
@@ -28,32 +30,53 @@ export const RetailCustomerFormHost: FC<Props> = ({
   onClose,
   onSubmit,
 }) => {
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   if (!open) return null;
 
-  const form = (
-    <CustomerForm
-      key={`${mode}-${initialValues?.name ?? ''}-${initialValues?.phone ?? ''}`}
-      mode={mode}
-      initialValues={initialValues}
-      onSubmit={onSubmit}
-      onCancel={onClose}
-      isSubmitting={isSubmitting}
-      idPrefix={`retail-customer-${mode}`}
-    />
-  );
-
-  if (isDesktop) {
-    return (
-      <Modal isOpen={open} onClose={onClose} title={title} maxWidth="md">
-        <div className="p-4 sm:p-6">{form}</div>
-      </Modal>
-    );
-  }
-
   return (
-    <AppDrawer open={open} title={title} onClose={onClose}>
-      {form}
-    </AppDrawer>
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title={title}
+      maxWidth="md"
+      intent="form"
+      dirty
+      footer={
+        <div className="flex items-center justify-end gap-2.5 w-full">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            취소
+          </Button>
+          <Button
+            type="submit"
+            form={FORM_ID}
+            variant="primary"
+            size="md"
+            isLoading={isSubmitting}
+            disabled={isSubmitting}
+          >
+            {mode === 'create' ? COPY.register : '저장'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="p-4 sm:p-6">
+        <CustomerForm
+          key={`${mode}-${initialValues?.name ?? ''}-${initialValues?.phone ?? ''}`}
+          mode={mode}
+          initialValues={initialValues}
+          onSubmit={onSubmit}
+          isSubmitting={isSubmitting}
+          idPrefix={`retail-customer-${mode}`}
+          formId={FORM_ID}
+          hideActions
+          suggestedTags={[...COPY.suggestedTags]}
+        />
+      </div>
+    </Modal>
   );
 };

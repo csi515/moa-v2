@@ -91,12 +91,13 @@ export const pointQueryService = {
   async listPointTransactions(
     organizationId: string,
     customerId: string,
-    options?: { limit?: number }
+    options?: { limit?: number; type?: PointTransactionType | 'ALL' }
   ): Promise<PointTransaction[]> {
     return this.listTransactions({
       organizationId,
       customerId,
       limit: options?.limit,
+      type: options?.type,
     });
   },
 

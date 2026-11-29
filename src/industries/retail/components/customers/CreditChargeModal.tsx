@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
-import { Wallet, Plus, Sparkles, CheckCircle2 } from 'lucide-react';
-import { Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { Wallet, Sparkles, CheckCircle2 } from 'lucide-react';
+import {
+  FormModal,
+  FormField,
+  FORM_CONTROL_CLASS,
+  Button,
+} from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { idempotencyCapability } from '@/core/idempotency';
 import { creditWalletService } from '@/capabilities/credit_wallet';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
 import { SaleCustomerPicker } from '../sales/SaleCustomerPicker';
+import { RETAIL_CUSTOMER_COPY as COPY } from './customerCopy';
 
 interface Props {
   isOpen: boolean;
@@ -32,7 +38,7 @@ export const CreditChargeModal: FC<Props> = ({
   const [bonusInput, setBonusInput] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer'>('cash');
   const [memo, setMemo] = useState('');
-  const [currentBalance, setCurrentBalance] = useState<number>(0);
+  const [currentBalance, setCurrentBalance] = useState(0);
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -56,9 +62,7 @@ export const CreditChargeModal: FC<Props> = ({
     void (async () => {
       try {
         const wallet = await creditWalletService.getWallet(organizationId, customer.id);
-        if (!cancelled) {
-          setCurrentBalance(wallet.totalBalance);
-        }
+        if (!cancelled) setCurrentBalance(wallet.totalBalance);
       } catch {
         if (!cancelled) setCurrentBalance(0);
       } finally {
@@ -71,21 +75,17 @@ export const CreditChargeModal: FC<Props> = ({
   }, [isOpen, organizationId, customer]);
 
   const chargeAmount = useMemo(() => {
-    const val = Number(amountInput.replace(/[^\d]/g, ''));
+    const val = Number(amountInput.replace(/\D/g, ''));
     return Number.isFinite(val) && val > 0 ? val : 0;
   }, [amountInput]);
 
   const bonusAmount = useMemo(() => {
-    const val = Number(bonusInput.replace(/[^\d]/g, ''));
+    const val = Number(bonusInput.replace(/\D/g, ''));
     return Number.isFinite(val) && val > 0 ? val : 0;
   }, [bonusInput]);
 
   const totalCreditAmount = chargeAmount + bonusAmount;
   const expectedBalance = currentBalance + totalCreditAmount;
-
-  const handleQuickAdd = (add: number) => {
-    setAmountInput(String(chargeAmount + add));
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -104,16 +104,12 @@ export const CreditChargeModal: FC<Props> = ({
     try {
       const idempotencyKey = idempotencyCapability.newKey();
       const methodLabel =
-        paymentMethod === 'card'
-          ? '카드'
-          : paymentMethod === 'transfer'
-          ? '계좌이체'
-          : '현금';
+        paymentMethod === 'card' ? '카드' : paymentMethod === 'transfer' ? '계좌이체' : '현금';
       const description = memo.trim()
         ? `${memo.trim()} (${methodLabel})`
         : `예치금 충전 (${methodLabel})`;
 
-      await creditWalletService.chargeCredit({
+      const result = await creditWalletService.chargeCredit({
         organizationId,
         customerId: customer.id,
         amount: chargeAmount,
@@ -121,6 +117,11 @@ export const CreditChargeModal: FC<Props> = ({
         description,
         idempotencyKey,
       });
+
+      if (!result.success) {
+        onError(result.error || '예치금 충전에 실패했습니다.');
+        return;
+      }
 
       onCompleted();
       onClose();
@@ -132,191 +133,164 @@ export const CreditChargeModal: FC<Props> = ({
   };
 
   return (
-    <Modal
+    <FormModal
       isOpen={isOpen}
       onClose={onClose}
-      title="예치금 / 선입금 충전"
+      title={COPY.creditChargeTitle}
+      onSubmit={handleSubmit}
+      submitLabel={
+        saving
+          ? '충전 처리 중…'
+          : `충전 완료 (${formatCurrency(totalCreditAmount)})`
+      }
+      isSubmitting={saving}
+      submitDisabled={!customer || chargeAmount <= 0}
       maxWidth="md"
       intent="form"
+      footerExtra={
+        <span className="inline-flex items-center gap-1 text-teal-700 text-xs font-bold">
+          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden />
+          예치금
+        </span>
+      }
     >
-      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
-        {/* 고객 선택 영역 */}
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            충전 대상 회원
-          </label>
-          <SaleCustomerPicker
-            organizationId={organizationId}
-            customer={customer}
-            onChange={setCustomer}
-            onError={onError}
-          />
-        </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-700 mb-1">충전 대상 회원</label>
+        <SaleCustomerPicker
+          organizationId={organizationId}
+          customer={customer}
+          onChange={setCustomer}
+          onError={onError}
+        />
+      </div>
 
-        {/* 현재 잔액 안내 */}
-        {customer && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 flex items-center justify-between">
+      {customer ? (
+        <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-teal-600" />
-              <span className="text-xs font-bold text-teal-900">
-                {customer.name} 님의 현재 보유 예치금
+              <Wallet className="w-4 h-4 text-teal-600 shrink-0" />
+              <span className="text-xs font-bold text-teal-900 truncate">
+                {customer.name} · {formatPhoneNumber(customer.phone ?? '') || COPY.phoneNone}
               </span>
             </div>
-            <span className="text-base font-black tabular-nums text-teal-700">
-              {loadingBalance ? '조회 중…' : formatCurrency(currentBalance)}
-            </span>
+            <p className="text-[11px] text-teal-800 mt-1">현재 보유 예치금</p>
           </div>
-        )}
-
-        {/* 충전 금액 입력 */}
-        <FormField label="충전 금액 (원)" required>
-          <div className="relative">
-            <input
-              type="text"
-              inputMode="numeric"
-              required
-              value={chargeAmount > 0 ? chargeAmount.toLocaleString('ko-KR') : ''}
-              onChange={(e) => {
-                const val = e.target.value.replace(/[^\d]/g, '');
-                setAmountInput(val);
-              }}
-              className={FORM_CONTROL_CLASS + " min-h-[48px] pr-10 text-base font-bold tabular-nums"}
-              placeholder="충전할 실결제 금액 입력"
-            />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">
-              원
-            </span>
-          </div>
-        </FormField>
-
-        {/* 빠른 금액 증액 버튼 */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          {QUICK_AMOUNTS.map((amt) => (
-            <button
-              key={amt}
-              type="button"
-              onClick={() => handleQuickAdd(amt)}
-              className="min-h-[40px] px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer text-center shadow-2xs transition-colors"
-            >
-              +{amt >= 10000 ? `${amt / 10000}만` : `${amt}`}
-            </button>
-          ))}
+          <span className="text-base font-black tabular-nums text-teal-700 shrink-0">
+            {loadingBalance ? '조회 중…' : formatCurrency(currentBalance)}
+          </span>
         </div>
+      ) : null}
 
-        {/* 보너스 충전액 (선택) */}
-        <FormField label="보너스 지급액 (추가 적립)" hint="이벤트나 선입금 우대 적립 시 보너스로 추가될 금액을 입력합니다">
-          <div className="relative">
-            <input
-              type="text"
-              inputMode="numeric"
-              value={bonusAmount > 0 ? bonusAmount.toLocaleString('ko-KR') : ''}
-              onChange={(e) => {
-                const val = e.target.value.replace(/[^\d]/g, '');
-                setBonusInput(val);
-              }}
-              className={FORM_CONTROL_CLASS + " min-h-[44px] pr-10 text-sm font-bold tabular-nums"}
-              placeholder="0 (선택 사항)"
-            />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-              원
-            </span>
-          </div>
-        </FormField>
-
-        {/* 수납 수단 선택 */}
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            수납 수단
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              [
-                { id: 'cash', label: '현금' },
-                { id: 'card', label: '카드' },
-                { id: 'transfer', label: '계좌이체' },
-              ] as const
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setPaymentMethod(m.id)}
-                className={`min-h-[44px] rounded-xl text-sm font-bold border cursor-pointer transition-colors ${
-                  paymentMethod === m.id
-                    ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 메모 / 비고 */}
-        <FormField label="충전 사유 / 비고">
+      <FormField label="충전 금액 (원)" required>
+        <div className="relative">
           <input
             type="text"
-            value={memo}
-            onChange={(e) => setMemo(e.target.value)}
-            className={FORM_CONTROL_CLASS + " min-h-[44px] text-sm"}
-            placeholder="예: VIP 선결제 이벤트 우대 충전"
+            inputMode="numeric"
+            required
+            value={chargeAmount > 0 ? chargeAmount.toLocaleString('ko-KR') : ''}
+            onChange={(e) => setAmountInput(e.target.value.replace(/\D/g, ''))}
+            className={`${FORM_CONTROL_CLASS} min-h-[48px] pr-10 text-base font-bold tabular-nums`}
+            placeholder="충전할 실결제 금액 입력"
           />
-        </FormField>
-
-        {/* 충전 요약 카드 */}
-        {chargeAmount > 0 && (
-          <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 space-y-2 text-sm">
-            <div className="flex justify-between items-center text-slate-600">
-              <span>수납 금액</span>
-              <span className="font-bold tabular-nums text-slate-900">
-                {formatCurrency(chargeAmount)}
-              </span>
-            </div>
-            {bonusAmount > 0 && (
-              <div className="flex justify-between items-center text-teal-800">
-                <span className="flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                  보너스 추가 적립
-                </span>
-                <span className="font-bold tabular-nums text-teal-700">
-                  +{formatCurrency(bonusAmount)}
-                </span>
-              </div>
-            )}
-            <div className="pt-2 border-t border-teal-200/80 flex justify-between items-center font-bold">
-              <span className="text-slate-800">충전 후 총 보유액</span>
-              <span className="text-base tabular-nums text-teal-800 font-black">
-                {formatCurrency(expectedBalance)}
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div className="pt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="flex-1 min-h-[48px] rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            disabled={saving || !customer || chargeAmount <= 0}
-            className="flex-[1.5] min-h-[48px] rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 disabled:opacity-50 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-          >
-            {saving ? (
-              '충전 처리 중…'
-            ) : (
-              <>
-                <CheckCircle2 className="w-4 h-4" />
-                충전 완료 ({formatCurrency(totalCreditAmount)})
-              </>
-            )}
-          </button>
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">
+            원
+          </span>
         </div>
-      </form>
-    </Modal>
+      </FormField>
+
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        {QUICK_AMOUNTS.map((amt) => (
+          <Button
+            key={amt}
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAmountInput(String(chargeAmount + amt))}
+          >
+            +{amt >= 10000 ? `${amt / 10000}만` : `${amt}`}
+          </Button>
+        ))}
+      </div>
+
+      <FormField
+        label="보너스 지급액 (추가 적립)"
+        hint="이벤트나 선입금 우대 적립 시 보너스로 추가될 금액을 입력합니다"
+      >
+        <div className="relative">
+          <input
+            type="text"
+            inputMode="numeric"
+            value={bonusAmount > 0 ? bonusAmount.toLocaleString('ko-KR') : ''}
+            onChange={(e) => setBonusInput(e.target.value.replace(/\D/g, ''))}
+            className={`${FORM_CONTROL_CLASS} min-h-[44px] pr-10 text-sm font-bold tabular-nums`}
+            placeholder="0 (선택 사항)"
+          />
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+            원
+          </span>
+        </div>
+      </FormField>
+
+      <div>
+        <label className="block text-xs font-bold text-slate-700 mb-1.5">수납 수단</label>
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              { id: 'cash', label: '현금' },
+              { id: 'card', label: '카드' },
+              { id: 'transfer', label: '계좌이체' },
+            ] as const
+          ).map((m) => (
+            <Button
+              key={m.id}
+              type="button"
+              variant={paymentMethod === m.id ? 'primary' : 'outline'}
+              size="default"
+              onClick={() => setPaymentMethod(m.id)}
+            >
+              {m.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <FormField label="충전 사유 / 비고">
+        <input
+          type="text"
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+          className={`${FORM_CONTROL_CLASS} min-h-[44px] text-sm`}
+          placeholder="예: VIP 선결제 이벤트 우대 충전"
+        />
+      </FormField>
+
+      {chargeAmount > 0 ? (
+        <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 space-y-2 text-sm">
+          <div className="flex justify-between items-center text-slate-600">
+            <span>수납 금액</span>
+            <span className="font-bold tabular-nums text-slate-900">
+              {formatCurrency(chargeAmount)}
+            </span>
+          </div>
+          {bonusAmount > 0 ? (
+            <div className="flex justify-between items-center text-teal-800">
+              <span className="flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                보너스 추가 적립
+              </span>
+              <span className="font-bold tabular-nums text-teal-700">
+                +{formatCurrency(bonusAmount)}
+              </span>
+            </div>
+          ) : null}
+          <div className="pt-2 border-t border-teal-200/80 flex justify-between items-center font-bold">
+            <span className="text-slate-800">충전 후 총 보유액</span>
+            <span className="text-base tabular-nums text-teal-800 font-black">
+              {formatCurrency(expectedBalance)}
+            </span>
+          </div>
+        </div>
+      ) : null}
+    </FormModal>
   );
 };

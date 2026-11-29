@@ -2729,6 +2729,58 @@ export interface Database {
         Update: Partial<Database['core']['Tables']['point_transactions']['Insert']>;
         Relationships: [];
       };
+      credit_wallets: {
+        Row: {
+          id: string;
+          organization_id: string;
+          customer_id: string;
+          cash_balance: number;
+          bonus_balance: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          customer_id: string;
+          cash_balance?: number;
+          bonus_balance?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['credit_wallets']['Insert']>;
+        Relationships: [];
+      };
+      credit_transactions: {
+        Row: {
+          id: string;
+          organization_id: string;
+          customer_id: string;
+          wallet_id: string;
+          type: 'CHARGE' | 'USE' | 'REFUND';
+          amount: number;
+          bonus_amount: number;
+          balance_after: number;
+          description: string | null;
+          idempotency_key: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          customer_id: string;
+          wallet_id: string;
+          type: 'CHARGE' | 'USE' | 'REFUND';
+          amount: number;
+          bonus_amount?: number;
+          balance_after: number;
+          description?: string | null;
+          idempotency_key?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['credit_transactions']['Insert']>;
+        Relationships: [];
+      };
       consultations: {
         Row: {
           id: string;

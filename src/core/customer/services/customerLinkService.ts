@@ -32,6 +32,8 @@ export interface CustomerProfile extends CustomerSearchResult {
   createdAt: string;
   /** User 연동 여부 (user_id 존재) */
   isLinked: boolean;
+  memo?: string | null;
+  metadata?: unknown;
 }
 
 function escapeIlike(value: string): string {
@@ -100,7 +102,7 @@ export const customerLinkService = {
   ): Promise<CustomerProfile | null> {
     const { data, error } = await getCoreClient()
       .from('customers')
-      .select('id, name, phone, email, status, created_at, user_id')
+      .select('id, name, phone, email, status, created_at, user_id, memo, metadata')
       .eq('organization_id', organizationId)
       .eq('id', customerId)
       .maybeSingle();
@@ -114,6 +116,8 @@ export const customerLinkService = {
       status: string | null;
       created_at: string;
       user_id: string | null;
+      memo: string | null;
+      metadata: unknown;
     };
     return {
       id: row.id,
@@ -123,6 +127,8 @@ export const customerLinkService = {
       status: (row.status || 'active').trim() || 'active',
       createdAt: row.created_at,
       isLinked: Boolean(row.user_id),
+      memo: row.memo,
+      metadata: row.metadata,
     };
   },
 

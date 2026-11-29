@@ -2,17 +2,21 @@ import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import type { FC } from 'react';
 import { Plus, Users, Coins, Wallet } from 'lucide-react';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
+import { readCustomerTags } from '@/core/customer/components/CustomerForm';
 import { EmptyState } from '@/shared/components';
 import { Button, PageHeader, FilterBar, SearchField } from '@/shared/components/ui';
+import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
+import { formatCurrency } from '@/utils/formatters';
 import { RETAIL_CUSTOMER_COPY as COPY } from './customerCopy';
 
 interface Props {
   search: string;
   onSearchChange: (value: string) => void;
   loading: boolean;
-  customers: CustomerSearchResult[];
-  filtered: CustomerSearchResult[];
+  customers: Array<CustomerSearchResult & { metadata?: unknown; memo?: string | null }>;
+  filtered: Array<CustomerSearchResult & { metadata?: unknown; memo?: string | null }>;
   balances: Map<string, number>;
+  creditBalances: Map<string, number>;
   onSelect: (customer: CustomerSearchResult) => void;
   onOpenManualPoint?: () => void;
   onOpenCreditCharge?: () => void;
@@ -26,33 +30,52 @@ export const RetailCustomerListPanel: FC<Props> = ({
   customers,
   filtered,
   balances,
+  creditBalances,
   onSelect,
   onOpenManualPoint,
   onOpenCreditCharge,
   onCreate,
 }) => (
   <div className="space-y-4">
-    <PageHeader 
-      title={COPY.listTitle} 
+    <PageHeader
+      title={COPY.listTitle}
       description={COPY.listDescription}
       icon={<Users className="w-5 h-5 text-slate-800" />}
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {onOpenCreditCharge && (
-            <Button type="button" variant="secondary" size="default" onClick={onOpenCreditCharge} leftIcon={<Wallet className="w-4 h-4" />}>
-              예치금 충전
-            </Button>
-          )}
-          {onOpenManualPoint && (
-            <Button type="button" variant="outline" size="default" onClick={onOpenManualPoint} leftIcon={<Coins className="w-4 h-4" />}>
-              포인트 조정
-            </Button>
-          )}
-          {onCreate && (
-            <Button type="button" variant="primary" size="default" onClick={onCreate} leftIcon={<Plus className="w-4 h-4" />}>
+          {onCreate ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="default"
+              onClick={onCreate}
+              leftIcon={<Plus className="w-4 h-4" />}
+            >
               {COPY.register}
             </Button>
-          )}
+          ) : null}
+          {onOpenCreditCharge ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="default"
+              onClick={onOpenCreditCharge}
+              leftIcon={<Wallet className="w-4 h-4" />}
+            >
+              {COPY.creditCharge}
+            </Button>
+          ) : null}
+          {onOpenManualPoint ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              onClick={onOpenManualPoint}
+              leftIcon={<Coins className="w-4 h-4" />}
+            >
+              {COPY.pointAdjust}
+            </Button>
+          ) : null}
         </div>
       }
     />
@@ -70,13 +93,26 @@ export const RetailCustomerListPanel: FC<Props> = ({
     ) : filtered.length === 0 ? (
       <EmptyState
         icon={<Users className="w-10 h-10" />}
-        title={COPY.emptyTitle}
-        description={search ? COPY.emptyFilterDescription : COPY.emptyDescription}
+        title={customers.length === 0 ? COPY.emptyTitle : COPY.emptyFilterTitle}
+        description={
+          customers.length === 0 ? COPY.emptyDescription : COPY.emptyFilterDescription
+        }
+        action={
+          customers.length === 0 && onCreate
+            ? {
+                label: COPY.register,
+                onClick: onCreate,
+                icon: <Plus className="w-4 h-4" />,
+              }
+            : undefined
+        }
       />
     ) : (
       <ul className="space-y-3">
         {filtered.map((customer) => {
           const balance = balances.get(customer.id) ?? 0;
+          const credit = creditBalances.get(customer.id) ?? 0;
+          const tags = readCustomerTags(customer.metadata).slice(0, 3);
           return (
             <li key={customer.id}>
               <button
@@ -87,13 +123,32 @@ export const RetailCustomerListPanel: FC<Props> = ({
                 <div className="min-w-0">
                   <p className="font-bold text-slate-900 text-sm">{customer.name}</p>
                   <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                    {customer.phone || '-'}
+                    {customer.phone
+                      ? formatPhoneNumber(customer.phone)
+                      : COPY.phoneNone}
+                  </p>
+                  {tags.length > 0 ? (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                <div className="shrink-0 text-right space-y-0.5">
+                  <p className="font-bold text-slate-800 tabular-nums text-sm">
+                    {balance.toLocaleString('ko-KR')}
+                    {COPY.pointsUnit}
+                  </p>
+                  <p className="text-[11px] font-semibold text-teal-700 tabular-nums">
+                    {formatCurrency(credit)}
                   </p>
                 </div>
-                <span className="font-bold text-slate-800 tabular-nums text-sm shrink-0">
-                  {balance.toLocaleString('ko-KR')}
-                  {COPY.pointsUnit}
-                </span>
               </button>
             </li>
           );

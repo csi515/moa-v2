@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { ArrowLeft, Coins, Receipt, Wallet, Plus, Pencil, Trash2 } from 'lucide-react';
 import { CoreCustomerInfoCard } from '@/core/customer/components/CoreCustomerInfoCard';
+import { readCustomerTags } from '@/core/customer/components/CustomerForm';
 import type { CustomerProfile } from '@/core/customer/services/customerLinkService';
 import {
   POINT_TRANSACTION_TYPE_LABELS,
@@ -9,6 +10,7 @@ import {
 import type { WalletTransaction } from '@/capabilities/credit_wallet';
 import { Button } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import {
   formatSaleNumber,
   SALE_PAYMENT_METHOD_LABELS,
@@ -38,6 +40,7 @@ interface Props {
   onOpenPoints: () => void;
   onOpenSale: (saleId: string) => void;
   onOpenChargeCredit?: () => void;
+  onOpenManualPoint?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
   isDeleting?: boolean;
@@ -54,6 +57,7 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
   onOpenPoints,
   onOpenSale,
   onOpenChargeCredit,
+  onOpenManualPoint,
   onEdit,
   onDelete,
   isDeleting = false,
@@ -100,6 +104,38 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
             {COPY.detailCoreSection}
           </h3>
           <CoreCustomerInfoCard customer={data.profile} />
+          {(data.profile.memo || readCustomerTags(data.profile.metadata).length > 0) && (
+            <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+              {data.profile.memo ? (
+                <div>
+                  <p className="text-[10px] font-bold text-slate-500">{COPY.detailMemo}</p>
+                  <p className="text-sm text-slate-800 mt-0.5 whitespace-pre-wrap">
+                    {data.profile.memo}
+                  </p>
+                </div>
+              ) : null}
+              {readCustomerTags(data.profile.metadata).length > 0 ? (
+                <div>
+                  <p className="text-[10px] font-bold text-slate-500">{COPY.detailTags}</p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {readCustomerTags(data.profile.metadata).map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <p className="text-[11px] text-slate-400 font-mono">
+                {data.profile.phone
+                  ? formatPhoneNumber(data.profile.phone)
+                  : COPY.phoneNone}
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="space-y-3">
@@ -176,7 +212,7 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-              선불 예치금
+              {COPY.detailCreditSection}
             </h3>
             {onOpenChargeCredit && (
               <Button
@@ -186,14 +222,14 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
                 onClick={onOpenChargeCredit}
                 leftIcon={<Plus className="w-3.5 h-3.5" />}
               >
-                충전하기
+                {COPY.detailCreditCharge}
               </Button>
             )}
           </div>
           <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-teal-800">
-                보유 잔액
+                {COPY.creditLabel}
               </p>
               <p className="mt-1 text-2xl font-black tabular-nums text-teal-900">
                 {formatCurrency(data.creditBalance ?? 0)}
@@ -207,7 +243,7 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
                 onClick={onOpenChargeCredit}
                 leftIcon={<Wallet className="w-4 h-4" />}
               >
-                예치금 충전
+                {COPY.creditCharge}
               </Button>
             )}
           </div>
@@ -273,9 +309,22 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-            {COPY.detailPointsSection}
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+              {COPY.detailPointsSection}
+            </h3>
+            {onOpenManualPoint ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onOpenManualPoint}
+                leftIcon={<Coins className="w-3.5 h-3.5" />}
+              >
+                {COPY.pointAdjust}
+              </Button>
+            ) : null}
+          </div>
           <div className="rounded-xl border border-teal-100 bg-teal-50 p-4">
             <p className="text-xs font-bold text-teal-800">
               {COPY.detailPointsBalance}
