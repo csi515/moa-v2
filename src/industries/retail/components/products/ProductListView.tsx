@@ -26,6 +26,7 @@ import {
   FORM_CONTROL_CLASS,
   FilterBar,
   FilterTabs,
+  StandardDataTable,
   SearchField,
 } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
@@ -704,112 +705,139 @@ export const ProductListView: FC = () => {
             ))}
           </ul>
 
-          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-left text-sm">
-              <thead className="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
-                <tr>
-                  <th className="p-4">{COPY.nameLabel}</th>
-                  <th className="p-4">{COPY.specLabel}</th>
-                  <th className="p-4">{COPY.categoryLabel}</th>
-                  <th className="p-4 text-center">{COPY.colQty}</th>
-                  <th className="p-4 text-right">{COPY.priceLabel}</th>
-                  <th className="p-4 text-center">{COPY.activeLabel}</th>
-                  {canMutate ? <th className="p-4 text-right">{COPY.colManage}</th> : null}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((item) => {
-                  const isEditingPrice = inlinePriceEditingId === item.id;
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-50/60">
-                      <td className="p-4">
-                        <p className="font-bold text-slate-900">{item.name}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {COPY.optionBadge(item.variantCount)}
-                        </p>
-                      </td>
-                      <td className="p-4 text-slate-600 text-xs max-w-[12rem]">
-                        {item.spec || '-'}
-                      </td>
-                      <td className="p-4 text-slate-600">{item.categoryName || '-'}</td>
-                      <td className="p-4 text-center">{renderStockStatus(item)}</td>
-                      <td className="p-4 text-right">
-                        {canMutate && isEditingPrice ? (
-                          <div className="inline-flex items-center gap-1 justify-end">
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              value={inlinePriceInput}
-                              onChange={(e) =>
-                                setInlinePriceInput(e.target.value.replace(/[^\d]/g, ''))
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') void handleSaveInlinePrice(item);
-                                if (e.key === 'Escape') setInlinePriceEditingId(null);
-                              }}
-                              disabled={inlinePriceSaving}
-                              className={`${FORM_CONTROL_CLASS} w-24 text-right font-bold tabular-nums`}
-                              autoFocus
-                            />
-                            <Button
-                              type="button"
-                              variant="primary"
-                              size="icon-md"
-                              disabled={inlinePriceSaving}
-                              onClick={() => void handleSaveInlinePrice(item)}
-                              title="저장"
-                              aria-label="가격 저장"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-md"
-                              onClick={() => setInlinePriceEditingId(null)}
-                              title="취소"
-                              aria-label="가격 수정 취소"
-                            >
-                              <X className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        ) : canMutate ? (
-                          <div
-                            onClick={() => {
-                              setInlinePriceEditingId(item.id);
-                              setInlinePriceInput(String(item.price));
+          <div className="hidden md:block">
+            <StandardDataTable
+              data={filtered}
+              keyExtractor={(item) => item.id}
+              columns={[
+                {
+                  key: 'name',
+                  header: COPY.nameLabel,
+                  render: (item) => (
+                    <div>
+                      <p className="font-bold text-slate-900">{item.name}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {COPY.optionBadge(item.variantCount)}
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'spec',
+                  header: COPY.specLabel,
+                  className: 'text-slate-600 text-xs max-w-[12rem]',
+                  render: (item) => item.spec || '-',
+                },
+                {
+                  key: 'category',
+                  header: COPY.categoryLabel,
+                  className: 'text-slate-600',
+                  render: (item) => item.categoryName || '-',
+                },
+                {
+                  key: 'stock',
+                  header: COPY.colQty,
+                  align: 'center',
+                  render: (item) => renderStockStatus(item),
+                },
+                {
+                  key: 'price',
+                  header: COPY.priceLabel,
+                  align: 'right',
+                  render: (item) => {
+                    const isEditingPrice = inlinePriceEditingId === item.id;
+                    if (canMutate && isEditingPrice) {
+                      return (
+                        <div className="inline-flex items-center gap-1 justify-end">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={inlinePriceInput}
+                            onChange={(e) =>
+                              setInlinePriceInput(e.target.value.replace(/[^\d]/g, ''))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') void handleSaveInlinePrice(item);
+                              if (e.key === 'Escape') setInlinePriceEditingId(null);
                             }}
-                            className="inline-flex items-center gap-1 font-bold tabular-nums text-teal-700 hover:text-teal-800 cursor-pointer group justify-end"
-                            title="클릭하여 가격 즉시 수정"
+                            disabled={inlinePriceSaving}
+                            className={`${FORM_CONTROL_CLASS} w-24 text-right font-bold tabular-nums`}
+                            autoFocus
+                          />
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="icon-md"
+                            disabled={inlinePriceSaving}
+                            onClick={() => void handleSaveInlinePrice(item)}
+                            title="저장"
+                            aria-label="가격 저장"
                           >
-                            <span>{formatCurrency(item.price)}</span>
-                            <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-100 text-slate-400 transition-opacity" />
-                          </div>
-                        ) : (
-                          <span className="font-bold tabular-nums text-teal-700">
-                            {formatCurrency(item.price)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-4 text-center">
-                        <span
-                          className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
-                            item.isActive
-                              ? 'bg-teal-50 text-teal-700'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
+                            <Check className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-md"
+                            onClick={() => setInlinePriceEditingId(null)}
+                            title="취소"
+                            aria-label="가격 수정 취소"
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      );
+                    }
+                    if (canMutate) {
+                      return (
+                        <div
+                          onClick={() => {
+                            setInlinePriceEditingId(item.id);
+                            setInlinePriceInput(String(item.price));
+                          }}
+                          className="inline-flex items-center gap-1 font-bold tabular-nums text-teal-700 hover:text-teal-800 cursor-pointer group justify-end"
+                          title="클릭하여 가격 즉시 수정"
                         >
-                          {item.isActive ? COPY.statusActive : COPY.statusInactive}
-                        </span>
-                      </td>
-                      {canMutate ? (
-                        <td className="p-4 text-right">{desktopRowActions(item)}</td>
-                      ) : null}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          <span>{formatCurrency(item.price)}</span>
+                          <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-100 text-slate-400 transition-opacity" />
+                        </div>
+                      );
+                    }
+                    return (
+                      <span className="font-bold tabular-nums text-teal-700">
+                        {formatCurrency(item.price)}
+                      </span>
+                    );
+                  },
+                },
+                {
+                  key: 'active',
+                  header: COPY.activeLabel,
+                  align: 'center',
+                  render: (item) => (
+                    <span
+                      className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
+                        item.isActive
+                          ? 'bg-teal-50 text-teal-700'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {item.isActive ? COPY.statusActive : COPY.statusInactive}
+                    </span>
+                  ),
+                },
+                ...(canMutate
+                  ? [
+                      {
+                        key: 'actions',
+                        header: COPY.colManage,
+                        align: 'right' as const,
+                        render: (item: ProductListItem) => desktopRowActions(item),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         </>
       )}

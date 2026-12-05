@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
 import { Modal } from '@/shared/components';
+import { useAsyncLock } from '@/shared/hooks';
 import { formatCurrency } from '@/utils/formatters';
 import { saleReturnService } from '../../services/saleReturnService';
 import {
@@ -29,7 +30,7 @@ export const SaleReturnModal: FC<Props> = ({
 }) => {
   const [qtyByItem, setQtyByItem] = useState<Record<string, string>>({});
   const [reason, setReason] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   const returnableLines = useMemo(
     () => lines.filter((line) => line.remainingQuantity > 0),
@@ -103,24 +104,23 @@ export const SaleReturnModal: FC<Props> = ({
       }
     }
 
-    setSaving(true);
-    try {
-      const result = await saleReturnService.createReturn({
-        organizationId,
-        saleId,
-        reason,
-        items: selected.map(({ line, qty }) => ({
-          saleItemId: line.saleItemId,
-          quantity: qty,
-        })),
-      });
-      onCompleted(result.totalAmount);
-      onClose();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : COPY.returnError);
-    } finally {
-      setSaving(false);
-    }
+    void withLock(async () => {
+      try {
+        const result = await saleReturnService.createReturn({
+          organizationId,
+          saleId,
+          reason,
+          items: selected.map(({ line, qty }) => ({
+            saleItemId: line.saleItemId,
+            quantity: qty,
+          })),
+        });
+        onCompleted(result.totalAmount);
+        onClose();
+      } catch (err) {
+        onError(err instanceof Error ? err.message : COPY.returnError);
+      }
+    });
   };
 
   return (

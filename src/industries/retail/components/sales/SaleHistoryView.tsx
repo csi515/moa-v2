@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { EmptyState, PageHeader } from '@/shared/components';
-import { FilterBar, FilterTabs, FORM_CONTROL_CLASS, SearchField } from '@/shared/components/ui';
+import { FilterBar, FilterTabs, FORM_CONTROL_CLASS, SearchField, StandardDataTable } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { formatCurrency, formatKoreanDate } from '@/utils/formatters';
@@ -275,45 +275,51 @@ export const SaleHistoryView: FC = () => {
             ))}
           </div>
 
-          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
-                <tr>
-                  <th className="px-4 py-3 font-bold">{COPY.saleNo}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.saleTime}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.customer}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.products}</th>
-                  <th className="px-4 py-3 font-bold text-right">{COPY.total}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.payment}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-slate-50/80 cursor-pointer"
-                    onClick={() => void openDetail(row.id)}
-                  >
-                    <td className="px-4 py-3 font-bold tabular-nums text-slate-800">
-                      {formatSaleNumber(row.id)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{formatSaleTime(row.createdAt)}</td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">
-                      {row.customerName ?? COPY.guestName}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 max-w-[240px] truncate">
-                      {productLabel(row)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-bold tabular-nums text-teal-700">
-                      {formatCurrency(row.totalAmount)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {SALE_PAYMENT_METHOD_LABELS[row.paymentMethod]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="hidden md:block">
+            <StandardDataTable
+              data={filtered}
+              keyExtractor={(row) => row.id}
+              onRowClick={(row) => void openDetail(row.id)}
+              columns={[
+                {
+                  key: 'saleNo',
+                  header: COPY.saleNo,
+                  className: 'font-bold tabular-nums text-slate-800',
+                  render: (row) => formatSaleNumber(row.id),
+                },
+                {
+                  key: 'saleTime',
+                  header: COPY.saleTime,
+                  className: 'text-slate-600',
+                  render: (row) => formatSaleTime(row.createdAt),
+                },
+                {
+                  key: 'customer',
+                  header: COPY.customer,
+                  className: 'font-semibold text-slate-900',
+                  render: (row) => row.customerName ?? COPY.guestName,
+                },
+                {
+                  key: 'products',
+                  header: COPY.products,
+                  className: 'text-slate-600 max-w-[240px] truncate',
+                  render: (row) => productLabel(row),
+                },
+                {
+                  key: 'total',
+                  header: COPY.total,
+                  align: 'right',
+                  className: 'font-bold tabular-nums text-teal-700',
+                  render: (row) => formatCurrency(row.totalAmount),
+                },
+                {
+                  key: 'payment',
+                  header: COPY.payment,
+                  className: 'text-slate-700',
+                  render: (row) => SALE_PAYMENT_METHOD_LABELS[row.paymentMethod],
+                },
+              ]}
+            />
           </div>
         </>
       )}

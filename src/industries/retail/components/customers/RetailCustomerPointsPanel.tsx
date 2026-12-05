@@ -5,7 +5,8 @@ import {
   type PointTransaction,
 } from '@/capabilities/commerce';
 import { EmptyState, PageHeader } from '@/shared/components';
-import { FilterBar, FilterTabs, PageListSkeleton } from '@/shared/components/ui';
+import { FilterBar, FilterTabs, PageListSkeleton, StandardDataTable } from '@/shared/components/ui';
+import { formatNumberWithCommas } from '@/utils/formatters';
 import {
   CUSTOMER_POINTS_TYPE_TABS,
   RETAIL_CUSTOMER_COPY as COPY,
@@ -134,57 +135,65 @@ export const RetailCustomerPointsPanel: FC<Props> = ({
           })}
         </ul>
 
-        <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-xs font-bold text-slate-500">
-              <tr>
-                <th className="px-3 py-3">{COPY.pointsDate}</th>
-                <th className="px-3 py-3">{COPY.pointsType}</th>
-                <th className="px-3 py-3 text-right">{COPY.pointsAmount}</th>
-                <th className="px-3 py-3">{COPY.pointsSale}</th>
-                <th className="px-3 py-3 text-right">{COPY.pointsBalanceAfter}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {transactions.map((tx) => {
-                const saleNo = saleRefLabel(tx);
-                return (
-                  <tr key={tx.id} className="hover:bg-slate-50/80">
-                    <td className="px-3 py-3 text-slate-700 whitespace-nowrap">
-                      {formatPointDateTime(tx.createdAt)}
-                    </td>
-                    <td className="px-3 py-3 font-semibold text-slate-800">
-                      {POINT_TRANSACTION_TYPE_LABELS[tx.type]}
-                    </td>
-                    <td
-                      className={`px-3 py-3 text-right font-bold tabular-nums ${
-                        tx.amount >= 0 ? 'text-teal-700' : 'text-slate-900'
-                      }`}
+        <div className="hidden sm:block">
+          <StandardDataTable
+            data={transactions}
+            keyExtractor={(tx) => tx.id}
+            density="compact"
+            columns={[
+              {
+                key: 'date',
+                header: COPY.pointsDate,
+                className: 'text-slate-700 whitespace-nowrap',
+                render: (tx) => formatPointDateTime(tx.createdAt),
+              },
+              {
+                key: 'type',
+                header: COPY.pointsType,
+                className: 'font-semibold text-slate-800',
+                render: (tx) => POINT_TRANSACTION_TYPE_LABELS[tx.type],
+              },
+              {
+                key: 'amount',
+                header: COPY.pointsAmount,
+                align: 'right',
+                render: (tx) => (
+                  <span
+                    className={`font-bold tabular-nums ${
+                      tx.amount >= 0 ? 'text-teal-700' : 'text-slate-900'
+                    }`}
+                  >
+                    {formatPointAmount(tx.amount)}
+                  </span>
+                ),
+              },
+              {
+                key: 'sale',
+                header: COPY.pointsSale,
+                render: (tx) => {
+                  const saleNo = saleRefLabel(tx);
+                  return saleNo && tx.referenceId ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSale(tx.referenceId!)}
+                      className="font-bold text-teal-700 underline-offset-2 hover:underline min-h-[44px]"
                     >
-                      {formatPointAmount(tx.amount)}
-                    </td>
-                    <td className="px-3 py-3">
-                      {saleNo && tx.referenceId ? (
-                        <button
-                          type="button"
-                          onClick={() => onOpenSale(tx.referenceId!)}
-                          className="font-bold text-teal-700 underline-offset-2 hover:underline min-h-[44px]"
-                        >
-                          {saleNo}
-                        </button>
-                      ) : (
-                        <span className="text-slate-400">{COPY.pointsSaleNone}</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">
-                      {tx.balanceAfter.toLocaleString('ko-KR')}
-                      {COPY.pointsUnit}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      {saleNo}
+                    </button>
+                  ) : (
+                    <span className="text-slate-400">{COPY.pointsSaleNone}</span>
+                  );
+                },
+              },
+              {
+                key: 'balanceAfter',
+                header: COPY.pointsBalanceAfter,
+                align: 'right',
+                className: 'tabular-nums text-slate-700',
+                render: (tx) => `${formatNumberWithCommas(tx.balanceAfter)}${COPY.pointsUnit}`,
+              },
+            ]}
+          />
         </div>
       </>
     )}

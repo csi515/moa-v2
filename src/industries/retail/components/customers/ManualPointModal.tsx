@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
 import { FormModal, FormField, FORM_CONTROL_CLASS, Button } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { SaleCustomerPicker } from '../sales/SaleCustomerPicker';
 import { applyPointManualAdjust } from '@/capabilities/commerce/loyalty/pointEarnService';
@@ -35,7 +36,7 @@ export const ManualPointModal: FC<Props> = ({
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [currentBalance, setCurrentBalance] = useState(0);
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -96,7 +97,7 @@ export const ManualPointModal: FC<Props> = ({
       return;
     }
 
-    setSaving(true);
+    void withLock(async () => {
     try {
       await applyPointManualAdjust({
         organizationId,
@@ -109,9 +110,8 @@ export const ManualPointModal: FC<Props> = ({
       onClose();
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : '오류가 발생했습니다.');
-    } finally {
-      setSaving(false);
     }
+    });
   };
 
   return (

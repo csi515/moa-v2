@@ -13,7 +13,7 @@ import {
   Package,
 } from 'lucide-react';
 import { Modal } from '@/shared/components';
-import { Button, FORM_ACTION_BUTTON_CLASS } from '@/shared/components/ui';
+import { Button, FORM_ACTION_BUTTON_CLASS, StandardDataTable } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import {
   parseProductCsv,
@@ -269,42 +269,59 @@ export const ProductBulkImportModal: React.FC<Props> = ({
                 <span>파일: {fileName}</span>
               </div>
               <div className="max-h-60 overflow-y-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 text-slate-600 sticky top-0">
-                    <tr>
-                      <th className="p-2">상품명</th>
-                      <th className="p-2">상품코드</th>
-                      <th className="p-2">카테고리</th>
-                      <th className="p-2 text-right">판매가</th>
-                      <th className="p-2 text-center">옵션수</th>
-                      <th className="p-2 text-right">기초재고</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {parseSummary.groups.slice(0, 15).map((group, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50">
-                        <td className="p-2 font-bold text-slate-900">{group.name}</td>
-                        <td className="p-2 font-mono text-slate-600">{group.productCode || '-'}</td>
-                        <td className="p-2 text-slate-600">{group.categoryName || '-'}</td>
-                        <td className="p-2 text-right font-bold tabular-nums text-teal-700">
-                          {formatCurrency(group.price)}
-                        </td>
-                        <td className="p-2 text-center">
-                          {group.variants.length > 0 ? (
-                            <span className="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">
-                              옵션 {group.variants.length}개
-                            </span>
-                          ) : (
-                            <span className="text-slate-400">단품</span>
-                          )}
-                        </td>
-                        <td className="p-2 text-right font-bold tabular-nums text-slate-800">
-                          {group.initialStock}개
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <StandardDataTable
+                  data={parseSummary.groups.slice(0, 15)}
+                  keyExtractor={(_, idx) => idx}
+                  density="compact"
+                  stickyHeader
+                  columns={[
+                    {
+                      key: 'name',
+                      header: '상품명',
+                      className: 'font-bold text-slate-900',
+                      render: (group) => group.name,
+                    },
+                    {
+                      key: 'code',
+                      header: '상품코드',
+                      className: 'font-mono text-slate-600',
+                      render: (group) => group.productCode || '-',
+                    },
+                    {
+                      key: 'category',
+                      header: '카테고리',
+                      className: 'text-slate-600',
+                      render: (group) => group.categoryName || '-',
+                    },
+                    {
+                      key: 'price',
+                      header: '판매가',
+                      align: 'right',
+                      className: 'font-bold tabular-nums text-teal-700',
+                      render: (group) => formatCurrency(group.price),
+                    },
+                    {
+                      key: 'variants',
+                      header: '옵션수',
+                      align: 'center',
+                      render: (group) =>
+                        group.variants.length > 0 ? (
+                          <span className="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">
+                            옵션 {group.variants.length}개
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">단품</span>
+                        ),
+                    },
+                    {
+                      key: 'stock',
+                      header: '기초재고',
+                      align: 'right',
+                      className: 'font-bold tabular-nums text-slate-800',
+                      render: (group) => `${group.initialStock}개`,
+                    },
+                  ]}
+                />
               </div>
             </div>
 

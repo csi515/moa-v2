@@ -56,7 +56,9 @@ export interface Student {
 const VIEW_OPTIONS: Array<{ value: CalendarViewMode; label: string }> = [
   { value: 'month', label: '월간' },
   { value: 'week', label: '주간' },
+  { value: '3day', label: '3일' },
   { value: 'day', label: '일간' },
+  { value: 'agenda', label: '일정' },
 ];
 
 const DAY_MAP_KO: Record<number, DayOfWeek> = {
@@ -88,7 +90,11 @@ export function ScheduleCalendarPage() {
   // 1. 상태와 URL 동기화 (?view=week&date=YYYY-MM-DD&memberId=...)
   const viewParam = searchParams.get('view') as CalendarViewMode | null;
   const currentView: CalendarViewMode =
-    viewParam === 'month' || viewParam === 'week' || viewParam === 'day'
+    viewParam === 'month' ||
+    viewParam === 'week' ||
+    viewParam === '3day' ||
+    viewParam === 'day' ||
+    viewParam === 'agenda'
       ? viewParam
       : 'week';
 
@@ -448,7 +454,8 @@ export function ScheduleCalendarPage() {
             onDateChange={handleDateChange}
             currentView={currentView}
             onViewChange={handleViewChange}
-            availableViews={['month', 'week', 'day']}
+            availableViews={['month', 'week', '3day', 'day', 'agenda']}
+            showMiniCalendar={false}
             timeConfig={{
               startHour: 9,
               endHour: 22,

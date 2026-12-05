@@ -8,6 +8,7 @@ import {
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getStudentLevelLabel, getStudentLevelOptions } from '@/core/students/levelOptions';
+import { Button, FORM_CONTROL_CLASS, Input } from '@/shared/components/ui';
 import type { ClassItem } from '@/types/classItem';
 import type { Teacher } from '@/types/teacher';
 import {
@@ -68,7 +69,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
 
   return (
     <section className="border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-2xs">
-      <button
+      <Button
         type="button"
         onClick={onToggle}
         className="w-full flex items-center justify-between p-4 text-left hover:bg-slate-50/80 transition-colors cursor-pointer"
@@ -86,7 +87,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
         ) : (
           <ChevronDown className="w-4 h-4 text-slate-400" />
         )}
-      </button>
+      </Button>
 
       {showAdvanced && (
         <div className="p-4 pt-0 border-t border-slate-100 space-y-4">
@@ -102,7 +103,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                 <select
                   value={formData.level}
                   onChange={(e) => onChange({ level: e.target.value as StudentFormData['level'] })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl min-h-[44px]"
+                  className={FORM_CONTROL_CLASS}
                 >
                   {levelOptions.map((l) => (
                     <option key={l} value={l}>
@@ -118,7 +119,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                 <select
                   value={formData.teacherId}
                   onChange={(e) => onChange({ teacherId: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl min-h-[44px]"
+                  className={FORM_CONTROL_CLASS}
                 >
                   <option value="">선택</option>
                   {teachers.map((t) => (
@@ -161,7 +162,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                   {PIANO_GENRE_PRESETS.map((genre) => {
                     const isSelected = (formData.preferredGenres || []).includes(genre.label);
                     return (
-                      <button
+                      <Button
                         key={genre.id}
                         type="button"
                         onClick={() => {
@@ -175,17 +176,17 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                         }`}
                       >
                         {genre.emoji} {genre.label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
                 <div>
-                  <input
+                  <Input
                     type="text"
                     value={formData.wishlistSongs || ''}
                     onChange={(e) => onChange({ wishlistSongs: e.target.value })}
                     placeholder="배우고 싶은 곡명 입력 (예: 인생의 회전목마, 작은 별 변주곡)"
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[40px] placeholder:text-slate-400"
+                    className="w-full text-xs min-h-[40px] placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -249,7 +250,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="text-[10px] text-slate-400 font-bold">간편 금액:</span>
                       {TUITION_STEP_AMOUNTS.map((step) => (
-                        <button
+                      <Button
                           key={step.value}
                           type="button"
                           onClick={() => {
@@ -259,11 +260,11 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                           className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-800 transition-colors cursor-pointer"
                         >
                           {step.label}
-                        </button>
+                        </Button>
                       ))}
                       <span className="text-[10px] text-slate-400 font-bold ml-1">형제 할인:</span>
                       {TUITION_DISCOUNT_PRESETS.map((discount) => (
-                        <button
+                        <Button
                           key={discount.value}
                           type="button"
                           onClick={() => {
@@ -273,15 +274,15 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                           className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer"
                         >
                           {discount.label}
-                        </button>
+                        </Button>
                       ))}
-                      <button
+                      <Button
                         type="button"
                         onClick={() => onChange({ tuitionFee: 0 })}
                         className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
                       >
                         초기화
-                      </button>
+                      </Button>
                     </div>
                   </div>
                   <div>
@@ -292,7 +293,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                     <select
                       value={formData.paymentDay}
                       onChange={(e) => onChange({ paymentDay: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl min-h-[44px]"
+                      className={FORM_CONTROL_CLASS}
                     >
                       {[1, 5, 10, 15, 20, 25, 28].map((d) => (
                         <option key={d} value={d}>
@@ -303,7 +304,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="text-[10px] text-slate-400 font-bold">자주 쓰는 일자:</span>
                       {PAYMENT_DAY_PRESETS.map((day) => (
-                        <button
+                        <Button
                           key={day}
                           type="button"
                           onClick={() => onChange({ paymentDay: day })}
@@ -314,7 +315,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                           }`}
                         >
                           {day}일
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>

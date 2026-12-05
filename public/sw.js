@@ -15,8 +15,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Moa 알림';
   const options = {
     body: data.body || '',
-    icon: data.icon || '/vite.svg',
-    badge: data.badge || '/vite.svg',
+    icon: data.icon || '/favicon.svg',
+    badge: data.badge || '/favicon.svg',
     tag: data.tag || 'moa-notification',
     timestamp: data.timestamp || Date.now(),
     data: {

@@ -2,6 +2,7 @@ import React from 'react';
 import type { ClassItem } from '@/types/classItem';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useModuleLabels } from '@/core/labels';
+import { Button } from '@/shared/components/ui';
 
 interface StudentDetailClassesTabProps {
   enrolledClasses: ClassItem[];
@@ -16,26 +17,26 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-sm font-bold text-slate-900">정규 수업 일정</h4>
-        <button
+        <Button
           type="button"
           onClick={() => setActiveTab('makeups')}
           className="text-xs font-bold text-slate-800 min-h-[44px] px-1"
         >
           보강 관리
-        </button>
+        </Button>
       </div>
       {enrolledClasses.length === 0 ? (
         <div className="text-center p-8 bg-slate-50 rounded-2xl space-y-2">
           <p className="text-xs text-slate-500">
             배정된 {serviceLabel}이(가) 없습니다. 학생 정보에서 {serviceLabel}을(를) 선택하세요.
           </p>
-          <button
+          <Button
             type="button"
             onClick={() => setActiveTab('classes')}
             className="text-xs font-bold text-slate-800 min-h-[44px]"
           >
             {serviceLabel} 관리로 이동
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

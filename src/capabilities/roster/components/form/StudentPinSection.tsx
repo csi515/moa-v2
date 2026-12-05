@@ -1,5 +1,6 @@
 import React from 'react';
 import { KeyRound } from 'lucide-react';
+import { Input } from '@/shared/components/ui';
 import type { StudentFormData } from './studentFormTypes';
 
 interface Props {
@@ -22,14 +23,14 @@ export const StudentPinSection: React.FC<Props> = ({ formData, onChange }) => (
         PIN 자동 발급 (4자리)
       </label>
       {!formData.autoGeneratePin && (
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           maxLength={8}
           placeholder="직접 입력 (4~8자리)"
           value={formData.checkInPin}
           onChange={(e) => onChange({ checkInPin: e.target.value.replace(/\D/g, '') })}
-          className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-xl bg-white"
+          className="w-full text-sm font-mono bg-white"
         />
       )}
     </div>

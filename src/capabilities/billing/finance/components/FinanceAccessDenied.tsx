@@ -3,6 +3,7 @@ import { ShieldAlert } from 'lucide-react';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getOwnerLabel } from '@/core/industry/industryUi';
 import { useAppNavigation } from '@/shared/navigation/useAppNavigation';
+import { Button } from '@/shared/components/ui';
 
 type Props = {
   /** 화면 성격에 맞는 짧은 제목 (기본: 재무 열람 권한 제한) */
@@ -38,13 +39,13 @@ export const FinanceAccessDenied: FC<Props> = ({
         </p>
       </div>
       {showDashboardCta ? (
-        <button
+        <Button
           type="button"
           onClick={() => setActiveTab('dashboard')}
           className="min-h-[44px] px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors"
         >
           대시보드로 돌아가기
-        </button>
+        </Button>
       ) : null}
     </div>
   );

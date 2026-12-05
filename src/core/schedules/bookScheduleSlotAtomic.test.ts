@@ -51,7 +51,7 @@ const sql = readFileSync(sqlPath, 'utf8');
 // 2. Error Parsing Contract Tests
 {
   const capacityErr = parseBookingRpcError({ message: 'CAPACITY_EXCEEDED: 정원이 초과되었습니다.' });
-  assert.match(capacityErr.message, /정원이 마감되어 예약할 수 없습니다/);
+  assert.match(capacityErr.message, /예약 정원이 모두 마감되었습니다/);
 
   const duplicateErr = parseBookingRpcError({ message: 'ALREADY_BOOKED: 중복 예약입니다.' });
   assert.match(duplicateErr.message, /이미 해당 일정에 예약 내역이 존재합니다/);

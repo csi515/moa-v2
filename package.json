@@ -76,6 +76,7 @@
     "test:stamp-resizer": "tsx src/shared/utils/stampResizer.test.ts",
     "test:tenant-query": "tsx src/core/query/tenantQueryKeys.test.ts",
     "test:booking-logic": "tsx src/core/booking/bookingLogic.test.ts",
+    "test:calendar-layout": "tsx src/shared/components/calendar/utils/timeGridLayout.test.ts",
     "test:ads-cloudflare": "tsx src/components/ads/AdSlotPlaceholder.test.ts",
     "test:jwt-revocation": "tsx scripts/jwt-revocation-rls.test.ts",
     "test:login-form": "tsx src/components/auth/MobileLoginForm.test.ts",
@@ -258,7 +259,8 @@
     "test:auth-signup": "tsx src/core/auth/authSignupValidation.test.ts",
     "test:login-bootstrap": "tsx src/core/accounts/loginBootstrapResilience.test.ts",
     "test:org-onboarding": "tsx src/core/organizations/organizationOnboardingAndResilience.test.ts",
-    "test:auth-onboarding-suite": "npm run test:auth-signup && npm run test:login-bootstrap && npm run test:org-onboarding"
+    "test:auth-onboarding-suite": "npm run test:auth-signup && npm run test:login-bootstrap && npm run test:org-onboarding",
+    "check:ui:prune": "node scripts/prune-ui-legacy-baselines.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.1",

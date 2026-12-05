@@ -1,6 +1,9 @@
+import { useGetIdentity, useLogout } from '@refinedev/core';
+import { LogOut, User } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
-import type { NavMenuSection } from '@/core/auth/navUtils';
+import type { NavMenuItem, NavMenuSection } from '@/core/auth/navUtils';
 import { isNavItemActive } from '@/core/auth/navUtils';
+import { useMobileSidebarDrawer } from './mobileSidebarContext';
 import type { ModuleTheme } from './moduleTheme';
 import { MODULE_THEMES } from './moduleTheme';
 
@@ -16,6 +19,8 @@ interface ModuleSidebarProps {
   onNavigate: (tab: NavTab) => void;
   theme: ModuleTheme;
   user?: ModuleSidebarUser;
+  /** 모바일 드로어 상단 '자주 쓰는 메뉴' 퀵 버튼 목록 (미지정 시 sections 상위 항목에서 자동 추출) */
+  quickItems?: NavMenuItem[];
   /** 기본: 모바일에서 숨김 */
   className?: string;
   /** 사이드바 하단 프로필 박스 노출 여부 (기본: 상단 헤더 프로필로 일원화하여 숨김) */
@@ -31,18 +36,61 @@ export function ModuleSidebar({
   onNavigate,
   theme,
   user,
+  quickItems,
   /** 데스크톱(≥1024)부터 사이드바 — 태블릿은 하단 독과 동일 셸 (3_COMMERCIAL_UX) */
   className = 'hidden lg:flex',
   showProfileFooter = false,
   isItemActive = isNavItemActive,
 }: ModuleSidebarProps) {
   const t = MODULE_THEMES[theme];
+  const { isDrawer, closeDrawer } = useMobileSidebarDrawer();
+  const { data: identity } = useGetIdentity<{ name?: string; email?: string }>();
+  const { mutate: logout } = useLogout();
+
+  const asideLayoutClass = isDrawer
+    ? 'flex w-full h-full bg-white text-slate-600 flex-col select-none shrink-0 no-print'
+    : `${className} w-64 bg-white text-slate-600 flex-col h-[calc(100dvh-65px)] sticky top-[65px] border-r border-slate-200 select-none shrink-0 no-print`;
+
+  const displayName = user?.name || identity?.name || identity?.email || '사업자';
+  const resolvedQuickItems = isDrawer
+    ? (quickItems ?? sections.flatMap((s) => s.items)).slice(0, 4)
+    : [];
 
   return (
-    <aside
-      className={`${className} w-64 bg-white text-slate-600 flex-col h-[calc(100dvh-65px)] sticky top-[65px] border-r border-slate-200 select-none shrink-0 no-print`}
-    >
+    <aside className={asideLayoutClass}>
       <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+        {isDrawer && resolvedQuickItems.length > 0 && (
+          <div className="pb-2 border-b border-slate-100">
+            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              자주 쓰는 메뉴
+            </p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {resolvedQuickItems.map((item) => {
+                const isActive = isItemActive(item.tab, activeTab);
+                return (
+                  <button
+                    key={`quick-${item.tab}`}
+                    type="button"
+                    onClick={() => {
+                      onNavigate(item.tab);
+                      closeDrawer();
+                    }}
+                    className={`min-h-[44px] flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs transition-colors cursor-pointer text-left ${
+                      isActive
+                        ? `${t.sidebarActive} border-current/20`
+                        : 'bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100 font-medium'
+                    }`}
+                  >
+                    <span className={isActive ? t.sidebarActiveIcon : 'text-slate-500 shrink-0'}>
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">
             <div className="px-3 flex items-center justify-between mb-1.5">
@@ -60,10 +108,13 @@ export function ModuleSidebar({
               return (
                 <button
                   key={item.tab}
-                  id={`nav-${item.tab}`}
+                  id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
                   type="button"
-                  onClick={() => onNavigate(item.tab)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
+                  onClick={() => {
+                    onNavigate(item.tab);
+                    if (isDrawer) closeDrawer();
+                  }}
+                  className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
                     isActive
                       ? t.sidebarActive
                       : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
@@ -80,21 +131,36 @@ export function ModuleSidebar({
         ))}
       </div>
 
-      {showProfileFooter && user && (
-        <div className="p-3.5 border-t border-slate-100 bg-slate-50/70">
+      <div className="p-3 border-t border-slate-100 bg-slate-50/70 space-y-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {(showProfileFooter || isDrawer) && (
           <div className="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-slate-200/80 shadow-2xs">
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${t.sidebarBadge}`}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                user ? t.sidebarBadge : 'bg-slate-100 text-slate-700'
+              }`}
             >
-              {user.roleBadge}
+              {user?.roleBadge || <User className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-800 truncate">{user.name}</p>
-              <p className="text-[10px] text-slate-400">{user.roleLabel}</p>
+              <p className="text-xs font-bold text-slate-800 truncate">{displayName}</p>
+              {user?.roleLabel && (
+                <p className="text-[10px] text-slate-400">{user.roleLabel}</p>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (isDrawer) closeDrawer();
+            logout();
+          }}
+          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>로그아웃</span>
+        </button>
+      </div>
     </aside>
   );
 }

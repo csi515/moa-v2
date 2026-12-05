@@ -2,6 +2,7 @@ import React from 'react';
 import type { Consultation } from '@/capabilities/consultation/types';
 import { Plus } from 'lucide-react';
 import { useModuleLabels } from '@/core/labels';
+import { Input } from '@/shared/components/ui';
 import { Button, StatusBadge } from '@/shared/components';
 
 interface StudentDetailConsultationsTabProps {
@@ -74,11 +75,11 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
             </div>
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">다음 상담 예정일</label>
-              <input
+              <Input
                 type="date"
                 value={newCstNextDate}
                 onChange={(e) => setNewCstNextDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full text-xs bg-white"
               />
             </div>
             <div className="sm:col-span-2">
@@ -93,12 +94,12 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
             </div>
             <div className="sm:col-span-2">
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">상담 결과 및 후속 조치</label>
-              <input
+              <Input
                 type="text"
                 placeholder="합의된 내용 또는 후속 조치..."
                 value={newCstResult}
                 onChange={(e) => setNewCstResult(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                className="w-full text-xs bg-white"
               />
             </div>
           </div>

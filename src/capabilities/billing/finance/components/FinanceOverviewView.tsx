@@ -9,6 +9,7 @@ import { buildYearMonthOptions } from '@/capabilities/billing/finance/categories
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { yearMonthLocal } from '@/shared/utils/localDate';
+import { Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import {
   TrendingUp,
   TrendingDown,
@@ -123,22 +124,22 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setActiveTab('income')}
               className="min-h-[40px] px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4" />
               수입 등록
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => setActiveTab('expenses')}
               className="min-h-[40px] px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs"
             >
               <Plus className="w-4 h-4" />
               지출 등록
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -146,7 +147,7 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
       {/* 3열 요약 카드 (B2B 차분한 톤앤매너, 순백색 1px 보더) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
         {/* 1. 이번 달 수입 */}
-        <button
+        <Button
           type="button"
           onClick={() => setActiveTab('income')}
           className="bg-white rounded-lg p-4 border border-slate-200 shadow-2xs text-left hover:border-slate-300 transition-colors flex flex-col justify-between cursor-pointer"
@@ -162,10 +163,10 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
             일반 {formatCurrency(summary.manualIncomeThisMonth)}
             {showLinkedBillingIncome && ` · 수납연동 ${formatCurrency(summary.linkedIncomeThisMonth)}`}
           </p>
-        </button>
+        </Button>
 
         {/* 2. 이번 달 지출 */}
-        <button
+        <Button
           type="button"
           onClick={() => setActiveTab('expenses')}
           className="bg-white rounded-lg p-4 border border-slate-200 shadow-2xs text-left hover:border-slate-300 transition-colors flex flex-col justify-between cursor-pointer"
@@ -178,7 +179,7 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
             {formatCurrency(summary.totalExpenseThisMonth)}
           </p>
           <p className="text-[11px] text-slate-400 font-normal truncate">운영비·인건비·임대료 등</p>
-        </button>
+        </Button>
 
         {/* 3. 이번 달 순수익 */}
         <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
@@ -205,7 +206,7 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md font-semibold text-slate-800 focus:border-slate-400 focus:outline-none"
+            className={FORM_CONTROL_CLASS}
           >
             {monthOptions.map((m) => (
               <option key={m.value} value={m.value}>

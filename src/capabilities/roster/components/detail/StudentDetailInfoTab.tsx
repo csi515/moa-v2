@@ -17,6 +17,7 @@ import { useModuleLabels } from '@/core/labels';
 import { useTenantTerms } from '@/core/i18n';
 import { enrollmentModeLabel } from '../form/enrollmentFormCopy';
 import { combineStudentNotes } from '../form/studentFormTypes';
+import { Button } from '@/shared/components/ui';
 
 interface StudentDetailInfoTabProps {
   student: Student;
@@ -89,13 +90,13 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
               )}
               */}
               {canEditStudent && (
-              <button
-                type="button"
-                onClick={() => onEdit(student)}
-                className="text-[10px] font-bold text-slate-800 hover:underline min-h-[44px] px-2"
-              >
-                {contactLabel} 추가/수정
-              </button>
+                <Button
+                  type="button"
+                  onClick={() => onEdit(student)}
+                  className="text-[10px] font-bold text-slate-800 hover:underline min-h-[44px] px-2"
+                >
+                  {contactLabel} 추가/수정
+                </Button>
               )}
             </div>
           </div>

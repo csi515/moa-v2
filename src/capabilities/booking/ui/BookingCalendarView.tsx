@@ -907,7 +907,8 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
         <div className="flex justify-end">{headerActions}</div>
       )}
 
-      {/* 동료 스케줄 상호 조회 및 가시성 제어 필터 바 */}
+      {/* 동료 스케줄 상호 조회 및 가시성 제어 필터 바 (목록 모드) */}
+      {displayMode === 'list' && (
       <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
@@ -1026,17 +1027,116 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
           </div>
         )}
       </div>
+      )}
 
       {displayMode === 'calendar' ? (
         <UnifiedScheduleCalendar<Booking>
           mode="appointment_timeline"
-          availableViews={['month', 'week', 'day', 'timeline']}
+          availableViews={['month', 'week', '3day', 'day', 'agenda', 'timeline']}
           events={calendarEvents}
           resources={resourceColumns}
           onEventMove={handleCalendarEventMove}
           onEventResize={handleCalendarEventResize}
           onSlotClick={handleCalendarSlotClick}
           onEventClick={(ev) => setSelectedBookingForDetail(ev.raw)}
+          onQuickCreate={(slot) => {
+            if (!classSlots && !appointment) {
+              showToast('이 업종에는 예약 규칙이 없어 등록할 수 없습니다.', 'warning');
+              return;
+            }
+            if (slot?.date) {
+              handleCalendarSlotClick(slot);
+            } else {
+              form.openCreateModal();
+            }
+          }}
+          quickCreateLabel="예약 등록"
+          sidebarContent={
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-blue-600" />
+                  동료 스케줄 필터
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setScheduleScopeMode('my_only')}
+                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+                    scheduleScopeMode === 'my_only'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>내 일정만 보기</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduleScopeMode('all')}
+                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+                    scheduleScopeMode === 'all'
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>전체 동료 함께 보기</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduleScopeMode('custom_staff')}
+                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between transition-colors cursor-pointer ${
+                    scheduleScopeMode === 'custom_staff'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Users className="w-3.5 h-3.5 shrink-0" />
+                    직원 다중 선택
+                  </span>
+                  {selectedStaffIds.length > 0 && (
+                    <span className="text-[10px] opacity-80">{selectedStaffIds.length}명</span>
+                  )}
+                </button>
+              </div>
+              {scheduleScopeMode === 'custom_staff' && (
+                <div className="pt-2 border-t border-slate-100 space-y-1 max-h-48 overflow-y-auto">
+                  {instructors.map((inst) => {
+                    const isSelected = selectedStaffIds.includes(inst.id);
+                    return (
+                      <button
+                        key={inst.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedStaffIds((prev) =>
+                            isSelected ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
+                          );
+                        }}
+                        className={`w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-blue-50 text-blue-900 border border-blue-200'
+                            : 'bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            isSelected ? 'bg-blue-600' : 'bg-slate-300'
+                          }`}
+                        />
+                        <span className="truncate flex-1 text-left">{inst.name}</span>
+                        {inst.roleTitle && (
+                          <span className="text-[10px] text-slate-400 shrink-0">{inst.roleTitle}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          }
         />
       ) : (
         <>

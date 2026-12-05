@@ -210,6 +210,7 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:authorization-api': 'UI authorization adapter unit; authorization engine is covered by test:authorization',
   'test:storage-refresh': 'hook unit',
   'test:local-date': 'shared date util',
+  'test:calendar-layout': 'shared calendar time-grid layout unit',
   'test:changed': 'Phase 2 smart changed test runner',
   'test:fast': 'Phase 2 fast incremental check and test chain',
   'test:declarative-ui': 'Phase 3 declarative ui unit',

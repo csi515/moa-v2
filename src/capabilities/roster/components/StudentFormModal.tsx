@@ -33,6 +33,7 @@ import { resolveCustomFieldDefinitions } from '@/core/fields/fieldDefinitionServ
 import { CustomFieldsForm } from '@/core/customer/components/CustomFieldsForm';
 import { Save, RefreshCw, StickyNote, SlidersHorizontal, ChevronDown, ChevronUp, Calendar } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { StudentBasicInfoSection } from './form/StudentBasicInfoSection';
 import { GuardianSection } from './form/GuardianSection';
@@ -522,14 +523,14 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
   const footer = postSaveStudent ? undefined : (
     <div className="flex justify-end gap-3">
-      <button
+      <Button
         type="button"
         onClick={onClose}
         className="px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl min-h-[44px] cursor-pointer hover:bg-slate-200 transition-colors"
       >
         취소
-      </button>
-      <button
+      </Button>
+      <Button
         type="submit"
         form="student-form"
         disabled={saveDisabled}
@@ -537,7 +538,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       >
         {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         {isSubmitting ? '저장 중…' : isEdit ? '수정 저장' : `${customerLabel} 등록`}
-      </button>
+      </Button>
     </div>
   );
 
@@ -640,14 +641,14 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     출결 체크 및 안내 알림 수신 번호
                   </span>
                 </label>
-                <input
+                <Input
                   type="tel"
                   inputMode="tel"
                   value={formData.phone}
                   onChange={(e) => updateFormData({ phone: e.target.value })}
                   placeholder="010-0000-0000"
                   autoComplete="tel"
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+                  className="w-full text-sm min-h-[44px]"
                 />
               </div>
             ) : (
@@ -702,7 +703,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           {/* 3. 신규 등록일 때 점진적 공개(Progressive Disclosure) 접이식 토글 */}
           {!isEdit && (
             <div className="pt-1">
-              <button
+              <Button
                 type="button"
                 onClick={() => setShowDetails((v) => !v)}
                 className="w-full py-3 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 hover:bg-slate-50/80 hover:border-slate-300 transition-all flex items-center justify-between text-left group cursor-pointer"
@@ -725,7 +726,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                 <span className="text-xs font-semibold text-slate-800 shrink-0 ml-2">
                   {showDetails ? '접기' : '선택 입력'}
                 </span>
-              </button>
+              </Button>
             </div>
           )}
 

@@ -3,6 +3,7 @@ import { Wallet } from 'lucide-react';
 import { formatPayrollPeriod, resolveEditableQuantity } from '@/capabilities/billing/finance/teacherPayroll';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { PageHeader } from '@/shared/components';
+import { Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
 import { TeacherPayrollDetailModal } from './TeacherPayrollDetailModal';
 import { TeacherPayrollList } from './TeacherPayrollList';
@@ -50,13 +51,13 @@ export const TeacherPayrollView: React.FC<{ embedded?: boolean }> = ({
               정산 확정(금액 확정)과 지출 등록(회계 반영)은 별도 단계입니다
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => payroll.setActiveTab('teachers')}
             className="text-xs font-bold text-slate-800 hover:underline min-h-[44px] self-start shrink-0"
           >
             강사 정산 기준 설정
-          </button>
+          </Button>
         </div>
       )}
 
@@ -95,7 +96,7 @@ export const TeacherPayrollView: React.FC<{ embedded?: boolean }> = ({
               id="teacher-payroll-month"
               value={payroll.selectedMonth}
               onChange={(e) => payroll.changeMonth(e.target.value)}
-              className="px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl min-h-[44px]"
+              className={FORM_CONTROL_CLASS}
             >
               {payroll.monthOptions.map((m) => (
                 <option key={m.value} value={m.value}>

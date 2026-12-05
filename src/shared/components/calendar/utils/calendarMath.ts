@@ -1,6 +1,9 @@
 import type { DayOfWeek } from '@/core/staff/workWindow';
+import type { CalendarEventItem } from '../types';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 
 export const DAYS_OF_WEEK: DayOfWeek[] = ['월', '화', '수', '목', '금', '토', '일'];
+export const SUNDAY_FIRST_DAYS: DayOfWeek[] = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const JS_DAY_TO_DAY_OF_WEEK: Record<number, DayOfWeek> = {
   0: '일',
@@ -59,20 +62,22 @@ export interface WeekDayInfo {
   isToday: boolean;
 }
 
-/** 주어진 일자가 포함된 주의 월요일~일요일 7일 정보 반환 */
-export function getWeekDaysForDate(refDate: Date): WeekDayInfo[] {
-  const todayStr = formatDateIso(new Date());
+/** 주어진 일자가 포함된 주 7일 정보 반환 (weekStartsOn: 0 일요일 시작 | 1 월요일 시작) */
+export function getWeekDaysForDate(
+  refDate: Date,
+  weekStartsOn: 0 | 1 = 1,
+  todayStr: string = todayIsoLocal()
+): WeekDayInfo[] {
   const date = new Date(refDate);
   const dayIndex = date.getDay(); // 0: 일, 1: 월, ... 6: 토
-  // 월요일(1)을 0으로 맞춤: 월(0), 화(1), ... 토(5), 일(6)
-  const mondayOffset = (dayIndex + 6) % 7;
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - mondayOffset);
+  const startOffset = weekStartsOn === 0 ? dayIndex : (dayIndex + 6) % 7;
+  const start = new Date(date);
+  start.setDate(date.getDate() - startOffset);
 
   const result: WeekDayInfo[] = [];
   for (let i = 0; i < 7; i++) {
-    const current = new Date(monday);
-    current.setDate(monday.getDate() + i);
+    const current = new Date(start);
+    current.setDate(start.getDate() + i);
     const dateStr = formatDateIso(current);
     const dow = JS_DAY_TO_DAY_OF_WEEK[current.getDay()];
 
@@ -85,6 +90,80 @@ export function getWeekDaysForDate(refDate: Date): WeekDayInfo[] {
   }
 
   return result;
+}
+
+/** 기준일로부터 연속 N일(기본 3일) 정보 반환 (모바일 3일 보기용) */
+export function getConsecutiveDaysForDate(
+  refDate: Date,
+  count = 3,
+  todayStr: string = todayIsoLocal()
+): WeekDayInfo[] {
+  const result: WeekDayInfo[] = [];
+  for (let i = 0; i < count; i++) {
+    const current = new Date(refDate);
+    current.setDate(refDate.getDate() + i);
+    const dateStr = formatDateIso(current);
+    const dow = JS_DAY_TO_DAY_OF_WEEK[current.getDay()];
+    result.push({
+      date: dateStr,
+      dayOfWeek: dow,
+      dayNumber: current.getDate(),
+      isToday: dateStr === todayStr,
+    });
+  }
+  return result;
+}
+
+export interface AgendaDayGroup<T = unknown> {
+  date: string;
+  dayNumber: number;
+  month: number;
+  dayOfWeek: DayOfWeek;
+  isToday: boolean;
+  events: CalendarEventItem<T>[];
+}
+
+/** 일정 목록(Agenda) 뷰용 날짜별 오름차순 그룹핑 */
+export function groupEventsByAgendaDate<T = unknown>(
+  events: CalendarEventItem<T>[],
+  refDate: Date,
+  rangeDays = 30,
+  todayStr: string = todayIsoLocal()
+): AgendaDayGroup<T>[] {
+  const start = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+  const dateMap = new Map<string, CalendarEventItem<T>[]>();
+
+  for (let i = 0; i < rangeDays; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    dateMap.set(formatDateIso(d), []);
+  }
+
+  for (const ev of events) {
+    if (!ev.date) continue;
+    const list = dateMap.get(ev.date);
+    if (list) list.push(ev);
+  }
+
+  const groups: AgendaDayGroup<T>[] = [];
+  for (const [dateStr, dayEvents] of dateMap.entries()) {
+    if (dayEvents.length === 0) continue;
+    const d = parseDateIso(dateStr);
+    const sorted = [...dayEvents].sort((a, b) => {
+      if (Boolean(a.isAllDay) !== Boolean(b.isAllDay)) return a.isAllDay ? -1 : 1;
+      return a.startTime.localeCompare(b.startTime);
+    });
+    groups.push({
+      date: dateStr,
+      dayNumber: d.getDate(),
+      month: d.getMonth() + 1,
+      dayOfWeek: JS_DAY_TO_DAY_OF_WEEK[d.getDay()],
+      isToday: dateStr === todayStr,
+      events: sorted,
+    });
+  }
+
+  return groups;
 }
 
 export interface MonthDayInfo {

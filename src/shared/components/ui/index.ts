@@ -18,6 +18,7 @@ export {
 export { Input, type InputProps } from './Input';
 export { FilterBar } from './FilterBar';
 export { Modal } from './Modal';
+export { SideDrawer, type SideDrawerProps } from './SideDrawer';
 export { PageHeader } from './PageHeader';
 export { EmptyState, EmptyStateHero, type EmptyStateGuide } from './EmptyState';
 export { SearchField } from './SearchField';

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, type FormEvent, type FC } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
 import { useBarcodeScanner, playScannerSound } from '@/capabilities/inventory';
 import { formatCurrency } from '@/utils/formatters';
 import { inventoryService } from '../../services/inventoryService';
@@ -45,7 +46,7 @@ export const StockInboundModal: FC<Props> = ({
   const [unitCost, setUnitCost] = useState('');
   const [vendorName, setVendorName] = useState('');
   const [memo, setMemo] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   // 핸드스캐너(HID) 바코드 입고 자동 매칭
   const handleBarcodeScan = useCallback(
@@ -164,7 +165,7 @@ export const StockInboundModal: FC<Props> = ({
       return;
     }
 
-    setSaving(true);
+    void withLock(async () => {
     try {
       let reasonText = memo.trim();
       const costNum = Number(unitCost);
@@ -194,9 +195,8 @@ export const StockInboundModal: FC<Props> = ({
       onClose();
     } catch (err) {
       onError(err instanceof Error ? err.message : COPY.inboundError);
-    } finally {
-      setSaving(false);
     }
+    });
   };
 
   return (

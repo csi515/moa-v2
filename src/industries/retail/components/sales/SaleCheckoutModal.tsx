@@ -10,6 +10,7 @@ import { creditWalletService } from '@/capabilities/credit_wallet';
 import { Modal } from '@/shared/components';
 import { Button, FORM_ACTION_BUTTON_CLASS } from '@/shared/components/ui';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
+import { useAsyncLock } from '@/shared/hooks';
 import { formatCurrency } from '@/utils/formatters';
 import { idempotencyCapability } from '@/core/idempotency';
 import { saleService } from '../../services/saleService';
@@ -52,7 +53,7 @@ export const SaleCheckoutModal: FC<Props> = ({
   const [paymentMethod, setPaymentMethod] = useState<SalePaymentMethod>('card');
   const [selectedMethod, setSelectedMethod] = useState<SalePaymentMethod | 'split'>('card');
   const [customer, setCustomer] = useState<CustomerSearchResult | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
   const [pointsEnabled, setPointsEnabled] = useState(false);
   const [pointBalance, setPointBalance] = useState(0);
   const [pointsUseInput, setPointsUseInput] = useState('');
@@ -208,10 +209,9 @@ export const SaleCheckoutModal: FC<Props> = ({
       discountAmount: line.discountAmount ?? 0,
     }));
 
-  const finalizeSale = async () => {
-    if (saving) return;
-    setSaving(true);
-    try {
+  const finalizeSale = () => {
+    void withLock(async () => {
+      try {
       if (pointsToUse > maxRedeemablePoints(pointBalance, total)) {
         throw new Error(COPY.pointsExceed);
       }
@@ -272,9 +272,8 @@ export const SaleCheckoutModal: FC<Props> = ({
       onClose();
     } catch (err) {
       onError(err instanceof Error ? err.message : COPY.saleError);
-    } finally {
-      setSaving(false);
     }
+    });
   };
 
   const handlePointsInput = (value: string) => {
@@ -351,31 +350,34 @@ export const SaleCheckoutModal: FC<Props> = ({
       }
     }
 
-    setSaving(true);
-    try {
-      const items = buildSaleItems();
-      const shortfalls = await saleService.checkStockShortfalls(organizationId, items);
-      if (shortfalls.length > 0) {
-        setSaving(false);
-        const detail = shortfalls
-          .map((s) => COPY.stockShortLine(s.label, s.available, s.required))
-          .join('\n');
-        openConfirmDialog({
-          title: COPY.stockShortTitle,
-          message: COPY.stockShortMessage(detail),
-          confirmText: COPY.stockShortConfirm,
-          cancelText: COPY.cancel,
-          isDestructive: true,
-          onConfirm: () => {
-            void finalizeSale();
-          },
-        });
-        return;
+    let shouldFinalize = false;
+    await withLock(async () => {
+      try {
+        const items = buildSaleItems();
+        const shortfalls = await saleService.checkStockShortfalls(organizationId, items);
+        if (shortfalls.length > 0) {
+          const detail = shortfalls
+            .map((s) => COPY.stockShortLine(s.label, s.available, s.required))
+            .join('\n');
+          openConfirmDialog({
+            title: COPY.stockShortTitle,
+            message: COPY.stockShortMessage(detail),
+            confirmText: COPY.stockShortConfirm,
+            cancelText: COPY.cancel,
+            isDestructive: true,
+            onConfirm: () => {
+              void finalizeSale();
+            },
+          });
+          return;
+        }
+        shouldFinalize = true;
+      } catch (err) {
+        onError(err instanceof Error ? err.message : COPY.saleError);
       }
+    });
+    if (shouldFinalize) {
       await finalizeSale();
-    } catch (err) {
-      setSaving(false);
-      onError(err instanceof Error ? err.message : COPY.saleError);
     }
   };
 

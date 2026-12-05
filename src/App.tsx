@@ -75,6 +75,7 @@ const PublicOrgLandingPage = lazy(() => import("./pages/public/PublicOrgLandingP
 const WeeklyTimetableView = lazy(() => import("@/capabilities/scheduling").then((m) => ({ default: m.WeeklyTimetableView })));
 const TuitionManagementView = lazy(() => import("@/capabilities/billing").then((m) => ({ default: m.TuitionManagementView })));
 const SuperAdminTenantsPage = lazy(() => import("./pages/admin/SuperAdminTenantsPage").then((m) => ({ default: m.SuperAdminTenantsPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const LegalPageView = lazy(() => import("@/core/legal").then((m) => ({ default: m.LegalPageView })));
 
 const queryClient = new QueryClient({
@@ -410,6 +411,7 @@ const RefineApp: React.FC = () => {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<AuthPage />} />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </Suspense>
       <UnsavedChangesNotifier />

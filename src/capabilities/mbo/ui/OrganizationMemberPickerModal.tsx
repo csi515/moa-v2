@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Modal } from '@/shared/components/ui/Modal';
+import { Button, FORM_CONTROL_CLASS, Input, Modal } from '@/shared/components/ui';
 import { memberMatchesQuery } from '../domain/mboVisibilityEngine';
 
 export type PickerMember = {
@@ -55,20 +55,20 @@ export const OrganizationMemberPickerModal: React.FC<Props> = ({
       maxWidth="lg"
       footer={
         <div className="flex justify-end gap-2 w-full">
-          <button
+          <Button
             type="button"
             className="min-h-11 px-4 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors"
             onClick={onClose}
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             className="min-h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800 transition-colors shadow-xs"
             onClick={onConfirm}
           >
             선택 완료
-          </button>
+          </Button>
         </div>
       }
     >
@@ -76,7 +76,7 @@ export const OrganizationMemberPickerModal: React.FC<Props> = ({
         <label className="block text-sm font-medium text-slate-700">
           부서
           <select
-            className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 bg-white text-sm"
+            className={FORM_CONTROL_CLASS}
             value={departmentId}
             onChange={(event) => setDepartmentId(event.target.value)}
           >
@@ -88,8 +88,8 @@ export const OrganizationMemberPickerModal: React.FC<Props> = ({
         </label>
         <label className="block text-sm font-medium text-slate-700">
           이름 / 초성 검색
-          <input
-            className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+          <Input
+            className="mt-1 text-sm"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="예: 김민수 또는 ㄱㅁ"
@@ -100,13 +100,13 @@ export const OrganizationMemberPickerModal: React.FC<Props> = ({
           <ul className="flex flex-wrap gap-2 pt-1">
             {selectedMembers.map((member) => (
               <li key={member.id}>
-                <button
+                <Button
                   type="button"
                   className="min-h-9 rounded-full bg-slate-50 border border-slate-200 px-3 text-xs font-semibold text-slate-700 flex items-center gap-1 hover:bg-slate-100 transition-colors"
                   onClick={() => onChange(selectedIds.filter((id) => id !== member.id))}
                 >
                   {member.displayName} ×
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

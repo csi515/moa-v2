@@ -1,9 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useMenu } from "@refinedev/core";
-import { LayoutDashboard } from "lucide-react";
+import { useLogout, useMenu } from "@refinedev/core";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { MobileBottomDock } from "./MobileBottomDock";
+import { SideDrawer } from "@/shared/components/ui/SideDrawer";
+import { MOBILE_SIDEBAR_EVENTS } from "@/shared/components/layout/mobileSidebarContext";
 import { OmniSearchModal } from "@/core/search/components/OmniSearchModal";
 import { KeyboardShortcutsModal } from "@/core/platform/KeyboardShortcutsModal";
 import { useOptionalOrganization } from "@/core/organizations/OrganizationProvider";
@@ -22,9 +23,13 @@ const THEME_ACTIVE_NAV_STYLES: Record<string, { bg: string; icon: string }> = {
   indigo: { bg: "bg-slate-50 text-slate-700 font-semibold", icon: "text-slate-800" },
 };
 
-export const Sidebar: React.FC = () => {
+export const Sidebar: React.FC<{ isDrawer?: boolean; onNavigate?: () => void }> = ({
+  isDrawer = false,
+  onNavigate,
+}) => {
   const location = useLocation();
   const { menuItems } = useMenu();
+  const { mutate: logout } = useLogout();
   const org = useOptionalOrganization();
   const currentOrg = org?.currentOrganization;
   const preset = currentOrg?.industry_type ? getIndustryPreset(currentOrg.industry_type) : null;
@@ -56,7 +61,13 @@ export const Sidebar: React.FC = () => {
   }, [menuItems]);
 
   return (
-    <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+    <aside
+      className={
+        isDrawer
+          ? "flex w-full h-full flex-col bg-white"
+          : "hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex"
+      }
+    >
       {preset && (
         <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-slate-100 bg-slate-50/50">
           <span className="text-xl shrink-0 p-1 bg-white rounded-lg border border-slate-200 shadow-xs">
@@ -79,8 +90,9 @@ export const Sidebar: React.FC = () => {
             <Link
               key={item.href}
               to={item.href}
+              onClick={() => onNavigate?.()}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
                   ? activeStyle.bg
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -94,6 +106,21 @@ export const Sidebar: React.FC = () => {
           );
         })}
       </nav>
+      {isDrawer && (
+        <div className="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              logout();
+            }}
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>로그아웃</span>
+          </button>
+        </div>
+      )}
     </aside>
   );
 };
@@ -101,10 +128,23 @@ export const Sidebar: React.FC = () => {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const org = useOptionalOrganization();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const moduleChrome = shouldUseModuleChrome(
     org?.currentOrganization?.industry_type,
     location.pathname
   );
+
+  useEffect(() => {
+    if (moduleChrome) return;
+    const onToggle = () => setMobileMenuOpen((prev) => !prev);
+    const onClose = () => setMobileMenuOpen(false);
+    window.addEventListener(MOBILE_SIDEBAR_EVENTS.toggle, onToggle);
+    window.addEventListener(MOBILE_SIDEBAR_EVENTS.close, onClose);
+    return () => {
+      window.removeEventListener(MOBILE_SIDEBAR_EVENTS.toggle, onToggle);
+      window.removeEventListener(MOBILE_SIDEBAR_EVENTS.close, onClose);
+    };
+  }, [moduleChrome]);
 
   if (moduleChrome) {
     return (
@@ -120,11 +160,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <div className="flex min-h-0 flex-1 flex-col bg-slate-50">
       <div className="flex min-h-0 flex-1">
         <Sidebar />
-        <main className="flex-1 overflow-auto p-4 pb-[max(5rem,env(safe-area-inset-bottom))] sm:p-6 md:p-8 lg:pb-8">
+        <main className="flex-1 overflow-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 md:p-8 lg:pb-8">
           {children}
         </main>
       </div>
-      <MobileBottomDock />
+      <SideDrawer
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="전체 메뉴"
+        side="left"
+      >
+        <Sidebar isDrawer onNavigate={() => setMobileMenuOpen(false)} />
+      </SideDrawer>
       <OmniSearchModal />
       <KeyboardShortcutsModal />
     </div>

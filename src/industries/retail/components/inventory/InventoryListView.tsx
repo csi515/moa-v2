@@ -21,6 +21,7 @@ import {
   FilterTabs,
   FORM_CONTROL_CLASS,
   SearchField,
+  StandardDataTable,
 } from '@/shared/components/ui';
 import {
   stockLocationService,
@@ -426,29 +427,30 @@ export const InventoryListView: FC = () => {
             ))}
           </div>
 
-          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500 uppercase tracking-wide">
-                <tr>
-                  <th className="px-4 py-3 font-bold">{productColumnLabel}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.colOption}</th>
-                  <th className="px-4 py-3 font-bold text-right">{COPY.colQty}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.safetyLabel}</th>
-                  <th className="px-4 py-3 font-bold">{COPY.colStatus}</th>
-                  <th className="px-4 py-3 font-bold text-right">관리</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((row) => (
-                  <tr key={row.key} className="hover:bg-slate-50/80">
-                    <td className="px-4 py-3 font-semibold text-slate-900">
-                      {row.productName}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {row.variantName ?? COPY.singleOption}
-                    </td>
-                    <td
-                      className={`px-4 py-3 text-right font-bold tabular-nums ${qtyToneClass(
+          <div className="hidden md:block">
+            <StandardDataTable
+              data={filtered}
+              keyExtractor={(row) => row.key}
+              columns={[
+                {
+                  key: 'product',
+                  header: productColumnLabel,
+                  className: 'font-semibold text-slate-900',
+                  render: (row) => row.productName,
+                },
+                {
+                  key: 'option',
+                  header: COPY.colOption,
+                  className: 'text-slate-600',
+                  render: (row) => row.variantName ?? COPY.singleOption,
+                },
+                {
+                  key: 'qty',
+                  header: COPY.colQty,
+                  align: 'right',
+                  render: (row) => (
+                    <span
+                      className={`font-bold tabular-nums ${qtyToneClass(
                         row.quantity,
                         row.safetyStock
                       )}`}
@@ -457,45 +459,59 @@ export const InventoryListView: FC = () => {
                       <span className="text-xs font-semibold text-slate-400 ml-1">
                         {COPY.qtyUnit}
                       </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {canMutate ? (
-                        <SafetyStockEditor
-                          value={row.safetyStock}
-                          saving={savingSafetyId === row.productId}
-                          onSave={(next) => void saveSafetyStock(row.productId, next)}
-                        />
-                      ) : (
-                        <span className="tabular-nums font-semibold">{row.safetyStock}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                          row.isActive
-                            ? 'bg-teal-50 text-teal-700'
-                            : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        {row.isActive ? COPY.statusActive : COPY.statusInactive}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {canMutate && (
-                        <div className="inline-flex flex-wrap justify-end gap-2">
-                          <Button type="button" variant="outline" size="default" onClick={() => openAdjust(row)}>
-                            {COPY.adjust}
-                          </Button>
-                          <Button type="button" variant="primary" size="default" onClick={() => openInbound(row)}>
-                            {COPY.inbound}
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </span>
+                  ),
+                },
+                {
+                  key: 'safety',
+                  header: COPY.safetyLabel,
+                  render: (row) =>
+                    canMutate ? (
+                      <SafetyStockEditor
+                        value={row.safetyStock}
+                        saving={savingSafetyId === row.productId}
+                        onSave={(next) => void saveSafetyStock(row.productId, next)}
+                      />
+                    ) : (
+                      <span className="tabular-nums font-semibold">{row.safetyStock}</span>
+                    ),
+                },
+                {
+                  key: 'status',
+                  header: COPY.colStatus,
+                  render: (row) => (
+                    <span
+                      className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        row.isActive
+                          ? 'bg-teal-50 text-teal-700'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {row.isActive ? COPY.statusActive : COPY.statusInactive}
+                    </span>
+                  ),
+                },
+                ...(canMutate
+                  ? [
+                      {
+                        key: 'actions',
+                        header: '관리',
+                        align: 'right' as const,
+                        render: (row: InventoryStockRow) => (
+                          <div className="inline-flex flex-wrap justify-end gap-2">
+                            <Button type="button" variant="outline" size="default" onClick={() => openAdjust(row)}>
+                              {COPY.adjust}
+                            </Button>
+                            <Button type="button" variant="primary" size="default" onClick={() => openInbound(row)}>
+                              {COPY.inbound}
+                            </Button>
+                          </div>
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         </>
       )}

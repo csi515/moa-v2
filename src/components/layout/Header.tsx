@@ -12,9 +12,11 @@ import {
   UserPlus,
   X,
   Settings,
+  Menu,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { requestCommandPalette } from "@/shared/components/commandPalette/GlobalCommandPalette";
+import { requestMobileSidebarToggle } from "@/shared/components/layout/mobileSidebarContext";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { getIndustryLabel } from "@/core/industry/types";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
@@ -150,6 +152,17 @@ export const Header: React.FC = () => {
     <>
       <header className="sticky top-0 z-30 flex h-14 w-full max-w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 sm:px-6 backdrop-blur-sm overflow-x-clip">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          {!isCustomerView && currentOrganization && (
+            <button
+              type="button"
+              onClick={() => requestMobileSidebarToggle()}
+              className="lg:hidden flex min-h-[44px] min-w-[44px] -ml-1.5 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+              aria-label="전체 메뉴 열기"
+              title="전체 메뉴 열기"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
           <Link to="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 font-bold text-white shadow-2xs">
               M
@@ -322,11 +335,12 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => logout()}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 min-h-[44px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               title="로그아웃"
               aria-label="로그아웃"
             >
               <LogOut className="h-4 w-4" />
+              <span>로그아웃</span>
             </button>
           </div>
         </div>

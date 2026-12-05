@@ -93,10 +93,10 @@
 
 `768 ≤ w < 1024`에서는 내비게이션·셸을 폰과 같게 유지한다.
 
-1. **사이드바 숨김**: 영구 좌측 사이드바는 `lg:`부터 표시 (`Layout` / `lg:flex`).
-2. **하단 독 유지**: `MobileBottomDock`는 태블릿에서도 노출 (`lg:hidden`까지).
+1. **영구 사이드바 숨김**: 영구 좌측 사이드바는 `lg:`부터 표시 (`Layout` / `lg:flex`).
+2. **모바일·태블릿 통합 메뉴 드로어**: 하단 고정 내비게이션 바 및 메뉴 탐색용 바텀시트를 두지 않고, 상단 헤더 햄버거 버튼 $\rightarrow$ 공통 좌측 `SideDrawer` + `ModuleSidebar`(상단 자주 쓰는 메뉴 공통 블록 포함)로 전 업종을 일원화한다.
 3. **Master-Detail**: 스플릿 금지. **패널 전환(Panel Switch)**만 허용 (`MasterDetailLayout`의 `lg:` 분기 유지).
-4. **모달**: 세로 태블릿은 중앙 모달 또는 바텀시트 모두 허용하되, 터치 닫기·44px·Safe Area를 준수한다.
+4. **모달**: 세로 태블릿은 중앙 모달 또는 드로어를 허용하되, 터치 닫기·44px·Safe Area를 준수한다.
 
 ### 5.3 콘텐츠 밀도 (Content Density) — Desktop에 가깝게
 
@@ -361,5 +361,5 @@ if (!ok) return;
 1. **팽창 금지**: 신규 안티패턴을 `LEGACY_*_BASELINE`에 추가해 검사를 우회하지 않는다. 코드를 표준 프리미티브로 고친다.
 2. **축소만 허용**: 이주가 끝나면 Set에서 경로를 제거하고, 반드시 `UI_LEGACY_BASELINE_CAPS`의 해당 상한도 `size`와 같게 낮춘다.
 3. **CAP 동기화**: `size !== cap`이면 `check-ui-consistency`가 실패한다 (`size > cap` = 우회 시도, `size < cap` = CAP 미갱신).
-4. **일상 검증**: UI 작업 중 `npm run check:ui` 또는 `npm run check:quick`. PR/`check:all` 전 전체 통과 필수.
+4. **일상 검증**: UI 작업 중 `npm run check:ui` 또는 `npm run check:quick`. baseline 축소 반영 시 `npm run check:ui:prune` → `npm run check:ui` 순서로 확인한다. PR/`check:all` 전 전체 통과 필수.
 

@@ -287,14 +287,14 @@ import { ToastContainer, ConfirmDialog } from '@/shared/components';
 import { ExecutiveRiskDashboardWidget } from '@/shared/components/ExecutiveRiskDashboardWidget';
 import { ModuleAppShell } from '@/shared/components/layout/ModuleAppShell';
 import { ModuleSidebar } from '@/shared/components/layout/ModuleSidebar';
-import { ModuleBottomNav } from '@/shared/components/layout/ModuleBottomNav';
+
 import { getModuleChrome } from '@/app/industry/moduleChromeRegistry';
 import {
   isCorporateChromePreset,
   resolveModuleIndustryId,
 } from '@/app/industry/resolveModuleIndustry';
 import { SupabaseRoleSync } from '@/SupabaseRoleSync';
-import { MORE_NAV_SECTION } from '@/core/auth/navUtils';
+
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getIndustryLabel, shouldUseGenericShell } from '@/core/industry/types';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -1244,7 +1244,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const moduleId = resolveModuleIndustryId(industryKey);
   const moduleChrome = externalViewMap && moduleId ? getModuleChrome(moduleId) : null;
   const ChromeSidebar = moduleChrome?.Sidebar;
-  const ChromeBottomNav = moduleChrome?.BottomNav;
+
   const useCorporateChrome = !externalViewMap && isCorporateChromePreset(industryKey);
 
 
@@ -1415,16 +1415,16 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     return preferred.map((tab) => byTab.get(tab)).filter(Boolean) as typeof filteredSections[0]['items'];
   }, [filteredSections]);
 
-  const corporateMoreTabs = useMemo(() => {
-    const mainSet = new Set(corporateMainTabs.map((t) => t.tab));
-    return filteredSections
-      .flatMap((s) => s.items)
-      .filter((item) => !mainSet.has(item.tab))
-      .map((item) => ({
-        ...item,
-        section: item.tab === 'settings' || item.tab === 'account' ? MORE_NAV_SECTION.settings : MORE_NAV_SECTION.manage,
-      }));
-  }, [filteredSections, corporateMainTabs]);
+
+
+
+
+
+
+
+
+
+
 
   const body = (
     <>
@@ -1440,46 +1440,14 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     </>
   );
 
-  if (moduleChrome && ChromeSidebar && ChromeBottomNav) {
+  if (moduleChrome && ChromeSidebar) {
     return (
       <ModuleAppShell
         theme={moduleChrome.theme}
         omitHeader
         nested
         sidebar={<ChromeSidebar />}
-        bottomNav={<ChromeBottomNav />}
-      >
-        {body}
-      </ModuleAppShell>
-    );
-  }
 
-  if (useCorporateChrome) {
-    return (
-      <ModuleAppShell
-        theme="indigo"
-        omitHeader
-        nested
-        sidebar={
-          <ModuleSidebar
-            theme="indigo"
-            sections={filteredSections}
-            activeTab={activeTab}
-            onNavigate={navigateCorporateTab}
-            showProfileFooter={false}
-          />
-        }
-        bottomNav={
-          <ModuleBottomNav
-            theme="indigo"
-            mainTabs={corporateMainTabs}
-            moreTabs={corporateMoreTabs}
-            activeTab={activeTab}
-            onNavigate={navigateCorporateTab}
-            moreMenuTitle="더보기"
-            moreMenuDescription="맞춤 운영 도구 · 설정"
-          />
-        }
       >
         {body}
       </ModuleAppShell>
@@ -1487,9 +1455,22 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   }
 
   return (
-    <div className="flex-1 p-3 sm:p-4 lg:p-5 max-w-full overflow-x-hidden">
+    <ModuleAppShell
+      theme="indigo"
+      omitHeader
+      nested
+      sidebar={
+        <ModuleSidebar
+          theme="indigo"
+          sections={filteredSections}
+          activeTab={activeTab}
+          onNavigate={navigateCorporateTab}
+          quickItems={corporateMainTabs.length > 0 ? corporateMainTabs : undefined}
+          showProfileFooter={false}
+        />
+      }
+    >
       {body}
-    </div>
+    </ModuleAppShell>
   );
 };
-

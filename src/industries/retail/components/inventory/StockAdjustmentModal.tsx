@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type FC } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
 import { inventoryService } from '../../services/inventoryService';
 import {
   STOCK_ADJUSTMENT_REASONS,
@@ -42,7 +43,7 @@ export const StockAdjustmentModal: FC<Props> = ({
   const [quantity, setQuantity] = useState('');
   const [reasonPreset, setReasonPreset] = useState<StockAdjustmentReasonPreset | ''>('');
   const [reasonOther, setReasonOther] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   const products = useMemo((): ProductOption[] => {
     const map = new Map<string, ProductOption>();
@@ -155,7 +156,7 @@ export const StockAdjustmentModal: FC<Props> = ({
       return;
     }
 
-    setSaving(true);
+    void withLock(async () => {
     try {
       const result = await inventoryService.applyAdjustment({
         organizationId,
@@ -169,9 +170,8 @@ export const StockAdjustmentModal: FC<Props> = ({
       onClose();
     } catch (err) {
       onError(err instanceof Error ? err.message : COPY.adjustError);
-    } finally {
-      setSaving(false);
     }
+    });
   };
 
   return (

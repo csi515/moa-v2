@@ -2,17 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import { useInRouterContext, useSearchParams } from 'react-router-dom';
 import {
-  Cake,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
   Flag,
   Globe,
   Lock,
   Plus,
   Trash2,
-  Users,
 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -20,7 +15,15 @@ import type { AcademyEvent, AcademyEventType, EventVisibility } from '@/core/eve
 import { getPlaceLabel } from '@/core/industry/industryUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useStaffScope } from '@/hooks';
-import { Button, FilterBar, FilterTabs, Modal, PageHeader } from '@/shared/components';
+import {
+  Button,
+  FilterTabs,
+  Modal,
+  PageHeader,
+  UnifiedScheduleCalendar,
+  type CalendarEventItem,
+} from '@/shared/components';
+import { parseDateIso } from '@/shared/components/calendar';
 import { PageListSkeleton } from '@/shared/components/ui';
 import { useAsyncLock } from '@/shared/hooks';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
@@ -30,7 +33,7 @@ import {
   listCalendarStaffMembers,
   type CalendarStaffMember,
 } from './calendarMembersService';
-import { holidaysForMonth, holidaysOnDate } from './services/publicHolidayService';
+import { holidaysForMonth } from './services/publicHolidayService';
 import { StaffFilterContent } from './StaffFilterContent';
 import { usePublicHolidays } from './usePublicHolidays';
 
@@ -148,14 +151,13 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const { isScoped, scopeStudents } = useStaffScope();
   const currentUserId = user?.id ?? null;
 
-  const now = new Date();
-  const [currentYear, setCurrentYear] = useState(now.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(now.getMonth() + 1);
-  const [selectedDay, setSelectedDay] = useState<number | null>(now.getDate());
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth() + 1;
+  const selectedDay = currentDate.getDate();
   const [visibilityFilter, setVisibilityFilter] = useState<VisibilityFilter>('all');
   const [staffMembers, setStaffMembers] = useState<CalendarStaffMember[]>([]);
   const [staffLoading, setStaffLoading] = useState(false);
-  const [staffDrawerOpen, setStaffDrawerOpen] = useState(false);
 
   const { isAll: isAllStaffSelected, ids: selectedStaffIds, setStaffQuery } = useStaffUrlSync();
 
@@ -330,26 +332,6 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     visibility: defaultEventType === 'personal' ? 'private' : 'public',
   });
 
-  const handlePrevMonth = () => {
-    if (currentMonth === 1) {
-      setCurrentMonth(12);
-      setCurrentYear(currentYear - 1);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
-  };
-
-  const handleNextMonth = () => {
-    if (currentMonth === 12) {
-      setCurrentMonth(1);
-      setCurrentYear(currentYear + 1);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
-  };
-
-  const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
-  const firstDayOfWeek = new Date(currentYear, currentMonth - 1, 1).getDay();
   const currentYearMonthStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
 
   const monthEvents = useMemo(
@@ -371,24 +353,71 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     });
   }, [customers, currentMonth, hideBirthdays, visibilityFilter]);
 
-  const selectedDayEvents = useMemo(() => {
-    if (!selectedDay) {
-      return {
-        dayEvents: [] as AcademyEvent[],
-        dayBdays: [] as Student[],
-        dayHolidays: [] as typeof publicHolidays,
-      };
+  type WorkplaceCalendarItem =
+    | { kind: 'event'; event: AcademyEvent }
+    | { kind: 'birthday'; student: Student }
+    | { kind: 'holiday'; holiday: { date: string; name: string } };
+
+  const calendarEvents: CalendarEventItem<WorkplaceCalendarItem>[] = useMemo(() => {
+    const items: CalendarEventItem<WorkplaceCalendarItem>[] = [];
+
+    for (const h of publicHolidays) {
+      items.push({
+        id: `holiday-${h.date}-${h.name}`,
+        title: h.name,
+        date: h.date,
+        startTime: '00:00',
+        endTime: '23:59',
+        isAllDay: true,
+        colorTheme: 'rose',
+        badgeText: '공휴일',
+        isDraggable: false,
+        isResizable: false,
+        raw: { kind: 'holiday', holiday: h },
+      });
     }
-    const dateStr = `${currentYearMonthStr}-${String(selectedDay).padStart(2, '0')}`;
-    return {
-      dayEvents: visibleEvents.filter((ev) => ev.startDate === dateStr),
-      dayBdays: birthdayCustomers.filter((s) => {
-        const bDay = parseInt(s.birthDate.split('-')[2], 10);
-        return bDay === selectedDay;
-      }),
-      dayHolidays: holidaysOnDate(publicHolidays, dateStr),
-    };
-  }, [selectedDay, currentYearMonthStr, visibleEvents, birthdayCustomers, publicHolidays]);
+
+    for (const s of birthdayCustomers) {
+      const bDay = s.birthDate.split('-')[2];
+      if (!bDay) continue;
+      items.push({
+        id: `bday-${s.id}`,
+        title: `${s.name} 생일`,
+        date: `${currentYearMonthStr}-${bDay.padStart(2, '0')}`,
+        startTime: '00:00',
+        endTime: '23:59',
+        isAllDay: true,
+        colorTheme: 'amber',
+        badgeText: '생일',
+        isDraggable: false,
+        isResizable: false,
+        raw: { kind: 'birthday', student: s },
+      });
+    }
+
+    for (const ev of visibleEvents) {
+      const ownerMember = ev.ownerUserId ? staffById.get(ev.ownerUserId) : undefined;
+      items.push({
+        id: ev.id,
+        title: ev.title,
+        subtitle: ev.description,
+        description: ev.description,
+        date: ev.startDate,
+        endDate: ev.endDate,
+        startTime: '09:00',
+        endTime: '10:00',
+        isAllDay: true,
+        staffName: ownerMember?.name,
+        customHexColor: ownerMember?.color || ev.color || '#0f172a',
+        badgeText: ev.visibility === 'private' ? '나만 보기' : '공개',
+        isDraggable: false,
+        isResizable: false,
+        raw: { kind: 'event', event: ev },
+      });
+    }
+
+    return items;
+  }, [publicHolidays, birthdayCustomers, currentYearMonthStr, visibleEvents, staffById]);
 
   const { mutateAsync: createEventAsync } = useCreate() as unknown as {
     mutateAsync: (args: unknown) => Promise<unknown>;
@@ -488,7 +517,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     return !ev.ownerUserId && isAdmin;
   };
 
-  const openCreateModal = () => {
+  const openCreateModal = (dateOverride?: string) => {
     const dayStr = String(selectedDay ?? 15).padStart(2, '0');
     const defaultType =
       visibilityFilter === 'private'
@@ -496,7 +525,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         : eventTypeOptions[0]?.value ?? defaultEventType;
     setNewEvent({
       title: '',
-      startDate: `${currentYearMonthStr}-${dayStr}`,
+      startDate: dateOverride || `${currentYearMonthStr}-${dayStr}`,
       type: defaultType,
       description: '',
       color: '#0f172a',
@@ -507,123 +536,50 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     setIsModalOpen(true);
   };
 
-  const renderDayDetailList = (
-    dayEvents: AcademyEvent[],
-    dayBdays: Student[],
-    dayHolidays: typeof publicHolidays = []
-  ) => {
-    if (dayEvents.length === 0 && dayBdays.length === 0 && dayHolidays.length === 0) {
-      return <p className="text-xs text-slate-400 py-4 text-center">등록된 일정이 없습니다.</p>;
-    }
+  const renderEventActions = (ev: AcademyEvent, afterAction?: () => void) => {
+    const isPrivate = ev.visibility === 'private';
+    const manageable = canManageEvent(ev);
+    const toggleable = canToggleVisibility(ev);
+    if (!manageable && !toggleable) return null;
 
     return (
-      <div className="space-y-2">
-        {dayHolidays.map((h) => (
-          <div
-            key={`holiday-${h.date}-${h.name}`}
-            className="p-3 rounded-xl bg-rose-50 border border-rose-100 flex items-center gap-2 text-sm font-bold text-rose-700"
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {toggleable && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isMutating}
+            onClick={() => {
+              handleToggleVisibility(ev);
+              afterAction?.();
+            }}
+            leftIcon={
+              isPrivate ? (
+                <Globe className="w-3.5 h-3.5 text-teal-600" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-slate-600" />
+              )
+            }
           >
-            <Flag className="w-4 h-4 shrink-0" />
-            {h.name}
-          </div>
-        ))}
-        {dayEvents.map((ev) => {
-          const isPrivate = ev.visibility === 'private';
-          const manageable = canManageEvent(ev);
-          const toggleable = canToggleVisibility(ev);
-          const ownerMember = ev.ownerUserId ? staffById.get(ev.ownerUserId) : undefined;
-          const accentColor = ownerMember?.color || ev.color || '#0f172a';
-
-          return (
-            <div
-              key={ev.id}
-              className="p-3 rounded-xl border border-slate-200/80 bg-white flex flex-col gap-2"
-              style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {ownerMember && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: ownerMember.color }}
-                        />
-                        {ownerMember.name}
-                      </span>
-                    )}
-                    <span
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                        isPrivate
-                          ? 'bg-slate-100 text-slate-700'
-                          : 'bg-teal-50 text-teal-700'
-                      }`}
-                    >
-                      {isPrivate ? (
-                        <>
-                          <Lock className="w-2.5 h-2.5" />
-                          나만 보기
-                        </>
-                      ) : (
-                        <>
-                          <Globe className="w-2.5 h-2.5" />
-                          공개
-                        </>
-                      )}
-                    </span>
-                    <p className="font-bold text-sm text-slate-900 truncate">{ev.title}</p>
-                  </div>
-                  {ev.description && (
-                    <p className="text-xs text-slate-500 mt-1">{ev.description}</p>
-                  )}
-                </div>
-                {manageable && (
-                  <button
-                    type="button"
-                    disabled={isMutating}
-                    onClick={() => handleDeleteEvent(ev.id)}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-lg shrink-0 disabled:opacity-40"
-                    aria-label="일정 삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              {toggleable && (
-                <div className="flex justify-end pt-1 border-t border-slate-100">
-                  <button
-                    type="button"
-                    disabled={isMutating}
-                    onClick={() => handleToggleVisibility(ev)}
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 cursor-pointer"
-                  >
-                    {isPrivate ? (
-                      <>
-                        <Globe className="w-3 h-3 text-teal-600" />
-                        <span>사업장에 공개하기</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3 h-3 text-slate-600" />
-                        <span>비공개(개인)로 전환</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })}
-        {dayBdays.map((s) => (
-          <div
-            key={s.id}
-            className="p-3 rounded-xl bg-pink-50 border border-pink-100 flex items-center gap-2 text-sm font-bold text-pink-700"
+            {isPrivate ? '사업장에 공개하기' : '비공개(개인)로 전환'}
+          </Button>
+        )}
+        {manageable && (
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={isMutating}
+            onClick={() => {
+              handleDeleteEvent(ev.id);
+              afterAction?.();
+            }}
+            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
           >
-            <Cake className="w-4 h-4 shrink-0" />
-            {s.name} 생일
-          </div>
-        ))}
+            삭제
+          </Button>
+        )}
       </div>
     );
   };
@@ -636,187 +592,51 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
 
   return (
     <div className={embedded ? 'space-y-4 pb-2 max-w-7xl mx-auto' : 'space-y-4 pb-4 max-w-7xl mx-auto'}>
-      {!embedded ? (
+      {!embedded && (
         <PageHeader
           density="compact"
           icon={<CalendarDays className="w-6 h-6" />}
           title={`${scheduleLabel} 및 캘린더`}
           description="사업장 공용 일정과 내 개인 일정을 관리하고, 원하는 일정만 선택해 공개할 수 있습니다"
           actions={
-            <Button onClick={openCreateModal} size="md">
+            <Button onClick={() => openCreateModal()} size="md">
               <Plus className="w-4 h-4" />
               일정 등록
             </Button>
           }
         />
-      ) : (
-        <div className="flex justify-end no-print">
-          <Button onClick={openCreateModal} size="md">
-            <Plus className="w-4 h-4" />
-            일정 등록
-          </Button>
-        </div>
       )}
-
-      <FilterBar className="flex-wrap justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handlePrevMonth}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            aria-label="이전 달"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          <h3 className="text-lg font-black text-slate-900 tabular-nums min-w-[110px] text-center">
-            {currentYear}년 {currentMonth}월
-          </h3>
-
-          <button
-            type="button"
-            onClick={handleNextMonth}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            aria-label="다음 달"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-
-        <FilterTabs
-          tabs={filterOptions}
-          active={visibilityFilter}
-          onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
-        />
-      </FilterBar>
 
       {eventsLoading ? (
         <PageListSkeleton rows={4} message="일정 로딩" />
       ) : (
-        <>
-          {/* 모바일: 상단 직원 선택 칩 바 + 날짜 선택 + 해당 일 일정 */}
-          <div className="md:hidden space-y-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              <button
-                type="button"
-                onClick={() => setStaffDrawerOpen(true)}
-                className="shrink-0 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5 shadow-2xs"
-              >
-                <Users className="w-3.5 h-3.5 text-teal-600" />
-                <span>
-                  직원 {isAllStaffSelected ? `전체(${staffMembers.length})` : `${selectedStaffIds.length}명`}
-                </span>
-              </button>
-              <button
-                type="button"
-                disabled={!currentUserId}
-                onClick={handleSelectMineOnly}
-                className={`shrink-0 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold border disabled:opacity-40 ${
-                  Boolean(currentUserId) &&
-                  !isAllStaffSelected &&
-                  selectedStaffIds.length === 1 &&
-                  selectedStaffIds[0] === currentUserId
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-700 border-slate-200'
-                }`}
-              >
-                내 일정만
-              </button>
-              <button
-                type="button"
-                onClick={handleSelectAllStaff}
-                className={`shrink-0 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                  isAllStaffSelected
-                    ? 'bg-teal-600 text-white border-teal-600'
-                    : 'bg-slate-50 text-slate-700 border-slate-200'
-                }`}
-              >
-                전체 선택
-              </button>
-              {!isAllStaffSelected &&
-                selectedStaffIds.map((uid) => {
-                  const m = staffById.get(uid);
-                  if (!m) return null;
-                  return (
-                    <button
-                      key={uid}
-                      type="button"
-                      onClick={() => handleToggleStaff(uid)}
-                      className="shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: m.color }}
-                      />
-                      <span>{m.name}</span>
-                    </button>
-                  );
-                })}
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {Array.from({ length: daysInMonth }).map((_, i) => {
-                const dayNum = i + 1;
-                const dateStr = `${currentYearMonthStr}-${String(dayNum).padStart(2, '0')}`;
-                const dayEvents = visibleEvents.filter((ev) => ev.startDate === dateStr);
-                const dayBdays = birthdayCustomers.filter((s) => {
-                  const bDay = parseInt(s.birthDate.split('-')[2], 10);
-                  return bDay === dayNum;
-                });
-                const dayHolidays = holidaysOnDate(publicHolidays, dateStr);
-                const hasItems =
-                  dayEvents.length > 0 || dayBdays.length > 0 || dayHolidays.length > 0;
-                const isSelected = selectedDay === dayNum;
-                const isSunday = new Date(currentYear, currentMonth - 1, dayNum).getDay() === 0;
-                const isHoliday = dayHolidays.length > 0;
-
-                return (
-                  <button
-                    key={dayNum}
-                    type="button"
-                    onClick={() => setSelectedDay(dayNum)}
-                    className={`shrink-0 min-w-[44px] min-h-[44px] rounded-2xl flex flex-col items-center justify-center text-xs font-bold tabular-nums transition-all ${
-                      isSelected
-                        ? 'bg-slate-900 text-white shadow-md'
-                        : hasItems
-                          ? isHoliday
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                            : 'bg-slate-50 text-slate-700 border border-slate-200'
-                          : isSunday || isHoliday
-                            ? 'bg-white text-rose-600 border border-slate-200'
-                            : 'bg-white text-slate-700 border border-slate-200'
-                    }`}
-                  >
-                    <span>{dayNum}</span>
-                    {hasItems && !isSelected && (
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                          isHoliday ? 'bg-rose-500' : 'bg-slate-900'
-                        }`}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {selectedDay && (
-              <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-                <h4 className="font-bold text-sm text-slate-900 tabular-nums">
-                  {currentMonth}월 {selectedDay}일 일정
-                </h4>
-                {renderDayDetailList(
-                  selectedDayEvents.dayEvents,
-                  selectedDayEvents.dayBdays,
-                  selectedDayEvents.dayHolidays
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 데스크탑: 좌측 직원 필터 + 중앙 캘린더 + 우측 선택일 사이드 패널 */}
-          <div className="hidden md:flex md:min-h-[calc(100dvh-14rem)] gap-4 items-stretch">
-            <aside className="w-60 lg:w-64 shrink-0 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col">
+        <UnifiedScheduleCalendar<WorkplaceCalendarItem>
+          mode="appointment_timeline"
+          defaultView="month"
+          availableViews={['month', 'week', '3day', 'day', 'agenda']}
+          currentDate={currentDate}
+          onDateChange={setCurrentDate}
+          events={calendarEvents}
+          onQuickCreate={(slot) => openCreateModal(slot?.date)}
+          quickCreateLabel="일정 등록"
+          onSlotClick={(slot) => openCreateModal(slot.date)}
+          headerExtra={
+            <FilterTabs
+              tabs={filterOptions}
+              active={visibilityFilter}
+              onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
+            />
+          }
+          renderEventPopover={(calEv, close) => {
+            if (calEv.raw.kind !== 'event') return null;
+            return renderEventActions(calEv.raw.event, close);
+          }}
+          renderAgendaEventExtra={(calEv) => {
+            if (calEv.raw.kind !== 'event') return null;
+            return renderEventActions(calEv.raw.event);
+          }}
+          sidebarContent={
+            <div className="space-y-4">
               <StaffFilterContent
                 members={staffMembers}
                 currentUserId={currentUserId}
@@ -827,128 +647,18 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
                 onToggleStaff={handleToggleStaff}
                 loading={staffLoading}
               />
-            </aside>
 
-            <div className="flex-1 min-w-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-              <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-bold py-2.5 shrink-0">
-                <span className="text-rose-500">일</span>
-                <span>월</span>
-                <span>화</span>
-                <span>수</span>
-                <span>목</span>
-                <span>금</span>
-                <span className="text-slate-800">토</span>
-              </div>
-
-              <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 text-xs flex-1 auto-rows-fr">
-                {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-                  <div key={`empty-${i}`} className="min-h-[72px] p-1.5 bg-slate-50/40" />
-                ))}
-
-                {Array.from({ length: daysInMonth }).map((_, i) => {
-                  const dayNum = i + 1;
-                  const dateStr = `${currentYearMonthStr}-${String(dayNum).padStart(2, '0')}`;
-                  const dayEvents = visibleEvents.filter((ev) => ev.startDate === dateStr);
-                  const dayBdays = birthdayCustomers.filter((s) => {
-                    const bDay = parseInt(s.birthDate.split('-')[2], 10);
-                    return bDay === dayNum;
-                  });
-                  const dayHolidays = holidaysOnDate(publicHolidays, dateStr);
-                  const isSunday = new Date(currentYear, currentMonth - 1, dayNum).getDay() === 0;
-                  const isHoliday = dayHolidays.length > 0;
-
-                  return (
-                    <div
-                      key={dayNum}
-                      onClick={() => setSelectedDay(dayNum)}
-                      className={`min-h-[72px] p-1.5 hover:bg-slate-50/30 transition-colors cursor-pointer space-y-0.5 ${
-                        selectedDay === dayNum ? 'bg-slate-50/50 ring-2 ring-slate-900 ring-inset' : ''
-                      }`}
-                    >
-                      <span
-                        className={`font-bold tabular-nums ${
-                          isHoliday || isSunday ? 'text-rose-600' : 'text-slate-700'
-                        }`}
-                      >
-                        {dayNum}
-                      </span>
-
-                      {dayHolidays.map((h) => (
-                        <div
-                          key={`${h.date}-${h.name}`}
-                          className="p-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 truncate"
-                          title={h.name}
-                        >
-                          {h.name}
-                        </div>
-                      ))}
-
-                      {dayEvents.map((ev) => {
-                        const ownerMember = ev.ownerUserId
-                          ? staffById.get(ev.ownerUserId)
-                          : undefined;
-                        const chipBg = ownerMember?.color || ev.color || '#0f172a';
-                        return (
-                          <div
-                            key={ev.id}
-                            className="px-1 py-0.5 rounded-md text-[10px] font-bold text-white truncate shadow-2xs flex items-center gap-1"
-                            style={{ backgroundColor: chipBg }}
-                            title={ownerMember ? `[${ownerMember.name}] ${ev.title}` : ev.title}
-                          >
-                            {ev.visibility === 'private' && (
-                              <Lock className="w-2.5 h-2.5 shrink-0 opacity-90" />
-                            )}
-                            <span className="truncate">{ev.title}</span>
-                          </div>
-                        );
-                      })}
-
-                      {dayBdays.map((s) => (
-                        <div
-                          key={s.id}
-                          className="p-0.5 rounded-md text-[10px] font-bold bg-pink-100 text-pink-700 truncate flex items-center gap-1"
-                        >
-                          <Cake className="w-3 h-3 text-pink-500 shrink-0" />
-                          <span>{s.name} 생일</span>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <aside className="w-72 lg:w-80 shrink-0 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col gap-4 overflow-hidden">
-              <div className="space-y-3 min-h-0 flex-1 overflow-y-auto">
-                <h4 className="font-bold text-sm text-slate-900 flex items-center gap-2 sticky top-0 bg-white pb-1 tabular-nums">
-                  <Clock className="w-4 h-4 text-slate-800" />
-                  {selectedDay ? `${currentMonth}월 ${selectedDay}일` : `${currentMonth}월 일정`}
-                </h4>
-                {selectedDay ? (
-                  renderDayDetailList(
-                    selectedDayEvents.dayEvents,
-                    selectedDayEvents.dayBdays,
-                    selectedDayEvents.dayHolidays
-                  )
-                ) : (
-                  <p className="text-xs text-slate-400 py-4 text-center">날짜를 선택하세요.</p>
-                )}
-              </div>
-
-              <div className="border-t border-slate-100 pt-3 space-y-2 shrink-0 max-h-48 overflow-y-auto">
+              <div className="border-t border-slate-100 pt-3 space-y-2 max-h-52 overflow-y-auto">
                 <p className="text-[11px] font-bold text-slate-500 tabular-nums">
-                  이달 전체 · 일정 {monthEvents.length}건
+                  {currentMonth}월 전체 · 일정 {monthEvents.length}건
                   {monthHolidays.length > 0 ? ` · 공휴일 ${monthHolidays.length}일` : ''}
                 </p>
                 {monthHolidays.map((h) => (
                   <button
                     key={`month-holiday-${h.date}`}
                     type="button"
-                    onClick={() => {
-                      const day = parseInt(h.date.split('-')[2], 10);
-                      setSelectedDay(day);
-                    }}
-                    className="w-full text-left p-2 rounded-xl border border-rose-100 bg-rose-50/70 hover:bg-rose-50 flex items-center gap-2 min-h-[44px]"
+                    onClick={() => setCurrentDate(parseDateIso(h.date))}
+                    className="w-full text-left p-2 rounded-xl border border-rose-100 bg-rose-50/70 hover:bg-rose-50 flex items-center gap-2 min-h-[40px] cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                     <div className="min-w-0">
@@ -960,20 +670,17 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
                   </button>
                 ))}
                 {monthEvents.length === 0 && monthHolidays.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-2">일정 없음</p>
+                  <p className="text-xs text-slate-400 text-center py-2">이달 일정 없음</p>
                 ) : (
                   monthEvents.map((ev) => (
                     <button
                       key={ev.id}
                       type="button"
-                      onClick={() => {
-                        const day = parseInt(ev.startDate.split('-')[2], 10);
-                        setSelectedDay(day);
-                      }}
-                      className="w-full text-left p-2 rounded-xl border border-slate-100 bg-slate-50 hover:bg-slate-100/70 flex items-center gap-2 min-h-[44px]"
+                      onClick={() => setCurrentDate(parseDateIso(ev.startDate))}
+                      className="w-full text-left p-2 rounded-xl border border-slate-100 bg-slate-50 hover:bg-slate-100/70 flex items-center gap-2 min-h-[40px] cursor-pointer"
                     >
                       <div
-                        className="w-1.5 h-8 rounded-full shrink-0"
+                        className="w-1.5 h-7 rounded-full shrink-0"
                         style={{ backgroundColor: ev.color || '#0f172a' }}
                       />
                       <div className="min-w-0 flex-1">
@@ -991,34 +698,10 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
                   ))
                 )}
               </div>
-            </aside>
-          </div>
-        </>
+            </div>
+          }
+        />
       )}
-
-      <Modal
-        isOpen={staffDrawerOpen}
-        onClose={() => setStaffDrawerOpen(false)}
-        title="직원별 일정 선택"
-      >
-        <div className="p-4 space-y-4">
-          <StaffFilterContent
-            members={staffMembers}
-            currentUserId={currentUserId}
-            selectedStaffIds={selectedStaffIds}
-            isAllSelected={isAllStaffSelected}
-            onSelectAll={handleSelectAllStaff}
-            onSelectMineOnly={handleSelectMineOnly}
-            onToggleStaff={handleToggleStaff}
-            loading={staffLoading}
-          />
-          <div className="flex justify-end pt-2 border-t border-slate-100">
-            <Button type="button" onClick={() => setStaffDrawerOpen(false)}>
-              적용
-            </Button>
-          </div>
-        </div>
-      </Modal>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="일정 등록">
         <form onSubmit={handleAddEvent} className="p-6 space-y-4">

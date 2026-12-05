@@ -18,7 +18,8 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { EmptyState, PageHeader } from '@/shared/components';
 import { DESKTOP_CONTAINERS, RESPONSIVE_GRIDS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
-import { formatCurrency } from '@/utils/formatters';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { formatCurrency, formatNumberWithCommas } from '@/utils/formatters';
 import { inventoryService } from '../../services/inventoryService';
 import { saleHistoryService } from '../../services/saleHistoryService';
 import { retailRevenueService } from '../../services/retailRevenueService';
@@ -195,7 +196,7 @@ export const RetailHomeView: FC = () => {
       />
 
       {loading ? (
-        <p className="text-sm text-slate-500 py-8 text-center">{COPY.loading}</p>
+        <PageListSkeleton rows={4} message={COPY.loading} />
       ) : (
         <>
           {/* 1. 핵심 경영 지표 4개 (순매출, 결제건수, 객단가, 재고부족) */}
@@ -224,7 +225,7 @@ export const RetailHomeView: FC = () => {
                 {COPY.todaySaleCount}
               </p>
               <p className="mt-2 text-xl sm:text-2xl font-black tabular-nums text-slate-900">
-                {todayCount.toLocaleString('ko-KR')}
+                {formatNumberWithCommas(todayCount)}
                 <span className="text-sm font-bold text-slate-500 ml-1">
                   {COPY.saleCountUnit}
                 </span>
@@ -262,7 +263,7 @@ export const RetailHomeView: FC = () => {
                   lowStock.length > 0 ? 'text-amber-700' : 'text-slate-900'
                 }`}
               >
-                {lowStock.length.toLocaleString('ko-KR')}
+                {formatNumberWithCommas(lowStock.length)}
                 <span className="text-sm font-bold text-slate-500 ml-1">
                   {COPY.stockCountUnit}
                 </span>

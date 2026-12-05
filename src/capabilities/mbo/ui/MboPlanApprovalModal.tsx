@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { Button, FORM_CONTROL_CLASS, Modal } from '@/shared/components/ui';
 import {
   createApprovalWithChosenLine,
   listApprovalOrgMembers,
@@ -115,13 +116,36 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900">MBO 계획 결재 상신</h3>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="MBO 계획 결재 상신"
+      maxWidth="md"
+      footer={
+        <div className="flex justify-end gap-2 w-full">
+          <Button
+            type="button"
+            onClick={onClose}
+            className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700"
+          >
+            취소
+          </Button>
+          <Button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleConfirm()}
+            className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {busy ? '상신 중…' : '상신'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="w-full p-1">
+        <div className="mb-2 flex justify-end">
+          <Button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 min-h-0 h-auto">
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
         <p className="mb-3 text-xs text-slate-600">{objectiveTitle}</p>
         {error ? (
@@ -134,7 +158,7 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
               <select
                 value={reviewerId}
                 onChange={(e) => setReviewerId(e.target.value)}
-                className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className={FORM_CONTROL_CLASS}
               >
                 <option value="">선택</option>
                 {members.map((m) => (
@@ -149,7 +173,7 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
               <select
                 value={approverId}
                 onChange={(e) => setApproverId(e.target.value)}
-                className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className={FORM_CONTROL_CLASS}
               >
                 <option value="">선택</option>
                 {members.map((m) => (
@@ -165,24 +189,7 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
             계획 승인 필수가 아니거나 전자결재가 비활성이라 로컬 제출로 진행합니다.
           </p>
         )}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleConfirm()}
-            className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {busy ? '상신 중…' : '상신'}
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };
