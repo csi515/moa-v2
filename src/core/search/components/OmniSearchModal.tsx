@@ -164,8 +164,9 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
       case 'customer':
         return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 font-semibold"><User className="w-2.5 h-2.5" />고객</span>;
       case 'product':
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />상품</span>;
       case 'pass':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />이용권/상품</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />이용권</span>;
       case 'policy':
         return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-50 text-slate-800 font-semibold"><BookOpen className="w-2.5 h-2.5" />규정</span>;
       default:
@@ -185,7 +186,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="고객명, 전화번호, 이용권, 매뉴얼을 검색하세요 (Ctrl+K 또는 /)..."
+            placeholder="고객명, 전화번호, 상품·매뉴얼 검색..."
             className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           {query && (
@@ -251,7 +252,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                   <Command className="w-8 h-8" />
                 </div>
                 <p>어디서든 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">Ctrl + K</kbd> 또는 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">/</kbd> 키를 눌러보세요.</p>
-                <p className="text-[11px] text-slate-400">고객, 상품, 매뉴얼, 공정 작업을 실시간으로 탐색합니다.</p>
+                <p className="text-[11px] text-slate-400">고객, 상품, 매뉴얼, 업무를 실시간으로 탐색합니다.</p>
               </div>
             )
           ) : (

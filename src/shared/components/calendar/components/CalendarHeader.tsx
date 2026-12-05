@@ -202,7 +202,7 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => onViewChange(v)}
-                    className={`min-h-[44px] lg:min-h-[36px] px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[44px] min-w-[44px] lg:min-h-[36px] px-2.5 sm:px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-white text-blue-700 shadow-2xs font-extrabold'
                         : 'text-slate-600 hover:text-slate-900'

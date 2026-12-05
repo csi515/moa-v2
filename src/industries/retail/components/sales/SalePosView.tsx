@@ -423,7 +423,7 @@ export const SalePosView: FC = () => {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-4.5rem)] min-h-0 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-3">
+    <div className="flex min-h-0 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-3 lg:h-[calc(100dvh-5.5rem)]">
       <div className={cn(DESKTOP_CONTAINERS.wide, 'flex min-h-0 flex-1 flex-col gap-2')}>
         <PageHeader
           icon={<ShoppingCart className="w-5 h-5" />}
@@ -453,10 +453,10 @@ export const SalePosView: FC = () => {
               >
                 영수증 반품
               </Button>
-              <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-slate-200">
+              <div className="hidden sm:flex items-center gap-1.5 pl-2 border-l border-slate-200">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="default"
                   onClick={() => setPromoModalOpen(true)}
                   title="기간 한정 특가 및 프로모션 관리"
@@ -466,7 +466,7 @@ export const SalePosView: FC = () => {
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="default"
                   onClick={() => setReconciliationModalOpen(true)}
                   title="일일 현금 시재 정산 및 POS 마감"
@@ -555,7 +555,8 @@ export const SalePosView: FC = () => {
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
+          <div className="min-h-0 flex-1 lg:col-span-7 lg:h-full overflow-y-auto">
         {loading ? (
           <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
         ) : filtered.length === 0 ? (
@@ -628,7 +629,7 @@ export const SalePosView: FC = () => {
         </div>
 
         {/* 데스크톱 장바구니 패널 */}
-        <section className="hidden md:block shrink-0 bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <section className="hidden md:block lg:col-span-5 shrink-0 bg-white rounded-2xl border border-slate-200 p-4 space-y-3 lg:sticky lg:top-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h2 className="font-bold text-slate-900">{COPY.cartTitle}</h2>
@@ -717,11 +718,12 @@ export const SalePosView: FC = () => {
             </Button>
           </div>
         </section>
+        </div>
       </div>
 
       {/* 모바일 하단 플로팅 장바구니 바 */}
       <div className={cn(
-        'md:hidden fixed left-0 right-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(15,23,42,0.08)]',
+        'md:hidden fixed left-0 right-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(15,23,42,0.08)]',
         checkoutOpen ? 'hidden' : ''
       )}>
         {cart.length > 0 && (

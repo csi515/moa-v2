@@ -8617,6 +8617,42 @@ export interface Database {
         Args: { p_organization_id: string; p_location_id: string; p_active: boolean };
         Returns: Json;
       };
+      is_super_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      admin_list_tenants: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      admin_get_tenant_for_impersonation: {
+        Args: { p_organization_id: string };
+        Returns: Json;
+      };
+      admin_toggle_tenant_status: {
+        Args: { p_organization_id: string; p_is_active: boolean };
+        Returns: Json;
+      };
+      admin_update_tenant_subscription: {
+        Args: {
+          p_organization_id: string;
+          p_plan?: string | null;
+          p_expires_at?: string | null;
+          p_status?: string | null;
+          p_payment_log?: Json | null;
+          p_activate?: boolean | null;
+        };
+        Returns: Json;
+      };
+      admin_update_tenant_addons: {
+        Args: {
+          p_organization_id: string;
+          p_custom_addons: Json;
+          p_addon_billing: Json;
+        };
+        Returns: Json;
+      };
+      
     };
     Enums: {
       member_role: MemberRole;

@@ -4,7 +4,7 @@ import { Plus, Users, Coins, Wallet } from 'lucide-react';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
 import { readCustomerTags } from '@/core/customer/components/CustomerForm';
 import { EmptyState } from '@/shared/components';
-import { Button, PageHeader, FilterBar, SearchField } from '@/shared/components/ui';
+import { Button, FilterBar, SearchField } from '@/shared/components/ui';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { formatCurrency } from '@/utils/formatters';
 import { RETAIL_CUSTOMER_COPY as COPY } from './customerCopy';
@@ -37,48 +37,57 @@ export const RetailCustomerListPanel: FC<Props> = ({
   onCreate,
 }) => (
   <div className="space-y-4">
-    <PageHeader
-      title={COPY.listTitle}
-      description={COPY.listDescription}
-      icon={<Users className="w-5 h-5 text-slate-800" />}
-      actions={
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {onCreate ? (
-            <Button
-              type="button"
-              variant="primary"
-              size="default"
-              onClick={onCreate}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              {COPY.register}
-            </Button>
-          ) : null}
-          {onOpenCreditCharge ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="default"
-              onClick={onOpenCreditCharge}
-              leftIcon={<Wallet className="w-4 h-4" />}
-            >
-              {COPY.creditCharge}
-            </Button>
-          ) : null}
-          {onOpenManualPoint ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              onClick={onOpenManualPoint}
-              leftIcon={<Coins className="w-4 h-4" />}
-            >
-              {COPY.pointAdjust}
-            </Button>
-          ) : null}
+    <div className="space-y-3">
+      <div className="flex items-start gap-2.5">
+        <div className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs shrink-0">
+          <Users className="w-5 h-5 text-slate-800" />
         </div>
-      }
-    />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">
+            {COPY.listTitle}
+          </h1>
+          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+            {COPY.listDescription}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {onCreate ? (
+          <Button
+            type="button"
+            variant="primary"
+            size="default"
+            onClick={onCreate}
+            leftIcon={<Plus className="w-4 h-4" />}
+          >
+            {COPY.register}
+          </Button>
+        ) : null}
+        {onOpenCreditCharge ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="default"
+            onClick={onOpenCreditCharge}
+            leftIcon={<Wallet className="w-4 h-4" />}
+          >
+            {COPY.creditCharge}
+          </Button>
+        ) : null}
+        {onOpenManualPoint ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="default"
+            onClick={onOpenManualPoint}
+            leftIcon={<Coins className="w-4 h-4" />}
+          >
+            {COPY.pointAdjust}
+          </Button>
+        ) : null}
+      </div>
+    </div>
 
     <FilterBar>
       <SearchField

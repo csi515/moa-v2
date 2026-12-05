@@ -37,6 +37,7 @@ export const RetailCategorySettingsView: FC<Props> = ({ onBack }) => {
       {orgId ? (
         <ProductCategoryEditor
           organizationId={orgId}
+          showHint={false}
           onError={(message) => showToast(message, 'error')}
           onToast={showToast}
         />

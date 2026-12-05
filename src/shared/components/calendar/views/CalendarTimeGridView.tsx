@@ -8,6 +8,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import type { DayOfWeek } from '@/core/staff/workWindow';
+import { Button, Modal, StatusBadge } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import type {
   CalendarEngineMode,
@@ -111,6 +112,10 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
 }) => {
   const isTimetable = mode === 'recurring_timetable';
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [allDayOverflowCol, setAllDayOverflowCol] = useState<{
+    title: string;
+    events: CalendarEventItem[];
+  } | null>(null);
   const currentDateStr = formatDateIso(currentDate);
   const currentDow = JS_DAY_TO_DAY_OF_WEEK[currentDate.getDay()];
 
@@ -464,28 +469,63 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
     window.addEventListener('pointerup', onPointerUp);
   };
 
+  // 빈 슬롯 클릭 / 터치 스크롤 구분 / 데스크탑 드래그 범위 선택
   const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>, col: GridColumn) => {
     if (readOnly) return;
     // 이벤트 블록 내부 클릭은 제외
     if ((e.target as HTMLElement).closest('[data-calendar-event="true"]')) return;
+    // 마우스 보조/휠 버튼 클릭 무시
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
     const trackEl = e.currentTarget;
     const rect = trackEl.getBoundingClientRect();
     const startMin = snapOffsetYToMinutes(e.clientY - rect.top, rect.height, gridConfig, 'floor');
 
-    if (!isDesktopLayout || !onRangeSelect) {
-      onSlotClick?.({
-        date: col.date,
-        dayOfWeek: col.dayOfWeek,
-        startTime: toHhmm(startMin),
-        roomId: col.roomId,
-        staffId: col.staffId,
-      });
+    // 터치/펜 또는 범위 드래그 미지원 시: pointerup 시 이동 거리 <= 8px인 순수 탭만 onSlotClick 호출
+    if (e.pointerType !== 'mouse' || !isDesktopLayout || !onRangeSelect) {
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onTapMove);
+        window.removeEventListener('pointerup', onTapUp);
+        window.removeEventListener('pointercancel', cleanup);
+      };
+
+      const onTapMove = (moveEv: PointerEvent) => {
+        if (Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) > 8) {
+          moved = true;
+        }
+      };
+
+      const onTapUp = () => {
+        cleanup();
+        if (!moved) {
+          onSlotClick?.({
+            date: col.date,
+            dayOfWeek: col.dayOfWeek,
+            startTime: toHhmm(startMin),
+            roomId: col.roomId,
+            staffId: col.staffId,
+          });
+        }
+      };
+
+      window.addEventListener('pointermove', onTapMove);
+      window.addEventListener('pointerup', onTapUp);
+      window.addEventListener('pointercancel', cleanup);
       return;
     }
 
     let currentEndMin = Math.min(endHour * 60, startMin + slotInterval);
     setRangeDrag({ col, startMin, endMin: currentEndMin });
+
+    const cleanupDrag = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
 
     const onMove = (moveEv: PointerEvent) => {
       const curMin = snapOffsetYToMinutes(
@@ -498,9 +538,13 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
       setRangeDrag({ col, startMin, endMin: currentEndMin });
     };
 
+    const onCancel = () => {
+      cleanupDrag();
+      setRangeDrag(null);
+    };
+
     const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
+      cleanupDrag();
       setRangeDrag(null);
 
       if (currentEndMin - startMin > slotInterval) {
@@ -523,6 +567,7 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
   };
 
   const minGridWidthClass =
@@ -631,9 +676,20 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                         );
                       })}
                       {allDayList.length > 3 && (
-                        <div className="text-[10px] font-bold text-slate-500 pl-1">
-                          +{allDayList.length - 3}건
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAllDayOverflowCol({
+                              title: col.date
+                                ? `${Number(col.date.slice(5, 7))}월 ${Number(col.date.slice(8, 10))}일${col.subLabel ? ` (${col.subLabel})` : ''} 종일 일정`
+                                : `${col.label} 종일 일정`,
+                              events: allDayList,
+                            })
+                          }
+                          className="w-full text-left px-1.5 py-0.5 rounded text-[10px] font-extrabold text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
+                        >
+                          +{allDayList.length - 3}건 더보기
+                        </button>
                       )}
                     </div>
                   );
@@ -851,6 +907,62 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 종일 일정 3건 초과 시 전체 일정 Modal */}
+      <Modal
+        isOpen={Boolean(allDayOverflowCol)}
+        onClose={() => setAllDayOverflowCol(null)}
+        title={allDayOverflowCol?.title ?? '종일 일정'}
+        maxWidth="sm"
+        intent="view"
+        footer={
+          <Button type="button" variant="secondary" onClick={() => setAllDayOverflowCol(null)}>
+            닫기
+          </Button>
+        }
+      >
+        <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+          {(allDayOverflowCol?.events ?? []).map((ev) => {
+            const { palette, customStyle, accentStyle, isMuted } = resolveEventColors(ev);
+            return (
+              <button
+                key={ev.id}
+                type="button"
+                onClick={() => {
+                  setAllDayOverflowCol(null);
+                  onEventClick?.(ev);
+                }}
+                style={customStyle}
+                className={`w-full text-left p-2.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-colors min-h-[44px] ${palette.bg} ${palette.hoverBg} ${palette.border} ${
+                  isMuted ? 'opacity-65' : ''
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-8 rounded-full shrink-0 ${
+                    accentStyle ? '' : palette.accentBar
+                  }`}
+                  style={accentStyle}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-sm font-extrabold truncate ${palette.text}`}>
+                      {ev.title}
+                    </span>
+                    {ev.badgeText && (
+                      <StatusBadge status="info" size="sm">
+                        {ev.badgeText}
+                      </StatusBadge>
+                    )}
+                  </div>
+                  {ev.subtitle && (
+                    <p className="text-xs text-slate-600 truncate mt-0.5">{ev.subtitle}</p>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Modal>
     </div>
   );
 };

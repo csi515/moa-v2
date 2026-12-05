@@ -10,6 +10,7 @@ import {
 import { resolveIndustryAppKind } from '@/core/industry/industryAppResolve';
 import { Navigate } from 'react-router-dom';
 import { isSuperAdmin, isDriver, isWorker } from '@/core/authorization';
+import { getImpersonationState } from '@/core/auth/impersonationCoordinator';
 import { GenericIndustryShell } from './GenericIndustryShell';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
 import { PluginErrorBoundary } from '@/shared/components/PluginErrorBoundary';
@@ -56,7 +57,7 @@ export const IndustryAppRouter: React.FC = () => {
   }
 
   // 1. SaaS 최고 운영자(super_admin)는 테넌트 관제 콘솔로 리다이렉트
-  if (isSuperAdmin(currentRole as string)) {
+  if (isSuperAdmin(currentRole as string) && !getImpersonationState().isActive) {
     return <Navigate to="/admin/tenants" replace />;
   }
 

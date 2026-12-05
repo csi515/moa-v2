@@ -12,6 +12,7 @@ interface EditorProps {
   onChanged?: () => void;
   onError: (message: string) => void;
   onToast: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
+  showHint?: boolean;
 }
 
 export const ProductCategoryEditor: FC<EditorProps> = ({
@@ -20,6 +21,7 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
   onChanged,
   onError,
   onToast,
+  showHint = true,
 }) => {
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [loading, setLoading] = useState(false);
@@ -133,7 +135,7 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
 
   return (
       <div className="space-y-4">
-        <p className="text-xs text-slate-500">{COPY.categoryManageHint}</p>
+        {showHint ? <p className="text-xs text-slate-500">{COPY.categoryManageHint}</p> : null}
 
         <form onSubmit={handleAdd} className="flex flex-col gap-2">
           <div className="flex flex-col sm:flex-row gap-2">

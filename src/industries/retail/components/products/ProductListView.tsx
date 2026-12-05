@@ -527,7 +527,7 @@ export const ProductListView: FC = () => {
               <option value="ALL">{COPY.locationAll}</option>
               {locations.map((loc) => (
                 <option key={loc.id} value={loc.id}>
-                  {loc.name}
+                  {loc.configured ? loc.name : `${loc.name} (이름 미설정)`}
                 </option>
               ))}
             </select>

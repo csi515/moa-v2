@@ -184,7 +184,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsOrgSwitcherOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 font-medium hover:underline shrink-0 px-1 py-0.5 rounded"
+                className="inline-flex min-h-[44px] min-w-[44px] lg:min-h-[32px] lg:min-w-0 items-center justify-center gap-1 text-xs text-slate-500 hover:text-slate-800 font-medium hover:underline shrink-0 px-1.5 py-0.5 rounded cursor-pointer"
                 title="사업장 변경 (In-Place)"
               >
                 변경

@@ -72,7 +72,7 @@ export const MiniMonthCalendar: React.FC<MiniMonthCalendarProps> = ({
             type="button"
             onClick={handlePrevMonth}
             aria-label="이전 달"
-            className="min-w-[36px] min-h-[36px] sm:min-w-[28px] sm:min-h-[28px] flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -80,7 +80,7 @@ export const MiniMonthCalendar: React.FC<MiniMonthCalendarProps> = ({
             type="button"
             onClick={handleNextMonth}
             aria-label="다음 달"
-            className="min-w-[36px] min-h-[36px] sm:min-w-[28px] sm:min-h-[28px] flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -115,7 +115,7 @@ export const MiniMonthCalendar: React.FC<MiniMonthCalendarProps> = ({
               }}
               aria-label={day.date}
               aria-pressed={isSelected}
-              className="relative flex flex-col items-center justify-center min-h-[36px] sm:min-h-[30px] rounded-full cursor-pointer group"
+              className="relative flex flex-col items-center justify-center min-h-[44px] lg:min-h-[30px] rounded-full cursor-pointer group"
             >
               <span
                 className={`w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[11px] font-bold tabular-nums transition-colors ${

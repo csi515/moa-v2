@@ -599,8 +599,12 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
           title={`${scheduleLabel} 및 캘린더`}
           description="사업장 공용 일정과 내 개인 일정을 관리하고, 원하는 일정만 선택해 공개할 수 있습니다"
           actions={
-            <Button onClick={() => openCreateModal()} size="md">
-              <Plus className="w-4 h-4" />
+            <Button
+              onClick={() => openCreateModal()}
+              size="md"
+              leftIcon={<Plus className="w-4 h-4" />}
+              className="whitespace-nowrap shrink-0 min-h-[44px] lg:min-h-[40px]"
+            >
               일정 등록
             </Button>
           }

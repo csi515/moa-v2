@@ -25,13 +25,13 @@ export function FilterTabs<T extends string>({
   className = '',
 }: FilterTabsProps<T>) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap">
+    <div className="flex flex-wrap items-center gap-2 py-0.5">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           type="button"
           onClick={() => onChange(tab.id)}
-          className={`shrink-0 min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all ${
+          className={`shrink-0 min-h-[44px] lg:min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             active === tab.id ? activeClassName : inactiveClassName
           } ${className}`}
         >

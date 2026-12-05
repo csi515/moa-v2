@@ -1,15 +1,17 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
-import { ShieldX, ArrowLeft, Loader2 } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { ShieldX, ArrowLeft, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { isSuperAdmin } from '@/core/auth/superAdminAuth';
+import { Button } from '@/shared/components/ui';
 
 interface SuperAdminGuardProps {
   children: React.ReactNode;
 }
 
 export const SuperAdminGuard: React.FC<SuperAdminGuardProps> = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
+  const navigate = useNavigate();
 
   if (loading) {
     return (
@@ -27,7 +29,7 @@ export const SuperAdminGuard: React.FC<SuperAdminGuardProps> = ({ children }) =>
     return <Navigate to="/login" replace />;
   }
 
-  // 최고 관리자 권한이 없는 경우 403 Forbidden 안내
+  // 최고 관리자 권한이 없는 경우 403 Forbidden 안내 + 워크스페이스 이동 / 계정 전환(로그아웃) 제공
   if (!isSuperAdmin(user)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
@@ -41,15 +43,28 @@ export const SuperAdminGuard: React.FC<SuperAdminGuardProps> = ({ children }) =>
           </p>
           <p className="text-xs text-slate-500 mb-6 leading-relaxed">
             현재 계정({user.email})에는 플랫폼 테넌트 총괄 관제 및 시스템 관리 권한이 없습니다.
-            접근이 필요하신 경우 시스템 관리자에게 문의하세요.
+            접근이 필요하신 경우 최고 관리자 계정으로 다시 로그인하세요.
           </p>
-          <button
-            onClick={() => (window.location.href = '/workspace')}
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-sm"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            내 사업장 워크스페이스로 이동
-          </button>
+          <div className="space-y-2">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => navigate('/workspace')}
+              leftIcon={<ArrowLeft className="w-4 h-4" />}
+              className="w-full"
+            >
+              내 사업장 워크스페이스로 이동
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void signOut({ force: true })}
+              leftIcon={<LogOut className="w-4 h-4" />}
+              className="w-full"
+            >
+              다른 계정으로 로그인 (로그아웃)
+            </Button>
+          </div>
         </div>
       </div>
     );

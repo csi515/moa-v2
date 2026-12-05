@@ -38,7 +38,7 @@ import { OverlayProvider } from "@/shared/overlay";
 
 import { DynamicRoleSettingsPage, FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
 import { ConsentSignatureModal } from "@/capabilities/safety_consent/ui/ConsentSignatureModal";
-import { DevToolsSandboxBar } from "@/shared/components/devtools";
+
 import { Header } from "./components/layout/Header";
 import { Layout } from "./components/layout/Layout";
 import { LoginPage } from "./pages/auth/LoginPage";
@@ -309,9 +309,9 @@ const RefineApp: React.FC = () => {
           <Route
             path="/admin/tenants"
             element={
-              <SuperAdminGuard>
+              <AppErrorBoundary><SuperAdminGuard>
                 <SuperAdminTenantsPage />
-              </SuperAdminGuard>
+              </SuperAdminGuard></AppErrorBoundary>
             }
           />
 
@@ -329,8 +329,8 @@ const RefineApp: React.FC = () => {
                       </Suspense>
                     </Layout>
                   </div>
-                  <ConfirmDialog />
-                  <ToastContainer />
+                  {/* 전역 ConfirmDialog/ToastContainer는 RefineApp 루트에서 공통 마운트 */}
+                  
                 </div>
               </AppErrorBoundary>
             }
@@ -414,6 +414,8 @@ const RefineApp: React.FC = () => {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </Suspense>
+      <ConfirmDialog />
+      <ToastContainer />
       <UnsavedChangesNotifier />
     </Refine>
   );
@@ -440,7 +442,7 @@ export const App: React.FC = () => {
                 <AppBootstrapGate>
                   <RefineApp />
                 </AppBootstrapGate>
-                <DevToolsSandboxBar />
+                {/* DevToolsSandboxBar 마운트 비활성화 (사용자 요청) */}
               </OverlayProvider>
             </AppProvider>
           </OrganizationProvider>

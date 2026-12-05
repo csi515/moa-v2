@@ -168,7 +168,7 @@ export const PianoLessonTimetableView: FC = () => {
       return (
         <UnifiedScheduleCalendar<SlotPlacement>
           mode="recurring_timetable"
-          availableViews={['month', 'week', 'day']}
+          availableViews={['week', 'day']}
           currentView={calendarView}
           onViewChange={setCalendarView}
           events={sectionEvents}
@@ -187,7 +187,7 @@ export const PianoLessonTimetableView: FC = () => {
             const p = event.raw;
             return (
               <div
-                className={`group rounded-lg px-2 py-1 text-left text-white shadow-2xs ${
+                className={`group h-full w-full flex flex-col justify-between overflow-hidden rounded-lg px-2 py-1 text-left text-white shadow-2xs ${
                   p.editable ? 'cursor-pointer hover:ring-2 hover:ring-white/40' : 'cursor-default opacity-95'
                 }`}
                 style={{ backgroundColor: p.classItem.color || '#4f46e5' }}
@@ -199,10 +199,10 @@ export const PianoLessonTimetableView: FC = () => {
                 }}
                 title={p.editable ? `${p.student.name} ${customerWord} 탭하여 다른 시간대로 이동 (또는 드래그)` : undefined}
               >
-                <div className="flex items-start justify-between gap-1">
+                <div className="flex items-start justify-between gap-1 min-w-0">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold truncate">{p.student.name}</p>
-                    <p className="text-[10px] text-white/85 truncate">
+                    <p className="text-[11px] font-bold truncate leading-tight">{p.student.name}</p>
+                    <p className="text-[10px] text-white/85 truncate leading-tight mt-0.5">
                       {p.classItem.teacherName || p.classItem.name}
                       {p.classItem.room && p.classItem.room !== '연습실' && p.classItem.room !== '미지정'
                         ? ` · ${p.classItem.room}`
@@ -217,7 +217,7 @@ export const PianoLessonTimetableView: FC = () => {
                         e.stopPropagation();
                         handleRemove(p, event.dayOfWeek!, event.startTime);
                       }}
-                      className="opacity-0 group-hover:opacity-100 p-0.5 rounded bg-black/20 hover:bg-black/35 shrink-0 cursor-pointer"
+                      className="opacity-90 lg:opacity-0 lg:group-hover:opacity-100 p-1 rounded bg-black/25 hover:bg-black/40 shrink-0 cursor-pointer transition-opacity"
                       aria-label={`${p.student.name} 배치 제거`}
                     >
                       <X className="w-3 h-3" />

@@ -16,7 +16,7 @@ export const RETAIL_REVENUE_COPY = {
   applyRange: '조회',
   customHint: '기간을 선택한 뒤 조회를 눌러 주세요',
   totalSales: '총 판매액',
-  totalSalesHint: '완료(completed) 판매 합계',
+  totalSalesHint: '완료된 판매 합계',
   netSales: '순매출',
   netSalesHint: '총 판매액 − 반품액',
   saleCount: '판매건수',

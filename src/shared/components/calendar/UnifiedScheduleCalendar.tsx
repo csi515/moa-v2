@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
+
 import { useIsDesktopLayout, useIsPhone } from '@/hooks/useMediaQuery';
 import { Button } from '@/shared/components/ui';
 import type {
@@ -269,6 +269,7 @@ export function UnifiedScheduleCalendar<T = any>({
                 currentDate={currentDate}
                 onDateSelect={handleDateChange}
                 events={events}
+                weekStartsOn={weekStartsOn}
               />
             )}
 
@@ -350,23 +351,6 @@ export function UnifiedScheduleCalendar<T = any>({
           )}
         </div>
       </div>
-
-      {/* 4. 모바일/태블릿 전용 캘린더 영역 내부 플로팅 등록 버튼 (하단 독/전역 FAB와 비충돌) */}
-      {!isDesktopLayout && !readOnly && onQuickCreate && (
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex justify-end pointer-events-none z-20 pr-1">
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            onClick={() => onQuickCreate({ date: activeDateStr, startTime: '09:00' })}
-            aria-label={quickCreateLabel}
-            className="pointer-events-auto rounded-2xl shadow-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white min-h-[48px] px-4"
-            leftIcon={<Plus className="w-5 h-5" />}
-          >
-            {quickCreateLabel}
-          </Button>
-        </div>
-      )}
 
       {/* 5. 내장 Quick Detail 팝오버 모달 */}
       <EventQuickDetailModal

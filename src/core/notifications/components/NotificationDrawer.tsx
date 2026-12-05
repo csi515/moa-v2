@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Bell, X, Check, Clock, Sparkles, Inbox } from 'lucide-react';
 import { useCustomerNotifications, type CustomerNotificationItem } from '../useCustomerNotifications';
 
@@ -14,6 +14,18 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   customerId,
 }) => {
   const { notifications, unreadCount, isLoading, markAsRead } = useCustomerNotifications(customerId);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -44,7 +56,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="알림함 닫기"
-              className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

@@ -51,7 +51,7 @@ export function MemberList(): React.JSX.Element {
 
   const [members, setMembers] = useState<DynamicMemberRow[]>([]);
   const [roles, setRoles] = useState<DynamicRoleRow[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(orgId));
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -209,7 +209,7 @@ export function MemberList(): React.JSX.Element {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             새로고침
@@ -279,7 +279,7 @@ export function MemberList(): React.JSX.Element {
               {filteredMembers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-400">
-                    {loading ? '직원 목록을 불러오는 중입니다...' : '검색 결과가 없습니다.'}
+                    {loading ? '직원 목록을 불러오는 중입니다...' : search.trim() ? '검색 결과가 없습니다.' : '등록된 직원이 없습니다.'}
                   </td>
                 </tr>
               ) : (

@@ -323,7 +323,7 @@ export const RetailHomeView: FC = () => {
                 <button
                   type="button"
                   onClick={goRevenueSummary}
-                  className="text-xs font-bold text-teal-700 hover:underline"
+                  className="min-h-[44px] lg:min-h-[32px] inline-flex items-center px-2 -mr-2 rounded-lg text-xs font-bold text-teal-700 hover:underline cursor-pointer"
                 >
                   매출 통계
                 </button>
@@ -382,7 +382,7 @@ export const RetailHomeView: FC = () => {
                     openProductStockFilter('LOW');
                     setActiveTab('retail');
                   }}
-                  className="text-xs font-bold text-teal-700 hover:underline"
+                  className="min-h-[44px] lg:min-h-[32px] inline-flex items-center px-2 -mr-2 rounded-lg text-xs font-bold text-teal-700 hover:underline cursor-pointer"
                 >
                   {COPY.goInventory}
                 </button>

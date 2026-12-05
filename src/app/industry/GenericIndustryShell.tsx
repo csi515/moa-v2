@@ -1265,7 +1265,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     const targetTab = canonicalTab;
     if (!canAccess(targetTab)) {
       const fallback = canAccess(defaultTab) ? defaultTab : 'dashboard';
-      setActiveTab(fallback);
+      if (activeTab !== fallback) setActiveTab(fallback);
       if (location.pathname.startsWith('/workspace')) {
         navigate(`/workspace/${fallback}${location.search}`, { replace: true });
       }
@@ -1274,9 +1274,9 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
 
     if (canonicalTab !== candidateTab) {
       navigate(`/workspace/${canonicalTab}${location.search}`, { replace: true });
-      setActiveTab(canonicalTab);
+      if (activeTab !== canonicalTab) setActiveTab(canonicalTab);
     } else {
-      setActiveTab(candidateTab);
+      if (activeTab !== candidateTab) setActiveTab(candidateTab);
     }
   }, [
     urlTab,

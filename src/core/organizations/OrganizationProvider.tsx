@@ -49,6 +49,25 @@ import type { Location } from '@/core/locations/types';
 import { isNativeApp } from '@/core/platform/capacitorPlatform';
 import { registerForegroundStep } from '@/core/platform/foregroundCoordinator';
 import { evictTenantMemoryCache } from '@/core/query/tenantQueryKeys';
+import {
+  getImpersonationState,
+  stopImpersonation,
+  resolveImpersonationOrganization,
+  IMPERSONATION_CHANGE_EVENT,
+} from '../auth/impersonationCoordinator';
+import { isSuperAdmin } from '../auth/superAdminAuth';
+
+export function buildImpersonationMembership(org: Organization): orgService.OrganizationMembership {
+  return {
+    id: `impersonation_${org.id}`,
+    organizationId: org.id,
+    role: 'owner',
+    staffId: null,
+    parentCustomerId: null,
+    organization: org,
+    isCurrentContext: true,
+  };
+}
 
 /**
  * OrganizationProvider 책임 (단일 Context 유지):
@@ -123,6 +142,8 @@ function readStoredPortalMode(): AppPortalMode {
 export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  const userRef = useRef(user);
+  userRef.current = user;
 
   // ── Source state ──────────────────────────────────────────────
   const [memberships, setMemberships] = useState<orgService.OrganizationMembership[]>([]);
@@ -208,6 +229,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   const resetLoggedOutOrgState = useCallback(() => {
     hasLoadedInitialRef.current = false;
+    stopImpersonation();
     StorageService.clearOrganization();
     setMemberships([]);
     setSelectedMembership(null);
@@ -296,6 +318,26 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         membership: session.selectedMembership,
         storage: session.storage,
       });
+
+      const imp = getImpersonationState();
+      const activeUser = userRef.current;
+      if (imp.isActive && imp.orgId && activeUser && isSuperAdmin(activeUser)) {
+        const matched = nextMemberships.find((m) => m.organizationId === imp.orgId);
+        if (matched) {
+          commitPortalMode('none');
+          commitMembershipSelection({
+            membership: matched,
+            storage: { action: 'store', organizationId: imp.orgId },
+          });
+        } else {
+          const impOrg = await resolveImpersonationOrganization(imp);
+          if (impOrg) {
+            commitPortalMode('none');
+            setSelectedMembership(buildImpersonationMembership(impOrg));
+            orgService.storeOrganizationId(impOrg.id);
+          }
+        }
+      }
       hasLoadedInitialRef.current = true;
       setOrganizationsError(null);
       setOrganizationsStatus('ready');
@@ -329,6 +371,28 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   useEffect(() => {
     void refreshOrganizations();
+  }, [refreshOrganizations]);
+
+  /** 대리 접속 종료 시 합성 멤버십을 즉시 정리하고 정상 소속 상태로 복구 */
+  useEffect(() => {
+    const handleImpersonationSync = () => {
+      const imp = getImpersonationState();
+      if (!imp.isActive) {
+        setSelectedMembership((prev) => {
+          if (prev?.id.startsWith('impersonation_')) {
+            return null;
+          }
+          return prev;
+        });
+        void refreshOrganizations({ quiet: true });
+      }
+    };
+    window.addEventListener(IMPERSONATION_CHANGE_EVENT, handleImpersonationSync);
+    window.addEventListener('storage', handleImpersonationSync);
+    return () => {
+      window.removeEventListener(IMPERSONATION_CHANGE_EVENT, handleImpersonationSync);
+      window.removeEventListener('storage', handleImpersonationSync);
+    };
   }, [refreshOrganizations]);
 
   /** 네이티브 foreground: membership/org 조용히 재검증 (로딩 플래시 없음) */
@@ -377,6 +441,23 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         resolved = resolveMembershipAfterRefresh(memberships, list, organizationId);
       }
       if (!resolved.membership) {
+        const imp = getImpersonationState();
+        const activeUser = userRef.current;
+        if (activeUser && isSuperAdmin(activeUser) && imp.isActive && imp.orgId === organizationId) {
+          const impOrg = await resolveImpersonationOrganization(imp);
+          if (impOrg) {
+            if (
+              nextOrganizationLocalStateAction(currentOrganization?.id, impOrg.id) === 'clear'
+            ) {
+              StorageService.clearOrganization();
+              evictTenantMemoryCache();
+            }
+            commitPortalMode('none');
+            setSelectedMembership(buildImpersonationMembership(impOrg));
+            orgService.storeOrganizationId(impOrg.id);
+            return;
+          }
+        }
         throw new Error('소속 정보를 찾을 수 없습니다.');
       }
 

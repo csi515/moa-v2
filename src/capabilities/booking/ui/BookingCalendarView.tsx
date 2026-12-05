@@ -886,7 +886,7 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
           }
           form.openCreateModal();
         }}
-        className={`px-4 py-2.5 ${accentBtn} text-white text-sm font-bold rounded-xl min-h-[44px] cursor-pointer`}
+        className={`${displayMode === 'calendar' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center px-4 py-2.5 ${accentBtn} text-white text-sm font-bold rounded-xl min-h-[44px] cursor-pointer`}
       >
         + 예약 등록
       </button>

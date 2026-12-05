@@ -55,7 +55,7 @@ export async function listRoleMembers(organizationId: string): Promise<DynamicMe
   const client = getCoreClient() as unknown as DynamicQueryClient;
   const memberRes = await client
     .from('organization_members')
-    .select('id,user_id,role,organization_role_id,custom_role_id,is_active,joined_at,feature_permissions')
+    .select('id,user_id,role,organization_role_id,custom_role_id,is_active,joined_at')
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: true });
   if (memberRes.error) {

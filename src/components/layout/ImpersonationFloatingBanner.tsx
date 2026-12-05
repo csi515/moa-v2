@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft, Building2 } from 'lucide-react';
 import {
   getImpersonationState,
@@ -7,28 +8,34 @@ import {
 } from '@/core/auth/impersonationCoordinator';
 
 export const ImpersonationFloatingBanner: React.FC = () => {
+  const navigate = useNavigate();
   const [state, setState] = useState<ImpersonationState>({
     isActive: false,
     orgId: null,
     orgName: null,
     adminEmail: null,
+    previewMeta: null,
   });
 
   useEffect(() => {
-    setState(getImpersonationState());
-
-    const handleStorage = () => {
+    const syncState = () => {
       setState(getImpersonationState());
     };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    syncState();
+
+    window.addEventListener('storage', syncState);
+    window.addEventListener('moa:impersonation-change', syncState);
+    return () => {
+      window.removeEventListener('storage', syncState);
+      window.removeEventListener('moa:impersonation-change', syncState);
+    };
   }, []);
 
   if (!state.isActive) return null;
 
   const handleReturn = () => {
     stopImpersonation();
-    window.location.href = '/admin/tenants';
+    navigate('/admin/tenants', { replace: true });
   };
 
   return (

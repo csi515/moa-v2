@@ -6,12 +6,18 @@ import { isSuperAdmin } from '@/core/auth/superAdminAuth';
 import {
   calculateNewExpiryDate,
   determineSubscriptionStatus,
+  isSampleTenantId,
+  assertMutationSucceeded,
+  toggleTenantStatus,
+  changeSubscriptionPlan,
 } from '@/services/admin/adminTenantService';
 import {
   startImpersonation,
   stopImpersonation,
   getImpersonationState,
+  buildImpersonationOrganization,
 } from '@/core/auth/impersonationCoordinator';
+import { buildImpersonationMembership } from '@/core/organizations/OrganizationProvider';
 import {
   logAdminAuditAction,
   getLocalAdminAuditLogs,
@@ -129,18 +135,33 @@ console.log('✓ 3. 구독 상태 판별 검증 완료');
     };
   }
 
-  // 대리 접속 시작
-  startImpersonation('org_test_123', '피아노 학원 강남점', 'admin@moa.io');
+  // 대리 접속 시작 (스냅샷 메타 포함)
+  startImpersonation('org_test_123', '피아노 학원 강남점', 'admin@moa.io', {
+    industryType: 'piano',
+    publicCode: 'PIANO123',
+    customAddons: ['approval_workflow'],
+    subscriptionPlan: 'Pro',
+  });
   const stateActive = getImpersonationState();
   assert.strictEqual(stateActive.isActive, true, '대리 접속 활성화 확인');
   assert.strictEqual(stateActive.orgId, 'org_test_123');
   assert.strictEqual(stateActive.orgName, '피아노 학원 강남점');
   assert.strictEqual(stateActive.adminEmail, 'admin@moa.io');
+  assert.strictEqual(stateActive.previewMeta?.industryType, 'piano');
+
+  const synOrg = buildImpersonationOrganization(stateActive, null);
+  assert.ok(synOrg, '합성 Organization 생성 확인');
+  assert.strictEqual(synOrg?.industry_type, 'piano');
+  const synMembership = buildImpersonationMembership(synOrg!);
+  assert.strictEqual(synMembership.id, 'impersonation_org_test_123');
+  assert.strictEqual(synMembership.role, 'owner');
+  assert.strictEqual(synMembership.organizationId, 'org_test_123');
 
   // 대리 접속 종료
   stopImpersonation();
   const stateStopped = getImpersonationState();
   assert.strictEqual(stateStopped.isActive, false, '대리 접속 정상 종료 확인');
+  assert.strictEqual(stateStopped.previewMeta, null, '스냅샷 메타 정리 확인');
 }
 console.log('✓ 4. 대리 접속(Impersonation) 코디네이터 검증 완료');
 
@@ -191,5 +212,33 @@ console.log('✓ 5. 관리자 활동 감사 로그 검증 완료');
   assert.strictEqual(presetOverlapCheck.valid, false, '프리셋 기본 기능 애드온 추가 차단');
 }
 console.log('✓ 6. 테넌트 유료 애드온 및 월 청구 요금 자동 산출 검증 완료');
+
+// 7. DB 쓰기 무결성 검증 (오류/영향 행 없음/샘플 테넌트 차단)
+await (async () => {
+  assert.strictEqual(isSampleTenantId('org_piano_sample'), true);
+  assert.strictEqual(isSampleTenantId('11111111-1111-1111-1111-111111111111'), false);
+
+  assert.throws(
+    () => assertMutationSucceeded({ message: 'permission denied', code: '42501' }, null, '테스트'),
+    /테스트 실패/,
+    'PostgREST 오류 시 예외 발생'
+  );
+  assert.throws(
+    () => assertMutationSucceeded(null, null, '상태 변경'),
+    /DB에 반영되지 않았습니다/,
+    '영향 행 없음(RLS 거부) 시 예외 발생'
+  );
+  assert.doesNotThrow(() => assertMutationSucceeded(null, { id: 'org_1' }, '성공'));
+
+  await assert.rejects(
+    () => toggleTenantStatus('org_piano_sample', true, 'admin@moa.io', '쇼팽 음악학원'),
+    /예시\(샘플\) 테넌트 데이터는 실제 DB에 저장할 수 없습니다/
+  );
+  await assert.rejects(
+    () => changeSubscriptionPlan('org_mfg_sample', 'Enterprise', 'admin@moa.io', '(주)대성 정밀가공'),
+    /예시\(샘플\) 테넌트 데이터는 실제 DB에 저장할 수 없습니다/
+  );
+  console.log('✓ 7. DB 쓰기 무결성 및 샘플 테넌트 변경 차단 검증 완료');
+})();
 
 console.log('[test:admin-tenant-console] ALL TESTS PASSED! (100%)');

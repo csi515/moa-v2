@@ -184,7 +184,7 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-5 h-5 text-slate-700" />
               <h3 className="text-sm font-bold text-slate-900">
-                오늘의 POS 판매 실적 (실시간 연동)
+                오늘의 POS 판매 참고 (수납 장부와 별도 집계)
               </h3>
               {posDailySummary.count > 0 && (
                 <span className="text-xs bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-md">
@@ -275,7 +275,7 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
           type="button"
           onClick={onAddIncome}
           disabled={data.closing.isLocked}
-          className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-[44px] rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
         >
           추가
         </button>
@@ -306,13 +306,14 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
         </label>
         <p className="text-xs text-slate-600">
           예상 시재 {variancePreview.expectedCash.toLocaleString()}원 · 차이{' '}
-          {variancePreview.varianceAmount.toLocaleString()}원 ({variancePreview.status})
+          {variancePreview.varianceAmount.toLocaleString()}원 (
+          {({ MATCHED: '일치', OVER: '과다', SHORT: '부족' } as Record<string, string>)[variancePreview.status] ?? variancePreview.status})
         </p>
         <button
           type="button"
           onClick={onLock}
           disabled={data.closing.isLocked}
-          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
         >
           {data.closing.isLocked ? '마감 완료' : '마감 잠금'}
         </button>

@@ -1,4 +1,4 @@
-import type { IndustryType } from '@/core/industry/types';
+import { useCallback, useMemo } from 'react';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import type { AuthScopeType, Permission } from '@/core/authorization';
 import { useAuthorization } from '@/hooks/useAuthorization';
@@ -20,28 +20,63 @@ export function usePermissions() {
   const industry = resolveIndustryId(org?.currentOrganization?.industry_type);
   const navigation = useNavigationPermissions({ role, staffId, industry });
 
-  return {
-    role,
-    requestContext,
-    staffId,
-    parentCustomerId,
-    industry,
-    settings: navigation.settings,
-    attendanceEnabled: navigation.attendanceEnabled,
-    isAdmin: isOrgAdmin(role),
-    isOwner: isOrgOwner(role),
-    isStaff: navigation.isStaff,
-    isParent: navigation.isParent,
-    canAccessLocation: authorization.canAccessLocation,
-    canPermission: (
+  const canPermission = useCallback(
+    (
       permission: Permission | string,
       scopeType: AuthScopeType = 'organization',
       scopeId?: string | null
     ) => authorization.can({ permission, scopeType, scopeId }),
-    allowedTabs: navigation.allowedTabs,
-    canAccess: (tab: NavTab) => navigation.allowedTabs.includes(tab),
-    defaultTab: navigation.defaultTab,
-    roleLabel: navigation.roleLabel,
-    roleBadge: navigation.roleBadge,
-  };
+    [authorization]
+  );
+
+  const canAccess = useCallback(
+    (tab: NavTab) => navigation.allowedTabs.includes(tab),
+    [navigation.allowedTabs]
+  );
+
+  const isAdmin = isOrgAdmin(role);
+  const isOwner = isOrgOwner(role);
+
+  return useMemo(
+    () => ({
+      role,
+      requestContext,
+      staffId,
+      parentCustomerId,
+      industry,
+      settings: navigation.settings,
+      attendanceEnabled: navigation.attendanceEnabled,
+      isAdmin,
+      isOwner,
+      isStaff: navigation.isStaff,
+      isParent: navigation.isParent,
+      canAccessLocation: authorization.canAccessLocation,
+      canPermission,
+      allowedTabs: navigation.allowedTabs,
+      canAccess,
+      defaultTab: navigation.defaultTab,
+      roleLabel: navigation.roleLabel,
+      roleBadge: navigation.roleBadge,
+    }),
+    [
+      role,
+      requestContext,
+      staffId,
+      parentCustomerId,
+      industry,
+      navigation.settings,
+      navigation.attendanceEnabled,
+      isAdmin,
+      isOwner,
+      navigation.isStaff,
+      navigation.isParent,
+      authorization.canAccessLocation,
+      canPermission,
+      navigation.allowedTabs,
+      canAccess,
+      navigation.defaultTab,
+      navigation.roleLabel,
+      navigation.roleBadge,
+    ]
+  );
 }

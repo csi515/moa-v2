@@ -17,7 +17,7 @@ export const RetailStaffHubView: FC = () => {
           icon={<Users className="w-5 h-5" />}
           iconClassName="text-teal-600"
           title="직원"
-          description="캐셔·스태프 초대, 직급·권한을 관리합니다. 판매 권한은 점주가 부여한 역할에 따릅니다."
+          description="사원 목록 조회 및 직급·권한을 관리합니다. 판매 권한은 점주가 부여한 역할에 따릅니다."
         />
       </div>
       <MemberList />

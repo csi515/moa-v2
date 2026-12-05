@@ -16,7 +16,6 @@ import {
   BookOpen,
 } from 'lucide-react';
 import {
-  SegmentedControl,
   Modal,
   FormField,
   FORM_CONTROL_CLASS,
@@ -52,14 +51,6 @@ export interface Student {
   grade?: string;
   classIds?: string[];
 }
-
-const VIEW_OPTIONS: Array<{ value: CalendarViewMode; label: string }> = [
-  { value: 'month', label: '월간' },
-  { value: 'week', label: '주간' },
-  { value: '3day', label: '3일' },
-  { value: 'day', label: '일간' },
-  { value: 'agenda', label: '일정' },
-];
 
 const DAY_MAP_KO: Record<number, DayOfWeek> = {
   0: '일',
@@ -354,18 +345,10 @@ export function ScheduleCalendarPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <SegmentedControl
-            value={currentView}
-            options={VIEW_OPTIONS}
-            onChange={handleViewChange}
-            aria-label="캘린더 뷰 전환"
-            className="shadow-2xs"
-          />
-
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer min-h-[44px]"
           >
             <Plus className="w-4 h-4" />
             <span>수업 개설</span>
@@ -463,15 +446,89 @@ export function ScheduleCalendarPage() {
             }}
             events={calendarEvents}
             onSlotClick={(slot) => handleOpenCreateModal(slot)}
-            renderEventCard={(event) => {
-              const { classItem, enrolledStudents } = event.raw;
+            renderEventCard={(event, view) => {
+              const { enrolledStudents } = event.raw;
               const isFilteredTarget =
                 selectedMemberId &&
                 enrolledStudents.some((s: any) => s.id === selectedMemberId);
 
+              // 월간 뷰: 셀 비대화를 막기 위해 한 줄 컴팩트 칩으로 렌더링
+              if (view === 'month') {
+                return (
+                  <div
+                    className={`w-full px-1.5 py-0.5 rounded-md text-[11px] font-bold truncate border flex items-center justify-between gap-1 cursor-pointer transition-colors ${
+                      isFilteredTarget
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="truncate flex items-center gap-1 min-w-0">
+                      <span
+                        className={`font-mono text-[10px] tabular-nums shrink-0 ${
+                          isFilteredTarget ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {event.startTime}
+                      </span>
+                      <span className="truncate">{event.title}</span>
+                    </span>
+                    {event.capacity && (
+                      <span
+                        className={`text-[9px] font-bold px-1 rounded tabular-nums shrink-0 ${
+                          isFilteredTarget
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {event.capacity.current}/{event.capacity.max}
+                      </span>
+                    )}
+                  </div>
+                );
+              }
+
+              const [sh, sm] = event.startTime.split(':').map((n) => parseInt(n, 10) || 0);
+              const [eh, em] = event.endTime.split(':').map((n) => parseInt(n, 10) || 0);
+              const durationMin = Math.max(0, eh * 60 + em - (sh * 60 + sm));
+              const isCompactSlot = durationMin > 0 && durationMin <= 45;
+
+              if (isCompactSlot) {
+                return (
+                  <div
+                    className={`h-full w-full overflow-hidden rounded-lg px-1.5 py-0.5 text-[11px] flex items-center justify-between gap-1 transition-all border ${
+                      isFilteredTarget
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs ring-2 ring-slate-400'
+                        : 'bg-white text-slate-800 border-slate-200/90 shadow-2xs hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="font-bold truncate min-w-0">
+                      {event.title}
+                      <span
+                        className={`ml-1 font-mono text-[10px] tabular-nums ${
+                          isFilteredTarget ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {event.startTime}
+                      </span>
+                    </span>
+                    {event.capacity && (
+                      <span
+                        className={`text-[9px] font-bold px-1 rounded shrink-0 tabular-nums ${
+                          isFilteredTarget
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {event.capacity.current}/{event.capacity.max}
+                      </span>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <div
-                  className={`h-full rounded-xl p-2 text-xs flex flex-col justify-between transition-all border ${
+                  className={`h-full w-full overflow-hidden rounded-xl p-1.5 sm:p-2 text-xs flex flex-col justify-between transition-all border ${
                     isFilteredTarget
                       ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-slate-400'
                       : 'bg-white text-slate-800 border-slate-200/90 shadow-2xs hover:border-slate-300'
@@ -479,7 +536,7 @@ export function ScheduleCalendarPage() {
                 >
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-1">
-                      <p className="font-black truncate text-xs sm:text-sm">
+                      <p className="font-black truncate text-xs leading-tight">
                         {event.title}
                       </p>
                       {event.capacity && (
@@ -495,7 +552,7 @@ export function ScheduleCalendarPage() {
                       )}
                     </div>
                     <p
-                      className={`text-[11px] truncate mt-0.5 ${
+                      className={`text-[10px] truncate mt-0.5 ${
                         isFilteredTarget ? 'text-slate-200' : 'text-slate-500'
                       }`}
                     >
@@ -503,18 +560,20 @@ export function ScheduleCalendarPage() {
                     </p>
                   </div>
 
-                  <div
-                    className={`mt-1.5 pt-1 border-t text-[10px] truncate ${
-                      isFilteredTarget
-                        ? 'border-white/20 text-slate-200'
-                        : 'border-slate-100 text-slate-600'
-                    }`}
-                  >
-                    <span className="font-semibold">참여: </span>
-                    {enrolledStudents.length > 0
-                      ? enrolledStudents.map((s: any) => s.name).join(', ')
-                      : '배치된 회원 없음'}
-                  </div>
+                  {durationMin >= 60 && (
+                    <div
+                      className={`mt-1 pt-1 border-t text-[10px] truncate ${
+                        isFilteredTarget
+                          ? 'border-white/20 text-slate-200'
+                          : 'border-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <span className="font-semibold">참여: </span>
+                      {enrolledStudents.length > 0
+                        ? enrolledStudents.map((s: any) => s.name).join(', ')
+                        : '배치된 회원 없음'}
+                    </div>
+                  )}
                 </div>
               );
             }}
