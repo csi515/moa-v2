@@ -141,6 +141,14 @@ export const PianoLessonTimetableView: FC = () => {
     return summarizeDayCapacity(currentDayCapacities);
   }, [currentDayCapacities]);
 
+  const teacherNameById = useMemo(
+    () =>
+      new Map<string, string>(
+        teachers.map((t) => [String(t.id), String(t.name || '')])
+      ),
+    [teachers]
+  );
+
   const renderTimetable = (sectionClasses: ClassItem[], sectionTeacherId?: string, sectionRoom?: string) => {
     if (useDragGrid && selectedDayFilter === 'ALL') {
       const slots = resolveTimetableSlots(sectionClasses);
@@ -150,10 +158,14 @@ export const PianoLessonTimetableView: FC = () => {
         for (const slot of slots) {
           const placements = getPlacementsForSlot(students, sectionClasses, day, slot);
           for (const p of placements) {
+            const displayTeacher =
+              (p.classItem.teacherId && teacherNameById.get(p.classItem.teacherId)) ||
+              p.classItem.teacherName ||
+              p.classItem.name;
             sectionEvents.push({
               id: `${p.student.id}_${p.classItem.id}_${day}_${slot}`,
               title: p.student.name,
-              subtitle: p.classItem.teacherName || p.classItem.name,
+              subtitle: displayTeacher,
               dayOfWeek: day,
               startTime: slot,
               endTime: p.classItem.endTime || slotEndTime(slot),
@@ -203,7 +215,9 @@ export const PianoLessonTimetableView: FC = () => {
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold truncate leading-tight">{p.student.name}</p>
                     <p className="text-[10px] text-white/85 truncate leading-tight mt-0.5">
-                      {p.classItem.teacherName || p.classItem.name}
+                      {(p.classItem.teacherId && teacherNameById.get(p.classItem.teacherId)) ||
+                        p.classItem.teacherName ||
+                        p.classItem.name}
                       {p.classItem.room && p.classItem.room !== '연습실' && p.classItem.room !== '미지정'
                         ? ` · ${p.classItem.room}`
                         : ''}
@@ -240,6 +254,7 @@ export const PianoLessonTimetableView: FC = () => {
       <PianoTimetableMobileList
         selectedDay={selectedDayFilter === 'ALL' ? selectedDay : selectedDayFilter}
         todayDay={todayDay}
+        showAllDays={selectedDayFilter === 'ALL'}
         classes={sectionClasses}
         students={students}
         pendingStudentId={pendingStudentId}
@@ -284,7 +299,7 @@ export const PianoLessonTimetableView: FC = () => {
   }
 
   return (
-    <div className="space-y-3 pb-2">
+    <div className="space-y-2 pb-2">
       {/* 인쇄 최적화 스타일 */}
       <style>{`
         @media print {
@@ -420,15 +435,15 @@ export const PianoLessonTimetableView: FC = () => {
       </div>
 
       {/* 2단: 요일 네비게이션 탭 바 (메인 시간표 바로 위 배치로 직관성 극대화) */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none w-full sm:w-auto">
+      <div className="bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div className="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setSelectedDayFilter('ALL');
               setCalendarView('week');
             }}
-            className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+            className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
               selectedDayFilter === 'ALL'
                 ? 'bg-slate-900 text-white shadow-xs'
                 : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
@@ -446,7 +461,7 @@ export const PianoLessonTimetableView: FC = () => {
                   setSelectedDayFilter(day);
                   setSelectedDay(day);
                 }}
-                className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
                   selected
                     ? 'bg-slate-900 text-white shadow-xs'
                     : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
@@ -469,11 +484,13 @@ export const PianoLessonTimetableView: FC = () => {
       </div>
 
       {/* 피아노 정원 & 연습실 가동 실시간 브리핑 바 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 shadow-2xs">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-slate-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            {activeFocusDay}요일 정원 현황 (피아노 {totalPianoRooms}대 기준):
+            {selectedDayFilter === 'ALL'
+              ? `주간 전체 정원 현황 (피아노 ${totalPianoRooms}대 · 오늘 ${activeFocusDay}요일 기준):`
+              : `${activeFocusDay}요일 정원 현황 (피아노 ${totalPianoRooms}대 기준):`}
           </span>
           <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
             여유 {capacitySummary.availableSlotCount}슬롯
@@ -491,7 +508,7 @@ export const PianoLessonTimetableView: FC = () => {
         </div>
 
         <div className="text-[11px] text-slate-500 font-medium tabular-nums">
-          총 <span className="font-bold text-slate-800">{capacitySummary.totalStudents}</span>명 수강 중 · 칸 클릭 시 즉시 배치
+          배치 원생 <span className="font-bold text-slate-800">{placedIds.size}</span>명 · 칸 클릭 시 즉시 배치
         </div>
       </div>
 

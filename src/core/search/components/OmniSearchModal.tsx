@@ -175,10 +175,15 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start justify-center pt-20 px-4">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4"
+    >
       <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
         {/* 검색 입력창 */}
-        <div className="flex items-center px-4 py-3.5 border-b border-slate-200 gap-3">
+        <div className="flex items-center px-4 py-3 border-b border-slate-200 gap-2 sm:gap-3">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
           <input
             ref={inputRef}
@@ -186,17 +191,29 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="고객명, 전화번호, 상품·매뉴얼 검색..."
-            className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            placeholder="이름, 전화번호, 메뉴·자료 검색..."
+            className="flex-1 min-w-0 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none min-h-[40px]"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="text-slate-400 hover:text-slate-600">
-              <X className="w-4 h-4" />
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 shrink-0 cursor-pointer"
+            >
+              지우기
             </button>
           )}
           <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 rounded border border-slate-200">
             ESC
           </kbd>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="검색 닫기"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 shrink-0 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* 결과 또는 최근 목록 */}
@@ -251,8 +268,8 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                 <div className="flex justify-center text-slate-300 mb-2">
                   <Command className="w-8 h-8" />
                 </div>
-                <p>어디서든 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">Ctrl + K</kbd> 또는 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">/</kbd> 키를 눌러보세요.</p>
-                <p className="text-[11px] text-slate-400">고객, 상품, 매뉴얼, 업무를 실시간으로 탐색합니다.</p>
+                <p className="hidden sm:block">어디서든 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">Ctrl + K</kbd> 또는 <kbd className="px-1.5 py-0.5 font-bold bg-slate-100 rounded">/</kbd> 키를 눌러보세요.</p>
+                <p className="text-[11px] text-slate-500">등록된 정보, 일정, 자료, 업무 메뉴를 빠르게 찾아 이동할 수 있습니다.</p>
               </div>
             )
           ) : (
@@ -284,13 +301,14 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
           )}
         </div>
 
-        {/* 하단 단축키 가이드 */}
-        <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <div className="flex items-center gap-3">
-            <span><kbd className="font-semibold text-slate-600">↑↓</kbd> 이동</span>
-            <span><kbd className="font-semibold text-slate-600">Enter</kbd> 선택</span>
+        {/* 하단 가이드 (데스크탑 단축키 / 모바일 터치 안내) */}
+        <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="hidden sm:flex items-center gap-3">
+            <span><kbd className="font-semibold text-slate-700">↑↓</kbd> 이동</span>
+            <span><kbd className="font-semibold text-slate-700">Enter</kbd> 선택</span>
           </div>
-          <span>Moa-v2 OmniSearch Engine</span>
+          <span className="sm:hidden">항목을 터치해 바로 이동하세요</span>
+          <span className="hidden sm:inline text-slate-400">검색어를 입력하면 즉시 이동할 항목이 표시됩니다</span>
         </div>
       </div>
     </div>

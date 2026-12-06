@@ -669,11 +669,18 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                 ? getSessionPassColumnLabel(st.id, sessionPasses)
                 : '';
               return (
-                <button
+                <div
                   key={st.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleOpenDetail(st)}
-                  className="w-full text-left bg-white p-3 rounded-xl border border-slate-200 shadow-2xs active:bg-slate-50 transition-colors space-y-2 min-h-[44px]"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpenDetail(st);
+                    }
+                  }}
+                  className="w-full text-left bg-white p-3 rounded-xl border border-slate-200 shadow-2xs active:bg-slate-50 transition-colors space-y-2 min-h-[44px] cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -743,7 +750,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                       {labels.contact.singular} {guardian.parentName}
                     </p>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>

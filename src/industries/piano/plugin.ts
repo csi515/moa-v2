@@ -6,7 +6,7 @@ import './sync/registerEducationSync';
 import { syncDayAttendanceFromPinCheckIn } from './services/pinDayAttendanceSync';
 import { registerPianoStudentDetailExtension } from './studentDetailExtension';
 import { PIANO_STUDENT_LEVELS } from './types/studentLevel';
-import { pianoExpenseCategories } from './expenseCategories';
+import { pianoExpenseCategories, pianoIncomeCategories } from './expenseCategories';
 import { pianoPayrollExpenseCategory } from './payrollExpenseCategory';
 import { pianoFinanceHubNav } from './financeHubNav';
 import { studentAttendanceCopy } from '@/core/industry/attendanceStudentCopy';
@@ -149,6 +149,7 @@ export const pianoPluginManifest: IndustryPluginManifest = {
     'reports',
   ]),
   getExpenseCategories: pianoExpenseCategories,
+  getIncomeCategories: pianoIncomeCategories,
   getPayrollExpenseCategory: pianoPayrollExpenseCategory,
   financeHubNav: pianoFinanceHubNav,
 };

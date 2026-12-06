@@ -103,7 +103,33 @@ export const TextbookManagementView: React.FC = () => {
   }, [refreshKey]);
 
   const currentYM = yearMonthLocal();
-  const stats = StorageService.getTextbookStats(currentYM);
+  const stats = useMemo(() => {
+    const monthlySales = sales.filter((s) => s.saleDate.startsWith(currentYM));
+    const monthlySaleAmount = monthlySales.reduce((sum, s) => sum + s.totalAmount, 0);
+    const monthlyBooksSold = monthlySales.reduce((sum, s) => sum + s.quantity, 0);
+
+    const monthlyPayments = payments.filter((p) => p.paymentDate.startsWith(currentYM));
+    const monthlyPaidAmount = monthlyPayments.reduce((sum, p) => sum + p.amount, 0);
+
+    const unpaidSales = sales.filter((s) => s.status === 'unpaid' || s.status === 'partial');
+    const totalUnpaidAmount = unpaidSales.reduce((sum, s) => sum + s.unpaidAmount, 0);
+    const unpaidStudentsCount = new Set(unpaidSales.map((s) => s.studentId)).size;
+
+    const lowStockBooksCount = textbooks.filter(
+      (t) => t.isForSale !== false && t.stock <= t.minStock
+    ).length;
+
+    return {
+      monthlySaleAmount,
+      monthlyPaidAmount,
+      totalSalesAmount: monthlySaleAmount,
+      totalPaidAmount: monthlyPaidAmount,
+      totalUnpaidAmount,
+      unpaidStudentsCount,
+      monthlyBooksSold,
+      lowStockBooksCount,
+    };
+  }, [textbooks, sales, payments, currentYM]);
 
   const unpaidSalesCount = useMemo(
     () => sales.filter((s) => s.unpaidAmount > 0 && !s.billingInvoiceId).length,

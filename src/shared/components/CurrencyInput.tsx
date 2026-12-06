@@ -55,9 +55,6 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
   return (
     <div className="w-full">
       <div className="relative flex items-center">
-        <span className="absolute left-3.5 text-xs sm:text-sm font-semibold text-slate-400 pointer-events-none select-none">
-          ₩
-        </span>
         <input
           id={id}
           name={name}
@@ -70,11 +67,11 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
           disabled={disabled}
           required={required}
           autoFocus={autoFocus}
-          className={`w-full pl-8 pr-10 py-2.5 text-sm sm:text-base font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all placeholder:text-slate-300 ${className} ${
+          className={`w-full pl-3.5 pr-10 py-2.5 text-sm sm:text-base font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all placeholder:text-slate-300 ${className} ${
             disabled ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : 'text-slate-800'
           }`}
         />
-        <span className="absolute right-3.5 text-xs text-slate-400 pointer-events-none select-none">
+        <span className="absolute right-3.5 text-xs font-medium text-slate-400 pointer-events-none select-none">
           원
         </span>
       </div>

@@ -143,8 +143,8 @@ export const ResourceManagementView: React.FC = () => {
     <div className="space-y-4 pb-4">
       <PageHeader
         icon={<Music2 className="w-6 h-6" />}
-        title="교재 및 피아노 곡 관리"
-        description="학원 보유 악기, 연습실 공간 및 사용 교재 마스터 자원 관리"
+        title="악보·연습 자료 보관함"
+        description="레퍼토리·연주곡·악보 및 연습 참고 자료를 분류해 관리합니다 (교재 판매·재고는 교재 관리에서 진행)"
         actions={
           <button
             onClick={() => {
@@ -154,7 +154,7 @@ export const ResourceManagementView: React.FC = () => {
             className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            교재/곡 추가
+            자료/곡 추가
           </button>
         }
       />

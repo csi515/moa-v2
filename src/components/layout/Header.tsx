@@ -18,6 +18,7 @@ import { useApp } from "@/context/AppContext";
 import { requestCommandPalette } from "@/shared/components/commandPalette/GlobalCommandPalette";
 import { requestMobileSidebarToggle } from "@/shared/components/layout/mobileSidebarContext";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
+import { getCustomerLabel } from "@/core/industry/industryUi";
 import { getIndustryLabel } from "@/core/industry/types";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
 import { cn } from "@/shared/lib/utils";
@@ -130,6 +131,18 @@ export const Header: React.FC = () => {
     };
   }, [checkPendingRequests]);
 
+  useEffect(() => {
+    if (!isJoinModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsJoinModalOpen(false);
+        void checkPendingRequests();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isJoinModalOpen, checkPendingRequests]);
+
   const handleToggleMode = () => {
     if (isCustomerView) {
       exitCustomerPortal();
@@ -192,7 +205,7 @@ export const Header: React.FC = () => {
 
               {/* In-Place 사업장 전환 드롭다운 메뉴 (Zero-Reload) */}
               {isOrgSwitcherOpen && (
-                <div className="absolute top-full left-3 mt-2 w-72 rounded-xl bg-white p-2 shadow-xl border border-slate-200/90 z-50 animate-in fade-in-50 zoom-in-95 duration-100">
+                <div className="absolute top-full left-0 sm:left-3 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-white p-2 shadow-xl border border-slate-200/90 z-50 animate-in fade-in-50 zoom-in-95 duration-100">
                   <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-600">소속 사업장 전환</span>
                     <span className="text-[10px] text-slate-600 font-medium bg-slate-100 px-1.5 py-0.5 rounded">
@@ -225,8 +238,16 @@ export const Header: React.FC = () => {
                         >
                           <div className="min-w-0 pr-2">
                             <p className="truncate font-medium">{org.organization?.name || "사업장"}</p>
-                            <p className="text-[10px] text-slate-400">
-                              {orgPreset?.name || getIndustryLabel(org.organization?.industry_type)} · {org.role}
+                            <p className="text-[10px] text-slate-500">
+                              {orgPreset?.name || getIndustryLabel(org.organization?.industry_type)} ·{' '}
+                              {({
+                                owner: '대표',
+                                admin: '관리자',
+                                manager: '매니저',
+                                staff: '직원',
+                                instructor: '강사',
+                                member: '직원',
+                              } as Record<string, string>)[org.role] ?? org.role}
                             </p>
                           </div>
                           {isCurrent && (
@@ -348,7 +369,25 @@ export const Header: React.FC = () => {
 
       {/* 사업주용 신규 가입 신청 승인 모달 */}
       {isJoinModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="신규 가입 신청 승인"
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setIsJoinModalOpen(false);
+              void checkPendingRequests();
+            }
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsJoinModalOpen(false);
+              void checkPendingRequests();
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+        >
           <div className="w-full max-w-2xl max-h-[85vh] bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
               <div className="flex items-center gap-2.5">
@@ -357,7 +396,9 @@ export const Header: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900">신규 가입 신청 승인</h2>
-                  <p className="text-xs text-slate-500">매장 이용을 신청한 고객 목록을 검토하고 승인합니다</p>
+                  <p className="text-xs text-slate-500">
+                    이용을 신청한 {getCustomerLabel(currentOrganization?.industry_type)} 목록을 검토하고 승인합니다
+                  </p>
                 </div>
               </div>
               <button
@@ -374,6 +415,7 @@ export const Header: React.FC = () => {
             </div>
             <div className="p-6 overflow-y-auto flex-1">
               <CustomerJoinRequestsPanel
+                title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
                 onUpdated={() => {
                   void checkPendingRequests();
                 }}

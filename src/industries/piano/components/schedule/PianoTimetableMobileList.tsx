@@ -14,6 +14,8 @@ import {
 interface PianoTimetableMobileListProps {
   selectedDay: DayOfWeek;
   todayDay: DayOfWeek | null;
+  /** true이면 주간 전체(월~일 등록 수업) 요일별 목록을 표시 */
+  showAllDays?: boolean;
   classes: ClassItem[];
   students: Student[];
   pendingStudentId: string | null;
@@ -33,6 +35,7 @@ interface PianoTimetableMobileListProps {
 export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
   selectedDay,
   todayDay,
+  showAllDays = false,
   classes,
   students,
   pendingStudentId,
@@ -47,6 +50,25 @@ export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
 }) => {
   const pending = students.find((s) => s.id === pendingStudentId);
   const slots = resolveTimetableSlots(classes);
+
+  const weeklyDayGroups = useMemo(() => {
+    if (!showAllDays) return [];
+    return TIMETABLE_DAYS.map((day) => {
+      const slotEntries = slots
+        .map((slot) => ({
+          slot,
+          placements: getPlacementsForSlot(students, classes, day, slot),
+        }))
+        .filter((entry) => entry.placements.length > 0);
+      const count = slotEntries.reduce((sum, e) => sum + e.placements.length, 0);
+      return { day, slotEntries, count };
+    });
+  }, [showAllDays, slots, students, classes]);
+
+  const totalWeeklyCount = useMemo(
+    () => weeklyDayGroups.reduce((sum, g) => sum + g.count, 0),
+    [weeklyDayGroups]
+  );
 
   return (
     <div className="space-y-3 min-w-0 w-full overflow-x-clip pb-[env(safe-area-inset-bottom)]">
@@ -94,7 +116,85 @@ export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
         </div>
       )}
 
-      <ul className="space-y-1.5">
+      {showAllDays ? (
+        totalWeeklyCount === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-slate-700">이번 주 등록된 수업이 없습니다</p>
+            <p className="text-xs text-slate-400">상단에서 요일을 선택해 시간대별로 원생을 추가할 수 있습니다.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {weeklyDayGroups
+              .filter((g) => g.count > 0)
+              .map((group) => (
+                <section
+                  key={group.day}
+                  className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectDay(group.day)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-left hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <span className="text-xs font-extrabold text-slate-900">
+                      {group.day}요일
+                      {group.day === todayDay ? (
+                        <span className="ml-1.5 text-[10px] font-bold text-slate-600">• 오늘</span>
+                      ) : null}
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-600 tabular-nums">
+                      {group.count}명 · 요일 상세 →
+                    </span>
+                  </button>
+                  <ul className="divide-y divide-slate-100">
+                    {group.slotEntries.map(({ slot, placements }) =>
+                      placements.map((p) => (
+                        <li
+                          key={`${group.day}-${slot}-${p.student.id}-${p.classItem.id}`}
+                          className="flex items-center gap-2 px-3.5 py-2.5 min-h-[48px]"
+                        >
+                          <span className="font-mono text-xs font-bold text-slate-500 tabular-nums shrink-0 w-11">
+                            {slot}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!p.editable) return;
+                              if (onOpenMoveModal) onOpenMoveModal(p);
+                              else onStartPlaceStudent(p.student);
+                            }}
+                            className="flex-1 text-left min-w-0 cursor-pointer"
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                {p.classItem.teacherName || '담당'}
+                              </span>
+                              <p className="text-sm font-bold text-slate-900 truncate">{p.student.name}</p>
+                              {p.classItem.room ? (
+                                <span className="text-[10px] text-slate-500 truncate">{p.classItem.room}</span>
+                              ) : null}
+                            </div>
+                          </button>
+                          {p.editable && (
+                            <button
+                              type="button"
+                              onClick={() => onRemove(p, group.day, slot)}
+                              className="p-2 min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                              aria-label="배치 제거"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          )}
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                </section>
+              ))}
+          </div>
+        )
+      ) : (
+        <ul className="space-y-1.5">
         {slots.map((slot) => {
           const placements = getPlacementsForSlot(students, classes, selectedDay, slot);
           const isEmpty = placements.length === 0;
@@ -195,7 +295,8 @@ export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
             </li>
           );
         })}
-      </ul>
+        </ul>
+      )}
     </div>
   );
 };

@@ -299,6 +299,10 @@ export interface IndustryPluginManifest {
    */
   getExpenseCategories?: () => readonly IndustryExpenseCategory[];
   /**
+   * 이 업종의 수입 카테고리(선택). 없으면 DEFAULT_COMMON_INCOME_CATEGORIES 사용.
+   */
+  getIncomeCategories?: () => readonly IndustryExpenseCategory[];
+  /**
    * 강사 정산 지출 카테고리 value.
    * 재무 capability는 이 훅만 호출하고 업종 id로 고르지 않는다.
    * 없으면 기본값 salary.

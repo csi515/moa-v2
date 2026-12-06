@@ -6,6 +6,7 @@ import { isOrgAdmin } from '@/core/auth/permissions';
 import { useList, useCreate, useUpdate, useDelete } from '@refinedev/core';
 
 import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
+import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import {
   fetchStaffAccountStatuses,
   inviteStaffMember,
@@ -94,12 +95,24 @@ export const TeacherManagementView: React.FC = () => {
   const staffRows = staffList.query.data?.data || [];
   const isStaffLoading = staffList.query.isLoading;
 
-  const classesList = useList<ClassRow>({
-    resource: 'classes',
-    meta: { select: '*' }
-  });
-  const classRows = classesList.query.data?.data || [];
-  const isClassesLoading = classesList.query.isLoading;
+  // DB 스키마에는 legacy `classes` 테이블이 없으므로 테넌트 스토리지 캐시에서 안전하게 개설 반 수 집계
+  const classRows = useMemo(() => {
+    if (!currentOrganization?.id) return [] as ClassRow[];
+    try {
+      const raw = localStorage.getItem(getTenantStorageKey(STORAGE_KEYS.CLASSES));
+      if (!raw) return [] as ClassRow[];
+      const parsed = JSON.parse(raw) as Array<{ id: string; name: string; teacherId?: string; metadata?: { teacherId?: string } }>;
+      if (!Array.isArray(parsed)) return [] as ClassRow[];
+      return parsed.map((c) => ({
+        id: c.id,
+        name: c.name,
+        metadata: { teacherId: c.teacherId ?? c.metadata?.teacherId },
+      }));
+    } catch {
+      return [] as ClassRow[];
+    }
+  }, [currentOrganization?.id]);
+  const isClassesLoading = false;
 
   const customersList = useList<CustomerRow>({
     resource: 'customers',
@@ -110,7 +123,7 @@ export const TeacherManagementView: React.FC = () => {
 
   const rolesList = useList<{ id: string; name: string }>({
     resource: 'tenant_roles',
-    meta: { select: 'id,name' },
+    meta: { schema: 'core', select: 'id,name' },
     pagination: { mode: 'off' },
   });
   const tenantRoles = useMemo(() => {
@@ -374,22 +387,19 @@ export const TeacherManagementView: React.FC = () => {
     }
   };
 
-  const handleInvite = async (teacher: Teacher) => {
+  const [inviteEmailModalTarget, setInviteEmailModalTarget] = useState<Teacher | null>(null);
+  const [inviteEmailInput, setInviteEmailInput] = useState('');
+
+  const submitTeacherInvite = async (teacher: Teacher, overrideEmail?: string) => {
     if (!currentOrganization?.id) return;
 
-    const email = (teacher.email || '').trim();
-    if (!email || !email.includes('@')) {
-      showToast('계정 초대를 위해 이메일을 먼저 등록해 주세요.', 'warning');
-      handleOpenEdit(teacher);
-      return;
-    }
+    const email = (overrideEmail ?? teacher.email ?? '').trim();
+    const selectedRole =
+      tenantRoles.find((r) => r.id === inviteRoleId) || tenantRoles[0] || null;
 
     setInvitingStaffId(teacher.id);
     try {
-      const selectedRole =
-        tenantRoles.find((r) => r.id === inviteRoleId) || tenantRoles[0] || null;
-
-      // 직급(tenant_roles)이 있으면 role_id 페이로드로 초대 — claim 시 custom_role 연결
+      // 직급(tenant_roles)이 있으면 1회용 초대 링크·QR 즉시 발급
       if (isSupabaseConfigured() && selectedRole) {
         const issued = await issueStaffInviteToken({
           organizationId: currentOrganization.id,
@@ -404,11 +414,36 @@ export const TeacherManagementView: React.FC = () => {
           expiresAt: issued.expiresAt,
           organizationName: currentOrganization.name,
         });
+        setInviteEmailModalTarget(null);
         await loadAccountStatuses();
         return;
       }
 
+      if (!email || !email.includes('@')) {
+        setInviteEmailInput(teacher.email || '');
+        setInviteEmailModalTarget(teacher);
+        return;
+      }
+
+      // 오버라이드 이메일이 새로 입력된 경우 직원 정보에 먼저 저장
+      if (overrideEmail && email !== (teacher.email || '').trim()) {
+        await new Promise<void>((resolve, reject) => {
+          updateStaff(
+            {
+              resource: 'staff',
+              id: teacher.id,
+              values: { email },
+            },
+            {
+              onSuccess: () => resolve(),
+              onError: (err) => reject(err),
+            }
+          );
+        });
+      }
+
       const result = await inviteStaffMember(currentOrganization.id, teacher.id, email);
+      setInviteEmailModalTarget(null);
       if (result.status === 'connected') {
         showToast(`${teacher.name} ${labels.staff.singular} 계정은 이미 연결되어 있습니다.`, 'info');
       } else if (result.token) {
@@ -431,6 +466,8 @@ export const TeacherManagementView: React.FC = () => {
       setInvitingStaffId(null);
     }
   };
+
+  const handleInvite = (teacher: Teacher) => submitTeacherInvite(teacher);
 
   const handleRevokeInvite = (teacher: Teacher) => {
     if (!currentOrganization?.id) return;
@@ -1021,7 +1058,7 @@ export const TeacherManagementView: React.FC = () => {
                   </div>
                 )}
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  재무 &gt; 강사정산에서 월별 실적을 확인하고 정산 확정·지출 등록을 진행합니다.
+                  학원 장부 &gt; 강사 정산에서 월별 실적을 확인하고 정산 확정·지출 등록을 진행합니다.
                 </p>
               </div>
 
@@ -1042,6 +1079,64 @@ export const TeacherManagementView: React.FC = () => {
                 </div>
               </div>
 
+        </form>
+      </Modal>
+      {/* 초대용 이메일 입력 전용 모달 (수정 모달과 분리) */}
+      <Modal
+        isOpen={Boolean(inviteEmailModalTarget)}
+        onClose={() => setInviteEmailModalTarget(null)}
+        title={`${inviteEmailModalTarget?.name ?? ''} ${labels.staff.singular} 계정 초대`}
+        maxWidth="sm"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setInviteEmailModalTarget(null)}
+              className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg cursor-pointer"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              form="staff-invite-email-form"
+              className="px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer"
+            >
+              초대 코드 발급
+            </button>
+          </div>
+        }
+      >
+        <form
+          id="staff-invite-email-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!inviteEmailModalTarget) return;
+            const trimmed = inviteEmailInput.trim();
+            if (!trimmed || !trimmed.includes('@')) {
+              showToast('올바른 이메일 주소를 입력해 주세요.', 'warning');
+              return;
+            }
+            void submitTeacherInvite(inviteEmailModalTarget, trimmed);
+          }}
+          className="p-4 sm:p-5 space-y-3"
+        >
+          <p className="text-xs text-slate-600 leading-relaxed">
+            이메일 주소를 입력하면 해당 {labels.staff.singular} 정보에 저장하고 즉시 1회용 초대 코드를 발급합니다.
+          </p>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              초대할 이메일 <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="email"
+              required
+              autoFocus
+              value={inviteEmailInput}
+              onChange={(e) => setInviteEmailInput(e.target.value)}
+              placeholder="teacher@academy.com"
+              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none min-h-[44px]"
+            />
+          </div>
         </form>
       </Modal>
     </div>

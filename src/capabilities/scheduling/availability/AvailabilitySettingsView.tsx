@@ -65,7 +65,7 @@ function toHm(value: string): string {
 
 export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
   title = '가능 시간 설정',
-  description = '고객이 온라인/QR로 예약을 신청할 수 있는 요일별 시간대와 간격을 설정합니다.',
+  description = '온라인·QR 예약으로 신청할 수 있는 요일별 시간대와 간격을 설정합니다.',
   defaultSlotTitle = '상담',
   defaultSlotMinutes = 30,
   embedded = false,

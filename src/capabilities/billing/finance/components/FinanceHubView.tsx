@@ -3,7 +3,7 @@ import { BarChart3, CreditCard } from 'lucide-react';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import { useAppNavigation } from '@/shared/navigation/useAppNavigation';
 import { usePermissions } from '@/core/auth/usePermissions';
-import { getFeeLabel, isAppointmentIndustry } from '@/core/industry/industryUi';
+import { getCustomerLabel, getFeeLabel, isAppointmentIndustry } from '@/core/industry/industryUi';
 import type { FinanceHubSegmentId } from '@/core/industry/pluginTypes';
 import { PageHeader, SegmentedControl } from '@/shared/components';
 import { resolveFinanceHubNav } from '../financeHubNav';
@@ -49,6 +49,7 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
   const hasFinanceAccess = isOwner;
   const billingEnabled = showBilling && !isAppointmentIndustry(industry);
   const feeLabel = getFeeLabel(industry);
+  const customerLabel = getCustomerLabel(industry);
   const tuitionTabLabel = feeLabel === '수강료' ? '수납' : feeLabel;
   const hubNav = resolveFinanceHubNav(industry);
   const booksArea = hubNav.areas.find((a) => a.id === 'books');
@@ -125,7 +126,7 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
           density="compact"
           icon={<CreditCard className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}
           title={`${tuitionTabLabel} 관리`}
-          description="회원별 수납 내역 및 미납금 현황을 통합 관리"
+          description={`${customerLabel}별 수납 내역 및 미납금 현황을 통합 관리`}
           actions={
             <SegmentedControl
               value={segment === 'unpaid' ? 'unpaid' : 'tuition'}

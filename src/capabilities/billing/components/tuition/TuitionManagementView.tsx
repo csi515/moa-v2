@@ -15,7 +15,7 @@ import { CreditCard, Building, AlertCircle, Copy, Check } from 'lucide-react';
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import { formatBankAccountText } from '@/capabilities/billing/finance/paymentMethodLabels';
 import { useClipboard } from '@/shared/hooks';
-import { Modal } from '@/shared/components/ui/Modal';
+import { Button, FormField, Input, Modal } from '@/shared/components/ui';
 import { PageHeader } from '@/shared/components';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
@@ -293,7 +293,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
           students={students}
           selectedMonth={selectedMonth}
           searchQuery={searchQuery}
-          onSelectStudent={setSelectedStudentId}
+          onSelectStudent={handleSelectStudentFromInvoice}
           onCombinedPay={setCombinedStudentForPay}
           statusFilter={combinedStatusFilter}
           onStatusFilterChange={setCombinedStatusFilter}
@@ -337,6 +337,60 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
           onSubmit={handleProcessPayment}
           onClose={() => setPayModalInvoice(null)}
         />
+      )}
+      {isBankModalOpen && (
+        <Modal
+          isOpen={isBankModalOpen}
+          onClose={() => setIsBankModalOpen(false)}
+          title="수납 계좌 설정"
+          maxWidth="sm"
+          footer={
+            <div className="flex items-center justify-end gap-2 w-full">
+              <Button type="button" variant="outline" size="default" onClick={() => setIsBankModalOpen(false)}>
+                취소
+              </Button>
+              <Button type="submit" form="tuition-bank-form" variant="primary" size="default">
+                저장
+              </Button>
+            </div>
+          }
+        >
+          <form
+            id="tuition-bank-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSaveBank();
+            }}
+            className="p-4 sm:p-5 space-y-3"
+          >
+            <FormField label="은행명">
+              <Input
+                type="text"
+                value={bankForm.bank}
+                onChange={(e) => setBankForm((prev) => ({ ...prev, bank: e.target.value }))}
+                placeholder="예: 국민은행, 신한은행"
+              />
+            </FormField>
+            <FormField label="계좌번호" required>
+              <Input
+                type="text"
+                required
+                value={bankForm.accountNumber}
+                onChange={(e) => setBankForm((prev) => ({ ...prev, accountNumber: e.target.value }))}
+                placeholder="예: 123-456-789012"
+                className="font-mono"
+              />
+            </FormField>
+            <FormField label="예금주">
+              <Input
+                type="text"
+                value={bankForm.holder}
+                onChange={(e) => setBankForm((prev) => ({ ...prev, holder: e.target.value }))}
+                placeholder="예: 테스트 피아노 학원"
+              />
+            </FormField>
+          </form>
+        </Modal>
       )}
     </div>
   );

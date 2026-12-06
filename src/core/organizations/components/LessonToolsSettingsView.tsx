@@ -79,7 +79,7 @@ const TEXTBOOK_CURRICULUM_TOOLS: ToolTileItem[] = [
   },
   {
     tab: 'resources',
-    label: '자료 카탈로그',
+    label: '악보·연습 자료실',
     description: '악보, 연습 음원, 동영상 학습 자료 보관함',
     icon: FolderOpen,
   },

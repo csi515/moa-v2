@@ -75,7 +75,7 @@ export const CustomerHubView: FC<{
   } else if (segment === 'enrollment') {
     body = (
       <div className="space-y-4">
-        <CustomerJoinRequestsPanel embedded />
+        <CustomerJoinRequestsPanel embedded title={`${customerLabel} 가입 신청`} />
         {GuardianView ? <GuardianView /> : null}
       </div>
     );

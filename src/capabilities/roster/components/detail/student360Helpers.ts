@@ -9,7 +9,10 @@ export interface AttendanceLikeRecord {
 }
 
 export interface BillingSummaryLike {
-  unpaidAmount: number;
+  unpaidAmount?: number;
+  totalUnpaid?: number;
+  tuitionBilled?: number;
+  textbookBilled?: number;
   totalTuitionAmount?: number;
   isPaid?: boolean;
   unpaidMonthsCount?: number;
@@ -49,12 +52,22 @@ export function getTuitionSummaryText(summary?: BillingSummaryLike): {
   unpaidAmount: number;
   badgeLabel: string;
 } {
-  const unpaid = summary?.unpaidAmount || 0;
+  const unpaid = summary?.totalUnpaid ?? summary?.unpaidAmount ?? 0;
   if (unpaid > 0) {
     return {
       hasUnpaid: true,
       unpaidAmount: unpaid,
       badgeLabel: `미납 ${unpaid.toLocaleString()}원`,
+    };
+  }
+  const hasBilledBreakdown =
+    summary?.tuitionBilled !== undefined || summary?.textbookBilled !== undefined;
+  const totalBilled = (summary?.tuitionBilled ?? 0) + (summary?.textbookBilled ?? 0);
+  if (hasBilledBreakdown && totalBilled <= 0) {
+    return {
+      hasUnpaid: false,
+      unpaidAmount: 0,
+      badgeLabel: '청구 없음',
     };
   }
   return {

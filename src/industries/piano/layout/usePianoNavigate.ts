@@ -12,7 +12,7 @@ export function usePianoNavigate() {
   return useCallback(
     (tab: NavTab) => {
       const canonicalTab = (resolvePianoCanonicalTab(tab) as NavTab) || tab;
-      if (canonicalTab === 'students') setSelectedStudentId(null);
+      setSelectedStudentId(null);
       setActiveTab(canonicalTab);
     },
     [setActiveTab, setSelectedStudentId]

@@ -586,7 +586,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
 
   const filterOptions: Array<{ id: VisibilityFilter; label: string }> = [
     { id: 'all', label: '전체 일정' },
-    { id: 'public', label: '사업장 공개' },
+    { id: 'public', label: `${placeLabel} 공개` },
     { id: 'private', label: '내 개인 일정' },
   ];
 
@@ -620,16 +620,30 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
           availableViews={['month', 'week', '3day', 'day', 'agenda']}
           currentDate={currentDate}
           onDateChange={setCurrentDate}
+          defaultSidebarOpen={false}
           events={calendarEvents}
           onQuickCreate={(slot) => openCreateModal(slot?.date)}
           quickCreateLabel="일정 등록"
           onSlotClick={(slot) => openCreateModal(slot.date)}
           headerExtra={
-            <FilterTabs
-              tabs={filterOptions}
-              active={visibilityFilter}
-              onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <FilterTabs
+                tabs={filterOptions}
+                active={visibilityFilter}
+                onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
+              />
+              {embedded && (
+                <Button
+                  type="button"
+                  onClick={() => openCreateModal()}
+                  size="sm"
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                  className="whitespace-nowrap shrink-0 min-h-[36px]"
+                >
+                  일정 등록
+                </Button>
+              )}
+            </div>
           }
           renderEventPopover={(calEv, close) => {
             if (calEv.raw.kind !== 'event') return null;

@@ -188,26 +188,31 @@ export const PracticeRoomBookingView: FC = () => {
 
     setLoading(true);
     try {
-      // 2. 백엔드 upsert 시도 (실패해도 무음 처리하여 로컬 룸 보존)
-      for (const name of seedRoomNames) {
-        if (!name.trim()) continue;
-        try {
-          await practiceRoomReservationService.upsertRoom({
-            organizationId: orgId,
-            name,
-          });
-        } catch {
-          // 백엔드 upsert 실패 시 로컬 fallback 사용
-        }
-      }
-
-      // 3. 백엔드 조회
+      // 2. 기존 방 목록 선조회 후 DB에 아직 없는 공간만 1회 생성 (중복 upsert 409 방지)
       const [roomList, rangeList] = await Promise.all([
         practiceRoomReservationService.listRooms(orgId).catch(() => []),
         practiceRoomReservationService.listByRange(orgId, period.start, period.end).catch(() => []),
       ]);
 
-      const activeRooms = (roomList || []).filter((r) => r.is_active);
+      const existingNames = new Set((roomList || []).map((r) => r.name.trim()));
+      const missingSeeds = seedRoomNames.filter((name) => name.trim() && !existingNames.has(name.trim()));
+
+      let finalRoomList = roomList || [];
+      if (missingSeeds.length > 0) {
+        for (const name of missingSeeds) {
+          try {
+            await practiceRoomReservationService.upsertRoom({
+              organizationId: orgId,
+              name: name.trim(),
+            });
+          } catch {
+            // 동시 요청/중복 시 무시하고 기존 룸 목록 사용
+          }
+        }
+        finalRoomList = await practiceRoomReservationService.listRooms(orgId).catch(() => finalRoomList);
+      }
+
+      const activeRooms = finalRoomList.filter((r) => r.is_active);
       if (activeRooms.length > 0) {
         const dbNames = new Set(activeRooms.map((r) => r.name));
         const missingLocalRooms = localFallbackRooms.filter((lr) => !dbNames.has(lr.name));

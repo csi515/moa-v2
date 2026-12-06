@@ -11,7 +11,7 @@ export const PIANO_CORE_SETTINGS_EXTRAS: { tab: NavTab; label: string }[] = [
   { tab: 'practice-rooms', label: '연습실 예약' },
   { tab: 'textbooks', label: '교재 관리' },
   { tab: 'passes', label: '회차권 관리' },
-  { tab: 'resources', label: '자료 카탈로그' },
+  { tab: 'resources', label: '악보·연습 자료실' },
   { tab: 'recitals', label: '연주회·콩쿠르' },
   { tab: 'curriculum', label: '커리큘럼·진도' },
   { tab: 'achievements', label: '시험·등급' },

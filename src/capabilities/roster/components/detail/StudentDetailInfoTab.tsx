@@ -266,7 +266,7 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
           </>
         ) : null}
         <div className="flex justify-between py-1.5">
-          <span className="text-slate-500">총 누적 이용시간</span>
+          <span className="text-slate-500">총 누적 연습·활동시간</span>
           <span className="font-bold text-emerald-700">
             {totalPracticeMinutes}분 ({Math.round(totalPracticeMinutes / 60)}시간)
           </span>

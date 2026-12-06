@@ -64,11 +64,15 @@ export function getExpenseCategories(
 }
 
 export function getIncomeCategories(
-  _industry: IndustryType | string,
+  industry: IndustryType | string,
   customCategories?: CategoryOption[]
 ): CategoryOption[] {
   if (Array.isArray(customCategories) && customCategories.length > 0) {
     return customCategories;
+  }
+  const owned = getIndustryPlugin(industry).getIncomeCategories?.();
+  if (owned && owned.length > 0) {
+    return owned.map((item) => ({ value: item.value, label: item.label }));
   }
   return COMMON_INCOME_CATEGORIES;
 }

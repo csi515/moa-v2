@@ -3,6 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useList, useCreate, useDelete } from '@refinedev/core';
 import type { Database } from '@/lib/supabase/database.types';
 import { useApp } from '@/context/AppContext';
+import { StudentService } from '@/core/students';
 import { useStaffScope } from '@/hooks';
 import { PageHeader, SummaryMetricCard, FilterBar, SearchField } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
@@ -35,8 +36,29 @@ export const PracticeRecordsView: React.FC = () => {
   });
 
   const allStudents = (studentsList.query?.data?.data as CustomerRow[]) || [];
+  const activeStudentIdSet = useMemo(
+    () => new Set(StudentService.getActiveStudents().map((s) => s.id)),
+    [allStudents]
+  );
+  const studentRowsOnly = useMemo(
+    () =>
+      allStudents.filter((row) => {
+        const meta =
+          row.metadata && typeof row.metadata === 'object'
+            ? (row.metadata as Record<string, unknown>)
+            : null;
+        if (meta?.role === 'parent' || meta?.isParent === true || meta?.customerType === 'parent') {
+          return false;
+        }
+        if (activeStudentIdSet.size > 0 && !activeStudentIdSet.has(row.id)) {
+          return false;
+        }
+        return true;
+      }),
+    [allStudents, activeStudentIdSet]
+  );
   const isLoadingStudents = studentsList.query?.isLoading ?? false;
-  const students = useMemo(() => scopeStudents(allStudents as unknown as Student[]), [allStudents, scopeStudents]);
+  const students = useMemo(() => scopeStudents(studentRowsOnly as unknown as Student[]), [studentRowsOnly, scopeStudents]);
 
   // 2. Fetch Practice Records via Refine (piano schema)
   const practiceListQuery = useList<PracticeRecordDbRow>({

@@ -361,7 +361,17 @@ export const IncomeManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       )}
 
       {isModalOpen && (
-        <div onClick={() => setIsModalOpen(false)} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editingEntry ? '수입 내역 수정' : '신규 수입 등록'}
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setIsModalOpen(false);
+          }}
+          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer"
+        >
           <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl sm:rounded-lg shadow-2xl border border-slate-200 w-full sm:max-w-md max-h-[90vh] flex flex-col overflow-hidden cursor-default">
             <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
               <h3 className="font-bold text-slate-900 text-base">

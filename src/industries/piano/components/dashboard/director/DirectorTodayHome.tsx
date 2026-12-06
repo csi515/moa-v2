@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
+import { useGetIdentity } from '@refinedev/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { StorageService } from '@/services/storage';
 import { formatCurrency, formatKoreanDate } from '@/utils/formatters';
@@ -18,10 +19,19 @@ import { todayIsoLocal } from '../../attendance/pianoAttendanceHelpers';
 export const DirectorTodayHome: FC = () => {
   const queryClient = useQueryClient();
   const { currentUser } = useApp();
+  const { data: identity } = useGetIdentity<{ name?: string; email?: string }>();
   const { currentOrganization } = useOrganization();
   const { isOwner } = usePermissions();
   const navigate = usePianoNavigate();
   const data = useDirectorTodayDashboard();
+
+  const GENERIC_NAMES = new Set(['대표', '원장', '사장', '관리자', '직원', '사업자', '사업주', '사용자']);
+  const greetingName =
+    (currentUser.name && !GENERIC_NAMES.has(currentUser.name.trim()) ? currentUser.name : undefined) ||
+    (identity?.name && !GENERIC_NAMES.has(identity.name.trim()) ? identity.name : undefined) ||
+    identity?.email ||
+    currentUser.name ||
+    '원장';
 
   const handleQuestNavigate = useCallback(
     (tab: string) => {
@@ -46,21 +56,12 @@ export const DirectorTodayHome: FC = () => {
 
   return (
     <div className="space-y-3 sm:space-y-4 pb-4 max-w-5xl mx-auto w-full" data-testid="director-home">
-      <PianoDirector3SecBriefingCard
-        students={students}
-        invoices={isOwner ? unpaidInvoices : []}
-        todayIso={today}
-        makeupPendingCount={makeupPendingCount}
-        onNavigate={navigate}
-        showFinance={isOwner}
-      />
-
       <section className="bg-white border border-slate-200 rounded-xl py-3.5 px-4 sm:p-5 shadow-xs">
         <p className="text-xs text-slate-400 font-medium">
           {formatKoreanDate(new Date().toISOString())}
         </p>
         <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate mt-0.5">
-          안녕하세요, {currentUser.name}님
+          안녕하세요, {greetingName}님
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-snug">
           {isEmpty
@@ -107,6 +108,15 @@ export const DirectorTodayHome: FC = () => {
           )}
         </div>
       </section>
+
+      <PianoDirector3SecBriefingCard
+        students={students}
+        invoices={isOwner ? unpaidInvoices : []}
+        todayIso={today}
+        makeupPendingCount={makeupPendingCount}
+        onNavigate={navigate}
+        showFinance={isOwner}
+      />
 
       {isOwner && (
         <GettingStartedQuestWidget

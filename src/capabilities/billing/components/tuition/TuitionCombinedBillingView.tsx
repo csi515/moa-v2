@@ -30,6 +30,7 @@ const WORK_STATUS_FILTER_ORDER: MonthlyTuitionWorkFilter[] = [
 ];
 
 export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProps> = ({
+  hideFilterBar = false,
   customerLabel,
   students,
   selectedMonth,
@@ -277,21 +278,23 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
   return (
     <div className="space-y-3">
       {/* 상태 필터 탭 */}
-      <FilterBar>
-        <FilterTabs
-          tabs={WORK_STATUS_FILTER_ORDER.map((statusKey) => ({
-            id: statusKey,
-            label: COMBINED_BILLING_STATUS_FILTER_LABELS[statusKey],
-            count: statusCounts[statusKey],
-          }))}
-          active={statusFilter}
-          activeClassName="bg-slate-900 text-white shadow-xs"
-          onChange={(tabId) => {
-            setStatusFilter(tabId as MonthlyTuitionWorkFilter);
-            setCurrentPage(1);
-          }}
-        />
-      </FilterBar>
+      {!hideFilterBar && (
+        <FilterBar>
+          <FilterTabs
+            tabs={WORK_STATUS_FILTER_ORDER.map((statusKey) => ({
+              id: statusKey,
+              label: COMBINED_BILLING_STATUS_FILTER_LABELS[statusKey],
+              count: statusCounts[statusKey],
+            }))}
+            active={statusFilter}
+            activeClassName="bg-slate-900 text-white shadow-xs"
+            onChange={(tabId) => {
+              setStatusFilter(tabId as MonthlyTuitionWorkFilter);
+              setCurrentPage(1);
+            }}
+          />
+        </FilterBar>
+      )}
 
       <StandardDataTable
         data={paginatedStudents}
