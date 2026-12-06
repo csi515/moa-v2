@@ -58,28 +58,28 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
             variant="ghost"
             size="sm"
             onClick={() => onViewModeChange('combined')}
-            className={`min-h-0 h-auto px-3 py-1.5 text-xs font-semibold rounded gap-1.5 ${
+            leftIcon={<Users className="w-3.5 h-3.5 text-slate-500" />}
+            className={`min-h-[44px] lg:min-h-0 lg:h-auto px-3 py-1.5 text-xs font-semibold rounded ${
               viewMode === 'combined'
                 ? 'bg-white text-slate-900 shadow-2xs hover:bg-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
             }`}
           >
-            <Users className="w-3.5 h-3.5 text-slate-500" />
-            <span>대상별 통합 수납</span>
+            대상별 통합 수납
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => onViewModeChange('invoices')}
-            className={`min-h-0 h-auto px-3 py-1.5 text-xs font-semibold rounded gap-1.5 ${
+            leftIcon={<CreditCard className="w-3.5 h-3.5 text-slate-500" />}
+            className={`min-h-[44px] lg:min-h-0 lg:h-auto px-3 py-1.5 text-xs font-semibold rounded ${
               viewMode === 'invoices'
                 ? 'bg-white text-slate-900 shadow-2xs hover:bg-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
             }`}
           >
-            <CreditCard className="w-3.5 h-3.5 text-slate-500" />
-            <span>청구서별 내역</span>
+            청구서별 내역
           </Button>
         </div>
 
@@ -88,7 +88,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
           <select
             value={selectedMonth}
             onChange={(e) => onSelectedMonthChange(e.target.value)}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none shrink-0"
+            className="min-h-[44px] lg:min-h-0 px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none shrink-0"
           >
             {monthOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -114,7 +114,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
       {/* 하단 줄 (Row 2): 상태 필터 세그먼트 + 건수 표시 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-0.5">
         {/* 좌측: 상태 필터 세그먼트 */}
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap items-center gap-1.5">
           {viewMode === 'combined' ? (
             <>
               {[
@@ -131,7 +131,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => onCombinedStatusFilterChange?.(chip.id as MonthlyTuitionWorkFilter)}
-                    className={`min-h-0 h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
+                    className={`min-h-[44px] lg:min-h-0 lg:h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
                         ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
                         : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
@@ -159,7 +159,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => onStatusFilterChange(chip.id)}
-                    className={`min-h-0 h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
+                    className={`min-h-[44px] lg:min-h-0 lg:h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
                         ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
                         : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'

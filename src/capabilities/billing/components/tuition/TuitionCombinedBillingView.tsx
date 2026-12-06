@@ -3,6 +3,7 @@ import type { Student } from '@/types/customer';
 import {
   countMonthlyTuitionWorkStatuses,
   filterMonthlyTuitionWorkStudents,
+  findMonthlyTuitionInvoice,
   TuitionService,
   type MonthlyTuitionWorkFilter,
 } from '@/capabilities/billing/finance';
@@ -95,12 +96,15 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         className: 'tabular-nums',
         render: (student) => {
           const summary = TuitionService.getStudentBillingSummary(student.id, selectedMonth);
+          const monthInv = findMonthlyTuitionInvoice(invoices, student.id, selectedMonth);
+          const tuitionBilled = summary.tuitionBilled || monthInv?.totalAmount || 0;
+          const tuitionUnpaid = summary.tuitionUnpaid || monthInv?.unpaidAmount || 0;
           return (
             <div>
-              <p className="font-bold text-slate-900">{formatCurrency(summary.tuitionBilled || 0)}</p>
-              {summary.tuitionUnpaid > 0 ? (
-                <p className="text-[11px] font-bold text-rose-600">미납: {formatCurrency(summary.tuitionUnpaid)}</p>
-              ) : (summary.tuitionBilled || 0) > 0 ? (
+              <p className="font-bold text-slate-900">{formatCurrency(tuitionBilled)}</p>
+              {tuitionUnpaid > 0 ? (
+                <p className="text-[11px] font-bold text-rose-600">미납: {formatCurrency(tuitionUnpaid)}</p>
+              ) : tuitionBilled > 0 ? (
                 <p className="text-[11px] text-emerald-600 font-semibold">전액 완납</p>
               ) : (
                 <p className="text-[11px] text-slate-400">청구 없음</p>

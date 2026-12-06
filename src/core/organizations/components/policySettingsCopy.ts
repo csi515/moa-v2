@@ -1,7 +1,7 @@
 export const POLICY_SETTINGS_COPY = {
   title: '운영 정책',
   description:
-    '초과예약·마이너스재고·세금·예약 알림 정책을 사업장별로 설정합니다. 변경 즉시 예약·재고 RPC에 반영됩니다.',
+    '초과예약·마이너스재고·세금·예약 알림 정책을 사업장별로 설정합니다. 변경 즉시 예약·재고 처리에 반영됩니다.',
   allocationSection: '할당·재고·예약',
   taxSection: '세금·절사',
   lifecycleSection: '예약 상태 알림',

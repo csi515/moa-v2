@@ -93,7 +93,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
   const leaveStatusLabel = t('customer.statusPaused', '휴원');
   const endedLabel = t('customer.statusWithdrawn', rosterList.withdrawnLabel);
   const staffFilterName = rosterList.staffFilterLabel ?? labels.staff.singular;
-  const controlMinClass = rosterList.controlMinHeight === 44 ? 'min-h-[44px]' : 'min-h-[36px]';
+  const controlMinClass = rosterList.controlMinHeight === 44 ? 'min-h-[44px]' : 'min-h-[44px] lg:min-h-[36px]';
   const { isScoped, staffId, scopeStudents } = useStaffScope();
 
   const students = useMemo(
@@ -748,7 +748,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon-md"
                         onClick={(e) => handleOpenInviteShare(st, e)}
                         className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
                         title="학부모 앱 초대장 복사/공유"

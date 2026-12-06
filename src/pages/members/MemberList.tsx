@@ -216,6 +216,9 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
 
   const getMemberDisplayName = (member: DynamicMemberRow): string => {
     if (member.name?.trim()) return member.name.trim();
+    if (activeUser?.id === member.user_id && activeUser?.name?.trim()) {
+      return activeUser.name.trim();
+    }
     if (member.email?.trim()) return member.email.trim();
     if (activeUser?.id === member.user_id && activeUser?.email) {
       return activeUser.email;
@@ -367,14 +370,14 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
               render: (member) => (
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-700">
-                    {(member.name || member.email || member.user_id)[0].toUpperCase()}
+                    {(getMemberDisplayName(member)[0] || 'U').toUpperCase()}
                   </div>
                   <div>
                     <p className="font-bold text-slate-900">
                       {getMemberDisplayName(member)}
                     </p>
                     <p className="text-xs text-slate-400 font-mono">
-                      {member.email || `계정 ${member.user_id.slice(0, 8)}`}
+                      {member.email || (activeUser?.id === member.user_id ? activeUser?.email : null) || '이메일 미등록'}
                     </p>
                   </div>
                 </div>
