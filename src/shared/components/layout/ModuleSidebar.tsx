@@ -51,10 +51,17 @@ export function ModuleSidebar({
     ? 'flex w-full h-full bg-white text-slate-600 flex-col select-none shrink-0 no-print'
     : `${className} w-64 bg-white text-slate-600 flex-col h-[calc(100dvh-65px)] sticky top-[65px] border-r border-slate-200 select-none shrink-0 no-print`;
 
-  const displayName = user?.name || identity?.name || identity?.email || '사업자';
+  const GENERIC_ROLE_NAMES = new Set(['대표', '원장', '사장', '관리자', '직원', '사업자', '사업주', '사용자']);
+  const preferredName =
+    user?.name && !GENERIC_ROLE_NAMES.has(user.name.trim()) ? user.name : undefined;
+  const preferredIdentityName =
+    identity?.name && !GENERIC_ROLE_NAMES.has(identity.name.trim()) ? identity.name : undefined;
+  const displayName =
+    preferredName || preferredIdentityName || identity?.email || user?.name || '사업자';
   const resolvedQuickItems = isDrawer
     ? (quickItems ?? sections.flatMap((s) => s.items)).slice(0, 4)
     : [];
+  const quickTabSet = new Set(resolvedQuickItems.map((i) => i.tab));
 
   return (
     <aside className={asideLayoutClass}>
@@ -91,44 +98,50 @@ export function ModuleSidebar({
             </div>
           </div>
         )}
-        {sections.map((section) => (
-          <div key={section.title} className="space-y-1">
-            <div className="px-3 flex items-center justify-between mb-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                {section.title}
-              </p>
-              {section.items.length > 3 && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-400">
-                  {section.items.length}
-                </span>
-              )}
-            </div>
-            {section.items.map((item) => {
-              const isActive = isItemActive(item.tab, activeTab);
-              return (
-                <button
-                  key={item.tab}
-                  id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
-                  type="button"
-                  onClick={() => {
-                    onNavigate(item.tab);
-                    if (isDrawer) closeDrawer();
-                  }}
-                  className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
-                    isActive
-                      ? t.sidebarActive
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
-                  }`}
-                >
-                  <span className={isActive ? t.sidebarActiveIcon : 'text-slate-400'}>
-                    {item.icon}
+        {sections.map((section) => {
+          const visibleItems = isDrawer
+            ? section.items.filter((item) => !quickTabSet.has(item.tab))
+            : section.items;
+          if (visibleItems.length === 0) return null;
+          return (
+            <div key={section.title} className="space-y-1">
+              <div className="px-3 flex items-center justify-between mb-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  {section.title}
+                </p>
+                {visibleItems.length > 3 && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-400">
+                    {visibleItems.length}
                   </span>
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
+                )}
+              </div>
+              {visibleItems.map((item) => {
+                const isActive = isItemActive(item.tab, activeTab);
+                return (
+                  <button
+                    key={item.tab}
+                    id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
+                    type="button"
+                    onClick={() => {
+                      onNavigate(item.tab);
+                      if (isDrawer) closeDrawer();
+                    }}
+                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
+                      isActive
+                        ? t.sidebarActive
+                        : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
+                    }`}
+                  >
+                    <span className={isActive ? t.sidebarActiveIcon : 'text-slate-400'}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
 
       <div className="p-3 border-t border-slate-100 bg-slate-50/70 space-y-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -143,8 +156,8 @@ export function ModuleSidebar({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-800 truncate">{displayName}</p>
-              {user?.roleLabel && (
-                <p className="text-[10px] text-slate-400">{user.roleLabel}</p>
+              {user?.roleLabel && user.roleLabel !== displayName && (
+                <p className="text-[10px] text-slate-500">{user.roleLabel}</p>
               )}
             </div>
           </div>
@@ -155,7 +168,7 @@ export function ModuleSidebar({
             if (isDrawer) closeDrawer();
             logout();
           }}
-          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
+          className="lg:hidden w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>로그아웃</span>

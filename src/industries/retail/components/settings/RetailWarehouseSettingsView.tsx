@@ -126,7 +126,10 @@ export const RetailWarehouseSettingsView: FC<Props> = ({ onBack }) => {
         <p className="text-sm text-slate-500">{SETTINGS.noOrg}</p>
       ) : (
         <>
-          <form onSubmit={(e) => void addWarehouse(e)} className="space-y-3">
+          <form
+            onSubmit={(e) => void addWarehouse(e)}
+            className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
+          >
             <FormField label={COPY.addDeptLocationName} required>
               <input
                 value={newName}

@@ -298,7 +298,14 @@ export const SaleCheckoutModal: FC<Props> = ({
     }
   };
 
-  const isDirty = lines.length > 0 && isOpen;
+  const isDirty =
+    isOpen &&
+    (selectedMethod !== 'card' ||
+      customer !== null ||
+      pointsUseInput !== '' ||
+      receivedInput !== '' ||
+      splitCashInput !== '' ||
+      splitReceivedInput !== '');
   const { confirmDiscard, handleModalConfirmClose } = useDirtyFormGuard({
     isDirty,
     confirmTitle: '결제 취소 확인',
@@ -382,12 +389,12 @@ export const SaleCheckoutModal: FC<Props> = ({
   };
 
   const footer = (
-    <div className="flex flex-wrap items-center justify-end gap-2 w-full">
+    <div className="flex items-center justify-end gap-2 w-full">
       <Button
         type="button"
         variant="outline"
         size="touch"
-        className={FORM_ACTION_BUTTON_CLASS}
+        className="flex-1 sm:flex-none sm:min-w-[96px]"
         onClick={handleSafeClose}
       >
         {COPY.cancel}
@@ -396,7 +403,7 @@ export const SaleCheckoutModal: FC<Props> = ({
         type="button"
         variant="primary"
         size="touch"
-        className={FORM_ACTION_BUTTON_CLASS}
+        className="flex-[2] sm:flex-none sm:min-w-[140px]"
         onClick={() => void handleSubmit()}
         disabled={
           saving ||
@@ -597,7 +604,7 @@ export const SaleCheckoutModal: FC<Props> = ({
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wide">
               {COPY.paymentMethod}
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {POS_PAYMENT_OPTIONS.map((opt) => {
                 const active = selectedMethod === opt.id;
                 return (
@@ -608,7 +615,7 @@ export const SaleCheckoutModal: FC<Props> = ({
                       setSelectedMethod(opt.id);
                       setPaymentMethod(opt.id);
                     }}
-                    className={`min-h-[48px] rounded-xl text-sm font-bold border cursor-pointer transition-colors ${
+                    className={`min-h-[48px] px-2 rounded-xl text-sm font-bold border cursor-pointer transition-colors whitespace-nowrap ${
                       active
                         ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -625,7 +632,7 @@ export const SaleCheckoutModal: FC<Props> = ({
                   setSelectedMethod('split');
                   setPaymentMethod('other');
                 }}
-                className={`min-h-[48px] rounded-xl text-sm font-bold border cursor-pointer transition-colors col-span-2 sm:col-span-1 ${
+                className={`min-h-[48px] px-3 rounded-xl text-sm font-bold border cursor-pointer transition-colors col-span-2 sm:col-span-4 whitespace-nowrap ${
                   selectedMethod === 'split'
                     ? 'bg-teal-700 text-white border-teal-700 shadow-xs ring-2 ring-teal-300'
                     : 'bg-teal-50/50 text-teal-800 border-teal-200 hover:bg-teal-100/50'

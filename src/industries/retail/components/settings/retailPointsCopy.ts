@@ -9,7 +9,7 @@ export const RETAIL_POINTS_COPY = {
   menuWarehouses: '창고',
   menuWarehousesHint: '매장 창고 이름을 만들고 수정합니다',
   pointsTitle: '포인트 적립',
-  pointsDescription: '사업장 단위 포인트 설정입니다. 판매 적립 계산은 아직 연결되지 않습니다.',
+  pointsDescription: '매장별 포인트 사용 여부와 기본 적립률을 설정합니다.',
   back: '뒤로',
   useLabel: '포인트 사용',
   useHint: '끄면 매장에서 포인트를 사용하지 않습니다.',

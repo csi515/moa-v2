@@ -33,7 +33,7 @@ export const RETAIL_CUSTOMER_COPY = {
   pointAdjust: '포인트 조정',
   selectHintTitle: '고객을 선택해 주세요',
   selectHintDescription:
-    '좌측 목록에서 고객을 클릭하면 상세 정보, 최근 구매 이력 및 적립 포인트를 바로 확인할 수 있습니다.',
+    '목록에서 고객을 선택하면 상세 정보와 최근 구매·포인트 이력을 확인할 수 있습니다.',
 
   detailTitle: '고객 상세',
   detailBack: '목록',

@@ -58,6 +58,7 @@ export const RetailCustomerListPanel: FC<Props> = ({
             type="button"
             variant="primary"
             size="default"
+            className="whitespace-nowrap"
             onClick={onCreate}
             leftIcon={<Plus className="w-4 h-4" />}
           >
@@ -69,6 +70,9 @@ export const RetailCustomerListPanel: FC<Props> = ({
             type="button"
             variant="secondary"
             size="default"
+            className="whitespace-nowrap"
+            disabled={customers.length === 0}
+            title={customers.length === 0 ? '등록된 고객이 먼저 필요합니다' : undefined}
             onClick={onOpenCreditCharge}
             leftIcon={<Wallet className="w-4 h-4" />}
           >
@@ -80,6 +84,9 @@ export const RetailCustomerListPanel: FC<Props> = ({
             type="button"
             variant="outline"
             size="default"
+            className="whitespace-nowrap"
+            disabled={customers.length === 0}
+            title={customers.length === 0 ? '등록된 고객이 먼저 필요합니다' : undefined}
             onClick={onOpenManualPoint}
             leftIcon={<Coins className="w-4 h-4" />}
           >
@@ -94,6 +101,7 @@ export const RetailCustomerListPanel: FC<Props> = ({
         value={search}
         onChange={onSearchChange}
         placeholder={COPY.searchPlaceholder}
+        className="w-full"
       />
     </FilterBar>
 
@@ -105,15 +113,6 @@ export const RetailCustomerListPanel: FC<Props> = ({
         title={customers.length === 0 ? COPY.emptyTitle : COPY.emptyFilterTitle}
         description={
           customers.length === 0 ? COPY.emptyDescription : COPY.emptyFilterDescription
-        }
-        action={
-          customers.length === 0 && onCreate
-            ? {
-                label: COPY.register,
-                onClick: onCreate,
-                icon: <Plus className="w-4 h-4" />,
-              }
-            : undefined
         }
       />
     ) : (

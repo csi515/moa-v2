@@ -135,23 +135,28 @@ export const RetailRevenueView: FC = () => {
       ) : (
         <>
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-[11px] font-bold text-slate-500">{COPY.totalSales}</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-teal-700">
-                {formatCurrency(summary.totalSalesAmount)}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-1">{COPY.totalSalesHint}</p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
+              <div>
+                <p className="text-[11px] font-bold text-slate-500">{COPY.totalSales}</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-teal-700">
+                  {formatCurrency(summary.totalSalesAmount)}
+                </p>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">{COPY.totalSalesHint}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-[11px] font-bold text-slate-500">{COPY.saleCount}</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">
-                {summary.saleCount.toLocaleString('ko-KR')}
-                <span className="text-sm font-bold text-slate-500 ml-1">
-                  {COPY.saleCountUnit}
-                </span>
-              </p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
+              <div>
+                <p className="text-[11px] font-bold text-slate-500">{COPY.saleCount}</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">
+                  {summary.saleCount.toLocaleString('ko-KR')}
+                  <span className="text-sm font-bold text-slate-500 ml-1">
+                    {COPY.saleCountUnit}
+                  </span>
+                </p>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">완료된 결제 기준</p>
             </div>
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/80 p-4">
+            <div className="rounded-2xl border border-amber-100 bg-amber-50/80 p-4 flex flex-col justify-between">
               <div className="flex flex-wrap justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-bold text-amber-800">{COPY.returnAmount}</p>
@@ -163,18 +168,22 @@ export const RetailRevenueView: FC = () => {
                   <p className="text-[11px] font-bold text-amber-800">{COPY.returnCount}</p>
                   <p className="mt-1 text-lg font-bold tabular-nums text-amber-900">
                     {summary.returnCount.toLocaleString('ko-KR')}
-                    {COPY.countUnit}
+                    <span className="text-xs font-bold text-amber-800/80 ml-0.5">
+                      {COPY.countUnit}
+                    </span>
                   </p>
                 </div>
               </div>
               <p className="text-[11px] text-amber-800/80 mt-2">{COPY.returnHint}</p>
             </div>
-            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4">
-              <p className="text-[11px] font-bold text-teal-800">{COPY.netSales}</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-teal-900">
-                {formatCurrency(summary.netSalesAmount)}
-              </p>
-              <p className="text-[11px] text-teal-800/70 mt-1">{COPY.netSalesHint}</p>
+            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 flex flex-col justify-between">
+              <div>
+                <p className="text-[11px] font-bold text-teal-800">{COPY.netSales}</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-teal-900">
+                  {formatCurrency(summary.netSalesAmount)}
+                </p>
+              </div>
+              <p className="text-[11px] text-teal-800/70 mt-2">{COPY.netSalesHint}</p>
             </div>
           </section>
 

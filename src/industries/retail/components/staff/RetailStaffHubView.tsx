@@ -20,7 +20,7 @@ export const RetailStaffHubView: FC = () => {
           description="사원 목록 조회 및 직급·권한을 관리합니다. 판매 권한은 점주가 부여한 역할에 따릅니다."
         />
       </div>
-      <MemberList />
+      <MemberList hideHeader />
     </div>
   );
 };

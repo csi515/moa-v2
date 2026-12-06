@@ -423,7 +423,7 @@ export const SalePosView: FC = () => {
   }
 
   return (
-    <div className="flex min-h-0 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-3 lg:h-[calc(100dvh-5.5rem)]">
+    <div className="flex min-h-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6">
       <div className={cn(DESKTOP_CONTAINERS.wide, 'flex min-h-0 flex-1 flex-col gap-2')}>
         <PageHeader
           icon={<ShoppingCart className="w-5 h-5" />}
@@ -453,7 +453,7 @@ export const SalePosView: FC = () => {
               >
                 영수증 반품
               </Button>
-              <div className="hidden sm:flex items-center gap-1.5 pl-2 border-l border-slate-200">
+              <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l sm:border-slate-200">
                 <Button
                   type="button"
                   variant="outline"
@@ -556,7 +556,7 @@ export const SalePosView: FC = () => {
         )}
 
         <div className="min-h-0 flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
-          <div className="min-h-0 flex-1 lg:col-span-7 lg:h-full overflow-y-auto">
+          <div className="min-h-0 flex-1 lg:col-span-7">
         {loading ? (
           <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
         ) : filtered.length === 0 ? (
@@ -705,12 +705,12 @@ export const SalePosView: FC = () => {
               )}
             </div>
           </div>
-          <div className="flex justify-end">
+          <div className="pt-1">
             <Button
               type="button"
               variant="primary"
               size="touch"
-              className={FORM_ACTION_BUTTON_CLASS}
+              className="w-full justify-center font-bold"
               disabled={cart.length === 0}
               onClick={() => setCheckoutOpen(true)}
             >

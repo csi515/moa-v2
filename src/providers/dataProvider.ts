@@ -112,6 +112,7 @@ export const TENANT_COLUMN_MAP: Record<string, string> = {
   onboarding_tokens: "tenant_id",
   tenant_roles: "tenant_id",
   tenant_operating_hours: "tenant_id",
+  promotional_deals: "tenant_id",
 };
 
 const dynamicTenantScopedResources = new Set<string>(TENANT_SCOPED_RESOURCES);

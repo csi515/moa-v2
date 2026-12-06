@@ -500,28 +500,35 @@ export const ProductListView: FC = () => {
           placeholder={COPY.searchPlaceholder}
           className="w-full"
         />
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as CategoryFilter)}
-            className={`${FORM_CONTROL_CLASS} sm:w-auto`}
-            aria-label={COPY.categoryLabel}
-          >
-            <option value="ALL">{COPY.categoryAll}</option>
-            <option value="NONE">{COPY.categoryNone}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-slate-500 shrink-0">{COPY.locationLabel}</span>
+            <span className="text-[11px] font-bold text-slate-500 shrink-0 min-w-[44px] sm:min-w-0">
+              {COPY.categoryLabel}
+            </span>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value as CategoryFilter)}
+              className={`${FORM_CONTROL_CLASS} flex-1 sm:flex-none sm:w-auto`}
+              aria-label={COPY.categoryLabel}
+            >
+              <option value="ALL">{COPY.categoryAll}</option>
+              <option value="NONE">{COPY.categoryNone}</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2 sm:pl-2 sm:border-l sm:border-slate-200">
+            <span className="text-[11px] font-bold text-slate-500 shrink-0 min-w-[44px] sm:min-w-0">
+              {COPY.locationLabel}
+            </span>
             <select
               value={locationFilter ?? ''}
               onChange={(e) => setLocationFilter(e.target.value as LocationFilter)}
               disabled={locationFilter == null}
-              className={`${FORM_CONTROL_CLASS} sm:w-auto`}
+              className={`${FORM_CONTROL_CLASS} flex-1 sm:flex-none sm:w-auto`}
               aria-label={COPY.locationLabel}
             >
               <option value="ALL">{COPY.locationAll}</option>

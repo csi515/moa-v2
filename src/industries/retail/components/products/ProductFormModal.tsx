@@ -342,14 +342,40 @@ export const ProductFormModal: FC<Props> = ({
     }
   };
 
+  const footer = (
+    <div className="flex items-center justify-end gap-2 w-full">
+      <Button
+        type="button"
+        variant="outline"
+        size="default"
+        className={FORM_ACTION_BUTTON_CLASS}
+        onClick={onClose}
+      >
+        {COPY.cancel}
+      </Button>
+      <Button
+        type="submit"
+        form="retail-product-form"
+        variant="primary"
+        size="default"
+        className={FORM_ACTION_BUTTON_CLASS}
+        disabled={saving || hydrating}
+        isLoading={saving}
+      >
+        {COPY.save}
+      </Button>
+    </div>
+  );
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={editing ? COPY.editTitle : COPY.createTitle}
       maxWidth="lg"
+      footer={footer}
     >
-      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
+      <form id="retail-product-form" onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
         <FormField label={COPY.nameLabel} required>
           <input
             required
@@ -357,7 +383,7 @@ export const ProductFormModal: FC<Props> = ({
             onChange={(e) => setName(e.target.value)}
             className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
             autoComplete="off"
-            placeholder="상품명 입력 (예: 둥근머리 볼트, 방수 절연테이프)"
+            placeholder="상품명 입력 (예: 아메리카노, 에코백, 무선 마우스)"
           />
         </FormField>
 
@@ -381,7 +407,7 @@ export const ProductFormModal: FC<Props> = ({
               required
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} min-h-[44px] font-bold tabular-nums text-teal-700`}
+              className={`${FORM_CONTROL_CLASS} min-h-[44px] font-bold tabular-nums text-slate-900 placeholder:text-slate-400`}
               placeholder="판매단가 (원)"
             />
           </FormField>
@@ -623,27 +649,6 @@ export const ProductFormModal: FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 sticky bottom-0 bg-white pb-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            className={FORM_ACTION_BUTTON_CLASS}
-            onClick={onClose}
-          >
-            {COPY.cancel}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="default"
-            className={FORM_ACTION_BUTTON_CLASS}
-            disabled={saving || hydrating}
-            isLoading={saving}
-          >
-            {COPY.save}
-          </Button>
-        </div>
       </form>
     </Modal>
   );

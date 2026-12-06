@@ -49,7 +49,7 @@ export const PRODUCT_LIST_COPY = {
   nameLabel: '상품명',
   specLabel: '사양',
   specHint: '규격·재질·사이즈 등 이 물건을 구분하는 설명입니다.',
-  specPlaceholder: '예: M6 x 20, 스테인리스',
+  specPlaceholder: '예: 블랙 / L, 500ml, 10개입',
   codeLabel: '상품코드',
   priceLabel: '판매가격',
   costLabel: '원가',

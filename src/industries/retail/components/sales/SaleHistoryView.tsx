@@ -1,11 +1,11 @@
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
-import { Receipt } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Receipt } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { EmptyState, PageHeader } from '@/shared/components';
-import { FilterBar, FilterTabs, FORM_CONTROL_CLASS, SearchField, StandardDataTable } from '@/shared/components/ui';
+import { Button, FilterBar, FilterTabs, FORM_CONTROL_CLASS, SearchField, StandardDataTable } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { formatCurrency, formatKoreanDate } from '@/utils/formatters';
@@ -34,6 +34,18 @@ function productLabel(row: SaleListItem): string {
   const first = row.productSummaries[0];
   if (row.productSummaries.length === 1) return first;
   return `${first} ${COPY.moreProducts(row.productSummaries.length - 1)}`;
+}
+
+function shiftIsoYmd(ymd: string, deltaDays: number): string {
+  const parts = ymd.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+    return saleHistoryService.todayYmd();
+  }
+  const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 export const SaleHistoryView: FC = () => {
@@ -186,21 +198,56 @@ export const SaleHistoryView: FC = () => {
       />
 
       <FilterBar>
-        <label className="flex flex-col gap-1 w-full sm:w-auto">
+        <div className="flex flex-col gap-1 w-full sm:w-auto">
           <span className="text-[11px] font-bold text-slate-500">{COPY.dateLabel}</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className={`${FORM_CONTROL_CLASS} min-h-[44px] w-full sm:w-auto`}
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              aria-label="이전 날짜"
+              onClick={() => setDate((prev) => shiftIsoYmd(prev, -1))}
+              className="px-2.5 min-h-[44px]"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              aria-label={COPY.dateLabel}
+              className={`${FORM_CONTROL_CLASS} min-h-[44px] flex-1 sm:w-auto`}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              aria-label="다음 날짜"
+              onClick={() => setDate((prev) => shiftIsoYmd(prev, 1))}
+              className="px-2.5 min-h-[44px]"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="default"
+              onClick={() => setDate(saleHistoryService.todayYmd())}
+              className="min-h-[44px] whitespace-nowrap"
+            >
+              오늘
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-col gap-1 w-full sm:flex-1 sm:min-w-[200px]">
+          <span className="text-[11px] font-bold text-slate-500">영수증·고객·상품 검색</span>
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder={COPY.searchPlaceholder}
+            className="w-full"
           />
-        </label>
-        <SearchField
-          value={search}
-          onChange={setSearch}
-          placeholder={COPY.searchPlaceholder}
-          className="w-full sm:flex-1 sm:min-w-[200px]"
-        />
+        </div>
       </FilterBar>
 
       <FilterTabs

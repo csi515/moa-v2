@@ -37,7 +37,7 @@ function mapRow(row: StockLocationRow): StockLocation {
     code: row.code,
     departmentId: row.department_id,
     isActive: row.is_active,
-    configured: row.metadata?.configured === true,
+    configured: row.metadata?.configured === true || (row.is_active && Boolean(row.name?.trim())),
   };
 }
 

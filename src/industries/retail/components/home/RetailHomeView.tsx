@@ -16,6 +16,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { EmptyState, PageHeader } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS, RESPONSIVE_GRIDS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -278,7 +279,7 @@ export const RetailHomeView: FC = () => {
                 <Banknote className="w-4 h-4 text-teal-600" />
                 <span>오늘 결제수단별 매출 (마감 시재 대조)</span>
               </div>
-              <div className="flex items-center gap-3 text-xs flex-wrap">
+              <div className="flex items-center gap-x-3 gap-y-1.5 text-xs flex-wrap">
                 <span className="flex items-center gap-1 font-medium text-slate-600">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                   현금 수납액:
@@ -287,7 +288,7 @@ export const RetailHomeView: FC = () => {
                   </strong>
                   <span className="text-[10px] text-slate-400">(돈통 시재)</span>
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
                 <span className="flex items-center gap-1 font-medium text-slate-600">
                   <CreditCard className="w-3.5 h-3.5 text-blue-500" />
                   카드 승인액:
@@ -298,7 +299,7 @@ export const RetailHomeView: FC = () => {
                 </span>
                 {paymentOther > 0 && (
                   <>
-                    <span className="text-slate-300">|</span>
+                    <span className="hidden sm:inline text-slate-300">|</span>
                     <span className="flex items-center gap-1 font-medium text-slate-600">
                       기타/복합:
                       <strong className="text-slate-900 font-bold tabular-nums">
@@ -336,7 +337,7 @@ export const RetailHomeView: FC = () => {
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {topProducts.map((p, idx) => (
-                    <li key={p.productNameSnapshot} className="py-2.5 flex items-center justify-between gap-2">
+                    <li key={`${p.productNameSnapshot}-${idx}`} className="py-2.5 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
                           className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 ${
@@ -419,23 +420,37 @@ export const RetailHomeView: FC = () => {
           </div>
 
           {/* 4. 최근 판매 기록 */}
-          <section className="space-y-2">
+          <section className="space-y-3 bg-white rounded-2xl border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-800">{COPY.recentSales}</h2>
+              <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <Receipt className="w-4 h-4 text-teal-600" />
+                {COPY.recentSales}
+              </h2>
               {(canAccess('income') || canAccess('reports')) && (
                 <button
                   type="button"
                   onClick={goSalesHistory}
-                  className="text-xs font-bold text-teal-700 min-h-[44px] px-2"
+                  className="min-h-[44px] lg:min-h-[32px] inline-flex items-center px-2 -mr-2 rounded-lg text-xs font-bold text-teal-700 hover:underline cursor-pointer"
                 >
                   {COPY.goSalesHistory}
                 </button>
               )}
             </div>
             {recentSales.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">
-                {COPY.recentSalesEmpty}
-              </p>
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center space-y-3">
+                <p className="text-xs text-slate-500">{COPY.recentSalesEmpty}</p>
+                {canAccess('sales') && (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="default"
+                    onClick={() => setActiveTab('sales')}
+                    leftIcon={<ShoppingCart className="w-4 h-4" />}
+                  >
+                    POS 판매 시작
+                  </Button>
+                )}
+              </div>
             ) : (
               <ul className="space-y-2">
                 {recentSales.map((row) => (
@@ -443,7 +458,7 @@ export const RetailHomeView: FC = () => {
                     <button
                       type="button"
                       onClick={goSalesHistory}
-                      className="w-full min-h-[56px] rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left hover:bg-slate-50"
+                      className="w-full min-h-[56px] rounded-xl border border-slate-200 bg-white px-4 py-3 text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
                       <div className="flex justify-between gap-2">
                         <div className="min-w-0">
