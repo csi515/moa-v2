@@ -558,7 +558,7 @@ export const SalePosView: FC = () => {
         <div className="min-h-0 flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
           <div className="min-h-0 flex-1 lg:col-span-7">
         {loading ? (
-          <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
+          <PageListSkeleton rows={3} />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<ShoppingCart className="w-10 h-10" />}

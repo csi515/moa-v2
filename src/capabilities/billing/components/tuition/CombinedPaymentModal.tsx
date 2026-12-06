@@ -13,6 +13,7 @@ import { getCustomerLabel } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
 import { useAsyncLock } from '@/shared/hooks';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 import { CreditCard, CheckSquare, Square, CheckCircle2 } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
 import { ONSITE_PAYMENT_METHOD_OPTIONS } from '@/capabilities/billing/finance/paymentMethodLabels';
@@ -125,10 +126,12 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     isChecked ? 'border-slate-300 bg-slate-50/50' : 'border-slate-200'
                   }`}
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => toggleInvoice(inv.id)}
-                    className="w-full flex items-center justify-between gap-2 text-left min-h-[44px] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 text-left min-h-[44px] h-auto px-0 py-0 hover:bg-transparent"
                   >
                     <span className="flex items-center gap-2">
                       {isChecked ? (
@@ -141,12 +144,13 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     <span className="text-rose-600 font-black tabular-nums">
                       잔액 {formatCurrency(inv.unpaidAmount)}
                     </span>
-                  </button>
+                  </Button>
                   {isChecked && (
                     <label className="block">
                       <span className="text-[11px] text-slate-500">이번 납부액</span>
-                      <input
+                      <Input
                         type="number"
+                        inputSize="md"
                         min={0}
                         max={inv.unpaidAmount}
                         value={invoiceAmounts[inv.id] ?? 0}
@@ -156,7 +160,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                             [inv.id]: clampPayableAmount(Number(e.target.value) || 0, inv.unpaidAmount),
                           }))
                         }
-                        className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold min-h-[44px] tabular-nums"
+                        className="mt-1 rounded-xl font-bold tabular-nums"
                       />
                     </label>
                   )}
@@ -180,10 +184,12 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     isChecked ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200'
                   }`}
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => toggleSale(sale.id)}
-                    className="w-full flex items-center justify-between gap-2 text-left min-h-[44px] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 text-left min-h-[44px] h-auto px-0 py-0 hover:bg-transparent"
                   >
                     <span className="flex items-center gap-2">
                       {isChecked ? (
@@ -196,12 +202,13 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     <span className="text-rose-600 font-black tabular-nums">
                       잔액 {formatCurrency(sale.unpaidAmount)}
                     </span>
-                  </button>
+                  </Button>
                   {isChecked && (
                     <label className="block">
                       <span className="text-[11px] text-slate-500">이번 납부액</span>
-                      <input
+                      <Input
                         type="number"
+                        inputSize="md"
                         min={0}
                         max={sale.unpaidAmount}
                         value={saleAmounts[sale.id] ?? 0}
@@ -211,7 +218,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                             [sale.id]: clampPayableAmount(Number(e.target.value) || 0, sale.unpaidAmount),
                           }))
                         }
-                        className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold min-h-[44px] tabular-nums"
+                        className="mt-1 rounded-xl font-bold tabular-nums"
                       />
                     </label>
                   )}
@@ -240,21 +247,23 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
           </div>
           <div>
             <label className="block text-slate-700 font-semibold mb-1">수납 일자</label>
-            <input
+            <Input
               type="date"
+              inputSize="md"
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white min-h-[44px]"
+              className="rounded-xl"
             />
           </div>
         </div>
 
-        <input
+        <Input
           type="text"
+          inputSize="md"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
           placeholder="수납 메모 (선택)"
-          className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white min-h-[44px]"
+          className="rounded-xl"
         />
 
         <div className="p-4 bg-slate-900 text-white rounded-xl flex items-center justify-between">
@@ -271,17 +280,21 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="default"
             onClick={onClose}
-            className="px-4 py-2.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl min-h-[44px] cursor-pointer transition-colors"
+            className="text-xs font-medium rounded-xl"
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
+            variant="success"
+            size="default"
             disabled={grandSelectedTotal <= 0 || submitting || isLocked}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 min-h-[44px] cursor-pointer transition-colors shadow-xs"
+            className="text-xs font-semibold rounded-xl gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span className="tabular-nums">
@@ -289,7 +302,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                 ? '수납 처리 중...'
                 : `수납 · 수입 반영 (${formatCurrency(grandSelectedTotal)})`}
             </span>
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

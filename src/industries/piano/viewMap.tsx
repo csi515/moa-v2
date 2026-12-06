@@ -7,6 +7,7 @@ import { SettingsHubView } from '@/core/organizations/components/SettingsHubView
 import { StudentListView } from '@/capabilities/roster';
 import { TeacherManagementView } from '@/core/staff/components/TeacherManagementView';
 import { ClassManagementView } from '@/capabilities/scheduling';
+import { PageListSkeleton } from '@/shared/components/ui';
 import {
   DashboardView,
   RecitalManagementView,
@@ -97,7 +98,7 @@ const scheduleHub = () => <PianoScheduleView />;
 const attendanceHub = () => <PianoAttendanceView />;
 
 const lazyCap = (node: ReactNode, label: string) => (
-  <Suspense fallback={<div className="p-8 text-center text-slate-400">{label} 불러오는 중...</div>}>
+  <Suspense fallback={<div className="p-6"><PageListSkeleton rows={4} message={`${label} 로딩`} /></div>}>
     {node}
   </Suspense>
 );

@@ -82,13 +82,15 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         key: 'studentName',
         header: `${customerLabel}명`,
         render: (s) => (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => openStudent(s.studentId, 'tuition')}
-            className="font-bold text-slate-900 hover:underline text-left"
+            className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-left"
           >
             {s.studentName}
-          </button>
+          </Button>
         ),
       },
       {
@@ -169,13 +171,15 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => openStudent(s.studentId, 'tuition')}
-              className="font-bold text-slate-900 hover:underline text-sm"
+              className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-sm"
             >
               {s.studentName}
-            </button>
+            </Button>
             {s.overdueCount > 0 && (
               <StatusBadge status="danger" size="sm" dot>
                 연체 {s.overdueCount}건 · {s.oldestOverdueDays}일

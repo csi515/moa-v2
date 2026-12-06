@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, ExternalLink, Play, Calendar, Music } from 'lucide-react';
+import { ExternalLink, Music } from 'lucide-react';
 import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '@/utils/youtube';
+import { Modal } from '@/shared/components/ui';
 
 interface PianoInlineVideoModalProps {
   isOpen: boolean;
@@ -31,45 +32,26 @@ export const PianoInlineVideoModal: React.FC<PianoInlineVideoModalProps> = ({
   const watchUrl = getYouTubeWatchUrl(video.youtubeUrl);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* 헤더 */}
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="p-1.5 bg-slate-900 text-white rounded-lg">
-              <Play className="w-4 h-4 fill-current ml-0.5" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="font-bold text-slate-900 text-sm truncate">{video.title}</h3>
-              <p className="text-[11px] text-slate-500 truncate">
-                {video.studentName ? `${video.studentName} 원생 · ` : ''}
-                {video.recordedDate || '연주 영상'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {watchUrl && (
-              <a
-                href={watchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
-                title="YouTube에서 새 창으로 열기"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={video.title}
+      description={`${video.studentName ? `${video.studentName} 원생 · ` : ''}${video.recordedDate || '연주 영상'}`}
+      maxWidth="2xl"
+      headerActions={
+        watchUrl ? (
+          <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
+            title="YouTube에서 새 창으로 열기"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </a>
+        ) : undefined
+      }
+    >
         {/* 영상 재생 프레임 */}
         <div className="relative aspect-video bg-black w-full">
           {embedUrl ? (
@@ -109,7 +91,6 @@ export const PianoInlineVideoModal: React.FC<PianoInlineVideoModalProps> = ({
             {video.memo && <p className="text-xs text-slate-600 leading-relaxed">{video.memo}</p>}
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };

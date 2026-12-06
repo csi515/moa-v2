@@ -10,6 +10,7 @@ import {
   type TeacherPayrollRow,
 } from '@/capabilities/billing/finance/teacherPayroll';
 import { TeacherPayrollStatusBadge } from './TeacherPayrollStatusBadge';
+import { StandardDataTable, type StandardColumn, Button } from '@/shared/components';
 
 interface TeacherPayrollListProps {
   yearMonth: string;
@@ -63,73 +64,91 @@ export function TeacherPayrollList({
         </p>
       </div>
 
-      <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <table className="w-full text-xs">
-          <thead className="bg-slate-50 text-slate-500">
-            <tr>
-              <th className="text-left font-bold px-4 py-3">강사</th>
-              <th className="text-left font-bold px-3 py-3">정산 월</th>
-              <th className="text-left font-bold px-3 py-3">정산 방식</th>
-              <th className="text-right font-bold px-3 py-3">계산 금액</th>
-              <th className="text-right font-bold px-3 py-3">최종 금액</th>
-              <th className="text-left font-bold px-3 py-3">상태</th>
-              <th className="px-3 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.teacherId} className="border-t border-slate-100 hover:bg-slate-50/80">
-                <td className="px-4 py-3 font-bold text-slate-900">{row.teacherName}</td>
-                <td className="px-3 py-3 text-slate-600 tabular-nums">{yearMonth}</td>
-                <td className="px-3 py-3 text-slate-600">
-                  <p>{payTypeLabel(row.payType)}</p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    {formatPayrollFormula({
-                      payType: row.payType,
-                      quantity: row.quantity,
-                      rate: row.rate,
-                    })}
-                  </p>
-                </td>
-                <td className="px-3 py-3 text-right tabular-nums text-slate-600">
-                  {formatCurrency(row.calculatedAmount)}
-                </td>
-                <td className="px-3 py-3 text-right font-black tabular-nums text-slate-900">
-                  {formatCurrency(row.finalAmount)}
-                </td>
-                <td className="px-3 py-3">
-                  <div className="space-y-1">
-                    <TeacherPayrollStatusBadge status={row.settlementStatus} />
-                    <p className="text-[10px] font-bold text-slate-500">
-                      {statusDetailLabel(row.settlementStatus)}
-                    </p>
-                    <p className="text-[10px] text-slate-400">{nextStepLabel(row.settlementStatus)}</p>
-                  </div>
-                </td>
-                <td className="px-3 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail(row)}
-                    className="text-slate-800 font-bold hover:underline min-h-[44px] px-2"
-                  >
-                    {actionLabel(row.settlementStatus)}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="md:hidden space-y-3">
-        {rows.map((row) => (
-          <button
-            key={row.teacherId}
+      <StandardDataTable
+        data={rows}
+        keyExtractor={(row) => row.teacherId}
+        columns={[
+          {
+            key: 'teacherName',
+            header: '강사',
+            className: 'font-bold text-slate-900',
+            render: (row) => row.teacherName,
+          },
+          {
+            key: 'yearMonth',
+            header: '정산 월',
+            className: 'text-slate-600 tabular-nums',
+            render: () => yearMonth,
+          },
+          {
+            key: 'payType',
+            header: '정산 방식',
+            className: 'text-slate-600',
+            render: (row) => (
+              <div>
+                <p>{payTypeLabel(row.payType)}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">
+                  {formatPayrollFormula({
+                    payType: row.payType,
+                    quantity: row.quantity,
+                    rate: row.rate,
+                  })}
+                </p>
+              </div>
+            ),
+          },
+          {
+            key: 'calculatedAmount',
+            header: '계산 금액',
+            align: 'right',
+            className: 'tabular-nums text-slate-600',
+            render: (row) => formatCurrency(row.calculatedAmount),
+          },
+          {
+            key: 'finalAmount',
+            header: '최종 금액',
+            align: 'right',
+            className: 'font-black tabular-nums text-slate-900',
+            render: (row) => formatCurrency(row.finalAmount),
+          },
+          {
+            key: 'settlementStatus',
+            header: '상태',
+            render: (row) => (
+              <div className="space-y-1">
+                <TeacherPayrollStatusBadge status={row.settlementStatus} />
+                <p className="text-[10px] font-bold text-slate-500">
+                  {statusDetailLabel(row.settlementStatus)}
+                </p>
+                <p className="text-[10px] text-slate-400">{nextStepLabel(row.settlementStatus)}</p>
+              </div>
+            ),
+          },
+          {
+            key: 'action',
+            header: '',
+            align: 'right',
+            render: (row) => (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenDetail(row)}
+                className="text-slate-800 font-bold hover:underline hover:bg-transparent px-2"
+              >
+                {actionLabel(row.settlementStatus)}
+              </Button>
+            ),
+          },
+        ] satisfies StandardColumn<TeacherPayrollRow>[]}
+        renderMobileCard={(row) => (
+          <Button
             type="button"
+            variant="outline"
             onClick={() => onOpenDetail(row)}
-            className="w-full text-left bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 min-h-[44px]"
+            className="w-full h-auto text-left bg-white rounded-2xl border border-slate-200 p-4 block space-y-2.5 font-normal"
           >
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 w-full">
               <div className="min-w-0">
                 <p className="font-bold text-slate-900 text-sm">{row.teacherName}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
@@ -144,7 +163,7 @@ export function TeacherPayrollList({
                 <ChevronRight className="w-4 h-4 text-slate-300" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-[11px] w-full">
               <div className="rounded-lg bg-slate-50 px-2 py-1.5">
                 <p className="text-slate-400 font-bold">계산 금액</p>
                 <p className="font-bold text-slate-700 tabular-nums mt-0.5">
@@ -158,15 +177,15 @@ export function TeacherPayrollList({
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center justify-between gap-2 text-[11px] w-full">
               <span className="text-slate-500 font-medium">
                 {statusDetailLabel(row.settlementStatus)} · {nextStepLabel(row.settlementStatus)}
               </span>
               <span className="font-bold text-slate-800">{actionLabel(row.settlementStatus)}</span>
             </div>
-          </button>
-        ))}
-      </div>
+          </Button>
+        )}
+      />
     </div>
   );
 }

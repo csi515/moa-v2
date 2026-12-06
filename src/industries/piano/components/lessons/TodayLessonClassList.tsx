@@ -15,6 +15,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { AttendanceBadge } from '@/shared/components/ui/AttendanceBadge';
+import { StatusBadge } from '@/shared/components/ui';
 import type { AttendanceRecord, AttendanceStatus } from '@/capabilities/attendance/domain/types';
 import type { ClassItem } from '@/types/classItem';
 import type { LessonRecord } from '@/core/lessons/types';
@@ -329,9 +330,9 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
                                   <p className="font-bold text-slate-700 truncate line-through decoration-slate-400">
                                     {student.name}
                                   </p>
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                  <StatusBadge status="warning" size="sm">
                                     오늘 {movedOut.targetStartTime}으로 임시 변경
-                                  </span>
+                                  </StatusBadge>
                                   {movedOut.isSwap && (
                                     <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
                                       시간 맞교환

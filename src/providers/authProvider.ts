@@ -112,6 +112,9 @@ export const authProvider: AuthProvider = {
     try {
       const result = await requestSignOut({ force: params?.force });
       if (result === 'signed_out') {
+        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          window.location.replace('/login');
+        }
         return {
           success: true,
           redirectTo: "/login",

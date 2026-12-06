@@ -246,22 +246,26 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
         </div>
         <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
           {bankAccountText ? (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleCopyBank}
-              className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-colors"
+              className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium gap-1"
             >
               {copiedAccount ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-400" />}
               <span>{copiedAccount ? '복사됨' : '복사'}</span>
-            </button>
+            </Button>
           ) : null}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setIsBankModalOpen(true)}
-            className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-medium cursor-pointer transition-colors"
+            className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium"
           >
             {bankAccountText ? '설정' : '계좌 등록'}
-          </button>
+          </Button>
         </div>
       </div>
 

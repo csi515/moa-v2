@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Calendar, MessageSquare } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { StatusBadge } from '@/shared/components/ui';
 import {
   approveMakeupRequest,
   rejectMakeupRequest,
@@ -123,9 +124,9 @@ export const PendingMakeupRequestsModal: React.FC<PendingMakeupRequestsModalProp
                     <span>희망 일시: <strong>{req.preferredDate} {req.preferredTime}</strong></span>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                <StatusBadge status="warning" size="sm" className="shrink-0">
                   대기 중
-                </span>
+                </StatusBadge>
               </div>
 
               {req.memo && (

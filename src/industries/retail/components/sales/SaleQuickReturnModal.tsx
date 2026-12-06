@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { RotateCcw, Search, AlertCircle, ArrowRight } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { PageListSkeleton } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { saleHistoryService } from '../../services/saleHistoryService';
 import { saleReturnService } from '../../services/saleReturnService';
@@ -150,7 +151,7 @@ export const SaleQuickReturnModal: React.FC<Props> = ({
             {/* 판매 건 리스트 */}
             <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
               {loading ? (
-                <p className="text-center py-8 text-xs text-slate-400">판매 내역을 불러오는 중...</p>
+                <PageListSkeleton rows={3} message="판매 내역 로딩" />
               ) : filteredSales.length === 0 ? (
                 <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
                   <AlertCircle className="w-6 h-6 text-slate-400 mx-auto mb-1.5" />

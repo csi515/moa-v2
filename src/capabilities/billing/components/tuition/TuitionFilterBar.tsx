@@ -2,6 +2,7 @@ import React from 'react';
 import { CreditCard, Search, Users } from 'lucide-react';
 import { ViewMode } from './tuitionViewTypes';
 import type { MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance';
+import { Button, Input } from '@/shared/components/ui';
 
 interface MonthOption {
   value: string;
@@ -52,30 +53,34 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-2.5">
         {/* 좌측: 뷰 전환 언더라인/세그먼트 컨트롤 */}
         <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-md shrink-0">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => onViewModeChange('combined')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded transition flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-0 h-auto px-3 py-1.5 text-xs font-semibold rounded gap-1.5 ${
               viewMode === 'combined'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-2xs hover:bg-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
             }`}
           >
             <Users className="w-3.5 h-3.5 text-slate-500" />
             <span>대상별 통합 수납</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => onViewModeChange('invoices')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded transition flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-0 h-auto px-3 py-1.5 text-xs font-semibold rounded gap-1.5 ${
               viewMode === 'invoices'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-2xs hover:bg-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-slate-500" />
             <span>청구서별 내역</span>
-          </button>
+          </Button>
         </div>
 
         {/* 우측: 월 선택 드롭다운 & 검색창 */}
@@ -92,14 +97,15 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
             ))}
           </select>
 
-          <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
+          <div className="w-full sm:w-56">
+            <Input
               type="text"
+              inputSize="sm"
+              leftIcon={<Search className="w-3.5 h-3.5 text-slate-400" />}
               placeholder={`${customerLabel} 이름 검색...`}
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:border-slate-400 focus:outline-none"
+              className="text-xs rounded-md"
             />
           </div>
         </div>
@@ -119,18 +125,20 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
               ].map((chip) => {
                 const active = combinedStatusFilter === chip.id;
                 return (
-                  <button
+                  <Button
                     key={chip.id}
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => onCombinedStatusFilterChange?.(chip.id as MonthlyTuitionWorkFilter)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition shrink-0 cursor-pointer ${
+                    className={`min-h-0 h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
-                        ? 'bg-slate-900 text-white shadow-2xs'
+                        ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
                         : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                     }`}
                   >
                     {chip.label} <span className="tabular-nums font-normal opacity-80">{chip.count}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </>
@@ -145,18 +153,20 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
               ].map((chip) => {
                 const active = statusFilter === chip.id;
                 return (
-                  <button
+                  <Button
                     key={chip.id}
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => onStatusFilterChange(chip.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition shrink-0 cursor-pointer ${
+                    className={`min-h-0 h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
-                        ? 'bg-slate-900 text-white shadow-2xs'
+                        ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
                         : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                     }`}
                   >
                     {chip.label}
-                  </button>
+                  </Button>
                 );
               })}
             </>

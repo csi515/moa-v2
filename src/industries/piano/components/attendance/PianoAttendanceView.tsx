@@ -14,6 +14,7 @@ import {
   FilterBar,
   PageHeader,
   SearchField,
+  StatusBadge,
 } from '@/shared/components';
 import { CombinedPaymentModal } from '@/capabilities/billing/components/tuition/CombinedPaymentModal';
 import { TuitionService } from '@/capabilities/billing/finance';
@@ -209,14 +210,14 @@ export const PianoAttendanceView: FC = () => {
           </div>
           <div className="flex items-center gap-1.5 font-bold self-end sm:self-auto">
             {billingSummaryStats.dueTodayCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/60 tabular-nums">
+              <StatusBadge status="warning" size="sm" className="tabular-nums">
                 오늘 결제 <span className="tabular-nums font-black">{billingSummaryStats.dueTodayCount}</span>명
-              </span>
+              </StatusBadge>
             )}
             {billingSummaryStats.overdueCount > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200/60 tabular-nums">
+              <StatusBadge status="danger" size="sm" className="tabular-nums">
                 미납 <span className="tabular-nums font-black">{billingSummaryStats.overdueCount}</span>명
-              </span>
+              </StatusBadge>
             )}
           </div>
         </div>

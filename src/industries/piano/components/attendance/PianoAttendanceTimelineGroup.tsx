@@ -3,6 +3,7 @@ import { Check, CheckCircle2, Clock, Users } from 'lucide-react';
 import { PianoAttendanceRow } from './PianoAttendanceRow';
 import type { DayStatus, PianoTimelineGroup } from './pianoAttendanceHelpers';
 import type { AttendanceBillingBadgeInfo } from './pianoAttendanceBillingHelpers';
+import { StatusBadge } from '@/shared/components/ui';
 
 type TimelineRowStudent = React.ComponentProps<typeof PianoAttendanceRow>['student'];
 
@@ -108,14 +109,14 @@ export const PianoAttendanceTimelineGroup: FC<PianoAttendanceTimelineGroupProps>
 
           {/* 상태 요약 배지 */}
           {isAllCompleted ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <StatusBadge status="success" size="sm">
               <CheckCircle2 className="w-3.5 h-3.5" />
               전원 출석 완료
-            </span>
+            </StatusBadge>
           ) : uncheckedCount > 0 ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100/80 text-amber-900 tabular-nums">
+            <StatusBadge status="warning" size="sm" className="tabular-nums">
               미등원 {uncheckedCount}명
-            </span>
+            </StatusBadge>
           ) : null}
         </div>
 

@@ -2,6 +2,7 @@ import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import React, { useEffect, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { formatCurrency } from '@/utils/formatters';
 import {
   type OnboardingOperatingHours,
   type OnboardingStudentDraft,
@@ -673,7 +674,7 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#64748b' }}>첫 원생:</span>
                   <strong style={{ color: '#0f172a' }}>
-                    {student.name} ({student.grade}, {student.tuitionFee?.toLocaleString()}원)
+                    {student.name} ({student.grade}, {formatCurrency(student.tuitionFee ?? 0)})
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>

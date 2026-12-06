@@ -340,7 +340,7 @@ export const InventoryListView: FC = () => {
       ) : null}
 
       {loading ? (
-        <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
+        <PageListSkeleton rows={3} />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Warehouse className="w-10 h-10" />}

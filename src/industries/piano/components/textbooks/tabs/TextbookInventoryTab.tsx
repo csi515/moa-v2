@@ -11,6 +11,8 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { TextbookSortOption } from '../textbookViewTypes';
+import { StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface TextbookInventoryTabProps {
   textbooks: Textbook[];
@@ -236,18 +238,11 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
 
                     {isActive && (
                       isOutOfStock ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold shadow-xs">
-                          품절
-                        </span>
+                        <StatusBadge status="danger" size="sm">품절</StatusBadge>
                       ) : isLow ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200">
-                          <AlertTriangle className="w-3 h-3 text-amber-600" />
-                          재고 부족
-                        </span>
+                        <StatusBadge status="warning" size="sm">재고 부족</StatusBadge>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">
-                          재고 양호
-                        </span>
+                        <StatusBadge status="success" size="sm">재고 양호</StatusBadge>
                       )
                     )}
                   </div>
@@ -272,10 +267,10 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                     <div>
                       <span className="text-slate-400 text-[10px] block font-medium">교재 판매가</span>
                       <span className="font-black text-slate-900 text-sm tabular-nums">
-                        ₩{salePrice.toLocaleString()}
+                        {formatCurrency(salePrice)}
                       </span>
                       <span className="text-[10px] text-slate-400 block mt-0.5 tabular-nums">
-                        원가 ₩{costPrice.toLocaleString()}
+                        원가 {formatCurrency(costPrice)}
                       </span>
                     </div>
 

@@ -64,13 +64,15 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
         header: `${customerLabel} 이름`,
         render: (inv) => (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => onSelectStudent(inv.studentId)}
-              className="font-bold text-slate-900 hover:underline transition-colors text-left"
+              className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-left"
             >
               {inv.studentName}
-            </button>
+            </Button>
             {inv.cashReceiptRequested && inv.status !== 'paid' && (
               <StatusBadge status="info" size="sm">
                 현금영수증 요청
@@ -165,7 +167,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
         header: '수납 액션',
         align: 'right',
         render: (inv) => (
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {inv.paidAmount > 0 && (
               <Button
                 variant="outline"
@@ -174,7 +176,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
                 title="수강료 납입증명서/영수증 인쇄"
                 leftIcon={<Printer className="w-3.5 h-3.5 text-slate-500" />}
               >
-                납입증명서
+                증명서
               </Button>
             )}
             {inv.status !== 'paid' && inv.status !== 'cancelled' && (
@@ -185,7 +187,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
                 title="카카오톡/문자 원비 청구 안내 복사/공유"
                 leftIcon={<MessageSquare className="w-3.5 h-3.5 text-slate-500" />}
               >
-                청구서 발송
+                청구서
               </Button>
             )}
             {inv.status !== 'paid' && inv.status !== 'cancelled' && (
@@ -194,7 +196,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
                 size="sm"
                 onClick={() => onOpenPayModal(inv)}
               >
-                결제 완료 처리
+                결제 처리
               </Button>
             )}
           </div>
@@ -215,13 +217,15 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => onSelectStudent(inv.studentId)}
-                className="font-bold text-sm text-slate-900 hover:underline text-left"
+                className="min-h-0 h-auto px-0 py-0 font-bold text-sm text-slate-900 hover:underline hover:bg-transparent text-left"
               >
                 {inv.studentName}
-              </button>
+              </Button>
               <StatusBadge
                 semantic={
                   inv.status === 'paid'

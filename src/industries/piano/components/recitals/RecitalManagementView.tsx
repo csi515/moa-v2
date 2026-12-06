@@ -11,6 +11,7 @@ import {
   Modal,
   PageHeader,
   SearchField,
+  StatusBadge,
   SummaryMetricCard,
   type FilterTabItem,
 } from '@/shared/components';
@@ -252,9 +253,7 @@ export const RecitalManagementView: React.FC = () => {
                           {ACADEMY_EVENT_TYPE_LABEL[ev.type]}
                         </span>
                         {ev.startDate >= today && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">
-                            D-day
-                          </span>
+                          <StatusBadge status="success" size="sm">D-day</StatusBadge>
                         )}
                       </div>
                       <p className="font-bold text-slate-900 mt-1 text-sm">{ev.title}</p>
@@ -282,7 +281,7 @@ export const RecitalManagementView: React.FC = () => {
         <div
           className={`lg:col-span-3 ${
             selectedEvent
-              ? 'fixed inset-0 z-50 lg:static lg:z-auto flex flex-col bg-white lg:bg-transparent overflow-hidden lg:overflow-visible'
+              ? 'fixed top-0 left-0 right-0 bottom-0 z-50 lg:static lg:z-auto flex flex-col bg-white lg:bg-transparent overflow-hidden lg:overflow-visible'
               : 'hidden lg:block'
           }`}
         >
@@ -417,13 +416,11 @@ export const RecitalManagementView: React.FC = () => {
                                 </span>
                               )}
                               {p.hasVideo ? (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 flex items-center gap-0.5">
+                                <StatusBadge status="success" size="sm">
                                   <CheckCircle2 className="w-3 h-3" /> 영상 등록
-                                </span>
+                                </StatusBadge>
                               ) : (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">
-                                  영상 미등록
-                                </span>
+                                <StatusBadge status="danger" size="sm">영상 미등록</StatusBadge>
                               )}
                             </div>
                             {p.parentPhone && (

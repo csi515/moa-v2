@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type FC } from 'react';
 import { FolderOpen, Pencil, Plus } from 'lucide-react';
 import { EmptyState, Modal } from '@/shared/components';
-import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
 import { productService } from '../../services/productService';
 import type { ProductCategory } from '../../types/product';
 import { PRODUCT_LIST_COPY as COPY } from './productListCopy';
@@ -176,7 +176,7 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
         </form>
 
         {loading ? (
-          <p className="text-sm text-slate-500 py-6 text-center">불러오는 중…</p>
+          <PageListSkeleton rows={3} />
         ) : categories.length === 0 ? (
           <EmptyState
             icon={<FolderOpen className="w-10 h-10" />}

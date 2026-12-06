@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { songProgressService } from '../../songProgress/songProgressService';
 import { fireSongCompletionConfetti } from '../../songProgress/songProgressEffects';
 import { SONG_PROGRESS_COPY, type SongProgressRow } from '../../songProgress/songProgressTypes';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 interface DirectorTodayStampSectionProps {
   onOpenHub?: () => void;
@@ -90,7 +91,7 @@ export const DirectorTodayStampSection: FC<DirectorTodayStampSectionProps> = ({ 
       {!isSupabaseConfigured() ? (
         <p className="text-xs text-slate-400 text-center py-6">Supabase 연결 후 사용할 수 있습니다.</p>
       ) : loading ? (
-        <p className="text-xs text-slate-400 text-center py-6">불러오는 중...</p>
+        <PageListSkeleton rows={2} message="완곡 승인 대기 로딩" />
       ) : pending.length === 0 ? (
         <div className="text-center py-6 space-y-1">
           <p className="text-xs text-slate-400">{SONG_PROGRESS_COPY.pendingEmpty}</p>

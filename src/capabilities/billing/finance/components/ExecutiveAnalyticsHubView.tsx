@@ -359,20 +359,18 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
             </div>
           </div>
 
-          <div className="overflow-x-auto no-scrollbar">
-            <table className="w-full text-center text-[11px]">
-              <thead>
-                <tr>
-                  <th className="py-1 px-1 text-slate-400 font-bold w-10">시각</th>
-                  {DAYS.map((d) => (
-                    <th key={d} className="py-1 px-1 text-slate-600 font-bold">{d}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+          <div className="overflow-x-auto no-scrollbar" role="grid" aria-label="요일 및 시간대별 가동률">
+            <div className="min-w-[320px] text-center text-[11px] space-y-1">
+              <div className="grid grid-cols-[2.5rem_repeat(6,minmax(0,1fr))] items-center" role="row">
+                <div className="py-1 px-1 text-slate-400 font-bold" role="columnheader">시각</div>
+                {DAYS.map((d) => (
+                  <div key={d} className="py-1 px-1 text-slate-600 font-bold" role="columnheader">{d}</div>
+                ))}
+              </div>
+              <div className="divide-y divide-slate-100">
                 {HOURS.map((hr) => (
-                  <tr key={hr}>
-                    <td className="py-1 text-slate-400 font-mono text-[10px]">{hr}시</td>
+                  <div key={hr} className="grid grid-cols-[2.5rem_repeat(6,minmax(0,1fr))] items-center" role="row">
+                    <div className="py-1 text-slate-400 font-mono text-[10px]" role="rowheader">{hr}시</div>
                     {DAYS.map((d) => {
                       const cell = SAMPLE_HEATMAP.find((c) => c.day === d && c.hour === hr);
                       const rate = cell?.utilization ?? 0;
@@ -384,20 +382,20 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
                       else if (rate >= 25) bgClass = 'bg-slate-50 text-slate-700';
 
                       return (
-                        <td key={d} className="p-1">
+                        <div key={d} className="p-1" role="gridcell">
                           <div
                             title={`${d}요일 ${hr}시 가동률: ${rate}%`}
                             className={`py-1 rounded-md transition-transform hover:scale-105 cursor-pointer ${bgClass}`}
                           >
                             {rate}%
                           </div>
-                        </td>
+                        </div>
                       );
                     })}
-                  </tr>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>

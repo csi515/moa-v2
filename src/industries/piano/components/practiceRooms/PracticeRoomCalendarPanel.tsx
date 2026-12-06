@@ -1,6 +1,6 @@
 import React, { useMemo, type FC } from 'react';
 import { DoorOpen, Plus, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
-import { EmptyState } from '@/shared/components';
+import { EmptyState, PageListSkeleton } from '@/shared/components';
 import {
   seoulDateFromIso,
   seoulTimeFromIso,
@@ -72,11 +72,8 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center bg-white rounded-2xl border border-slate-200">
-        <div className="inline-flex items-center gap-2 text-slate-500 text-sm">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-          연습실 예약 현황을 불러오는 중...
-        </div>
+      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+        <PageListSkeleton rows={4} message="연습실 예약 현황 로딩" />
       </div>
     );
   }
@@ -112,34 +109,46 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left">
-            <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200">
-                <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-500 w-20 border-r border-slate-200">
-                  시간
-                </th>
-                {activeRooms.map((room) => (
-                  <th
-                    key={room.id}
-                    className="px-3 py-2.5 text-xs font-bold text-slate-800 border-r border-slate-200 last:border-r-0 min-w-[130px]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="truncate">{room.name}</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+          <div
+            className="w-full min-w-[560px] text-left"
+            role="grid"
+            aria-label="연습실 일간 타임라인"
+          >
+            <div
+              className="grid bg-slate-50/80 border-b border-slate-200"
+              style={{ gridTemplateColumns: `5rem repeat(${activeRooms.length}, minmax(130px, 1fr))` }}
+              role="row"
+            >
+              <div className="sticky left-0 z-10 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-500 border-r border-slate-200" role="columnheader">
+                시간
+              </div>
+              {activeRooms.map((room) => (
+                <div
+                  key={room.id}
+                  className="px-3 py-2.5 text-xs font-bold text-slate-800 border-r border-slate-200 last:border-r-0"
+                  role="columnheader"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="truncate">{room.name}</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="divide-y divide-slate-100">
               {TIMELINE_SLOTS.slice(0, -1).map((slotTime) => {
                 const nextSlotTime = addMinutesToTime(slotTime, 30);
 
                 return (
-                  <tr key={slotTime} className="hover:bg-slate-50/40 transition-colors">
-                    <td className="sticky left-0 z-10 bg-white px-3 py-1.5 text-[11px] font-mono font-bold text-slate-500 border-r border-slate-200">
+                  <div
+                    key={slotTime}
+                    className="grid hover:bg-slate-50/40 transition-colors"
+                    style={{ gridTemplateColumns: `5rem repeat(${activeRooms.length}, minmax(130px, 1fr))` }}
+                    role="row"
+                  >
+                    <div className="sticky left-0 z-10 bg-white px-3 py-1.5 text-[11px] font-mono font-bold text-slate-500 border-r border-slate-200 flex items-center" role="rowheader">
                       {slotTime}
-                    </td>
+                    </div>
                     {activeRooms.map((room) => {
                       // 이 슬롯과 겹치는 예약 탐색
                       const booking = dayBookings.find((b) => {
@@ -154,9 +163,10 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
 
                       if (booking) {
                         return (
-                          <td
+                          <div
                             key={room.id}
                             className="p-1 border-r border-slate-200 last:border-r-0 bg-slate-50/50"
+                            role="gridcell"
                           >
                             <div
                               onClick={() => onCancelBooking(booking)}
@@ -178,15 +188,16 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                                 </span>
                               )}
                             </div>
-                          </td>
+                          </div>
                         );
                       }
 
                       // 빈 슬롯: 클릭 시 즉시 간이 예약 모달 호출
                       return (
-                        <td
+                        <div
                           key={room.id}
                           className="p-1 border-r border-slate-200 last:border-r-0"
+                          role="gridcell"
                         >
                           <button
                             type="button"
@@ -204,14 +215,14 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
-                        </td>
+                        </div>
                       );
                     })}
-                  </tr>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -238,54 +249,66 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse text-left">
-            <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200">
-                <th className="sticky left-0 z-10 bg-slate-50 px-2.5 py-2.5 text-[11px] font-bold text-slate-500 w-16 border-r border-slate-200">
-                  시간
-                </th>
-                {days.map((date) => {
-                  const isSelected = date === selectedDate;
-                  const isSunday = weekdayLabel(date) === '일';
-                  const isSaturday = weekdayLabel(date) === '토';
-                  const dayBookingsCount = bookingsOnDate(bookings, date).length;
+          <div
+            className="w-full min-w-[680px] text-left"
+            role="grid"
+            aria-label="연습실 주간 타임라인"
+          >
+            <div
+              className="grid bg-slate-50/80 border-b border-slate-200"
+              style={{ gridTemplateColumns: `4rem repeat(${days.length}, minmax(88px, 1fr))` }}
+              role="row"
+            >
+              <div className="sticky left-0 z-10 bg-slate-50 px-2.5 py-2.5 text-[11px] font-bold text-slate-500 border-r border-slate-200" role="columnheader">
+                시간
+              </div>
+              {days.map((date) => {
+                const isSelected = date === selectedDate;
+                const isSunday = weekdayLabel(date) === '일';
+                const isSaturday = weekdayLabel(date) === '토';
+                const dayBookingsCount = bookingsOnDate(bookings, date).length;
 
-                  return (
-                    <th
-                      key={date}
-                      onClick={() => onSelectDate(date)}
-                      className={`px-2 py-2 text-center border-r border-slate-200 last:border-r-0 cursor-pointer transition-colors ${
-                        isSelected ? 'bg-slate-50/80' : 'hover:bg-slate-100/50'
+                return (
+                  <div
+                    key={date}
+                    onClick={() => onSelectDate(date)}
+                    className={`px-2 py-2 text-center border-r border-slate-200 last:border-r-0 cursor-pointer transition-colors ${
+                      isSelected ? 'bg-slate-50/80' : 'hover:bg-slate-100/50'
+                    }`}
+                    role="columnheader"
+                  >
+                    <p
+                      className={`text-xs font-black ${
+                        isSunday
+                          ? 'text-rose-600'
+                          : isSaturday
+                          ? 'text-slate-800'
+                          : 'text-slate-800'
                       }`}
                     >
-                      <p
-                        className={`text-xs font-black ${
-                          isSunday
-                            ? 'text-rose-600'
-                            : isSaturday
-                            ? 'text-slate-800'
-                            : 'text-slate-800'
-                        }`}
-                      >
-                        {weekdayLabel(date)} ({dayNumber(date)})
-                      </p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-0.5">
-                        {dayBookingsCount > 0 ? `${dayBookingsCount}건 예약` : '공실 여유'}
-                      </p>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+                      {weekdayLabel(date)} ({dayNumber(date)})
+                    </p>
+                    <p className="text-[10px] font-bold text-slate-400 mt-0.5">
+                      {dayBookingsCount > 0 ? `${dayBookingsCount}건 예약` : '공실 여유'}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="divide-y divide-slate-100">
               {TIMELINE_SLOTS.slice(0, -1).map((slotTime) => {
                 const nextSlotTime = addMinutesToTime(slotTime, 30);
 
                 return (
-                  <tr key={slotTime} className="hover:bg-slate-50/30 transition-colors">
-                    <td className="sticky left-0 z-10 bg-white px-2.5 py-1.5 text-[11px] font-mono font-bold text-slate-500 border-r border-slate-200">
+                  <div
+                    key={slotTime}
+                    className="grid hover:bg-slate-50/30 transition-colors"
+                    style={{ gridTemplateColumns: `4rem repeat(${days.length}, minmax(88px, 1fr))` }}
+                    role="row"
+                  >
+                    <div className="sticky left-0 z-10 bg-white px-2.5 py-1.5 text-[11px] font-mono font-bold text-slate-500 border-r border-slate-200 flex items-center" role="rowheader">
                       {slotTime}
-                    </td>
+                    </div>
                     {days.map((date) => {
                       const dayBookings = bookingsOnDate(bookings, date);
                       const matchingBookings = dayBookings.filter((b) => {
@@ -296,9 +319,10 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
 
                       if (matchingBookings.length > 0) {
                         return (
-                          <td
+                          <div
                             key={date}
                             className="p-1 border-r border-slate-200 last:border-r-0 bg-slate-50/40 align-top"
+                            role="gridcell"
                           >
                             <div className="space-y-1">
                               {matchingBookings.map((b) => (
@@ -317,15 +341,16 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                                 </div>
                               ))}
                             </div>
-                          </td>
+                          </div>
                         );
                       }
 
                       // 빈 슬롯
                       return (
-                        <td
+                        <div
                           key={date}
                           className="p-0.5 border-r border-slate-200 last:border-r-0"
+                          role="gridcell"
                         >
                           <button
                             type="button"
@@ -341,14 +366,14 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                           >
                             <Plus className="w-3 h-3" />
                           </button>
-                        </td>
+                        </div>
                       );
                     })}
-                  </tr>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </div>
     );

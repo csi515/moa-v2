@@ -13,6 +13,7 @@ import {
 import { formatCurrency } from '@/utils/formatters';
 import { useTerminology } from '@/core/terminology';
 import { SalesStatusFilter } from '../textbookViewTypes';
+import { StandardDataTable, StatusBadge } from '@/shared/components';
 
 interface TextbookSalesTabProps {
   sales: TextbookSale[];
@@ -195,207 +196,105 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
           </div>
         </div>
 
-        {/* 데스크톱 테이블 뷰 */}
-        <div className="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-                <tr>
-                  <th className="py-3.5 px-4">지급일</th>
-                  <th className="py-3.5 px-4">학생 (학부모)</th>
-                  <th className="py-3.5 px-4">교재명</th>
-                  <th className="py-3.5 px-3 text-center">수량</th>
-                  <th className="py-3.5 px-3 text-right">청구금액</th>
-                  <th className="py-3.5 px-3 text-right">수납액</th>
-                  <th className="py-3.5 px-3 text-right">미납 잔액</th>
-                  <th className="py-3.5 px-3 text-center">상태</th>
-                  <th className="py-3.5 px-4 text-center">관리</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredSales.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="py-12 text-center text-slate-400 font-medium">
-                      {salesSearch.trim() || salesStatusFilter !== 'all'
-                        ? '조건에 맞는 배부 내역이 없습니다.'
-                        : '등록된 교재 배부 내역이 없습니다.'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredSales.map((sale) => {
-                    const isUnpaid = sale.unpaidAmount > 0;
-                    return (
-                      <tr key={sale.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">
-                          {sale.saleDate}
-                        </td>
-                        <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
-                          {sale.studentName}
-                          {sale.parentName && (
-                            <span className="text-slate-400 font-normal text-[11px] block">
-                              {sale.parentName}
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-slate-800 max-w-xs truncate">
-                          {sale.textbookTitle}
-                        </td>
-                        <td className="py-3 px-3 text-center font-bold tabular-nums">
-                          {sale.quantity}권
-                        </td>
-                        <td className="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">
-                          {formatCurrency(sale.totalAmount)}
-                        </td>
-                        <td className="py-3 px-3 text-right text-emerald-600 font-semibold tabular-nums">
-                          {formatCurrency(sale.paidAmount)}
-                        </td>
-                        <td className="py-3 px-3 text-right font-black tabular-nums">
-                          {isUnpaid ? (
-                            <span className="text-rose-600">{formatCurrency(sale.unpaidAmount)}</span>
-                          ) : (
-                            <span className="text-slate-400 font-normal">0원</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap">
-                          {sale.status === 'paid' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
-                              <CheckCircle2 className="w-3 h-3" />
-                              완납
-                            </span>
-                          ) : sale.status === 'partial' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">
-                              <AlertTriangle className="w-3 h-3" />
-                              일부납부
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">
-                              미납
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-center whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-1.5">
-                            {isUnpaid && !sale.billingInvoiceId && (
-                              <button
-                                type="button"
-                                onClick={() => onOpenPaymentModal(sale)}
-                                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
-                              >
-                                수납
-                              </button>
-                            )}
-
-                            {sale.paidAmount > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => onOpenReceiptModal(sale)}
-                                className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
-                                title="영수증 보기"
-                              >
-                                <FileText className="w-4 h-4" />
-                              </button>
-                            )}
-
-                            {sale.paidAmount === 0 && (
-                              <button
-                                type="button"
-                                onClick={() => onCancelSale(sale)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                                title="배부 취소 (재고 복구)"
-                              >
-                                <RotateCcw className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* 모바일 카드 뷰 */}
-        <div className="md:hidden space-y-3">
-          {filteredSales.length === 0 ? (
-            <div className="bg-white p-8 text-center rounded-2xl border border-slate-200 text-slate-400 text-xs">
-              조건에 맞는 배부 내역이 없습니다.
-            </div>
-          ) : (
-            filteredSales.map((sale) => {
-              const isUnpaid = sale.unpaidAmount > 0;
-              return (
-                <div
-                  key={sale.id}
-                  className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-slate-900 text-sm">
-                          {sale.studentName}
-                        </span>
-                        <span className="text-[11px] text-slate-400 tabular-nums">
-                          {sale.saleDate}
-                        </span>
-                      </div>
-                      <p className="font-semibold text-slate-800 text-xs mt-1">
-                        {sale.textbookTitle} ({sale.quantity}권)
-                      </p>
-                    </div>
-
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                        sale.status === 'paid'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : sale.status === 'partial'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {sale.status === 'paid'
-                        ? '완납'
-                        : sale.status === 'partial'
-                          ? '일부납부'
-                          : '미납'}
+        <StandardDataTable
+          data={filteredSales}
+          keyExtractor={(sale) => sale.id}
+          emptyTitle={
+            salesSearch.trim() || salesStatusFilter !== 'all'
+              ? '조건에 맞는 배부 내역이 없습니다.'
+              : '등록된 교재 배부 내역이 없습니다.'
+          }
+          columns={[
+            {
+              key: 'saleDate',
+              header: '지급일',
+              className: 'text-slate-500 tabular-nums whitespace-nowrap',
+              render: (sale) => sale.saleDate,
+            },
+            {
+              key: 'studentName',
+              header: '학생 (학부모)',
+              className: 'font-bold text-slate-900 whitespace-nowrap',
+              render: (sale) => (
+                <>
+                  {sale.studentName}
+                  {sale.parentName && (
+                    <span className="text-slate-400 font-normal text-[11px] block">
+                      {sale.parentName}
                     </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-xl text-center text-xs">
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">청구액</span>
-                      <span className="font-bold text-slate-800 tabular-nums">
-                        {formatCurrency(sale.totalAmount)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">수납액</span>
-                      <span className="font-bold text-emerald-600 tabular-nums">
-                        {formatCurrency(sale.paidAmount)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">미납 잔액</span>
-                      <span
-                        className={`font-black tabular-nums ${
-                          isUnpaid ? 'text-rose-600' : 'text-slate-400'
-                        }`}
-                      >
-                        {formatCurrency(sale.unpaidAmount)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
-                    {sale.paidAmount === 0 && (
+                  )}
+                </>
+              ),
+            },
+            {
+              key: 'textbookTitle',
+              header: '교재명',
+              className: 'font-semibold text-slate-800 max-w-xs truncate',
+              render: (sale) => sale.textbookTitle,
+            },
+            {
+              key: 'quantity',
+              header: '수량',
+              align: 'center',
+              className: 'font-bold tabular-nums',
+              render: (sale) => `${sale.quantity}권`,
+            },
+            {
+              key: 'totalAmount',
+              header: '청구금액',
+              align: 'right',
+              className: 'font-bold text-slate-900 tabular-nums',
+              render: (sale) => formatCurrency(sale.totalAmount),
+            },
+            {
+              key: 'paidAmount',
+              header: '수납액',
+              align: 'right',
+              className: 'text-emerald-600 font-semibold tabular-nums',
+              render: (sale) => formatCurrency(sale.paidAmount),
+            },
+            {
+              key: 'unpaidAmount',
+              header: '미납 잔액',
+              align: 'right',
+              className: 'font-black tabular-nums',
+              render: (sale) =>
+                sale.unpaidAmount > 0 ? (
+                  <span className="text-rose-600">{formatCurrency(sale.unpaidAmount)}</span>
+                ) : (
+                  <span className="text-slate-400 font-normal">0원</span>
+                ),
+            },
+            {
+              key: 'status',
+              header: '상태',
+              align: 'center',
+              className: 'whitespace-nowrap',
+              render: (sale) =>
+                sale.status === 'paid' ? (
+                  <StatusBadge status="success" size="sm">완납</StatusBadge>
+                ) : sale.status === 'partial' ? (
+                  <StatusBadge status="warning" size="sm">일부납부</StatusBadge>
+                ) : (
+                  <StatusBadge status="danger" size="sm">미납</StatusBadge>
+                ),
+            },
+            {
+              key: 'actions',
+              header: '관리',
+              align: 'center',
+              className: 'whitespace-nowrap',
+              render: (sale) => {
+                const isUnpaid = sale.unpaidAmount > 0;
+                return (
+                  <div className="flex items-center justify-center gap-1.5">
+                    {isUnpaid && !sale.billingInvoiceId && (
                       <button
                         type="button"
-                        onClick={() => onCancelSale(sale)}
-                        className="px-2.5 py-1.5 min-h-[44px] text-xs font-semibold text-slate-500 hover:text-rose-600 rounded-lg"
+                        onClick={() => onOpenPaymentModal(sale)}
+                        className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
                       >
-                        배부 취소
+                        수납
                       </button>
                     )}
 
@@ -403,28 +302,117 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenReceiptModal(sale)}
-                        className="px-3 py-1.5 min-h-[44px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center gap-1"
+                        className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                        title="영수증 보기"
                       >
-                        <FileText className="w-3.5 h-3.5" />
-                        영수증
+                        <FileText className="w-4 h-4" />
                       </button>
                     )}
 
-                    {isUnpaid && !sale.billingInvoiceId && (
+                    {sale.paidAmount === 0 && (
                       <button
                         type="button"
-                        onClick={() => onOpenPaymentModal(sale)}
-                        className="px-3.5 py-1.5 min-h-[44px] text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
+                        onClick={() => onCancelSale(sale)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        title="배부 취소 (재고 복구)"
                       >
-                        수납 처리
+                        <RotateCcw className="w-4 h-4" />
                       </button>
                     )}
                   </div>
+                );
+              },
+            },
+          ]}
+          renderMobileCard={(sale) => {
+            const isUnpaid = sale.unpaidAmount > 0;
+            return (
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-extrabold text-slate-900 text-sm">
+                        {sale.studentName}
+                      </span>
+                      <span className="text-[11px] text-slate-400 tabular-nums">
+                        {sale.saleDate}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-slate-800 text-xs mt-1">
+                      {sale.textbookTitle} ({sale.quantity}권)
+                    </p>
+                  </div>
+
+                  {sale.status === 'paid' ? (
+                    <StatusBadge status="success" size="sm">완납</StatusBadge>
+                  ) : sale.status === 'partial' ? (
+                    <StatusBadge status="warning" size="sm">일부납부</StatusBadge>
+                  ) : (
+                    <StatusBadge status="danger" size="sm">미납</StatusBadge>
+                  )}
                 </div>
-              );
-            })
-          )}
-        </div>
+
+                <div className="grid grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-xl text-center text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">청구액</span>
+                    <span className="font-bold text-slate-800 tabular-nums">
+                      {formatCurrency(sale.totalAmount)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">수납액</span>
+                    <span className="font-bold text-emerald-600 tabular-nums">
+                      {formatCurrency(sale.paidAmount)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">미납 잔액</span>
+                    <span
+                      className={`font-black tabular-nums ${
+                        isUnpaid ? 'text-rose-600' : 'text-slate-400'
+                      }`}
+                    >
+                      {formatCurrency(sale.unpaidAmount)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                  {sale.paidAmount === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onCancelSale(sale)}
+                      className="px-2.5 py-1.5 min-h-[44px] text-xs font-semibold text-slate-500 hover:text-rose-600 rounded-lg"
+                    >
+                      배부 취소
+                    </button>
+                  )}
+
+                  {sale.paidAmount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenReceiptModal(sale)}
+                      className="px-3 py-1.5 min-h-[44px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center gap-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      영수증
+                    </button>
+                  )}
+
+                  {isUnpaid && !sale.billingInvoiceId && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPaymentModal(sale)}
+                      className="px-3.5 py-1.5 min-h-[44px] text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
+                    >
+                      수납 처리
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          }}
+        />
       </section>
     </div>
   );

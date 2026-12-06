@@ -16,6 +16,8 @@ import {
   calculatePackageCancellationRefund,
   summarizeStoreLiabilityPortfolio,
 } from '../domain/packageSplitBillingEngine';
+import { Modal, Button } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 export function PackageSplitBillingManagementView() {
   const [packages, setPackages] = useState<SoldPackageContract[]>([
@@ -106,24 +108,24 @@ export function PackageSplitBillingManagementView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">패키지 총 판매 결제액</div>
-          <div className="text-2xl font-black text-slate-800 mt-1">
-            ₩{(portfolioSummary.totalSoldVolume / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
+          <div className="text-2xl font-black text-slate-800 mt-1 tabular-nums">
+            {(portfolioSummary.totalSoldVolume / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">총 {packages.length}건 패키지 계약</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">현재 선수금 부채 잔액</div>
-          <div className="text-2xl font-black text-rose-600 mt-1">
-            ₩{(portfolioSummary.totalCurrentUnearnedLiability / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
+          <div className="text-2xl font-black text-rose-600 mt-1 tabular-nums">
+            {(portfolioSummary.totalCurrentUnearnedLiability / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">미제공 서비스 의무 부채</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">실현된 누적 당월 매출</div>
-          <div className="text-2xl font-black text-emerald-600 mt-1">
-            ₩{(portfolioSummary.totalCumulativeRecognizedRevenue / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
+          <div className="text-2xl font-black text-emerald-600 mt-1 tabular-nums">
+            {(portfolioSummary.totalCumulativeRecognizedRevenue / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">이용 소진에 따른 전입액</div>
         </div>
@@ -157,22 +159,24 @@ export function PackageSplitBillingManagementView() {
                       <span className="text-xs font-bold text-slate-700 bg-slate-50 px-2.5 py-0.5 rounded-full">
                         {pkg.packageName}
                       </span>
-                      <span className="text-xs font-mono text-slate-400">
-                        (결제: ₩{pkg.totalPackagePrice.toLocaleString()})
+                      <span className="text-xs font-mono text-slate-400 tabular-nums">
+                        (결제: {formatCurrency(pkg.totalPackagePrice)})
                       </span>
                     </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      결제일: {pkg.soldAt.slice(0, 10)} · 현재 실현 매출: <strong className="text-emerald-600">₩{realization.totalRecognizedRevenue.toLocaleString()}</strong> · 남은 선수금: <strong className="text-rose-600">₩{realization.remainingUnearnedLiability.toLocaleString()}</strong>
+                    <div className="text-xs text-slate-500 mt-1 tabular-nums">
+                      결제일: {pkg.soldAt.slice(0, 10)} · 현재 실현 매출: <strong className="text-emerald-600">{formatCurrency(realization.totalRecognizedRevenue)}</strong> · 남은 선수금: <strong className="text-rose-600">{formatCurrency(realization.remainingUnearnedLiability)}</strong>
                     </div>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setRefundTargetPkg(pkg)}
-                    className="px-3 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-xs font-bold flex items-center gap-1 self-start sm:self-center"
+                    className="rounded-xl text-xs font-bold gap-1 self-start sm:self-center"
                   >
                     <Scissors className="w-3.5 h-3.5" /> 중도 해지 환불금 산출
-                  </button>
+                  </Button>
                 </div>
 
                 {/* 하위 항목별 분할 소진 상태 */}
@@ -201,16 +205,18 @@ export function PackageSplitBillingManagementView() {
                           />
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                          <span>배분금: ₩{item.allocatedPrice.toLocaleString()} (회당 ₩{unitPrice.toLocaleString()})</span>
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 tabular-nums">
+                          <span>배분금: {formatCurrency(item.allocatedPrice)} (회당 {formatCurrency(unitPrice)})</span>
                           {item.type === 'session' && item.consumedUnits < item.totalUnits && (
-                            <button
+                            <Button
                               type="button"
+                              variant="primary"
+                              size="sm"
                               onClick={() => handleConsume(pkg.id, item.id)}
-                              className="px-2 py-0.5 bg-slate-900 text-white rounded-lg font-bold hover:bg-slate-800 shadow-2xs"
+                              className="min-h-0 h-auto px-2 py-0.5 rounded-lg text-[11px] font-bold shadow-2xs"
                             >
                               +1회 이용 차감
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -224,73 +230,63 @@ export function PackageSplitBillingManagementView() {
       </div>
 
       {/* 중도 해지 환불금 산출 모달 */}
-      {refundTargetPkg && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
-                <Scissors className="w-4 h-4 text-rose-600" />
-                공정위 기준 중도 해지 정산서
-              </h3>
-              <button
-                type="button"
-                onClick={() => setRefundTargetPkg(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            {(() => {
-              const refund = calculatePackageCancellationRefund(refundTargetPkg);
-              return (
-                <div className="space-y-3 text-xs">
-                  <div className="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-slate-600">
-                    <div className="flex justify-between">
-                      <span>계약 패키지</span>
-                      <strong className="text-slate-800">{refundTargetPkg.packageName}</strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>일시불 결제총액</span>
-                      <span className="font-bold">₩{refund.totalPaid.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between text-emerald-600">
-                      <span>현재까지 실현된 이용 매출</span>
-                      <span className="font-bold">- ₩{refund.recognizedRevenue.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-800">
-                      <span>미실현 선수금 잔액</span>
-                      <span>₩{refund.unearnedLiability.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between text-rose-600">
-                      <span>법정 위약금 (총액의 10%)</span>
-                      <span className="font-bold">- ₩{refund.penaltyFee.toLocaleString()}</span>
-                    </div>
-                  </div>
-
-                  <div className="bg-rose-50/70 p-4 rounded-2xl border border-rose-100 flex items-center justify-between">
-                    <div>
-                      <div className="text-xs text-rose-800 font-bold">최종 환불 지급 기준액</div>
-                      <div className="text-[11px] text-slate-500">선수금 잔액 - 위약금 10%</div>
-                    </div>
-                    <div className="text-xl font-black text-rose-600">
-                      ₩{refund.refundAmount.toLocaleString()}
-                    </div>
-                  </div>
+      <Modal
+        isOpen={Boolean(refundTargetPkg)}
+        onClose={() => setRefundTargetPkg(null)}
+        title="공정위 기준 중도 해지 정산서"
+        maxWidth="md"
+        footer={
+          <Button
+            type="button"
+            variant="primary"
+            size="default"
+            onClick={() => setRefundTargetPkg(null)}
+            className="w-full rounded-xl text-xs font-bold"
+          >
+            닫기
+          </Button>
+        }
+      >
+        {refundTargetPkg && (() => {
+          const refund = calculatePackageCancellationRefund(refundTargetPkg);
+          return (
+            <div className="p-6 space-y-3 text-xs tabular-nums">
+              <div className="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-slate-600">
+                <div className="flex justify-between">
+                  <span>계약 패키지</span>
+                  <strong className="text-slate-800">{refundTargetPkg.packageName}</strong>
                 </div>
-              );
-            })()}
+                <div className="flex justify-between">
+                  <span>일시불 결제총액</span>
+                  <span className="font-bold">{formatCurrency(refund.totalPaid)}</span>
+                </div>
+                <div className="flex justify-between text-emerald-600">
+                  <span>현재까지 실현된 이용 매출</span>
+                  <span className="font-bold">- {formatCurrency(refund.recognizedRevenue)}</span>
+                </div>
+                <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-800">
+                  <span>미실현 선수금 잔액</span>
+                  <span>{formatCurrency(refund.unearnedLiability)}</span>
+                </div>
+                <div className="flex justify-between text-rose-600">
+                  <span>법정 위약금 (총액의 10%)</span>
+                  <span className="font-bold">- {formatCurrency(refund.penaltyFee)}</span>
+                </div>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setRefundTargetPkg(null)}
-              className="w-full py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 mt-2"
-            >
-              닫기
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="bg-rose-50/70 p-4 rounded-2xl border border-rose-100 flex items-center justify-between">
+                <div>
+                  <div className="text-xs text-rose-800 font-bold">최종 환불 지급 기준액</div>
+                  <div className="text-[11px] text-slate-500">선수금 잔액 - 위약금 10%</div>
+                </div>
+                <div className="text-xl font-black text-rose-600 tabular-nums">
+                  {formatCurrency(refund.refundAmount)}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

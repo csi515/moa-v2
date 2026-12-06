@@ -11,7 +11,7 @@ import {
   settlementStatusLabel,
   type TeacherPayrollRow,
 } from '@/capabilities/billing/finance/teacherPayroll';
-import { Modal } from '@/shared/components/ui';
+import { Modal, Button, Input } from '@/shared/components/ui';
 
 interface TeacherPayrollDetailProps {
   row: TeacherPayrollRow;
@@ -115,13 +115,14 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
               정산 대상 {row.payType === 'attendance' ? '출근' : '근무 시간'} (
               {quantityUnitLabel(row.payType)})
             </label>
-            <input
+            <Input
               type="number"
+              inputSize="md"
               min={0}
               step={row.payType === 'work_hours' ? 0.5 : 1}
               value={draftQuantity}
               onChange={(e) => onQuantityChange(Number(e.target.value) || 0)}
-              className="w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl min-h-[44px]"
+              className="text-sm font-bold rounded-xl"
             />
             <p className="text-[11px] text-amber-700 mt-1.5 leading-relaxed">
               출근·근무시간은 출결/세션에서 자동 집계되지 않습니다. 값을 비우면 정산액이 0원으로
@@ -159,22 +160,24 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
               <label className="block text-[11px] font-bold text-slate-500 mb-1">
                 조정 금액 (가감, 음수 가능)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="md"
                 step={1000}
                 value={draftAdjustment}
                 onChange={(e) => onAdjustmentChange(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl min-h-[44px]"
+                className="text-sm font-bold rounded-xl"
               />
             </div>
             <div>
               <label className="block text-[11px] font-bold text-slate-500 mb-1">조정 사유</label>
-              <input
+              <Input
                 type="text"
+                inputSize="md"
                 value={draftReason}
                 onChange={(e) => onReasonChange(e.target.value)}
                 placeholder="예: 보너스, 결근 차감 등"
-                className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+                className="text-sm rounded-xl"
               />
             </div>
           </>
@@ -216,25 +219,29 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
           </p>
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             {row.settlementStatus === 'pending' && (
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="default"
                 onClick={onConfirm}
                 disabled={finalAmount <= 0 || row.payType === 'none'}
-                className="flex-1 min-h-[44px] px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-xs font-bold rounded-xl inline-flex items-center justify-center gap-1.5"
+                className="flex-1 text-xs font-bold rounded-xl gap-1.5"
               >
                 <ClipboardCheck className="w-4 h-4" />
                 정산 확정 (금액 확정)
-              </button>
+              </Button>
             )}
             {row.settlementStatus === 'confirmed' && (
-              <button
+              <Button
                 type="button"
+                variant="success"
+                size="default"
                 onClick={onRegisterExpense}
-                className="flex-1 min-h-[44px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl inline-flex items-center justify-center gap-1.5"
+                className="flex-1 text-xs font-bold rounded-xl gap-1.5"
               >
                 <Wallet className="w-4 h-4" />
                 지출 등록 (장부 반영)
-              </button>
+              </Button>
             )}
             {row.settlementStatus === 'expensed' && (
               <p className="flex-1 text-xs text-emerald-800 font-bold flex items-center gap-1.5 justify-center min-h-[44px] rounded-xl bg-emerald-50 border border-emerald-100 px-3">
@@ -242,13 +249,15 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
                 지출 등록됨 · 재등록 불가
               </p>
             )}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="default"
               onClick={onClose}
-              className="min-h-[44px] px-4 py-2.5 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl"
+              className="text-slate-600 text-xs font-bold rounded-xl"
             >
               닫기
-            </button>
+            </Button>
           </div>
         </div>
       </div>

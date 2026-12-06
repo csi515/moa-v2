@@ -21,8 +21,8 @@ import {
   Download,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { LocalStorageNoticeBanner } from '@/shared/components';
-import { ListLoadingSkeleton, EmptyState } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner, StandardDataTable } from '@/shared/components';
+import { ListLoadingSkeleton, EmptyState, Modal, Button, Input } from '@/shared/components/ui';
 import { commitOptimistic } from '@/core/feedback/optimisticStatus';
 import { celebrateSuccess, pulseError } from '@/core/feedback/sensoryFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
@@ -124,18 +124,26 @@ function MonthlyFeeQuickBar({
       </p>
       <div className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
-          <button
+          <Button
             key={tab.id}
             type="button"
-            className={`min-h-12 rounded-xl px-3 text-sm font-bold ${filter === tab.id ? 'bg-slate-900 text-white' : 'bg-white'}`}
+            variant={filter === tab.id ? 'primary' : 'outline'}
+            size="lg"
+            className="rounded-xl px-3 text-sm font-bold"
             onClick={() => onFilter(tab.id)}
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
-        <button type="button" className="min-h-12 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white" onClick={onPayFirstOpen}>
+        <Button
+          type="button"
+          variant="success"
+          size="lg"
+          className="rounded-xl px-3 text-sm font-bold"
+          onClick={onPayFirstOpen}
+        >
           수납 완료 처리
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -400,24 +408,28 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
 
         <div className="flex items-center gap-2">
           {/* 홈택스 CSV 다운로드 버튼 */}
-          <button
+          <Button
             type="button"
+            variant="success"
+            size="sm"
             onClick={handleDownloadHometaxCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            className="gap-1.5 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4" />
             <span>홈택스 세금계산서 CSV</span>
-          </button>
+          </Button>
 
           {/* 신규 청구서 발행 버튼 */}
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setIsNewInvoiceModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            className="gap-1.5 bg-blue-600 hover:bg-blue-700 rounded-xl text-xs font-bold"
           >
             <Plus className="w-4 h-4" />
             <span>신규 청구 발행</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -493,28 +505,32 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
       {/* 탭 네비게이션 */}
       <div className="flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center gap-4">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('invoices')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
+            className={`min-h-0 h-auto px-0 pb-3 pt-1 rounded-none text-xs font-bold hover:bg-transparent ${
               activeTab === 'invoices'
-                ? 'text-blue-600 border-b-2 border-blue-600'
+                ? 'text-blue-600 border-b-2 border-blue-600 hover:text-blue-600'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <span>전체 청구 및 수납 원장 ({invoices.length})</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('aging')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
+            className={`min-h-0 h-auto px-0 pb-3 pt-1 rounded-none text-xs font-bold hover:bg-transparent ${
               activeTab === 'aging'
-                ? 'text-blue-600 border-b-2 border-blue-600'
+                ? 'text-blue-600 border-b-2 border-blue-600 hover:text-blue-600'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <span>거래처별 미수금 에이징 분석 ({agingSummary.memberAgingList.length})</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -523,14 +539,15 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
         <div className="space-y-4">
           {/* 검색 및 필터 바 */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-            <div className="relative flex-1 w-full max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+            <div className="flex-1 w-full max-w-sm">
+              <Input
                 type="text"
+                inputSize="sm"
+                leftIcon={<Search className="w-4 h-4 text-slate-400" />}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="거래처명, 청구년월 검색"
-                className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-slate-50 rounded-xl text-xs"
               />
             </div>
 
@@ -552,98 +569,107 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
           </div>
 
           {/* 테이블 */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">청구번호</th>
-                    <th className="px-4 py-3">거래처 / 회원명</th>
-                    <th className="px-4 py-3">청구년월</th>
-                    <th className="px-4 py-3">청구 금액</th>
-                    <th className="px-4 py-3">납부 기한</th>
-                    <th className="px-4 py-3">상태</th>
-                    <th className="px-4 py-3 text-right">실무 액션</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {query.isLoading ? (
-                    <tr>
-                      <td colSpan={7} className="px-4 py-4">
-                        <ListLoadingSkeleton />
-                      </td>
-                    </tr>
-                  ) : filteredInvoices.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="py-8">
-                        <EmptyState
-                          title="미납된 청구서가 없습니다. 모든 수납이 완료되었습니다."
-                          description="새 청구가 생기면 이 목록에 바로 나타납니다."
-                        />
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredInvoices.map((inv) => (
-                      <tr key={inv.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-4 py-3 font-mono font-bold text-slate-600">
-                          {inv.id}
-                        </td>
-                        <td className="px-4 py-3 font-bold text-slate-900">
-                          {inv.memberName}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600 font-medium">
-                          {inv.billingYearMonth}
-                        </td>
-                        <td className="px-4 py-3 font-bold text-slate-900">
-                          {inv.amount.toLocaleString('ko-KR')}원
-                        </td>
-                        <td className="px-4 py-3 text-slate-600 font-mono">
-                          {inv.dueDate}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                              inv.status === 'PAID'
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : inv.status === 'OVERDUE'
-                                ? 'bg-rose-50 text-rose-700'
-                                : inv.status === 'WAIVED'
-                                ? 'bg-slate-100 text-slate-600'
-                                : 'bg-blue-50 text-blue-700'
-                            }`}
-                          >
-                            {inv.status === 'PAID' && <CheckCircle2 className="w-3 h-3" />}
-                            {inv.status === 'OVERDUE' && <AlertTriangle className="w-3 h-3" />}
-                            {inv.status === 'PENDING' && <Clock className="w-3 h-3" />}
-                            <span>{inv.status}</span>
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right space-x-1.5">
-                          {inv.status !== 'PAID' && (
-                            <button
-                              type="button"
-                              onClick={() => handlePay(inv)}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors"
-                            >
-                              수납 확인
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleShare(inv)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium inline-flex items-center gap-1 transition-colors"
-                          >
-                            <Share2 className="w-3 h-3" />
-                            <span>안내 복사</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+          {query.isLoading ? (
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+              <ListLoadingSkeleton />
             </div>
-          </div>
+          ) : filteredInvoices.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs py-8">
+              <EmptyState
+                title="미납된 청구서가 없습니다. 모든 수납이 완료되었습니다."
+                description="새 청구가 생기면 이 목록에 바로 나타납니다."
+              />
+            </div>
+          ) : (
+            <StandardDataTable
+              data={filteredInvoices}
+              keyExtractor={(inv) => inv.id}
+              columns={[
+                {
+                  key: 'id',
+                  header: '청구번호',
+                  className: 'font-mono font-bold text-slate-600',
+                  render: (inv) => inv.id,
+                },
+                {
+                  key: 'memberName',
+                  header: '거래처 / 회원명',
+                  className: 'font-bold text-slate-900',
+                  render: (inv) => inv.memberName,
+                },
+                {
+                  key: 'billingYearMonth',
+                  header: '청구년월',
+                  className: 'text-slate-600 font-medium',
+                  render: (inv) => inv.billingYearMonth,
+                },
+                {
+                  key: 'amount',
+                  header: '청구 금액',
+                  className: 'font-bold text-slate-900 tabular-nums',
+                  render: (inv) => `${inv.amount.toLocaleString('ko-KR')}원`,
+                },
+                {
+                  key: 'dueDate',
+                  header: '납부 기한',
+                  className: 'text-slate-600 font-mono',
+                  render: (inv) => inv.dueDate,
+                },
+                {
+                  key: 'status',
+                  header: '상태',
+                  render: (inv) => (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        inv.status === 'PAID'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : inv.status === 'OVERDUE'
+                          ? 'bg-rose-50 text-rose-700'
+                          : inv.status === 'WAIVED'
+                          ? 'bg-slate-100 text-slate-600'
+                          : 'bg-blue-50 text-blue-700'
+                      }`}
+                    >
+                      {inv.status === 'PAID' && <CheckCircle2 className="w-3 h-3" />}
+                      {inv.status === 'OVERDUE' && <AlertTriangle className="w-3 h-3" />}
+                      {inv.status === 'PENDING' && <Clock className="w-3 h-3" />}
+                      <span>{inv.status}</span>
+                    </span>
+                  ),
+                },
+                {
+                  key: 'actions',
+                  header: '실무 액션',
+                  align: 'right',
+                  render: (inv) => (
+                    <div className="flex items-center justify-end gap-1.5">
+                      {inv.status !== 'PAID' && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handlePay(inv)}
+                          className="min-h-0 h-auto px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold"
+                        >
+                          수납 확인
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleShare(inv)}
+                        className="min-h-0 h-auto px-2.5 py-1 rounded-lg text-xs font-medium gap-1"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>안내 복사</span>
+                      </Button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          )}
         </div>
       )}
 
@@ -669,99 +695,106 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">거래처명</th>
-                    <th className="px-4 py-3">리스크 등급</th>
-                    <th className="px-4 py-3">총 미수금</th>
-                    <th className="px-4 py-3">30일 이내</th>
-                    <th className="px-4 py-3">31~60일</th>
-                    <th className="px-4 py-3">61~90일</th>
-                    <th className="px-4 py-3">90일 초과</th>
-                    <th className="px-4 py-3">최대 연체일</th>
-                    <th className="px-4 py-3 text-right">조치 권고</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {agingSummary.memberAgingList.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
-                        현재 미수금이 발생한 거래처가 없습니다.
-                      </td>
-                    </tr>
-                  ) : (
-                    agingSummary.memberAgingList.map((m) => {
+            {agingSummary.memberAgingList.length === 0 ? (
+              <div className="px-4 py-8 text-center text-xs text-slate-400">
+                현재 미수금이 발생한 거래처가 없습니다.
+              </div>
+            ) : (
+              <StandardDataTable
+                data={agingSummary.memberAgingList}
+                keyExtractor={(m) => m.memberOrCompanyId}
+                columns={[
+                  {
+                    key: 'memberOrCompanyName',
+                    header: '거래처명',
+                    className: 'font-bold text-slate-900',
+                    render: (m) => (
+                      <>
+                        {m.memberOrCompanyName}
+                        <span className="text-[11px] text-slate-400 font-normal ml-1">
+                          ({m.unpaidCount}건)
+                        </span>
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'riskLevel',
+                    header: '리스크 등급',
+                    render: (m) => {
                       const badgeMap: Record<AgingRiskLevel, { bg: string; text: string; label: string }> = {
                         CRITICAL: { bg: 'bg-rose-100', text: 'text-rose-800', label: '위험 (90일+)' },
                         WARNING: { bg: 'bg-orange-100', text: 'text-orange-800', label: '경고 (61-90일)' },
                         WATCH: { bg: 'bg-amber-100', text: 'text-amber-800', label: '주의 (31-60일)' },
                         NORMAL: { bg: 'bg-blue-100', text: 'text-blue-800', label: '정상 (30일 이내)' },
                       };
-
                       const badge = badgeMap[m.riskLevel];
-
                       return (
-                        <tr key={m.memberOrCompanyId} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="px-4 py-3 font-bold text-slate-900">
-                            {m.memberOrCompanyName}
-                            <span className="text-[11px] text-slate-400 font-normal ml-1">
-                              ({m.unpaidCount}건)
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badge.bg} ${badge.text}`}
-                            >
-                              {badge.label}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 font-extrabold text-slate-900">
-                            {m.totalUnpaidAmount.toLocaleString('ko-KR')}원
-                          </td>
-                          <td className="px-4 py-3 text-slate-600">
-                            {m.currentAmount > 0 ? `${m.currentAmount.toLocaleString('ko-KR')}원` : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-amber-700 font-medium">
-                            {m.days31To60Amount > 0 ? `${m.days31To60Amount.toLocaleString('ko-KR')}원` : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-orange-700 font-semibold">
-                            {m.days61To90Amount > 0 ? `${m.days61To90Amount.toLocaleString('ko-KR')}원` : '-'}
-                          </td>
-                          <td className="px-4 py-3 text-rose-700 font-bold">
-                            {m.over90Amount > 0 ? `${m.over90Amount.toLocaleString('ko-KR')}원` : '-'}
-                          </td>
-                          <td className="px-4 py-3 font-mono text-slate-600">
-                            {m.maxOverdueDays}일 연체
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {m.riskLevel === 'CRITICAL' && (
-                              <span className="text-[11px] font-bold text-rose-600">
-                                법적 조치 착수
-                              </span>
-                            )}
-                            {m.riskLevel === 'WARNING' && (
-                              <span className="text-[11px] font-bold text-orange-600">
-                                공급 정지 안내
-                              </span>
-                            )}
-                            {m.riskLevel === 'WATCH' && (
-                              <span className="text-[11px] font-bold text-amber-600">
-                                1차 독촉장 발송
-                              </span>
-                            )}
-                            {m.riskLevel === 'NORMAL' && (
-                              <span className="text-[11px] text-slate-400">정상 추이</span>
-                            )}
-                          </td>
-                        </tr>
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badge.bg} ${badge.text}`}>
+                          {badge.label}
+                        </span>
                       );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    },
+                  },
+                  {
+                    key: 'totalUnpaidAmount',
+                    header: '총 미수금',
+                    className: 'font-extrabold text-slate-900 tabular-nums',
+                    render: (m) => `${m.totalUnpaidAmount.toLocaleString('ko-KR')}원`,
+                  },
+                  {
+                    key: 'currentAmount',
+                    header: '30일 이내',
+                    className: 'text-slate-600 tabular-nums',
+                    render: (m) => (m.currentAmount > 0 ? `${m.currentAmount.toLocaleString('ko-KR')}원` : '-'),
+                  },
+                  {
+                    key: 'days31To60Amount',
+                    header: '31~60일',
+                    className: 'text-amber-700 font-medium tabular-nums',
+                    render: (m) => (m.days31To60Amount > 0 ? `${m.days31To60Amount.toLocaleString('ko-KR')}원` : '-'),
+                  },
+                  {
+                    key: 'days61To90Amount',
+                    header: '61~90일',
+                    className: 'text-orange-700 font-semibold tabular-nums',
+                    render: (m) => (m.days61To90Amount > 0 ? `${m.days61To90Amount.toLocaleString('ko-KR')}원` : '-'),
+                  },
+                  {
+                    key: 'over90Amount',
+                    header: '90일 초과',
+                    className: 'text-rose-700 font-bold tabular-nums',
+                    render: (m) => (m.over90Amount > 0 ? `${m.over90Amount.toLocaleString('ko-KR')}원` : '-'),
+                  },
+                  {
+                    key: 'maxOverdueDays',
+                    header: '최대 연체일',
+                    className: 'font-mono text-slate-600',
+                    render: (m) => `${m.maxOverdueDays}일 연체`,
+                  },
+                  {
+                    key: 'action',
+                    header: '조치 권고',
+                    align: 'right',
+                    render: (m) => (
+                      <>
+                        {m.riskLevel === 'CRITICAL' && (
+                          <span className="text-[11px] font-bold text-rose-600">법적 조치 착수</span>
+                        )}
+                        {m.riskLevel === 'WARNING' && (
+                          <span className="text-[11px] font-bold text-orange-600">공급 정지 안내</span>
+                        )}
+                        {m.riskLevel === 'WATCH' && (
+                          <span className="text-[11px] font-bold text-amber-600">1차 독촉장 발송</span>
+                        )}
+                        {m.riskLevel === 'NORMAL' && (
+                          <span className="text-[11px] text-slate-400">정상 추이</span>
+                        )}
+                      </>
+                    ),
+                  },
+                ]}
+              />
+            )}
           </div>
         </div>
       )}
@@ -856,97 +889,92 @@ const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ onClose, onCreated })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
-              <Receipt className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">신규 정기 청구서 발행</h3>
-          </div>
-          <button
-            type="button"
-            onClick={handleSafeClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
-          >
-            ✕
-          </button>
+    <Modal
+      isOpen={true}
+      onClose={handleSafeClose}
+      title="신규 정기 청구서 발행"
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
+            거래처 / 고객명
+          </label>
+          <Input
+            type="text"
+            inputSize="sm"
+            required
+            value={memberName}
+            onChange={(e) => setMemberName(e.target.value)}
+            placeholder="예: (주)알파인더스트리"
+            className="text-xs rounded-xl"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
+            청구 금액 (원)
+          </label>
+          <Input
+            type="number"
+            inputSize="sm"
+            required
+            step="10000"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="text-xs rounded-xl font-mono"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              거래처 / 고객명
+              청구년월
             </label>
-            <input
-              type="text"
+            <Input
+              type="month"
+              inputSize="sm"
               required
-              value={memberName}
-              onChange={(e) => setMemberName(e.target.value)}
-              placeholder="예: (주)알파인더스트리"
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+              value={billingYearMonth}
+              onChange={(e) => setBillingYearMonth(e.target.value)}
+              className="text-xs rounded-xl"
             />
           </div>
-
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              청구 금액 (원)
+              납부 기한
             </label>
-            <input
-              type="number"
+            <Input
+              type="date"
+              inputSize="sm"
               required
-              step="10000"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="text-xs rounded-xl"
             />
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                청구년월
-              </label>
-              <input
-                type="month"
-                required
-                value={billingYearMonth}
-                onChange={(e) => setBillingYearMonth(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                납부 기한
-              </label>
-              <input
-                type="date"
-                required
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-3">
-            <button
-              type="button"
-              onClick={handleSafeClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-            >
-              청구서 발행하기
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2 pt-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleSafeClose}
+            className="rounded-xl text-xs font-bold text-slate-600"
+          >
+            취소
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            className="rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700"
+          >
+            청구서 발행하기
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };

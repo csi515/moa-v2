@@ -5,6 +5,7 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { BookOpenCheck, Lock, Unlock, ShoppingCart, CheckCircle2, ArrowRight } from 'lucide-react';
 import { PageHeader } from '@/shared/components';
+import { Button, Input } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
@@ -195,13 +196,15 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
               )}
             </div>
             {posDailySummary.cashNet > 0 && !isPosCashImported && !data.closing.isLocked && (
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={onImportPosCash}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-xs transition-colors min-h-[36px]"
+                className="text-xs font-bold"
               >
                 <span>POS 현금 매출({formatCurrency(posDailySummary.cashNet)}) 장부 자동 반영</span>
-              </button>
+              </Button>
             )}
             {isPosCashImported && (
               <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
@@ -241,13 +244,15 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
       )}
 
       {handoverHint ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={handoverHint.onNavigate}
-          className="text-sm font-semibold text-teal-700 underline"
+          className="px-0 h-auto min-h-0 text-sm font-semibold text-teal-700 underline hover:bg-transparent"
         >
           {handoverHint.label}
-        </button>
+        </Button>
       ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -261,38 +266,43 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-800">수기 현금 입출금 추가</h3>
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 aria-pressed={entryType === 'INCOME'}
                 onClick={() => setEntryType('INCOME')}
                 disabled={data.closing.isLocked}
-                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer h-auto min-h-0 text-xs ${
                   entryType === 'INCOME'
-                    ? 'bg-teal-600 text-white font-bold shadow-2xs'
-                    : 'bg-transparent text-slate-600 font-medium hover:text-slate-900'
+                    ? 'bg-teal-600 text-white font-bold shadow-2xs hover:bg-teal-600 hover:text-white'
+                    : 'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-transparent'
                 }`}
               >
                 현금 수입
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 aria-pressed={entryType === 'EXPENSE'}
                 onClick={() => setEntryType('EXPENSE')}
                 disabled={data.closing.isLocked}
-                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer h-auto min-h-0 text-xs ${
                   entryType === 'EXPENSE'
-                    ? 'bg-rose-600 text-white font-bold shadow-2xs'
-                    : 'bg-transparent text-slate-600 font-medium hover:text-slate-900'
+                    ? 'bg-rose-600 text-white font-bold shadow-2xs hover:bg-rose-600 hover:text-white'
+                    : 'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-transparent'
                 }`}
               >
                 현금 지출
-              </button>
+              </Button>
             </div>
           </div>
           <label className="block text-xs font-medium text-slate-500">
             내역 설명
-            <input
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 min-h-[44px]"
+            <Input
+              inputSize="md"
+              className="mt-1 text-sm text-slate-800"
               placeholder={entryType === 'INCOME' ? '예: 시재 보충, 기타 현금 수납' : '예: 소모품 구입, 택배비 지출'}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
@@ -301,8 +311,9 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
           </label>
           <label className="block text-xs font-medium text-slate-500">
             금액 (원)
-            <input
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 tabular-nums min-h-[44px]"
+            <Input
+              inputSize="md"
+              className="mt-1 text-sm text-slate-800 tabular-nums"
               placeholder="금액을 입력하세요"
               inputMode="numeric"
               value={amount}
@@ -310,14 +321,16 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
               disabled={data.closing.isLocked}
             />
           </label>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="default"
             onClick={onAddEntry}
             disabled={data.closing.isLocked}
-            className="w-full sm:w-auto min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700 px-5 py-2.5 text-sm font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full sm:w-auto rounded-xl bg-teal-600 hover:bg-teal-700 font-bold"
           >
             {entryType === 'INCOME' ? '수입 추가' : '지출 추가'}
-          </button>
+          </Button>
         </div>
 
         <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
@@ -328,8 +341,9 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block text-xs font-medium text-slate-500">
               시작 준비금 (원)
-              <input
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 tabular-nums min-h-[44px]"
+              <Input
+                inputSize="md"
+                className="mt-1 text-sm text-slate-800 tabular-nums"
                 inputMode="numeric"
                 value={openingCash}
                 onChange={(e) => setOpeningCash(e.target.value)}
@@ -338,8 +352,9 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
             </label>
             <label className="block text-xs font-medium text-slate-500">
               실측 현금 (원)
-              <input
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 tabular-nums min-h-[44px]"
+              <Input
+                inputSize="md"
+                className="mt-1 text-sm text-slate-800 tabular-nums"
                 inputMode="numeric"
                 placeholder="실제 현금 시재 입력"
                 value={countedCash}
@@ -368,14 +383,16 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
               ({({ MATCHED: '일치', OVERAGE: '과잉', SHORTAGE: '부족' } as Record<string, string>)[variancePreview.status] ?? variancePreview.status})
             </span>
           </div>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="default"
             onClick={onLock}
             disabled={data.closing.isLocked}
-            className="w-full sm:w-auto min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 px-5 py-2.5 text-sm font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full sm:w-auto rounded-xl font-bold"
           >
             {data.closing.isLocked ? '마감 완료' : '마감 잠금'}
-          </button>
+          </Button>
         </div>
       </div>
 

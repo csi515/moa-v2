@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
 import { storageCore } from '@/services/storage/storageApi';
-import { PageHeader, FilterBar, SearchField } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, Modal } from '@/shared/components';
 import type { Song } from '@/core/lessons/types';
 import type { PianoStudentLevel } from '@/industries/piano/types/studentLevel';
 import { isPianoStudentLevel, PIANO_STUDENT_LEVELS } from '@/industries/piano/types/studentLevel';
@@ -247,19 +247,12 @@ export const ResourceManagementView: React.FC = () => {
         </div>
       )}
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">교재 / 악보 추가</h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="교재 / 악보 추가"
+        maxWidth="md"
+      >
             <form onSubmit={handleAdd} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -357,9 +350,7 @@ export const ResourceManagementView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

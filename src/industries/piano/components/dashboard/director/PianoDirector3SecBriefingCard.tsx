@@ -9,6 +9,7 @@ import {
 } from './pianoTodayBriefingHelpers';
 import { Cake, CreditCard, AlertTriangle, ArrowRight, BarChart2 } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
+import { formatCurrency } from '@/utils/formatters';
 
 export interface PianoDirector3SecBriefingCardProps {
   students: BriefingStudentLike[];
@@ -141,7 +142,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
             <div className="text-[11px] mt-2 font-medium flex items-center gap-1 truncate">
               {payment.totalUnpaidCount > 0 ? (
                 <span className="text-amber-700 font-semibold">
-                  미납 {payment.totalUnpaidCount}건 ({payment.totalUnpaidAmount.toLocaleString()}원)
+                  미납 {payment.totalUnpaidCount}건 ({formatCurrency(payment.totalUnpaidAmount)})
                 </span>
               ) : (
                 <span className="text-emerald-700 font-semibold">전체 완납 완료</span>

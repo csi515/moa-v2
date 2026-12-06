@@ -12,6 +12,7 @@ import { useTerminology } from '@/core/terminology';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { resolvePianoLessonMinutes, addMinutesToClock } from '../../config/pianoLessonMinutes';
 import { TIMETABLE_DAYS } from './pianoTimetablePlacement';
+import { Modal } from '@/shared/components/ui';
 
 interface PianoTimetableStudentPickerProps {
   isOpen: boolean;
@@ -195,26 +196,14 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150">
-      <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
-        {/* 모달 헤더 */}
-        <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/50">
-          <div>
-            <h3 className="font-bold text-slate-900 text-base">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-800 font-semibold mt-0.5">{subtitle}</p>}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-200/60 text-slate-400 hover:text-slate-600 transition-colors"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      description={subtitle}
+      maxWidth="lg"
+    >
 
         {/* 탭: 정기 배치 vs 결석 보강 배정 */}
         <div className="flex border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1 shrink-0">
@@ -493,7 +482,6 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
         </div>
         </>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };

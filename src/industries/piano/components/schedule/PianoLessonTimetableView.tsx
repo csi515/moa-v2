@@ -1,6 +1,6 @@
 import { useState, useMemo, type FC } from 'react';
 import { Filter, Printer, UserPlus, Users, X } from 'lucide-react';
-import { EmptyState, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
+import { EmptyState, UnifiedScheduleCalendar, StatusBadge, type CalendarEventItem } from '@/shared/components';
 import type { CalendarViewMode } from '@/shared/components/calendar';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import type { ClassItem } from '@/types/classItem';
@@ -492,18 +492,18 @@ export const PianoLessonTimetableView: FC = () => {
               ? `주간 전체 정원 현황 (피아노 ${totalPianoRooms}대 · 오늘 ${activeFocusDay}요일 기준):`
               : `${activeFocusDay}요일 정원 현황 (피아노 ${totalPianoRooms}대 기준):`}
           </span>
-          <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+          <StatusBadge status="success" size="sm" className="tabular-nums">
             여유 {capacitySummary.availableSlotCount}슬롯
-          </span>
+          </StatusBadge>
           {capacitySummary.fullSlotCount > 0 && (
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">
+            <StatusBadge status="warning" size="sm" className="tabular-nums">
               마감 {capacitySummary.fullSlotCount}슬롯
-            </span>
+            </StatusBadge>
           )}
           {capacitySummary.overflowSlotCount > 0 && (
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 animate-pulse tabular-nums">
+            <StatusBadge status="danger" size="sm" className="animate-pulse tabular-nums">
               ⚠️ 초과 {capacitySummary.overflowSlotCount}슬롯
-            </span>
+            </StatusBadge>
           )}
         </div>
 

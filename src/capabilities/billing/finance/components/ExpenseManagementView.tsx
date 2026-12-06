@@ -18,11 +18,11 @@ import {
   Plus,
   Trash2,
   Edit,
-  X,
   Save,
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
+import { StandardDataTable, type StandardColumn, Modal, Button, Input } from '@/shared/components';
 import { EmptyState } from '@/shared/components/ui';
 import type { FinanceExpense } from '@/capabilities/billing/finance/types';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
@@ -219,13 +219,16 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
             <p className="text-[10px] text-rose-600/80 mt-0.5">등록 {filteredExpenses.length}건</p>
           </div>
         )}
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="default"
           onClick={handleOpenCreate}
-          className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-lg transition-all shadow-md flex items-center gap-2 cursor-pointer self-start sm:self-auto sm:ml-auto shrink-0"
+          className="text-xs sm:text-sm font-bold rounded-lg shadow-md gap-2 self-start sm:self-auto sm:ml-auto shrink-0"
         >
           <Plus className="w-4 h-4" />
           신규 지출 등록
-        </button>
+        </Button>
       </div>
 
       <div
@@ -322,212 +325,230 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
           className="border-dashed"
         />
       ) : (
-        <div className="space-y-3">
-          <div className="hidden md:block bg-white rounded-lg border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
-                  <tr>
-                    <th className="py-3.5 px-4">지출 일자</th>
-                    <th className="py-3.5 px-4">분류</th>
-                    <th className="py-3.5 px-4">적요</th>
-                    <th className="py-3.5 px-4">금액</th>
-                    <th className="py-3.5 px-4">결제처/수단</th>
-                    <th className="py-3.5 px-4 text-right">관리</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredExpenses.map((exp) => (
-                    <tr key={exp.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{exp.date}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-1 rounded-md font-bold text-[11px] bg-slate-100 text-slate-700">
-                          {getCategoryLabel(categoryOptions, exp.category)}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900">{exp.description}</td>
-                      <td className="py-3.5 px-4 font-black text-rose-600 tabular-nums text-sm">
-                        {formatCurrency(exp.amount)}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600">
-                        {exp.recipient || '-'}
-                        <span className="text-slate-400 text-[11px] ml-1">
-                          ({exp.paymentMethod === 'card' ? '카드' : exp.paymentMethod === 'transfer' ? '이체' : '현금'})
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => handleOpenEdit(exp)}
-                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-50 rounded-lg"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(exp)}
-                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="md:hidden space-y-3">
-            {filteredExpenses.map((exp) => (
-              <div key={exp.id} className="bg-white rounded-lg border border-slate-200/80 shadow-xs p-4 space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-slate-900 text-sm">{exp.description}</p>
-                    <p className="text-[11px] text-slate-400 font-mono">{exp.date}</p>
-                  </div>
-                  <p className="font-black text-rose-600 tabular-nums text-sm">{formatCurrency(exp.amount)}</p>
-                </div>
-                <p className="text-xs text-slate-600">
-                  {getCategoryLabel(categoryOptions, exp.category)} · {exp.recipient || '결제처 미입력'}
-                </p>
-                <div className="flex gap-2 pt-2 border-t border-slate-100">
-                  <button
+        <StandardDataTable
+          data={filteredExpenses}
+          keyExtractor={(exp) => exp.id}
+          columns={[
+            {
+              key: 'date',
+              header: '지출 일자',
+              className: 'font-mono font-bold text-slate-700',
+              render: (exp) => exp.date,
+            },
+            {
+              key: 'category',
+              header: '분류',
+              render: (exp) => (
+                <span className="px-2.5 py-1 rounded-md font-bold text-[11px] bg-slate-100 text-slate-700">
+                  {getCategoryLabel(categoryOptions, exp.category)}
+                </span>
+              ),
+            },
+            {
+              key: 'description',
+              header: '적요',
+              className: 'font-semibold text-slate-900',
+              render: (exp) => exp.description,
+            },
+            {
+              key: 'amount',
+              header: '금액',
+              className: 'font-black text-rose-600 tabular-nums text-sm',
+              render: (exp) => formatCurrency(exp.amount),
+            },
+            {
+              key: 'recipient',
+              header: '결제처/수단',
+              className: 'text-slate-600',
+              render: (exp) => (
+                <>
+                  {exp.recipient || '-'}
+                  <span className="text-slate-400 text-[11px] ml-1">
+                    ({exp.paymentMethod === 'card' ? '카드' : exp.paymentMethod === 'transfer' ? '이체' : '현금'})
+                  </span>
+                </>
+              ),
+            },
+            {
+              key: 'actions',
+              header: '관리',
+              align: 'right',
+              render: (exp) => (
+                <div className="flex items-center justify-end gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-md"
                     onClick={() => handleOpenEdit(exp)}
-                    className="flex-1 min-h-[44px] text-xs font-bold rounded-lg bg-slate-100 text-slate-700"
+                    className="text-slate-400 hover:text-slate-800 hover:bg-slate-50 rounded-lg"
+                    aria-label="수정"
                   >
-                    수정
-                  </button>
-                  <button
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-md"
                     onClick={() => handleDelete(exp)}
-                    className="flex-1 min-h-[44px] text-xs font-bold rounded-lg bg-rose-50 text-rose-700"
+                    className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+                    aria-label="삭제"
                   >
-                    삭제
-                  </button>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </div>
+              ),
+            },
+          ] as StandardColumn<typeof filteredExpenses[number]>[]}
+          renderMobileCard={(exp) => (
+            <div className="bg-white rounded-lg border border-slate-200/80 shadow-xs p-4 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-bold text-slate-900 text-sm">{exp.description}</p>
+                  <p className="text-[11px] text-slate-400 font-mono">{exp.date}</p>
+                </div>
+                <p className="font-black text-rose-600 tabular-nums text-sm">{formatCurrency(exp.amount)}</p>
               </div>
-            ))}
-          </div>
-        </div>
+              <p className="text-xs text-slate-600">
+                {getCategoryLabel(categoryOptions, exp.category)} · {exp.recipient || '결제처 미입력'}
+              </p>
+              <div className="flex gap-2 pt-2 border-t border-slate-100">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="default"
+                  onClick={() => handleOpenEdit(exp)}
+                  className="flex-1 text-xs font-bold rounded-lg"
+                >
+                  수정
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="default"
+                  onClick={() => handleDelete(exp)}
+                  className="flex-1 text-xs font-bold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100"
+                >
+                  삭제
+                </Button>
+              </div>
+            </div>
+          )}
+        />
       )}
 
-      {isModalOpen && (
-        <div onClick={() => setIsModalOpen(false)} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer">
-          <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl sm:rounded-lg shadow-2xl border border-slate-200 w-full sm:max-w-md max-h-[90vh] flex flex-col overflow-hidden cursor-default">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
-              <h3 className="font-bold text-slate-900 text-base">
-                {editingExpense ? '지출 내역 수정' : '신규 지출 등록'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
-                aria-label="닫기"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">지출 일자</label>
-                <input
-                  type="date"
-                  required
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-bold"
-                  >
-                    {categoryOptions.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">금액 (₩)</label>
-                  <CurrencyInput
-                    value={formData.amount}
-                    onChange={(val) => setFormData({ ...formData, amount: val })}
-                    showQuickButtons
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  적요 <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">결제처</label>
-                  <input
-                    type="text"
-                    value={formData.recipient}
-                    onChange={(e) => setFormData({ ...formData, recipient: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">결제 수단</label>
-                  <select
-                    value={formData.paymentMethod}
-                    onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-                  >
-                    <option value="card">카드</option>
-                    <option value="transfer">이체</option>
-                    <option value="cash">현금</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">메모</label>
-                <input
-                  type="text"
-                  value={formData.memo}
-                  onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  disabled={isSubmitting}
-                  className="px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2.5 min-h-[44px] text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  {isSubmitting ? '저장 중…' : '저장'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingExpense ? '지출 내역 수정' : '신규 지출 등록'}
+        maxWidth="md"
+      >
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">지출 일자</label>
+            <Input
+              type="date"
+              inputSize="sm"
+              required
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              className="text-xs bg-slate-50 rounded-lg focus:bg-white"
+            />
           </div>
-        </div>
-      )}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
+              <select
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-bold"
+              >
+                {categoryOptions.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">금액 (₩)</label>
+              <CurrencyInput
+                value={formData.amount}
+                onChange={(val) => setFormData({ ...formData, amount: val })}
+                showQuickButtons
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              적요 <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              className="text-xs bg-slate-50 rounded-lg focus:bg-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">결제처</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={formData.recipient}
+                onChange={(e) => setFormData({ ...formData, recipient: e.target.value })}
+                className="text-xs bg-slate-50 rounded-lg focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">결제 수단</label>
+              <select
+                value={formData.paymentMethod}
+                onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
+              >
+                <option value="card">카드</option>
+                <option value="transfer">이체</option>
+                <option value="cash">현금</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">메모</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={formData.memo}
+              onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
+              className="text-xs bg-slate-50 rounded-lg focus:bg-white"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="secondary"
+              size="default"
+              onClick={() => setIsModalOpen(false)}
+              disabled={isSubmitting}
+              className="text-xs font-semibold rounded-lg"
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="default"
+              disabled={isSubmitting}
+              className="text-xs font-bold rounded-lg shadow-md gap-1.5"
+            >
+              <Save className="w-3.5 h-3.5" />
+              {isSubmitting ? '저장 중…' : '저장'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

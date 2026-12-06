@@ -112,7 +112,7 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-slate-800">{g.parentName}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-bold">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-bold whitespace-nowrap shrink-0">
                         {formatGuardianRelationship(g.relationship)}
                       </span>
                       {g.isPrimary && (

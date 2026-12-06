@@ -2,15 +2,15 @@ import React from 'react';
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { formatCurrency } from '@/utils/formatters';
-import { Printer, Download, X, FileText, CheckCircle2 } from 'lucide-react';
+import { Printer, Download, CheckCircle2 } from 'lucide-react';
 import {
   getLatestTuitionPaymentForInvoice,
 } from '@/capabilities/billing/finance/latestTuitionPayment';
 import { TuitionService } from '@/capabilities/billing/finance';
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { generateReceiptPdfBlob } from '@/shared/components/receipt/PdfReceiptGenerator';
 import { formatIssuerLabel } from '@/shared/utils/formatIssuerLabel';
+import { Modal, Button } from '@/shared/components/ui';
 
 interface TuitionReceiptModalProps {
   invoice: TuitionInvoice;
@@ -107,62 +107,56 @@ export const TuitionReceiptModal: React.FC<TuitionReceiptModalProps> = ({
     });
   };
 
-  useEscapeKey(onClose);
-
   const itemTitle = `${invoice.yearMonth} 정기 음악 수강료`;
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 cursor-pointer print:p-0 print:bg-white print:static"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] cursor-default print:border-none print:shadow-none print:max-w-none print:w-full print:max-h-none"
-      >
-        {/* 상단 제목 + 닫기 */}
-        <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50 no-print min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center font-bold shrink-0">
-              <FileText className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-bold text-slate-800 text-sm truncate">교육비 수강료 납입증명서</h3>
-              <p className="text-[11px] text-slate-400 font-mono truncate">영수번호: {receiptNo}</p>
-            </div>
-          </div>
-          <button
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="교육비 수강료 납입증명서"
+      description={`영수번호: ${receiptNo}`}
+      maxWidth="lg"
+      footer={
+        <div className="flex justify-end w-full no-print">
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer shrink-0"
-            aria-label="닫기"
+            className="text-xs font-bold rounded-xl whitespace-nowrap"
           >
-            <X className="w-5 h-5" />
-          </button>
+            닫기
+          </Button>
         </div>
-
+      }
+    >
+      <div>
         {/* 독립 버튼 바 — 모바일 줄바꿈 방지 */}
         <div className="no-print px-4 sm:px-6 py-2.5 border-b border-slate-100 grid grid-cols-2 gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="default"
             onClick={handleDownloadPdf}
             disabled={isPdfGenerating}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer min-h-[44px] whitespace-nowrap disabled:opacity-50"
+            className="text-xs font-bold rounded-xl gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             <span className="whitespace-nowrap">{isPdfGenerating ? 'PDF 생성 중...' : 'PDF 다운로드'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="primary"
+            size="default"
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs cursor-pointer min-h-[44px] whitespace-nowrap"
+            className="text-xs font-bold rounded-xl gap-1.5 whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5 shrink-0" />
             <span className="whitespace-nowrap">인쇄</span>
-          </button>
+          </Button>
         </div>
 
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-700 printable-area print:p-6">
+        <div className="p-6 sm:p-8 space-y-6 text-slate-700 printable-area print:p-6">
           <div className="text-center pb-4 border-b-2 border-slate-900">
             <span className="text-[11px] font-bold tracking-widest text-slate-800 uppercase">
               Official Tuition Receipt
@@ -290,17 +284,7 @@ export const TuitionReceiptModal: React.FC<TuitionReceiptModalProps> = ({
             </p>
           </div>
         </div>
-
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end no-print">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            닫기
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

@@ -1,10 +1,10 @@
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
-
-import React, { useEffect,  useState } from 'react';
+import React, { useState } from 'react';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
 import { StorageService } from '@/services/storage';
 import { useApp } from '@/context/AppContext';
-import { X, PackagePlus, ArrowRight, Save, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { PackagePlus, ArrowRight, Save, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface StockAdjustModalProps {
   textbook: Textbook;
@@ -56,43 +56,27 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
     }
   };
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col max-h-[90vh] cursor-default">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
-              <PackagePlus className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-base">교재 입고 및 재고 조정</h3>
-              <p className="text-xs text-slate-500">교재 수량을 입고하거나 손망실 조정을 진행합니다.</p>
-            </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="교재 입고 및 재고 조정"
+      description="교재 수량을 입고하거나 손망실 조정을 진행합니다."
+      maxWidth="md"
+    >
+      {/* Form Body */}
+      <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        {/* Target Textbook Card */}
+        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+          <div>
+            <span className="font-bold text-slate-900 text-sm">{textbook.title}</span>
+            <p className="text-slate-500 text-[11px]">{textbook.publisher} | 정가 {formatCurrency(textbook.salePrice || textbook.price)}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="text-right">
+            <span className="text-[11px] text-slate-400">현재 보유고</span>
+            <p className="text-base font-black text-slate-800">{previousStock}권</p>
+          </div>
         </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
-          {/* Target Textbook Card */}
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
-            <div>
-              <span className="font-bold text-slate-900 text-sm">{textbook.title}</span>
-              <p className="text-slate-500 text-[11px]">{textbook.publisher} | 정가 ₩{(textbook.salePrice || textbook.price).toLocaleString()}</p>
-            </div>
-            <div className="text-right">
-              <span className="text-[11px] text-slate-400">현재 보유고</span>
-              <p className="text-base font-black text-slate-800">{previousStock}권</p>
-            </div>
-          </div>
 
           {/* Action Type */}
           <div>
@@ -223,7 +207,6 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

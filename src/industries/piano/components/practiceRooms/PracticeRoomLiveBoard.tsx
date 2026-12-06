@@ -1,4 +1,4 @@
-import { EmptyState } from '@/shared/components';
+import { EmptyState, StatusBadge } from '@/shared/components';
 import { useState, useEffect, useMemo, type FC, type FormEvent } from 'react';
 import {
   DoorOpen,
@@ -289,25 +289,25 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
 
                     {/* 상태 배지: whitespace-nowrap 및 shrink-0 고정 */}
                     {isImminent ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">
-                        <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" strokeWidth={1.5} />
+                      <StatusBadge status="warning" size="sm" className="whitespace-nowrap shrink-0">
+                        <AlertTriangle className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                         <span>마감 {info.remainingMinutes}분 전</span>
-                      </span>
+                      </StatusBadge>
                     ) : isOverdue ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200 whitespace-nowrap shrink-0">
-                        <Timer className="w-3 h-3 text-rose-600 shrink-0" strokeWidth={1.5} />
+                      <StatusBadge status="danger" size="sm" className="whitespace-nowrap shrink-0">
+                        <Timer className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                         <span>초과 {Math.abs(info.remainingMinutes)}분</span>
-                      </span>
+                      </StatusBadge>
                     ) : isOccupied ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/60 whitespace-nowrap shrink-0">
-                        <Clock className="w-3 h-3 text-blue-600 shrink-0" strokeWidth={1.5} />
+                      <StatusBadge status="info" size="sm" className="whitespace-nowrap shrink-0">
+                        <Clock className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                         <span>사용 중</span>
-                      </span>
+                      </StatusBadge>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60 whitespace-nowrap shrink-0">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" strokeWidth={1.5} />
+                      <StatusBadge status="success" size="sm" className="whitespace-nowrap shrink-0">
+                        <CheckCircle2 className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                         <span>비어 있음</span>
-                      </span>
+                      </StatusBadge>
                     )}
                   </div>
 

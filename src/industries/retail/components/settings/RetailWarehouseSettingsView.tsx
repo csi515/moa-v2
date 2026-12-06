@@ -4,7 +4,7 @@ import { useList } from '@refinedev/core';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { PageHeader, EmptyState } from '@/shared/components';
-import { Button, FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { Button, FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { stockLocationService, type StockLocation } from '@/capabilities/commerce/stock';
@@ -166,7 +166,7 @@ export const RetailWarehouseSettingsView: FC<Props> = ({ onBack }) => {
           </form>
 
           {loading ? (
-            <p className="text-sm text-slate-500 py-6 text-center">불러오는 중…</p>
+            <PageListSkeleton rows={3} />
           ) : locations.length === 0 ? (
             <EmptyState
               icon={<Warehouse className="w-10 h-10" />}

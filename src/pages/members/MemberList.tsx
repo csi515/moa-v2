@@ -19,6 +19,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { StaffInviteQrModal } from '@/components/staff/StaffInviteQrModal';
+import { StandardDataTable, type StandardColumn, Modal, Button, Input, PageListSkeleton, EmptyState } from '@/shared/components';
 import type { TenantRoleRecord } from '@/pages/settings/RolesPage';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useAuthorization } from '@/hooks/useAuthorization';
@@ -345,23 +346,199 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
         />
       </div>
 
-      {/* 모바일(<md) 카드형 사원 목록 */}
-      <div className="space-y-3 md:hidden">
-        {filteredMembers.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white py-10 px-4 text-center text-sm text-slate-400 shadow-xs">
-            {loading ? '직원 목록을 불러오는 중입니다...' : search.trim() ? '검색 결과가 없습니다.' : '등록된 직원이 없습니다.'}
-          </div>
-        ) : (
-          filteredMembers.map((member) => {
+      {/* 사원 목록 (데스크톱 테이블 + 모바일 카드) */}
+      {loading ? (
+        <PageListSkeleton rows={4} message="직원 목록 로딩" />
+      ) : filteredMembers.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white py-8 px-4 shadow-xs">
+          <EmptyState
+            icon={<Users className="w-10 h-10" />}
+            title={search.trim() ? '검색 결과가 없습니다.' : '등록된 직원이 없습니다.'}
+          />
+        </div>
+      ) : (
+        <StandardDataTable
+          data={filteredMembers}
+          keyExtractor={(member) => member.id}
+          columns={[
+            {
+              key: 'member',
+              header: '직원 정보',
+              render: (member) => (
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-700">
+                    {(member.name || member.email || member.user_id)[0].toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      {getMemberDisplayName(member)}
+                    </p>
+                    <p className="text-xs text-slate-400 font-mono">
+                      {member.email || `계정 ${member.user_id.slice(0, 8)}`}
+                    </p>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: 'role',
+              header: '기본 역할',
+              render: (member) => {
+                const isOwner = member.role === 'owner';
+                if (isOwner) {
+                  return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                      <Shield className="h-3 w-3" />
+                      대표 사업자
+                    </span>
+                  );
+                }
+                if (member.role === 'admin') {
+                  return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
+                      관리자
+                    </span>
+                  );
+                }
+                if (member.role === 'instructor') {
+                  return (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">
+                      강사
+                    </span>
+                  );
+                }
+                return (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                    일반 직원
+                  </span>
+                );
+              },
+            },
+            {
+              key: 'organization_role_id',
+              header: '배정 직급',
+              render: (member) => {
+                const assignedRole = roles.find((r) => r.id === member.organization_role_id);
+                return (
+                  <div>
+                    {assignedRole ? (
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
+                          <ShieldCheck className="h-3 w-3 text-slate-800" />
+                          {assignedRole.name}
+                        </span>
+                        <span className="block text-[11px] text-slate-400">
+                          {assignedRole.description || '지정 직급'}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+                        미배정 (기본 사원)
+                      </span>
+                    )}
+                    {member.feature_permissions && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {Object.entries(member.feature_permissions)
+                          .filter(([_, enabled]) => Boolean(enabled))
+                          .map(([k]) => {
+                            const opt = FEATURE_ASSIGNMENT_OPTIONS.find((f) => f.key === k);
+                            if (!opt) return null;
+                            return (
+                              <span
+                                key={k}
+                                className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200/60"
+                              >
+                                <span>⚙️</span>
+                                <span>{opt.label.replace(' 담당', '')}</span>
+                              </span>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+                );
+              },
+            },
+            {
+              key: 'is_active',
+              header: '상태',
+              render: (member) =>
+                member.is_active !== false ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    활성
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                    비활성
+                  </span>
+                ),
+            },
+            {
+              key: 'actions',
+              header: '권한 관리 액션',
+              align: 'right',
+              render: (member) => {
+                const isOwner = member.role === 'owner';
+                return (
+                  <CanAccess
+                    resource="members"
+                    action="assign_role"
+                    fallback={
+                      <span className="text-xs font-medium text-slate-400">
+                        조회 전용 (수정 권한 없음)
+                      </span>
+                    }
+                  >
+                    {isOwner ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
+                        <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
+                        사업자 보호 (변경 불가)
+                      </span>
+                    ) : (
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          onClick={() => {
+                            setAssignTarget(member);
+                            setSelectedRoleId(member.organization_role_id ?? '');
+                            setAssignReason('');
+                          }}
+                          className="min-h-9 rounded-xl text-xs font-bold gap-1.5"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
+                          {member.organization_role_id ? '직급 변경' : '직급 부여'}
+                        </Button>
+
+                        {member.organization_role_id ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRevokeTarget(member)}
+                            className="min-h-9 rounded-xl border-rose-200 bg-rose-50/50 text-xs font-bold text-rose-700 hover:bg-rose-100 gap-1.5"
+                          >
+                            <UserX className="h-3.5 w-3.5 text-rose-600" />
+                            권한 회수
+                          </Button>
+                        ) : null}
+                      </div>
+                    )}
+                  </CanAccess>
+                );
+              },
+            },
+          ] satisfies StandardColumn<DynamicMemberRow>[]}
+          renderMobileCard={(member) => {
             const assignedRole = roles.find((r) => r.id === member.organization_role_id);
             const isOwner = member.role === 'owner';
             const displayName = getMemberDisplayName(member);
 
             return (
-              <div
-                key={`mobile-${member.id}`}
-                className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs"
-              >
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-700">
@@ -431,27 +608,31 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
                       </span>
                     ) : (
                       <>
-                        <button
+                        <Button
                           type="button"
+                          variant="primary"
+                          size="sm"
                           onClick={() => {
                             setAssignTarget(member);
                             setSelectedRoleId(member.organization_role_id ?? '');
                             setAssignReason('');
                           }}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-slate-800"
+                          className="min-h-[40px] rounded-xl text-xs font-bold gap-1.5"
                         >
                           <KeyRound className="h-3.5 w-3.5" />
                           {member.organization_role_id ? '직급 변경' : '직급 부여'}
-                        </button>
+                        </Button>
                         {member.organization_role_id ? (
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => setRevokeTarget(member)}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                            className="min-h-[40px] rounded-xl border-rose-200 bg-rose-50/50 text-xs font-bold text-rose-700 hover:bg-rose-100 gap-1.5"
                           >
                             <UserX className="h-3.5 w-3.5 text-rose-600" />
                             권한 회수
-                          </button>
+                          </Button>
                         ) : null}
                       </>
                     )}
@@ -459,204 +640,45 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
-
-      {/* 데스크탑(md+) 사원 목록 테이블 */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
-              <tr>
-                <th className="px-5 py-3.5">직원 정보</th>
-                <th className="px-5 py-3.5">기본 역할</th>
-                <th className="px-5 py-3.5">배정 직급</th>
-                <th className="px-5 py-3.5">상태</th>
-                <th className="px-5 py-3.5 text-right">권한 관리 액션</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredMembers.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400">
-                    {loading ? '직원 목록을 불러오는 중입니다...' : search.trim() ? '검색 결과가 없습니다.' : '등록된 직원이 없습니다.'}
-                  </td>
-                </tr>
-              ) : (
-                filteredMembers.map((member) => {
-                  const assignedRole = roles.find((r) => r.id === member.organization_role_id);
-                  const isOwner = member.role === 'owner';
-
-                  return (
-                    <tr key={member.id} className="transition-colors hover:bg-slate-50/60">
-                      {/* 직원 정보 */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-700">
-                            {(member.name || member.email || member.user_id)[0].toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-bold text-slate-900">
-                              {getMemberDisplayName(member)}
-                            </p>
-                            <p className="text-xs text-slate-400 font-mono">
-                              {member.email || `계정 ${member.user_id.slice(0, 8)}`}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* 기본 역할 */}
-                      <td className="px-5 py-4">
-                        {isOwner ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                            <Shield className="h-3 w-3" />
-                            대표 사업자
-                          </span>
-                        ) : member.role === 'admin' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
-                            관리자
-                          </span>
-                        ) : member.role === 'instructor' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">
-                            강사
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                            일반 직원
-                          </span>
-                        )}
-                      </td>
-
-                      {/* 배정 직급 */}
-                      <td className="px-5 py-4">
-                        {assignedRole ? (
-                          <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
-                              <ShieldCheck className="h-3 w-3 text-slate-800" />
-                              {assignedRole.name}
-                            </span>
-                            <span className="block text-[11px] text-slate-400">
-                              {assignedRole.description || '지정 직급'}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
-                            미배정 (기본 사원)
-                          </span>
-                        )}
-                        {/* 회원별 개별 기능 권한 칩 */}
-                        {member.feature_permissions && (
-                          <div className="flex flex-wrap gap-1 mt-1.5">
-                            {Object.entries(member.feature_permissions)
-                              .filter(([_, enabled]) => Boolean(enabled))
-                              .map(([k]) => {
-                                const opt = FEATURE_ASSIGNMENT_OPTIONS.find((f) => f.key === k);
-                                if (!opt) return null;
-                                return (
-                                  <span
-                                    key={k}
-                                    className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200/60"
-                                  >
-                                    <span>⚙️</span>
-                                    <span>{opt.label.replace(' 담당', '')}</span>
-                                  </span>
-                                );
-                              })}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* 상태 */}
-                      <td className="px-5 py-4">
-                        {member.is_active !== false ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            활성
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-                            비활성
-                          </span>
-                        )}
-                      </td>
-
-                      {/* 권한 관리 액션 (Refine CanAccess 가드 적용) */}
-                      <td className="px-5 py-4 text-right">
-                        <CanAccess
-                          resource="members"
-                          action="assign_role"
-                          fallback={
-                            <span className="text-xs font-medium text-slate-400">
-                              조회 전용 (수정 권한 없음)
-                            </span>
-                          }
-                        >
-                          {isOwner ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
-                              <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
-                              사업자 보호 (변경 불가)
-                            </span>
-                          ) : (
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setAssignTarget(member);
-                                  setSelectedRoleId(member.organization_role_id ?? '');
-                                  setAssignReason('');
-                                }}
-                                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
-                              >
-                                <KeyRound className="h-3.5 w-3.5" />
-                                {member.organization_role_id ? '직급 변경' : '직급 부여'}
-                              </button>
-
-                              {member.organization_role_id ? (
-                                <button
-                                  type="button"
-                                  onClick={() => setRevokeTarget(member)}
-                                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
-                                >
-                                  <UserX className="h-3.5 w-3.5 text-rose-600" />
-                                  권한 회수
-                                </button>
-                              ) : null}
-                            </div>
-                          )}
-                        </CanAccess>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+          }}
+        />
+      )}
 
       {/* ------------------------------------------------------------------------ */}
       {/* 직급 부여/변경 모달 */}
       {/* ------------------------------------------------------------------------ */}
-      {assignTarget ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-slate-800" />
-                <h2 className="text-lg font-bold text-slate-900">직급 부여 및 업무 권한 위임</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAssignTarget(null)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(assignTarget)}
+        onClose={() => setAssignTarget(null)}
+        title="직급 부여 및 업무 권한 위임"
+        maxWidth="md"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              onClick={() => setAssignTarget(null)}
+              disabled={submitting}
+              className="rounded-xl text-sm font-semibold text-slate-600"
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="default"
+              onClick={() => void handleAssignRole()}
+              disabled={submitting}
+              className="rounded-xl text-sm font-bold"
+            >
+              {submitting ? '처리 중...' : '직급 부여 완료'}
+            </Button>
+          </div>
+        }
+      >
+        {assignTarget ? (
+          <div className="p-6 space-y-4">
             <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
               <p>
                 <strong className="text-slate-800">대상 직원:</strong>{' '}
@@ -706,85 +728,64 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
               <label className="block text-xs font-bold text-slate-700">
                 위임 및 부여 사유 (감사 로그용)
               </label>
-              <input
+              <Input
                 type="text"
+                inputSize="md"
                 value={assignReason}
                 onChange={(e) => setAssignReason(e.target.value)}
                 placeholder="예: 2026 하반기 기업 총무팀 위임 관리자 지정"
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="mt-1.5 rounded-xl text-sm"
               />
             </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setAssignTarget(null)}
-                disabled={submitting}
-                className="min-h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleAssignRole()}
-                disabled={submitting}
-                className="min-h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white shadow-xs hover:bg-slate-800 disabled:opacity-50"
-              >
-                {submitting ? '처리 중...' : '직급 부여 완료'}
-              </button>
-            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </Modal>
 
       {/* ------------------------------------------------------------------------ */}
       {/* 권한 회수 (기본 사원으로 강등) 컨펌 모달 */}
       {/* ------------------------------------------------------------------------ */}
-      {revokeTarget ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">권한 회수 (기본 사원으로 강등)</h2>
-                <p className="text-xs text-slate-500 font-mono">
-                  대상: {revokeTarget.name || revokeTarget.email || revokeTarget.user_id}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-800">
-              권한을 회수하면 해당 직원의 세션이 즉시 만료되며 기본 사원 권한으로 전환됩니다.
-            </div>
-
-            <p className="text-xs text-slate-500 leading-relaxed">
-              DB 레벨에서 <code className="font-bold text-slate-700">token_version</code>이 즉시 증가하여,
-              해당 직원이 보유 중이던 기존 JWT 토큰은 즉각 무효화(403 차단)됩니다.
-            </p>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setRevokeTarget(null)}
-                disabled={submitting}
-                className="min-h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleRevokeRole()}
-                disabled={submitting}
-                className="min-h-11 rounded-xl bg-rose-600 px-5 text-sm font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50"
-              >
-                {submitting ? '회수 처리 중...' : '권한 회수 및 세션 즉시 파기'}
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(revokeTarget)}
+        onClose={() => setRevokeTarget(null)}
+        title="권한 회수 (기본 사원으로 강등)"
+        description={revokeTarget ? `대상: ${revokeTarget.name || revokeTarget.email || revokeTarget.user_id}` : undefined}
+        maxWidth="md"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              onClick={() => setRevokeTarget(null)}
+              disabled={submitting}
+              className="rounded-xl text-sm font-semibold text-slate-600"
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="default"
+              onClick={() => void handleRevokeRole()}
+              disabled={submitting}
+              className="rounded-xl text-sm font-bold"
+            >
+              {submitting ? '회수 처리 중...' : '권한 회수 및 세션 즉시 파기'}
+            </Button>
           </div>
+        }
+      >
+        <div className="p-6 space-y-4">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-800">
+            권한을 회수하면 해당 직원의 세션이 즉시 만료되며 기본 사원 권한으로 전환됩니다.
+          </div>
+
+          <p className="text-xs text-slate-500 leading-relaxed">
+            DB 레벨에서 <code className="font-bold text-slate-700">token_version</code>이 즉시 증가하여,
+            해당 직원이 보유 중이던 기존 JWT 토큰은 즉각 무효화(403 차단)됩니다.
+          </p>
         </div>
-      ) : null}
+      </Modal>
 
       {/* 고급 보안·권한 설정 (기본 접힘) */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -883,97 +884,85 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
       {/* ------------------------------------------------------------------------ */}
       {/* 회원별 직무 기능 권한(총무/봉사/노경/셔틀 등) 개별 토글 모달 */}
       {/* ------------------------------------------------------------------------ */}
-      {featureTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  직무 기능 권한 배정
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  대상: <span className="font-semibold text-slate-800">{featureTarget.name || featureTarget.email}</span> (직급과 무관하게 독립 부여)
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFeatureTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
-              {FEATURE_ASSIGNMENT_OPTIONS.map((feat) => {
-                const isEnabled = Boolean(featureTarget.feature_permissions?.[feat.key]);
-                const isBusy = featureSavingKey === feat.key;
-
-                return (
-                  <label
-                    key={feat.key}
-                    className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                      isEnabled
-                        ? 'border-slate-400 bg-slate-50/50 shadow-2xs'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isEnabled}
-                      disabled={isBusy}
-                      onChange={async (e) => {
-                        const checked = e.target.checked;
-                        setFeatureSavingKey(feat.key);
-                        try {
-                          await grantMemberFeaturePermission(featureTarget.id, feat.key, checked);
-                          // 로컬 상태 동기화
-                          const updated = {
-                            ...featureTarget,
-                            feature_permissions: {
-                              ...(featureTarget.feature_permissions || {}),
-                              [feat.key]: checked,
-                            },
-                          };
-                          setFeatureTarget(updated);
-                          setMembers((prev) =>
-                            prev.map((m) => (m.id === featureTarget.id ? updated : m))
-                          );
-                          setSuccessMessage(`'${feat.label}' 권한이 ${checked ? '부여' : '회수'}되었습니다.`);
-                        } catch (err) {
-                          setError(err instanceof Error ? err.message : '권한 변경에 실패했습니다.');
-                        } finally {
-                          setFeatureSavingKey(null);
-                        }
-                      }}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-800 focus:ring-slate-900"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 flex items-center justify-between">
-                        <span>{feat.label}</span>
-                        {isBusy && <span className="text-[10px] text-slate-800 font-normal">저장 중...</span>}
-                      </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                        {feat.desc}
-                      </p>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-
-            <div className="pt-2 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setFeatureTarget(null)}
-                className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition"
-              >
-                닫기
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(featureTarget)}
+        onClose={() => setFeatureTarget(null)}
+        title="직무 기능 권한 배정"
+        description={featureTarget ? `대상: ${featureTarget.name || featureTarget.email} (직급과 무관하게 독립 부여)` : undefined}
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button
+              type="button"
+              variant="primary"
+              size="default"
+              onClick={() => setFeatureTarget(null)}
+              className="rounded-xl text-xs font-bold"
+            >
+              닫기
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        {featureTarget ? (
+          <div className="p-6 space-y-2.5">
+            {FEATURE_ASSIGNMENT_OPTIONS.map((feat) => {
+              const isEnabled = Boolean(featureTarget.feature_permissions?.[feat.key]);
+              const isBusy = featureSavingKey === feat.key;
+
+              return (
+                <label
+                  key={feat.key}
+                  className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                    isEnabled
+                      ? 'border-slate-400 bg-slate-50/50 shadow-2xs'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isEnabled}
+                    disabled={isBusy}
+                    onChange={async (e) => {
+                      const checked = e.target.checked;
+                      setFeatureSavingKey(feat.key);
+                      try {
+                        await grantMemberFeaturePermission(featureTarget.id, feat.key, checked);
+                        const updated = {
+                          ...featureTarget,
+                          feature_permissions: {
+                            ...(featureTarget.feature_permissions || {}),
+                            [feat.key]: checked,
+                          },
+                        };
+                        setFeatureTarget(updated);
+                        setMembers((prev) =>
+                          prev.map((m) => (m.id === featureTarget.id ? updated : m))
+                        );
+                        setSuccessMessage(`'${feat.label}' 권한이 ${checked ? '부여' : '회수'}되었습니다.`);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : '권한 변경에 실패했습니다.');
+                      } finally {
+                        setFeatureSavingKey(null);
+                      }
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-800 focus:ring-slate-900"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-slate-900 flex items-center justify-between">
+                      <span>{feat.label}</span>
+                      {isBusy && <span className="text-[10px] text-slate-800 font-normal">저장 중...</span>}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                      {feat.desc}
+                    </p>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

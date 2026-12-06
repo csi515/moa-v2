@@ -2,6 +2,7 @@ import React from 'react';
 import type { TextbookSale, TextbookPayment } from '@/capabilities/commerce/textbookTypes';
 import { CreditCard } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
+import { StandardDataTable } from '@/shared/components';
 
 interface TextbookPaymentsTabProps {
   sales: TextbookSale[];
@@ -98,106 +99,114 @@ export const TextbookPaymentsTab: React.FC<TextbookPaymentsTabProps> = ({
           <span className="text-xs font-medium text-slate-500">총 {payments.length}건 수납 기록</span>
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-              <tr>
-                <th className="py-2.5 px-3">납부일자</th>
-                <th className="py-2.5 px-3">영수증 번호</th>
-                <th className="py-2.5 px-3">학생명</th>
-                <th className="py-2.5 px-3">교재명</th>
-                <th className="py-2.5 px-3 text-right">수납 금액</th>
-                <th className="py-2.5 px-3 text-center">결제수단</th>
-                <th className="py-2.5 px-3">메모</th>
-                <th className="py-2.5 px-3 text-center">영수증</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {payments.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-400">
-                    수납 내역이 없습니다.
-                  </td>
-                </tr>
-              ) : (
-                payments.map((p) => {
-                  const relatedSale = sales.find((s) => s.id === p.textbookSaleId);
-                  return (
-                    <tr key={p.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-2.5 px-3 text-slate-600 font-medium">{p.paymentDate}</td>
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">{p.receiptNumber}</td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900">{p.studentName}</td>
-                      <td className="py-2.5 px-3 text-slate-700">{p.textbookTitle}</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-600">
-                        {formatCurrency(p.amount)}
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-slate-600">
-                        {p.paymentMethod === 'card'
-                          ? '카드'
-                          : p.paymentMethod === 'transfer'
-                          ? '계좌이체'
-                          : p.paymentMethod === 'cash'
-                          ? '현금'
-                          : '기타'}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-500 truncate max-w-xs">{p.memo || '-'}</td>
-                      <td className="py-2.5 px-3 text-center">
-                        {relatedSale && (
-                          <button
-                            onClick={() => onOpenReceiptModal(relatedSale, p)}
-                            className="px-2 py-0.5 text-[11px] rounded-md bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
-                          >
-                            인쇄
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="md:hidden space-y-3">
-          {payments.length === 0 ? (
-            <p className="py-8 text-center text-slate-400 text-sm">수납 내역이 없습니다.</p>
-          ) : (
-            payments.map((p) => {
-              const relatedSale = sales.find((s) => s.id === p.textbookSaleId);
-              const methodLabel =
+        <StandardDataTable
+          data={payments}
+          keyExtractor={(p) => p.id}
+          density="compact"
+          emptyTitle="수납 내역이 없습니다."
+          columns={[
+            {
+              key: 'paymentDate',
+              header: '납부일자',
+              className: 'text-slate-600 font-medium',
+              render: (p) => p.paymentDate,
+            },
+            {
+              key: 'receiptNumber',
+              header: '영수증 번호',
+              className: 'font-mono text-[11px] text-slate-500',
+              render: (p) => p.receiptNumber,
+            },
+            {
+              key: 'studentName',
+              header: '학생명',
+              className: 'font-bold text-slate-900',
+              render: (p) => p.studentName,
+            },
+            {
+              key: 'textbookTitle',
+              header: '교재명',
+              className: 'text-slate-700',
+              render: (p) => p.textbookTitle,
+            },
+            {
+              key: 'amount',
+              header: '수납 금액',
+              align: 'right',
+              className: 'font-bold text-emerald-600 tabular-nums',
+              render: (p) => formatCurrency(p.amount),
+            },
+            {
+              key: 'paymentMethod',
+              header: '결제수단',
+              align: 'center',
+              className: 'text-slate-600',
+              render: (p) =>
                 p.paymentMethod === 'card'
                   ? '카드'
                   : p.paymentMethod === 'transfer'
                   ? '계좌이체'
                   : p.paymentMethod === 'cash'
                   ? '현금'
-                  : '기타';
+                  : '기타',
+            },
+            {
+              key: 'memo',
+              header: '메모',
+              className: 'text-slate-500 truncate max-w-xs',
+              render: (p) => p.memo || '-',
+            },
+            {
+              key: 'receipt',
+              header: '영수증',
+              align: 'center',
+              render: (p) => {
+                const relatedSale = sales.find((s) => s.id === p.textbookSaleId);
+                return relatedSale ? (
+                  <button
+                    onClick={() => onOpenReceiptModal(relatedSale, p)}
+                    className="px-2 py-0.5 text-[11px] rounded-md bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
+                  >
+                    인쇄
+                  </button>
+                ) : null;
+              },
+            },
+          ]}
+          renderMobileCard={(p) => {
+            const relatedSale = sales.find((s) => s.id === p.textbookSaleId);
+            const methodLabel =
+              p.paymentMethod === 'card'
+                ? '카드'
+                : p.paymentMethod === 'transfer'
+                ? '계좌이체'
+                : p.paymentMethod === 'cash'
+                ? '현금'
+                : '기타';
 
-              return (
-                <div key={p.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-bold text-slate-900 text-sm">{p.studentName}</p>
-                      <p className="text-[11px] text-slate-500">{p.paymentDate} · {methodLabel}</p>
-                    </div>
-                    <p className="font-black text-emerald-600 text-sm">{formatCurrency(p.amount)}</p>
+            return (
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-slate-900 text-sm">{p.studentName}</p>
+                    <p className="text-[11px] text-slate-500">{p.paymentDate} · {methodLabel}</p>
                   </div>
-                  <p className="text-xs text-slate-600">{p.textbookTitle}</p>
-                  {p.memo && <p className="text-[11px] text-slate-400">{p.memo}</p>}
-                  {relatedSale && (
-                    <button
-                      onClick={() => onOpenReceiptModal(relatedSale, p)}
-                      className="w-full py-2.5 min-h-[44px] text-xs font-bold rounded-xl bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
-                    >
-                      영수증 인쇄
-                    </button>
-                  )}
+                  <p className="font-black text-emerald-600 text-sm tabular-nums">{formatCurrency(p.amount)}</p>
                 </div>
-              );
-            })
-          )}
-        </div>
+                <p className="text-xs text-slate-600">{p.textbookTitle}</p>
+                {p.memo && <p className="text-[11px] text-slate-400">{p.memo}</p>}
+                {relatedSale && (
+                  <button
+                    onClick={() => onOpenReceiptModal(relatedSale, p)}
+                    className="w-full py-2.5 min-h-[44px] text-xs font-bold rounded-xl bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
+                  >
+                    영수증 인쇄
+                  </button>
+                )}
+              </div>
+            );
+          }}
+        />
       </div>
     </div>
   );

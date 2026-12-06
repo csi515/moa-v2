@@ -73,15 +73,17 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         header: `${customerLabel}명 / 학부모`,
         render: (student) => (
           <div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => onSelectStudent(student.id)}
-              className="font-bold text-slate-900 hover:underline text-left block"
+              className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-left block"
             >
               {student.name}
-            </button>
+            </Button>
             <span className="text-[11px] text-slate-400">
-              {student.parentName} ({student.parentPhone})
+              {student.parentPhone ? `${student.parentName} (${student.parentPhone})` : student.parentName}
             </span>
           </div>
         ),
@@ -98,8 +100,10 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
               <p className="font-bold text-slate-900">{formatCurrency(summary.tuitionBilled || 0)}</p>
               {summary.tuitionUnpaid > 0 ? (
                 <p className="text-[11px] font-bold text-rose-600">미납: {formatCurrency(summary.tuitionUnpaid)}</p>
-              ) : (
+              ) : (summary.tuitionBilled || 0) > 0 ? (
                 <p className="text-[11px] text-emerald-600 font-semibold">전액 완납</p>
+              ) : (
+                <p className="text-[11px] text-slate-400">청구 없음</p>
               )}
             </div>
           );
@@ -208,13 +212,15 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => onSelectStudent(student.id)}
-              className="font-bold text-slate-900 hover:underline text-sm text-left"
+              className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-sm text-left"
             >
               {student.name}
-            </button>
+            </Button>
             <p className="text-[11px] text-slate-400 mt-0.5">
               {student.parentName} ({student.parentPhone})
             </p>

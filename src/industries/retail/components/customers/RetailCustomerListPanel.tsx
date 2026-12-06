@@ -106,7 +106,7 @@ export const RetailCustomerListPanel: FC<Props> = ({
     </FilterBar>
 
     {loading ? (
-      <PageListSkeleton rows={4} message="고객 목록을 불러오는 중입니다..." />
+      <PageListSkeleton rows={4} message="고객 목록 로딩" />
     ) : filtered.length === 0 ? (
       <EmptyState
         icon={<Users className="w-10 h-10" />}

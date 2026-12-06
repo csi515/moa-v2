@@ -29,7 +29,7 @@ export const PianoFloatingActionMenu: React.FC<PianoFloatingActionMenuProps> = (
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-2xs z-40 transition-opacity lg:hidden"
+          className="fixed top-0 left-0 w-screen h-screen bg-slate-900/30 backdrop-blur-2xs z-40 transition-opacity lg:hidden"
         />
       )}
 

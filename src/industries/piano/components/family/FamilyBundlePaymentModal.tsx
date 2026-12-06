@@ -5,6 +5,7 @@ import {
   updateFamilyCreditBalance,
 } from './pianoFamilyDomain';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatCurrency } from '@/utils/formatters';
 
 export interface FamilyBundlePaymentModalProps {
   isOpen: boolean;
@@ -115,7 +116,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
       }
 
       showToast(
-        `${detail.group.familyName} 수강료 ${calc.finalOutOfPocketAmount.toLocaleString()}원 묶음 수납이 완료되었습니다.`,
+        `${detail.group.familyName} 수강료 ${formatCurrency(calc.finalOutOfPocketAmount)} 묶음 수납이 완료되었습니다.`,
         'success'
       );
       onPaymentSuccess?.();
@@ -282,7 +283,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <span style={{ fontSize: '14px', fontWeight: 700, color: '#dc2626' }}>
-                          {inv.unpaidAmount.toLocaleString()}원
+                          {formatCurrency(inv.unpaidAmount)}
                         </span>
                       </div>
                     </label>
@@ -338,7 +339,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                   💳 가족 공용 선불 크레딧 잔액
                 </span>
                 <strong style={{ fontSize: '14px', color: '#15803d' }}>
-                  {detail.group.sharedCreditBalance.toLocaleString()}원
+                  {formatCurrency(detail.group.sharedCreditBalance)}
                 </strong>
               </div>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#166534', cursor: 'pointer' }}>
@@ -348,7 +349,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                   onChange={(e) => setUseCredit(e.target.checked)}
                   style={{ width: '15px', height: '15px' }}
                 />
-                <span>크레딧 전액 자동 상계 (최대 {calc.appliedSharedCredit.toLocaleString()}원 차감)</span>
+                <span>크레딧 전액 자동 상계 (최대 {formatCurrency(calc.appliedSharedCredit)} 차감)</span>
               </label>
             </div>
           )}
@@ -404,18 +405,18 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#94a3b8' }}>
               <span>정상 수강료 합계</span>
-              <span>{calc.totalOriginalAmount.toLocaleString()}원</span>
+              <span>{formatCurrency(calc.totalOriginalAmount)}</span>
             </div>
             {calc.discountAmount > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#f87171' }}>
                 <span>형제 결합 감면 ({calc.discountRatePercent}%)</span>
-                <span>-{calc.discountAmount.toLocaleString()}원</span>
+                <span>-{formatCurrency(calc.discountAmount)}</span>
               </div>
             )}
             {calc.appliedSharedCredit > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#4ade80' }}>
                 <span>가족 크레딧 상계</span>
-                <span>-{calc.appliedSharedCredit.toLocaleString()}원</span>
+                <span>-{formatCurrency(calc.appliedSharedCredit)}</span>
               </div>
             )}
             <div
@@ -432,7 +433,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             >
               <span style={{ color: '#e2e8f0' }}>최종 실 결제 금액</span>
               <span style={{ fontSize: '20px', color: '#818cf8' }}>
-                {calc.finalOutOfPocketAmount.toLocaleString()}원
+                {formatCurrency(calc.finalOutOfPocketAmount)}
               </span>
             </div>
           </div>
@@ -484,7 +485,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
           >
             {isSubmitting
               ? '수납 처리 중...'
-              : `${calc.finalOutOfPocketAmount.toLocaleString()}원 1클릭 묶음 수납 완료`}
+              : `${formatCurrency(calc.finalOutOfPocketAmount)} 1클릭 묶음 수납 완료`}
           </button>
         </div>
       </div>

@@ -13,6 +13,7 @@ import { retailRevenueService } from './services/retailRevenueService';
 import { useApp } from '@/context/AppContext';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 const ShiftScheduleView = lazy(() =>
   import('@/capabilities/shift_schedule').then((m) => ({
@@ -86,7 +87,7 @@ function RetailLedgerView() {
 }
 
 const lazyCap = (node: ReactNode, label: string) => (
-  <Suspense fallback={<div className="p-8 text-center text-slate-400">{label} 불러오는 중...</div>}>
+  <Suspense fallback={<div className="p-6"><PageListSkeleton rows={4} message={`${label} 로딩`} /></div>}>
     {node}
   </Suspense>
 );

@@ -6,6 +6,7 @@ import { formatCurrency } from '@/utils/formatters';
 import { ONSITE_PAYMENT_METHOD_OPTIONS } from '@/capabilities/billing/finance/paymentMethodLabels';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
 import { useAsyncLock, useClipboard } from '@/shared/hooks';
 import { MicroGuideTooltip } from '@/shared/components/ui/MicroGuideTooltip';
@@ -104,12 +105,14 @@ export const TuitionPaymentModal: React.FC<TuitionPaymentModalProps> = ({
       maxWidth="md"
       footer={
         <div className="flex items-center justify-between w-full">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="default"
             onClick={handleCopyReceipt}
-            className={`px-3 py-2 min-h-[44px] text-xs font-bold rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`text-xs font-bold rounded-xl gap-1.5 ${
               copied
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-50'
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
             title="학부모 카카오톡/문자 전송용 영수증 서식 복사"
@@ -125,24 +128,28 @@ export const TuitionPaymentModal: React.FC<TuitionPaymentModalProps> = ({
                 카톡 영수증 복사
               </>
             )}
-          </button>
+          </Button>
 
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="default"
               onClick={onClose}
-              className="px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+              className="text-xs font-semibold rounded-xl"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form="tuition-payment-form"
+              variant="success"
+              size="default"
               disabled={submitting || isLocked || payAmount <= 0}
-              className="px-5 py-2.5 min-h-[44px] text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md disabled:opacity-50 transition-all cursor-pointer"
+              className="text-xs font-bold rounded-xl shadow-md"
             >
               {submitting || isLocked ? '수납 처리 중…' : '수납 확인'}
-            </button>
+            </Button>
           </div>
         </div>
       }
@@ -168,17 +175,19 @@ export const TuitionPaymentModal: React.FC<TuitionPaymentModalProps> = ({
           <div className="flex items-center gap-1.5 mt-2 flex-wrap">
             <span className="text-[10px] text-slate-400 font-bold">원페이퍼 묶음 합산:</span>
             {PIANO_INVOICE_BUNDLE_PRESETS.map((preset) => (
-              <button
+              <Button
                 key={preset.id}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   onPayAmountChange((payAmount || 0) + preset.amount);
                   onPayMemoChange(appendBundleItemToMemo(payMemo, preset.label, preset.amount));
                 }}
-                className="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="min-h-0 h-auto px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-50 text-slate-700 hover:bg-slate-100"
               >
                 +{preset.label}
-              </button>
+              </Button>
             ))}
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
@@ -195,40 +204,44 @@ export const TuitionPaymentModal: React.FC<TuitionPaymentModalProps> = ({
           <label className="block text-xs font-semibold text-slate-700 mb-1">수납 수단</label>
           <div className="grid grid-cols-2 gap-2">
             {ONSITE_PAYMENT_METHOD_OPTIONS.map((m) => (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="default"
                 key={m.id}
                 onClick={() => onPayMethodChange(m.id)}
-                className={`py-2.5 min-h-[44px] text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`text-xs font-bold rounded-xl ${
                   payMethod === m.id
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-50'
                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {m.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">수납 일자</label>
-          <input
+          <Input
             type="date"
+            inputSize="md"
             value={payDate}
             onChange={(e) => onPayDateChange(e.target.value)}
-            className="w-full px-3 py-2.5 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+            className="text-xs bg-slate-50 rounded-xl focus:bg-white"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">수납 메모</label>
-          <input
+          <Input
             type="text"
+            inputSize="md"
             placeholder="예: 지역사랑상품권 / 계좌이체 확인 완료"
             value={payMemo}
             onChange={(e) => onPayMemoChange(e.target.value)}
-            className="w-full px-3 py-2.5 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+            className="text-xs bg-slate-50 rounded-xl focus:bg-white"
           />
         </div>
 

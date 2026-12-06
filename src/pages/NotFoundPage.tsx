@@ -20,17 +20,17 @@ export const NotFoundPage: React.FC = () => {
             type="button"
             variant="secondary"
             onClick={() => navigate(-1)}
+            leftIcon={<ArrowLeft className="w-4 h-4" />}
             className="w-full sm:w-auto"
           >
-            <ArrowLeft className="w-4 h-4" />
             이전 화면
           </Button>
           <Button
             type="button"
             onClick={() => navigate('/', { replace: true })}
+            leftIcon={<Home className="w-4 h-4" />}
             className="w-full sm:w-auto"
           >
-            <Home className="w-4 h-4" />
             홈으로 이동
           </Button>
         </div>

@@ -1,13 +1,13 @@
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
-
-import React, { useEffect,  useState } from 'react';
+import React, { useState } from 'react';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { StorageService } from '@/services/storage';
 import { useApp } from '@/context/AppContext';
-import { X, CreditCard, CheckCircle2, Calculator, ArrowRight, FileText } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
+import { Modal } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { formatCurrency } from '@/utils/formatters';
 
 interface TextbookPaymentModalProps {
   sale: TextbookSale;
@@ -51,7 +51,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
       );
 
       showToast(
-        `₩${validAmount.toLocaleString()} 교재비 수납이 완료되었습니다! (잔액: ₩${res.updatedSale.unpaidAmount.toLocaleString()})`,
+        `${formatCurrency(validAmount)} 교재비 수납이 완료되었습니다! (잔액: ${formatCurrency(res.updatedSale.unpaidAmount)})`,
         'success'
       );
       onSuccess(res.payment.id);
@@ -60,32 +60,16 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
     }
   };
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] cursor-default">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-base">교재비 결제</h3>
-              <p className="text-xs text-slate-500">원생의 교재비 미납 금액을 수납합니다.</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="교재비 결제"
+      description="원생의 교재비 미납 금액을 수납합니다."
+      maxWidth="lg"
+    >
         {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* Summary Banner */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
             <div className="flex justify-between items-center text-xs">
@@ -98,11 +82,11 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
             </div>
             <div className="flex justify-between items-center text-xs">
               <span className="text-slate-500">지급일 / 교재비:</span>
-              <span className="text-slate-700">{sale.saleDate} / ₩{sale.totalAmount.toLocaleString()}</span>
+              <span className="text-slate-700 tabular-nums">{sale.saleDate} / {formatCurrency(sale.totalAmount)}</span>
             </div>
             <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
               <span className="font-semibold text-slate-600">남은 미납액:</span>
-              <span className="font-black text-rose-600 text-base">₩{sale.unpaidAmount.toLocaleString()}</span>
+              <span className="font-black text-rose-600 text-base tabular-nums">{formatCurrency(sale.unpaidAmount)}</span>
             </div>
           </div>
 
@@ -115,9 +99,9 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPayAmount(sale.unpaidAmount)}
-                className="text-[11px] font-semibold text-slate-800 hover:text-slate-700 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-slate-800 hover:text-slate-700 hover:underline cursor-pointer tabular-nums"
               >
-                전액 완납(₩{sale.unpaidAmount.toLocaleString()}) 적용
+                전액 완납({formatCurrency(sale.unpaidAmount)}) 적용
               </button>
             </div>
             <CurrencyInput
@@ -172,11 +156,11 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
           <div className="p-3.5 bg-emerald-50/70 border border-emerald-100 rounded-xl flex items-center justify-between text-xs">
             <div>
               <span className="text-slate-500">납부 후 잔액:</span>
-              <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm mt-0.5">
-                <span className="text-slate-400 line-through">₩{sale.unpaidAmount.toLocaleString()}</span>
+              <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm mt-0.5 tabular-nums">
+                <span className="text-slate-400 line-through">{formatCurrency(sale.unpaidAmount)}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-emerald-600" />
                 <span className={remainingAfterPayment === 0 ? 'text-emerald-600' : 'text-amber-600'}>
-                  ₩{remainingAfterPayment.toLocaleString()} ({remainingAfterPayment === 0 ? '완납' : '일부납부'})
+                  {formatCurrency(remainingAfterPayment)} ({remainingAfterPayment === 0 ? '완납' : '일부납부'})
                 </span>
               </div>
             </div>
@@ -198,14 +182,13 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs tabular-nums"
             >
               <CheckCircle2 className="w-4 h-4" />
-              ₩{validAmount.toLocaleString()} 수납 처리
+              {formatCurrency(validAmount)} 수납 처리
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

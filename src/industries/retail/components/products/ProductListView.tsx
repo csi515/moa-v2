@@ -646,7 +646,7 @@ export const ProductListView: FC = () => {
       ) : null}
 
       {loading || locationFilter == null ? (
-        <PageListSkeleton rows={4} message="상품을 불러오는 중..." />
+        <PageListSkeleton rows={4} message="상품 목록 로딩" />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Package className="w-10 h-10" />}

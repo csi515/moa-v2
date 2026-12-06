@@ -11,10 +11,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Copy, Share2, Check, MessageSquare } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
-
-function formatCurrency(amount: number): string {
-  return `${Number(amount || 0).toLocaleString()}원`;
-}
+import { formatCurrency } from '@/utils/formatters';
 
 interface TuitionInvoiceShareModalProps {
   isOpen: boolean;

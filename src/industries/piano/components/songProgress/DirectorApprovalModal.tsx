@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { Check, Loader2, Stamp } from 'lucide-react';
-import { Modal } from '@/shared/components';
+import { Modal, StandardDataTable, PageListSkeleton } from '@/shared/components';
 import { StudentService } from '@/core/students';
 import { songProgressService } from './songProgressService';
 import { SONG_PROGRESS_COPY, type SongProgressRow } from './songProgressTypes';
@@ -112,9 +112,7 @@ export const DirectorApprovalModal: FC<DirectorApprovalModalProps> = ({
         </p>
 
         {loading ? (
-          <p className="text-sm text-slate-400 text-center py-8 inline-flex items-center gap-2 justify-center w-full">
-            <Loader2 className="w-4 h-4 animate-spin" /> 불러오는 중...
-          </p>
+          <PageListSkeleton rows={3} message="승인 목록 로딩" />
         ) : rows.length === 0 ? (
           <p className="text-sm text-slate-400 text-center py-8">{SONG_PROGRESS_COPY.pendingEmpty}</p>
         ) : (
@@ -131,57 +129,73 @@ export const DirectorApprovalModal: FC<DirectorApprovalModalProps> = ({
               </button>
             </div>
 
-            <div className="border border-slate-200 rounded-xl overflow-auto max-h-[50vh]">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 sticky top-0">
-                  <tr>
-                    <th className="px-3 py-2 w-10" />
-                    <th className="px-3 py-2 font-bold text-slate-600">학생</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">교재</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">곡명</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">신청</th>
-                    <th className="px-3 py-2 font-bold text-slate-600" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id} className="border-t border-slate-100">
-                      <td className="px-3 py-2">
-                        <input
-                          type="checkbox"
-                          checked={selected.has(r.id)}
-                          onChange={() => toggle(r.id)}
-                          className="rounded border-slate-300 text-slate-800 min-h-[20px] min-w-[20px]"
-                          aria-label="선택"
-                        />
-                      </td>
-                      <td className="px-3 py-2 font-semibold text-slate-800">
-                        {nameById.get(r.customer_id) || '학생'}
-                      </td>
-                      <td className="px-3 py-2 text-slate-600">{r.book_name}</td>
-                      <td className="px-3 py-2 text-slate-800 font-medium">{r.song_title}</td>
-                      <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
-                        {formatRequestedAt(r.requested_at)}
-                      </td>
-                      <td className="px-3 py-2 text-right">
-                        <button
-                          type="button"
-                          disabled={busyId === r.id}
-                          onClick={() => void approveOne(r.id)}
-                          className="min-h-[44px] px-2.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 inline-flex items-center gap-1 disabled:opacity-50"
-                        >
-                          {busyId === r.id ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Stamp className="w-3 h-3" />
-                          )}
-                          {SONG_PROGRESS_COPY.approveCta}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="max-h-[50vh] overflow-auto">
+              <StandardDataTable
+                data={rows}
+                keyExtractor={(r) => r.id}
+                density="compact"
+                stickyHeader
+                columns={[
+                  {
+                    key: 'select',
+                    width: '40px',
+                    header: '',
+                    render: (r) => (
+                      <input
+                        type="checkbox"
+                        checked={selected.has(r.id)}
+                        onChange={() => toggle(r.id)}
+                        className="rounded border-slate-300 text-slate-800 min-h-[20px] min-w-[20px]"
+                        aria-label="선택"
+                      />
+                    ),
+                  },
+                  {
+                    key: 'student',
+                    header: '학생',
+                    className: 'font-semibold text-slate-800',
+                    render: (r) => nameById.get(r.customer_id) || '학생',
+                  },
+                  {
+                    key: 'book_name',
+                    header: '교재',
+                    className: 'text-slate-600',
+                    render: (r) => r.book_name,
+                  },
+                  {
+                    key: 'song_title',
+                    header: '곡명',
+                    className: 'text-slate-800 font-medium',
+                    render: (r) => r.song_title,
+                  },
+                  {
+                    key: 'requested_at',
+                    header: '신청',
+                    className: 'text-slate-500 whitespace-nowrap',
+                    render: (r) => formatRequestedAt(r.requested_at),
+                  },
+                  {
+                    key: 'action',
+                    header: '',
+                    align: 'right',
+                    render: (r) => (
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => void approveOne(r.id)}
+                        className="min-h-[44px] px-2.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 inline-flex items-center gap-1 disabled:opacity-50"
+                      >
+                        {busyId === r.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Stamp className="w-3 h-3" />
+                        )}
+                        {SONG_PROGRESS_COPY.approveCta}
+                      </button>
+                    ),
+                  },
+                ]}
+              />
             </div>
           </>
         )}

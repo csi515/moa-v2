@@ -38,6 +38,7 @@ interface Props {
 
 export const SaleReceiptPrintModal: React.FC<Props> = ({ isOpen, onClose, receipt }) => {
   const { currentOrganization } = useOrganization();
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
   const orgName = currentOrganization?.name || '모아 스토어';
   const orgSettings = (currentOrganization?.settings || {}) as Record<string, any>;
   const bizNumber =
@@ -61,8 +62,6 @@ export const SaleReceiptPrintModal: React.FC<Props> = ({ isOpen, onClose, receip
   const total = receipt.totalAmount;
   const supplyAmount = Math.round(total / 1.1);
   const vatAmount = total - supplyAmount;
-
-  const [shareStatus, setShareStatus] = useState<string | null>(null);
 
   const handlePrint = () => {
     window.print();

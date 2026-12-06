@@ -271,7 +271,7 @@ export const SaleHistoryView: FC = () => {
       <p className="text-xs font-bold text-slate-500">{formatKoreanDate(date)}</p>
 
       {loading ? (
-        <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
+        <PageListSkeleton rows={3} />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Receipt className="w-10 h-10" />}

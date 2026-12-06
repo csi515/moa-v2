@@ -46,8 +46,11 @@ type PianoCustomerRow = {
 
 // ─── Piano Customers (Student extension) ──────────────────────────
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function studentToPianoCustomerRow(student: Student, organizationId: string) {
   const gender = selectedStudentGender(student.gender);
+  const teacherId = student.teacherId && UUID_RE.test(student.teacherId) ? student.teacherId : null;
   return {
     customer_id: student.id,
     organization_id: organizationId,
@@ -59,7 +62,7 @@ export function studentToPianoCustomerRow(student: Student, organizationId: stri
     level: student.level,
     tuition_fee: student.tuitionFee,
     payment_day: student.paymentDay,
-    teacher_id: student.teacherId || null,
+    teacher_id: teacherId,
     join_date: student.joinDate || null,
     leave_date: student.leaveDate || null,
     special_notes: student.specialNotes || null,

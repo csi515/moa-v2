@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import type { Student } from '@/types/customer';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { StorageService } from '@/services/storage';
 import { useApp } from '@/context/AppContext';
-import { X, ShoppingBag, User, BookOpen, Calculator, AlertTriangle, CheckCircle2, CreditCard } from 'lucide-react';
+import { ShoppingBag, AlertTriangle, BookOpen, CheckCircle2, Calculator } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface NewSaleModalProps {
   initialStudentId?: string;
@@ -129,34 +130,16 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
       (t.level && t.level.toLowerCase().includes(textbookSearch.toLowerCase()))
   );
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh] cursor-default">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-base">학생 교재 지급 / 배부</h3>
-              <p className="text-xs text-slate-500">
-                학생에게 교재를 배부하며, 학원 재고 차감 및 교재비 수납(현장 결제 / 나중에 수납)을 등록합니다.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="학생 교재 지급 / 배부"
+      description="학생에게 교재를 배부하며, 학원 재고 차감 및 교재비 수납(현장 결제 / 나중에 수납)을 등록합니다."
+      maxWidth="2xl"
+    >
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* 1. 학생 및 판매일 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -253,7 +236,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               >
                 {filteredTextbooks.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.title} - {t.publisher} (교재비 ₩{(t.salePrice || t.price).toLocaleString()} | 재고 {t.stock}권)
+                    {t.title} - {t.publisher} (교재비 {formatCurrency(t.salePrice || t.price)} | 재고 {t.stock}권)
                   </option>
                 ))}
               </select>
@@ -313,8 +296,8 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
 
             <div>
               <label className="block text-slate-700 font-semibold mb-1">청구 금액</label>
-              <div className="w-full px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-200 text-slate-700 font-black text-sm flex items-center h-[42px]">
-                ₩{calculatedTotal.toLocaleString()}
+              <div className="w-full px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-200 text-slate-700 font-black text-sm flex items-center h-[42px] tabular-nums">
+                {formatCurrency(calculatedTotal)}
               </div>
             </div>
           </div>
@@ -372,8 +355,8 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               <div className="p-3 bg-white rounded-xl border border-amber-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-slate-700 font-semibold">이번에 받을 금액</label>
-                  <span className="text-xs font-bold text-rose-600">
-                    남은 금액: ₩{(calculatedTotal - customPaidAmount).toLocaleString()}
+                  <span className="text-xs font-bold text-rose-600 tabular-nums">
+                    남은 금액: {formatCurrency(calculatedTotal - customPaidAmount)}
                   </span>
                 </div>
                 <CurrencyInput
@@ -425,8 +408,8 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
           <div className="p-3.5 bg-slate-900 text-white rounded-xl flex items-center justify-between text-xs">
             <div>
               <p className="text-slate-400">지급 요약: {selectedStudent?.name} - {selectedTextbook?.title} ({quantity}권)</p>
-              <p className="font-semibold text-slate-200">
-                수납: ₩{paidAmount.toLocaleString()} / 미납 잔액: ₩{unpaidAmount.toLocaleString()} (
+              <p className="font-semibold text-slate-200 tabular-nums">
+                수납: {formatCurrency(paidAmount)} / 미납 잔액: {formatCurrency(unpaidAmount)} (
                 {status === 'paid' ? '완납' : status === 'partial' ? '일부납부' : '미납'})
               </p>
             </div>
@@ -457,7 +440,6 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

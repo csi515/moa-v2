@@ -16,7 +16,8 @@ import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorag
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageHeader, Modal } from '@/shared/components';
+import { PageHeader, Modal, Button } from '@/shared/components';
+import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import {
@@ -148,7 +149,7 @@ export const PianoFamilyManagementView: React.FC = () => {
     const delta = isCharge ? creditChangeAmount : -creditChangeAmount;
     updateFamilyCreditBalance(creditChangeGroup.groupId, delta);
     showToast(
-      `${creditChangeGroup.familyName} 크레딧이 ${delta > 0 ? '+' : ''}${delta.toLocaleString()}원 변동되었습니다.`,
+      `${creditChangeGroup.familyName} 크레딧이 ${delta > 0 ? '+' : ''}${formatCurrency(delta)} 변동되었습니다.`,
       'success'
     );
     setCreditChangeGroup(null);
@@ -238,8 +239,8 @@ export const PianoFamilyManagementView: React.FC = () => {
             <span>패밀리 미납 수강료</span>
             <AlertCircle className={`w-4 h-4 ${totalUnpaidSum > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
           </div>
-          <div className={`text-2xl font-extrabold ${totalUnpaidSum > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-            {totalUnpaidSum.toLocaleString()} <span className="text-sm font-bold text-slate-500">원</span>
+          <div className={`text-2xl font-extrabold tabular-nums ${totalUnpaidSum > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+            {formatCurrency(totalUnpaidSum)}
           </div>
           <div className="text-xs text-slate-500 mt-1 font-medium">
             {familiesWithUnpaid.length}개 가구 미납 내역 존재
@@ -251,8 +252,8 @@ export const PianoFamilyManagementView: React.FC = () => {
             <span>가족 공용 선불 크레딧</span>
             <Wallet className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-extrabold text-emerald-600">
-            {totalCredits.toLocaleString()} <span className="text-sm font-bold text-slate-500">원</span>
+          <div className="text-2xl font-extrabold text-emerald-600 tabular-nums">
+            {formatCurrency(totalCredits)}
           </div>
           <div className="text-xs text-slate-500 mt-1 font-medium">
             자녀 누구나 수강료 상계 가능
@@ -346,8 +347,8 @@ export const PianoFamilyManagementView: React.FC = () => {
                             <span className="text-[11px] text-slate-500">({student.grade})</span>
                           )}
                         </div>
-                        <span className="font-semibold text-slate-600">
-                          {student.tuitionFee ? `${student.tuitionFee.toLocaleString()}원/월` : '수강료 미등록'}
+                        <span className="font-semibold text-slate-600 tabular-nums">
+                          {student.tuitionFee ? `${formatCurrency(student.tuitionFee)}/월` : '수강료 미등록'}
                         </span>
                       </div>
                     ))}
@@ -356,8 +357,8 @@ export const PianoFamilyManagementView: React.FC = () => {
                   {/* 공용 크레딧 & 미납 현황 요약 */}
                   <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
                     <span>정상 합계 / 형제 할인:</span>
-                    <span className="font-semibold text-slate-800">
-                      {detail.totalTuition.toLocaleString()}원 (-{detail.discountAmount.toLocaleString()}원)
+                    <span className="font-semibold text-slate-800 tabular-nums">
+                      {formatCurrency(detail.totalTuition)} (-{formatCurrency(detail.discountAmount)})
                     </span>
                   </div>
 
@@ -365,17 +366,19 @@ export const PianoFamilyManagementView: React.FC = () => {
                     <div className="flex items-center gap-1.5 text-xs text-emerald-800">
                       <Wallet className="w-3.5 h-3.5 text-emerald-600" />
                       <span className="font-semibold">선불 크레딧:</span>
-                      <strong className="font-bold text-emerald-700">
-                        {detail.group.sharedCreditBalance.toLocaleString()}원
+                      <strong className="font-bold text-emerald-700 tabular-nums">
+                        {formatCurrency(detail.group.sharedCreditBalance)}
                       </strong>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => setCreditChangeGroup(detail.group)}
-                      className="px-2 py-0.5 rounded-md bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 transition-colors cursor-pointer shadow-2xs"
+                      className="min-h-0 h-auto px-2.5 py-1 rounded-md border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 shadow-2xs"
                     >
                       충전/차감
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -387,8 +390,8 @@ export const PianoFamilyManagementView: React.FC = () => {
                         <AlertCircle className="w-3.5 h-3.5" />
                         당월 미납 {detail.unpaidInvoiceCount}건
                       </span>
-                      <strong className="text-sm font-extrabold text-rose-600">
-                        {detail.totalUnpaidAmount.toLocaleString()}원
+                      <strong className="text-sm font-extrabold text-rose-600 tabular-nums">
+                        {formatCurrency(detail.totalUnpaidAmount)}
                       </strong>
                     </div>
                   ) : (
@@ -573,7 +576,7 @@ export const PianoFamilyManagementView: React.FC = () => {
         >
           <div className="p-4 sm:p-5 space-y-3">
             <div className="text-xs text-slate-500">
-              현재 잔액: <strong className="text-emerald-700 font-bold text-sm">{creditChangeGroup.sharedCreditBalance.toLocaleString()}원</strong>
+              현재 잔액: <strong className="text-emerald-700 font-bold text-sm tabular-nums">{formatCurrency(creditChangeGroup.sharedCreditBalance)}</strong>
             </div>
 
             <div>

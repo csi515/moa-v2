@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react';
 import { Printer } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { PageListSkeleton } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import {
   formatSaleNumber,
@@ -63,7 +64,7 @@ export const SaleDetailModal: FC<Props> = ({
         <div className="flex flex-col max-h-[85vh]">
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {loading || !detail ? (
-              <p className="text-sm text-slate-500 py-8 text-center">불러오는 중…</p>
+              <PageListSkeleton rows={3} />
             ) : (
               <>
                 <dl className="grid grid-cols-2 gap-3 text-sm">

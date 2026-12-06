@@ -1,10 +1,9 @@
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useApp } from '@/context/AppContext';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
-import { X, BookOpen, AlertCircle, Save, Check } from 'lucide-react';
+import { AlertCircle, Save, Check } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
+import { Modal } from '@/shared/components/ui';
 
 interface TextbookFormModalProps {
   textbook?: Textbook | null;
@@ -87,36 +86,16 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
     });
   };
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[92vh] cursor-default">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-base">
-                {isEditing ? '교재 정보 수정' : '신규 교재 등록'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '학원에서 원생에게 지급할 새 교재와 초기 재고를 등록합니다.'}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={isEditing ? '교재 정보 수정' : '신규 교재 등록'}
+      description={isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '학원에서 원생에게 지급할 새 교재와 초기 재고를 등록합니다.'}
+      maxWidth="xl"
+    >
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* 교재명 */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">
@@ -311,7 +290,6 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

@@ -14,7 +14,7 @@ import {
 } from '@/core/organizations/settingsTypes';
 import { upsertLinkedIncome } from '@/capabilities/billing/finance/billingIncomeLink';
 import { getPassRemaining } from '@/core/schedules/sessionPassUtils';
-import { EmptyState, FilterTabs, Modal, PageHeader, type FilterTabItem } from '@/shared/components';
+import { EmptyState, FilterTabs, Modal, PageHeader, Button, Input, StatusBadge, type FilterTabItem } from '@/shared/components';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { formatCurrency } from '@/utils/formatters';
@@ -235,14 +235,16 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
   };
 
   const createButton = (
-    <button
+    <Button
       type="button"
+      variant="primary"
+      size="default"
       onClick={openCreate}
-      className={`inline-flex items-center gap-1.5 px-4 py-2.5 ${cfg.accent} ${cfg.accentHover} text-white text-sm font-bold rounded-xl min-h-[44px] cursor-pointer shadow-xs transition-colors`}
+      className={`gap-1.5 ${cfg.accent} ${cfg.accentHover} text-white text-sm font-bold rounded-xl shadow-xs`}
     >
       <Plus className="w-4 h-4" />
       <span>{cfg.createLabel}</span>
-    </button>
+    </Button>
   );
 
   return (
@@ -274,9 +276,9 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-slate-900">{pass.customerName}</p>
                       {typeof pass.price === 'number' && pass.price > 0 && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 tabular-nums border border-emerald-200/60">
+                        <StatusBadge status="success" size="sm" className="tabular-nums">
                           {formatCurrency(pass.price)}
-                        </span>
+                        </StatusBadge>
                       )}
                     </div>
                     <p className="text-sm text-slate-600 mt-0.5 font-medium">{pass.label}</p>
@@ -291,13 +293,15 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
                       {STATUS_LABEL[pass.status]}
                     </span>
                     {pass.status === 'active' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="default"
                         onClick={() => setCancelTargetPass(pass)}
-                        className="px-3 py-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg min-h-[44px] cursor-pointer transition-colors"
+                        className="px-3 py-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 rounded-lg"
                       >
                         취소
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -356,11 +360,12 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               {cfg.passName} 이름
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="md"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+              className="text-sm rounded-xl"
               placeholder={cfg.defaultPassLabel}
             />
           </div>
@@ -368,22 +373,24 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">총 횟수 *</label>
-              <input
+              <Input
                 type="number"
+                inputSize="md"
                 min={1}
                 required
                 value={totalSessions}
                 onChange={(e) => setTotalSessions(Number(e.target.value) || 1)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] tabular-nums"
+                className="text-sm rounded-xl tabular-nums"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">만료일</label>
-              <input
+              <Input
                 type="date"
+                inputSize="md"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] tabular-nums"
+                className="text-sm rounded-xl tabular-nums"
               />
             </div>
           </div>
@@ -420,21 +427,24 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">메모</label>
-            <input
+            <Input
               type="text"
+              inputSize="md"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+              className="text-sm rounded-xl"
             />
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="lg"
             disabled={isSubmitting}
-            className={`w-full py-3 ${cfg.accent} ${cfg.accentHover} text-white font-bold rounded-xl min-h-[48px] cursor-pointer disabled:opacity-50 transition-colors shadow-xs`}
+            className={`w-full ${cfg.accent} ${cfg.accentHover} text-white font-bold rounded-xl shadow-xs`}
           >
             {isSubmitting ? '등록 처리 중...' : '저장'}
-          </button>
+          </Button>
         </form>
       </Modal>
 

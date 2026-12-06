@@ -22,6 +22,7 @@ import { getCustomerLabel } from "@/core/industry/industryUi";
 import { getIndustryLabel } from "@/core/industry/types";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
 import { cn } from "@/shared/lib/utils";
+import { Modal } from "@/shared/components/ui";
 
 const THEME_BADGE_STYLES: Record<string, string> = {
   emerald: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
@@ -368,62 +369,25 @@ export const Header: React.FC = () => {
       </header>
 
       {/* 사업주용 신규 가입 신청 승인 모달 */}
-      {isJoinModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="신규 가입 신청 승인"
-          tabIndex={-1}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setIsJoinModalOpen(false);
+      <Modal
+        isOpen={isJoinModalOpen}
+        onClose={() => {
+          setIsJoinModalOpen(false);
+          void checkPendingRequests();
+        }}
+        title="신규 가입 신청 승인"
+        description={`이용을 신청한 ${getCustomerLabel(currentOrganization?.industry_type)} 목록을 검토하고 승인합니다`}
+        maxWidth="2xl"
+      >
+        <div className="p-6">
+          <CustomerJoinRequestsPanel
+            title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
+            onUpdated={() => {
               void checkPendingRequests();
-            }
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setIsJoinModalOpen(false);
-              void checkPendingRequests();
-            }
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
-        >
-          <div className="w-full max-w-2xl max-h-[85vh] bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                  <UserPlus className="w-4 h-4" strokeWidth={1.5} />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">신규 가입 신청 승인</h2>
-                  <p className="text-xs text-slate-500">
-                    이용을 신청한 {getCustomerLabel(currentOrganization?.industry_type)} 목록을 검토하고 승인합니다
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsJoinModalOpen(false);
-                  void checkPendingRequests();
-                }}
-                className="p-2 rounded-lg hover:bg-slate-200/60 text-slate-400 hover:text-slate-700 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                aria-label="닫기"
-              >
-                <X className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto flex-1">
-              <CustomerJoinRequestsPanel
-                title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
-                onUpdated={() => {
-                  void checkPendingRequests();
-                }}
-              />
-            </div>
-          </div>
+            }}
+          />
         </div>
-      )}
+      </Modal>
 
       {/* 고객용 알림함 드로어 */}
       <NotificationDrawer

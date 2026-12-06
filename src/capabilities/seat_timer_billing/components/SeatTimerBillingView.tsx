@@ -13,6 +13,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   calculateSeatTimerBilling,
   summarizeSeatTimerBoard,
@@ -119,7 +121,7 @@ export const SeatTimerBillingView: React.FC = () => {
       })
     );
     showToast(
-      `[${slot.slotNumber}] 퇴실 정산 완료: 총 이용요금 ${billing.totalFee.toLocaleString()}원 (초과과금 ${billing.overdueFee.toLocaleString()}원 포함)`,
+      `[${slot.slotNumber}] 퇴실 정산 완료: 총 이용요금 ${formatCurrency(billing.totalFee)} (초과과금 ${formatCurrency(billing.overdueFee)} 포함)`,
       'success'
     );
   };
@@ -286,13 +288,13 @@ export const SeatTimerBillingView: React.FC = () => {
                     {/* 요금 안내 */}
                     <div className="pt-2 border-t mt-2 flex items-center justify-between">
                       <span className="text-slate-500">현재 누적 요금</span>
-                      <div className="text-right">
+                      <div className="text-right tabular-nums">
                         <span className="text-base font-bold text-slate-900">
-                          {billing.totalFee.toLocaleString()}원
+                          {formatCurrency(billing.totalFee)}
                         </span>
                         {billing.overdueFee > 0 && (
                           <span className="text-[11px] text-red-600 block">
-                            (초과 +{billing.overdueFee.toLocaleString()}원)
+                            (초과 +{formatCurrency(billing.overdueFee)})
                           </span>
                         )}
                       </div>
@@ -306,7 +308,7 @@ export const SeatTimerBillingView: React.FC = () => {
                 ) : (
                   <div className="py-6 text-center text-xs text-slate-400 space-y-2">
                     <Users className="w-6 h-6 mx-auto opacity-40" />
-                    <p>기본요금 {slot.baseRatePerHour.toLocaleString()}원/시간</p>
+                    <p>기본요금 {formatCurrency(slot.baseRatePerHour)}/시간</p>
                   </div>
                 )}
               </div>
@@ -314,27 +316,36 @@ export const SeatTimerBillingView: React.FC = () => {
               {/* 하단 액션 버튼 */}
               <div className="pt-3 border-t mt-3">
                 {isOccupied ? (
-                  <button
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() => handleCheckOut(slot)}
-                    className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition"
+                    className="w-full rounded-lg text-xs font-semibold tabular-nums"
                   >
-                    퇴실 & 요금 정산 ({billing.totalFee.toLocaleString()}원)
-                  </button>
+                    퇴실 & 요금 정산 ({formatCurrency(billing.totalFee)})
+                  </Button>
                 ) : slot.status === 'CLEANING' ? (
-                  <button
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() => handleFinishCleaning(slot.id)}
-                    className="w-full py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition"
+                    className="w-full bg-amber-600 hover:bg-amber-700 rounded-lg text-xs font-semibold"
                   >
                     청소 완료 (입실 가능 전환)
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
+                    type="button"
+                    variant="success"
+                    size="sm"
                     onClick={() => handleQuickCheckIn(slot)}
-                    className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1"
+                    className="w-full rounded-lg text-xs font-semibold gap-1"
                   >
                     <Play className="w-3.5 h-3.5" />
                     원터치 입실 체크인
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

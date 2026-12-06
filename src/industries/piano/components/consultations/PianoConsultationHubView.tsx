@@ -19,7 +19,7 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import { PageHeader, PaginationBar } from '@/shared/components';
+import { PageHeader, PaginationBar, StandardDataTable, PageListSkeleton } from '@/shared/components';
 import { MasterDetailLayout } from '@/shared/components/layout/MasterDetailLayout';
 import { X } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -304,9 +304,8 @@ export const PianoConsultationHubView: FC = () => {
       {/* 4. 메인 통합 상담 대장 테이블 */}
       <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
         {loadingAll ? (
-          <div className="p-12 text-center text-slate-400 space-y-2">
-            <Clock className="w-6 h-6 animate-spin mx-auto text-slate-700" />
-            <p className="text-xs font-semibold">통합 상담 대장을 불러오는 중입니다...</p>
+          <div className="p-6">
+            <PageListSkeleton rows={4} message="통합 상담 대장 로딩" />
           </div>
         ) : filteredRows.length === 0 ? (
           <div className="p-16 text-center space-y-3">
@@ -335,183 +334,195 @@ export const PianoConsultationHubView: FC = () => {
             )}
           </div>
         ) : (
-          <>
-            {/* 데스크톱 전용 7열 테이블 뷰 */}
-            <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3.5 pl-5 pr-3">상담 일시</th>
-                  <th className="py-3.5 px-3">상태</th>
-                  <th className="py-3.5 px-3">고객명 (대상)</th>
-                  <th className="py-3.5 px-3">연락처</th>
-                  <th className="py-3.5 px-3">희망 과정 / 유형</th>
-                  <th className="py-3.5 px-3 text-center">상담 기록</th>
-                  <th className="py-3.5 pl-3 pr-5 text-right">작업</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {paginatedRows.map((row) => {
+          <StandardDataTable
+            data={paginatedRows}
+            keyExtractor={(row) => row.id}
+            onRowClick={(row) => setSelectedConsultationRow(row)}
+            rowClassName={(row) =>
+              selectedConsultationRow?.id === row.id ? 'bg-teal-50/50 ring-1 ring-teal-400' : ''
+            }
+            columns={[
+              {
+                key: 'scheduledAt',
+                header: '상담 일시',
+                className: 'whitespace-nowrap',
+                render: (row) => {
                   const scheduleInfo = formatConsultationSchedule(row.scheduledAt);
-                  const statusBadge = getUnifiedStatusBadge(row.status);
-                  const isConfirming = isConfirmingId === row.id;
-
                   return (
-                    <tr
-                      key={row.id}
-                      onClick={() => setSelectedConsultationRow(row)}
-                      className={cn("hover:bg-slate-50/60 transition-colors group cursor-pointer", selectedConsultationRow?.id === row.id && "bg-teal-50/50 ring-1 ring-teal-400")}
-                    >
-                      {/* 1. 상담 일시 */}
-                      <td className="py-3.5 pl-5 pr-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className={`w-3.5 h-3.5 ${scheduleInfo.isToday ? 'text-amber-500' : 'text-slate-400'}`} />
-                          <span
-                            className={
-                              scheduleInfo.isToday
-                                ? 'font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md'
-                                : 'font-semibold text-slate-700'
-                            }
-                          >
-                            {scheduleInfo.display}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* 2. 상태 뱃지 */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${statusBadge.badgeClass}`}
-                        >
-                          {statusBadge.label}
-                        </span>
-                      </td>
-
-                      {/* 3. 고객명 (대상) */}
-                      <td className="py-3.5 px-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
-                            {row.applicantName.slice(0, 1)}
-                          </div>
-                          <div>
-                            <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                              {row.applicantName}
-                              {row.isRegisteredStudent && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-50 text-slate-700 font-semibold">
-                                  {customerWord}
-                                </span>
-                              )}
-                            </div>
-                            {row.studentName && row.studentName !== row.applicantName && (
-                              <p className="text-[11px] text-slate-500 mt-0.5">
-                                대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
-                                {row.relationship && ` (${row.relationship})`}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* 4. 연락처 */}
-                      <td className="py-3.5 px-3 whitespace-nowrap text-slate-600 font-mono">
-                        {row.phone ? (
-                          <a
-                            href={`tel:${row.phone}`}
-                            className="inline-flex items-center gap-1 hover:text-slate-800"
-                            title="전화 걸기"
-                          >
-                            <Phone className="w-3 h-3 text-slate-400" />
-                            <span>{row.phone}</span>
-                          </a>
-                        ) : (
-                          <span className="text-slate-300">-</span>
-                        )}
-                      </td>
-
-                      {/* 5. 희망 과정 / 유형 */}
-                      <td className="py-3.5 px-3 max-w-[200px]">
-                        <span className="font-semibold text-slate-800 line-clamp-1">
-                          {row.coursePreference}
-                        </span>
-                        {row.notes && (
-                          <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title={row.notes}>
-                            {row.notes}
-                          </p>
-                        )}
-                      </td>
-
-                      {/* 6. 상담 기록 작성 / 조회 */}
-                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        {row.hasRecord ? (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenRecord(row)}
-                            className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                          >
-                            <FileText className="w-3.5 h-3.5 text-slate-800" />
-                            <span>기록 보기/수정</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenRecord(row)}
-                            className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:text-slate-800 text-slate-600 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                          >
-                            <Plus className="w-3.5 h-3.5 text-slate-800" />
-                            <span>기록 작성</span>
-                          </button>
-                        )}
-                      </td>
-
-                      {/* 7. 작업 (확정 / 원생 등록) */}
-                      <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {row.status === 'pending' && (
-                            <button
-                              type="button"
-                              disabled={isConfirming}
-                              onClick={() => confirmRow(row)}
-                              className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1 transition-all shadow-xs cursor-pointer disabled:opacity-50"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>{isConfirming ? '처리 중' : '확정'}</span>
-                            </button>
-                          )}
-
-                          {!row.isRegisteredStudent ? (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenRegister(row)}
-                              className="px-2.5 py-1.5 min-h-[36px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
-                              title={`신규 ${customerWord}(으)로 등록`}
-                            >
-                              <UserPlus className="w-3.5 h-3.5" />
-                              <span>{customerWord} 등록</span>
-                            </button>
-                          ) : (
-                            <span className="text-[11px] text-slate-400 font-medium px-2 py-1">
-                              등록 완료
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className={`w-3.5 h-3.5 ${scheduleInfo.isToday ? 'text-amber-500' : 'text-slate-400'}`} />
+                      <span
+                        className={
+                          scheduleInfo.isToday
+                            ? 'font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md'
+                            : 'font-semibold text-slate-700'
+                        }
+                      >
+                        {scheduleInfo.display}
+                      </span>
+                    </div>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
+                },
+              },
+              {
+                key: 'status',
+                header: '상태',
+                className: 'whitespace-nowrap',
+                render: (row) => {
+                  const statusBadge = getUnifiedStatusBadge(row.status);
+                  return (
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${statusBadge.badgeClass}`}>
+                      {statusBadge.label}
+                    </span>
+                  );
+                },
+              },
+              {
+                key: 'applicantName',
+                header: '고객명 (대상)',
+                render: (row) => (
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                      {row.applicantName.slice(0, 1)}
+                    </div>
+                    <div>
+                      <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                        {row.applicantName}
+                        {row.isRegisteredStudent && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-50 text-slate-700 font-semibold">
+                            {customerWord}
+                          </span>
+                        )}
+                      </div>
+                      {row.studentName && row.studentName !== row.applicantName && (
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
+                          {row.relationship && ` (${row.relationship})`}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: 'phone',
+                header: '연락처',
+                className: 'whitespace-nowrap text-slate-600 font-mono',
+                render: (row) =>
+                  row.phone ? (
+                    <a
+                      href={`tel:${row.phone}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 hover:text-slate-800"
+                      title="전화 걸기"
+                    >
+                      <Phone className="w-3 h-3 text-slate-400" />
+                      <span>{row.phone}</span>
+                    </a>
+                  ) : (
+                    <span className="text-slate-300">-</span>
+                  ),
+              },
+              {
+                key: 'coursePreference',
+                header: '희망 과정 / 유형',
+                className: 'max-w-[200px]',
+                render: (row) => (
+                  <div>
+                    <span className="font-semibold text-slate-800 line-clamp-1">
+                      {row.coursePreference}
+                    </span>
+                    {row.notes && (
+                      <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title={row.notes}>
+                        {row.notes}
+                      </p>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: 'hasRecord',
+                header: '상담 기록',
+                align: 'center',
+                className: 'whitespace-nowrap',
+                render: (row) => (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    {row.hasRecord ? (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRecord(row)}
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-slate-800" />
+                        <span>기록 보기/수정</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRecord(row)}
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:text-slate-800 text-slate-600 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                      >
+                        <Plus className="w-3.5 h-3.5 text-slate-800" />
+                        <span>기록 작성</span>
+                      </button>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '작업',
+                align: 'right',
+                className: 'whitespace-nowrap',
+                render: (row) => {
+                  const isConfirming = isConfirmingId === row.id;
+                  return (
+                    <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      {row.status === 'pending' && (
+                        <button
+                          type="button"
+                          disabled={isConfirming}
+                          onClick={() => confirmRow(row)}
+                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1 transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{isConfirming ? '처리 중' : '확정'}</span>
+                        </button>
+                      )}
 
-          {/* 모바일 전용 반응형 상담 카드 리스트 (가로 스크롤 완전 제거) */}
-          <div className="md:hidden divide-y divide-slate-100">
-            {paginatedRows.map((row) => {
+                      {!row.isRegisteredStudent ? (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenRegister(row)}
+                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          title={`신규 ${customerWord}(으)로 등록`}
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>{customerWord} 등록</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 font-medium px-2 py-1">
+                          등록 완료
+                        </span>
+                      )}
+                    </div>
+                  );
+                },
+              },
+            ]}
+            renderMobileCard={(row) => {
               const scheduleInfo = formatConsultationSchedule(row.scheduledAt);
               const statusBadge = getUnifiedStatusBadge(row.status);
               const isConfirming = isConfirmingId === row.id;
 
               return (
-                <div key={row.id} onClick={() => setSelectedConsultationRow(row)}
-                  className={cn("p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer", selectedConsultationRow?.id === row.id && "bg-teal-50/50 ring-1 ring-teal-400")}>
+                <div
+                  onClick={() => setSelectedConsultationRow(row)}
+                  className={cn(
+                    'p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer rounded-xl border border-slate-200',
+                    selectedConsultationRow?.id === row.id && 'bg-teal-50/50 ring-1 ring-teal-400'
+                  )}
+                >
                   {/* 1. 상단: 고객 정보 & 상태 뱃지 */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -572,7 +583,7 @@ export const PianoConsultationHubView: FC = () => {
                   </div>
 
                   {/* 3. 모바일 하단 액션 버튼 그룹 */}
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex items-center gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
                     {row.phone && (
                       <a
                         href={`tel:${row.phone}`}
@@ -622,9 +633,8 @@ export const PianoConsultationHubView: FC = () => {
                   </div>
                 </div>
               );
-            })}
-          </div>
-          </>
+            }}
+          />
         )}
       </div>
 

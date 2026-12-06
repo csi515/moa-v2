@@ -28,7 +28,7 @@ import { enrollmentModeLabel } from './form/enrollmentFormCopy';
 import { StudentFormModal } from './StudentFormModal';
 import { StudentDetailModal } from './StudentDetailModal';
 import { getStudentStatusBadge } from '@/utils/formatters';
-import { PageHeader, FilterBar, SearchField, EmptyState, PaginationBar, BulkActionToolbar, ListToolbar } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, EmptyState, PaginationBar, BulkActionToolbar, ListToolbar, StandardDataTable, type StandardColumn, Button } from '@/shared/components';
 import { exportStudentsToCsv } from '../helpers/studentExcelHelpers';
 import { DENSITY } from '@/shared/styles/density';
 import {
@@ -291,34 +291,40 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
 
   const headerActions = !isScoped ? (
     <div className="flex items-center gap-1.5 flex-wrap">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => exportStudentsToCsv(filteredStudents, `${labels.customer.singular}명부_${getCurrentYearMonth()}.csv`)}
-        className="hidden lg:inline-flex px-3 py-1.5 min-h-[36px] bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors border border-slate-200 items-center justify-center gap-1.5 cursor-pointer"
+        leftIcon={<Download className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />}
+        className="hidden lg:inline-flex text-xs font-medium rounded-lg"
         title="현재 필터된 목록 엑셀 다운로드"
       >
-        <Download className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />
-        <span>엑셀 내보내기</span>
-      </button>
-      <button
+        엑셀 내보내기
+      </Button>
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setIsBulkImportOpen(true)}
-        className="hidden lg:inline-flex px-3 py-1.5 min-h-[36px] bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors border border-slate-200 items-center justify-center gap-1.5 cursor-pointer"
+        leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />}
+        className="hidden lg:inline-flex text-xs font-medium rounded-lg"
       >
-        <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />
-        <span>엑셀/CSV 가져오기</span>
-      </button>
-      <button
+        엑셀/CSV 가져오기
+      </Button>
+      <Button
         type="button"
+        variant="primary"
+        size="sm"
         onClick={() => {
           setEditingStudent(null);
           setIsFormModalOpen(true);
         }}
-        className="px-3.5 py-1.5 min-h-[36px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+        leftIcon={<UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />}
+        className="text-xs font-semibold rounded-lg shadow-2xs"
       >
-        <UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
-        <span>신규 {labels.customer.singular} 등록</span>
-      </button>
+        신규 {labels.customer.singular} 등록
+      </Button>
     </div>
   ) : null;
 
@@ -360,13 +366,15 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
         }}
         extraActions={
           hasSearchOrExtraFilters ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={resetFilters}
-              className="text-xs text-slate-500 hover:text-slate-800 font-medium px-2 py-1 rounded hover:bg-slate-100 transition-colors cursor-pointer"
+              className="min-h-0 h-auto text-xs text-slate-500 hover:text-slate-800 font-medium px-2 py-1 rounded"
             >
               초기화
-            </button>
+            </Button>
           ) : null
         }
       >
@@ -478,17 +486,19 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
           description={`신규 ${labels.customer.singular}을 등록하고 ${termT('lesson', '수업')} 배정, 출결, ${termT('pass', '이용권')} 관리를 시작하세요.`}
           action={
             !isScoped ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setEditingStudent(null);
                   setIsFormModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors cursor-pointer"
+                className="gap-1.5 text-xs font-medium rounded-lg"
               >
                 <UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>+ {labels.customer.singular} 등록</span>
-              </button>
+              </Button>
             ) : undefined
           }
         />
@@ -498,168 +508,185 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
           title={`조건에 맞는 ${labels.customer.singular}이 없습니다`}
           description={rosterFilterEmptyDescription(rosterList, labels.customer.singular)}
           action={
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={resetFilters}
-              className="px-3.5 py-1.5 min-h-[36px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors cursor-pointer"
+              className="text-xs font-medium rounded-lg"
             >
               필터 초기화
-            </button>
+            </Button>
           }
         />
       ) : (
         <>
-          {/* Desktop: compact columns */}
-          <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
-                  <tr>
-                    <th className="py-2.5 px-3 w-10 text-center">
-                      <input
-                        type="checkbox"
-                        aria-label="전체 선택"
-                        checked={paginatedStudents.length > 0 && paginatedStudents.every((s) => selectedIds.includes(s.id))}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            const newIds = Array.from(new Set([...selectedIds, ...paginatedStudents.map((s) => s.id)]));
-                            setSelectedIds(newIds);
-                          } else {
-                            const pageSet = new Set(paginatedStudents.map((s) => s.id));
-                            setSelectedIds(selectedIds.filter((id) => !pageSet.has(id)));
-                          }
-                        }}
-                        className="rounded border-slate-300 text-slate-800 focus:ring-slate-900 w-4 h-4 cursor-pointer align-middle"
-                      />
-                    </th>
-                    <th className="py-2.5 px-3">{labels.customer.singular}</th>
-                    <th className="py-2.5 px-3">{labels.service.singular}</th>
-                    <th className="py-2.5 px-3">담당</th>
-                    {showSessionColumns && <th className="py-2.5 px-3">{enrollmentModeLabel(industry)}</th>}
-                    {showSessionColumns && <th className="py-2.5 px-3">회차권</th>}
-                    <th className="py-2.5 px-3">오늘 출결</th>
-                    <th className="py-2.5 px-3">이번 달 수납</th>
-                    <th className="py-2.5 px-3 text-right"> </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {paginatedStudents.map((st) => {
-                    const badge = getStudentStatusBadge(st.status);
-                    const att = getTodayAttendanceSignal(st.id, todayAttendanceByStudent);
-                    const bill = getMonthBillingSignal(billingByStudent.get(st.id));
-                    const billingModeLabel = showSessionColumns ? getSessionBillingModeLabel(st) : '';
-                    const passLabel = showSessionColumns
-                      ? getSessionPassColumnLabel(st.id, sessionPasses)
-                      : '';
-                    return (
-                      <tr
-                        key={st.id}
-                        onClick={() => handleOpenDetail(st)}
-                        className="hover:bg-slate-50 transition-colors cursor-pointer group"
+          <StandardDataTable
+            data={paginatedStudents}
+            keyExtractor={(st) => st.id}
+            density="compact"
+            onRowClick={(st) => handleOpenDetail(st)}
+            columns={[
+              {
+                key: 'select',
+                width: '40px',
+                align: 'center',
+                header: (
+                  <input
+                    type="checkbox"
+                    aria-label="전체 선택"
+                    checked={paginatedStudents.length > 0 && paginatedStudents.every((s) => selectedIds.includes(s.id))}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        const newIds = Array.from(new Set([...selectedIds, ...paginatedStudents.map((s) => s.id)]));
+                        setSelectedIds(newIds);
+                      } else {
+                        const pageSet = new Set(paginatedStudents.map((s) => s.id));
+                        setSelectedIds(selectedIds.filter((id) => !pageSet.has(id)));
+                      }
+                    }}
+                    className="rounded border-slate-300 text-slate-800 focus:ring-slate-900 w-4 h-4 cursor-pointer align-middle"
+                  />
+                ),
+                render: (st) => (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`${st.name} 선택`}
+                      checked={selectedIds.includes(st.id)}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        setSelectedIds((prev) =>
+                          prev.includes(st.id) ? prev.filter((id) => id !== st.id) : [...prev, st.id]
+                        );
+                      }}
+                      className="rounded border-slate-300 text-slate-800 focus:ring-slate-900 w-4 h-4 cursor-pointer align-middle"
+                    />
+                  </div>
+                ),
+              },
+              {
+                key: 'name',
+                header: labels.customer.singular,
+                render: (st) => {
+                  const badge = getStudentStatusBadge(st.status);
+                  return (
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className="w-7 h-7 rounded-lg text-white font-bold text-xs flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: st.avatarColor || '#4f46e5' }}
                       >
-                        <td className="py-2.5 px-3 w-10 text-center" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            aria-label={`${st.name} 선택`}
-                            checked={selectedIds.includes(st.id)}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              setSelectedIds((prev) =>
-                                prev.includes(st.id) ? prev.filter((id) => id !== st.id) : [...prev, st.id]
-                              );
-                            }}
-                            className="rounded border-slate-300 text-slate-800 focus:ring-slate-900 w-4 h-4 cursor-pointer align-middle"
-                          />
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div
-                              className="w-7 h-7 rounded-lg text-white font-bold text-xs flex items-center justify-center shrink-0"
-                              style={{ backgroundColor: st.avatarColor || '#4f46e5' }}
-                            >
-                              {(st.name || '?').slice(0, 1)}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-slate-900 group-hover:text-slate-800">
-                                  {st.name}
-                                </span>
-                                {st.status !== 'active' && (
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded-md font-bold text-[10px] ${badge.bg}`}
-                                  >
-                                    {st.status === 'withdrawn' && endedLabel !== badge.label ? endedLabel : badge.label}
-                                  </span>
-                                )}
-                                {showPickupFields && studentUsesShuttleService(st) && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold inline-flex items-center gap-0.5">
-                                    <Bus className="w-3 h-3" />
-                                    셔틀
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3 text-slate-700 font-medium truncate max-w-[10rem]">
-                          {getClassLabel(st, classNameById)}
-                        </td>
-                        <td className="py-2.5 px-3 text-slate-600 font-medium">
-                          {st.teacherName || '-'}
-                        </td>
-                        {showSessionColumns && (
-                          <td className="py-2.5 px-3">
+                        {(st.name || '?').slice(0, 1)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-slate-900 group-hover:text-slate-800">
+                            {st.name}
+                          </span>
+                          {st.status !== 'active' && (
                             <span
-                              className={`inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                                billingModeLabel === '회차권'
-                                  ? 'bg-violet-50 text-violet-700'
-                                  : 'bg-slate-100 text-slate-600'
-                              }`}
+                              className={`px-1.5 py-0.5 rounded-md font-bold text-[10px] ${badge.bg}`}
                             >
-                              {billingModeLabel}
+                              {st.status === 'withdrawn' && endedLabel !== badge.label ? endedLabel : badge.label}
                             </span>
-                          </td>
-                        )}
-                        {showSessionColumns && (
-                          <td
-                            className={`py-2.5 px-3 font-bold ${
-                              passLabel === '해당 없음' ? 'text-slate-400' : 'text-slate-700'
+                          )}
+                          {showPickupFields && studentUsesShuttleService(st) && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold inline-flex items-center gap-0.5">
+                              <Bus className="w-3 h-3" />
+                              셔틀
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: 'class',
+                header: labels.service.singular,
+                className: 'text-slate-700 font-medium truncate max-w-[10rem]',
+                render: (st) => getClassLabel(st, classNameById),
+              },
+              {
+                key: 'teacherName',
+                header: '담당',
+                className: 'text-slate-600 font-medium',
+                render: (st) => st.teacherName || '-',
+              },
+              ...(showSessionColumns
+                ? [
+                    {
+                      key: 'billingMode',
+                      header: enrollmentModeLabel(industry),
+                      render: (st: Student) => {
+                        const billingModeLabel = getSessionBillingModeLabel(st);
+                        return (
+                          <span
+                            className={`inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                              billingModeLabel === '회차권'
+                                ? 'bg-violet-50 text-violet-700'
+                                : 'bg-slate-100 text-slate-600'
                             }`}
                           >
+                            {billingModeLabel}
+                          </span>
+                        );
+                      },
+                    },
+                    {
+                      key: 'sessionPass',
+                      header: '회차권',
+                      render: (st: Student) => {
+                        const passLabel = getSessionPassColumnLabel(st.id, sessionPasses);
+                        return (
+                          <span className={`font-bold ${passLabel === '해당 없음' ? 'text-slate-400' : 'text-slate-700'}`}>
                             {passLabel}
-                          </td>
-                        )}
-                        <td className={`py-2.5 px-3 font-bold ${signalClass(att.tone)}`}>
-                          {att.label}
-                        </td>
-                        <td className={`py-2.5 px-3 font-bold ${signalClass(bill.tone)}`}>
-                          {bill.label}
-                        </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={(e) => handleOpenInviteShare(st, e)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer"
-                              title="학부모 앱 초대장 복사/공유"
-                              aria-label="학부모 초대"
-                            >
-                              <Share2 className="w-3.5 h-3.5" />
-                            </button>
-                            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-800 inline-block" />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Mobile: compact cards */}
-          <div className="md:hidden space-y-2">
-            {paginatedStudents.map((st) => {
+                          </span>
+                        );
+                      },
+                    },
+                  ]
+                : []),
+              {
+                key: 'attendance',
+                header: '오늘 출결',
+                render: (st) => {
+                  const att = getTodayAttendanceSignal(st.id, todayAttendanceByStudent);
+                  return <span className={`font-bold ${signalClass(att.tone)}`}>{att.label}</span>;
+                },
+              },
+              {
+                key: 'billing',
+                header: '이번 달 수납',
+                render: (st) => {
+                  const bill = getMonthBillingSignal(billingByStudent.get(st.id));
+                  return <span className={`font-bold ${signalClass(bill.tone)}`}>{bill.label}</span>;
+                },
+              },
+              {
+                key: 'actions',
+                header: ' ',
+                align: 'right',
+                render: (st) => (
+                  <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={(e) => handleOpenInviteShare(st, e)}
+                      className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
+                      title="학부모 앱 초대장 복사/공유"
+                      aria-label="학부모 초대"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                    </Button>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-800 inline-block" />
+                  </div>
+                ),
+              },
+            ] satisfies StandardColumn<Student>[]}
+            renderMobileCard={(st) => {
               const badge = getStudentStatusBadge(st.status);
               const att = getTodayAttendanceSignal(st.id, todayAttendanceByStudent);
               const bill = getMonthBillingSignal(billingByStudent.get(st.id));
@@ -670,7 +697,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                 : '';
               return (
                 <div
-                  key={st.id}
                   role="button"
                   tabIndex={0}
                   onClick={() => handleOpenDetail(st)}
@@ -718,18 +744,20 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => handleOpenInviteShare(st, e)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer"
-                          title="학부모 앱 초대장 복사/공유"
-                          aria-label="학부모 초대"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
-                        </button>
-                        <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                      </div>
+                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={(e) => handleOpenInviteShare(st, e)}
+                        className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
+                        title="학부모 앱 초대장 복사/공유"
+                        aria-label="학부모 초대"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                      </Button>
+                      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] font-bold">
@@ -752,8 +780,8 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                   )}
                 </div>
               );
-            })}
-          </div>
+            }}
+          />
 
           <PaginationBar
             currentPage={currentPage}

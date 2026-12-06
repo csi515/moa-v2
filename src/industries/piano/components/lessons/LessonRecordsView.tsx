@@ -27,7 +27,7 @@ import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
-import { PageHeader, FilterBar, SearchField } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, Modal, Button } from '@/shared/components';
 import type { LessonRecord } from '@/core/lessons/types';
 import { removeById, upsertById } from '@/shared/utils/listUpdate';
 import {
@@ -329,22 +329,13 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
       </div>
 
       {/* Lesson Form Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
-                {editingLesson ? '수업 일지 수정' : '새 수업 일지 작성'}
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingLesson ? '수업 일지 수정' : '새 수업 일지 작성'}
+        maxWidth="lg"
+      >
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">학생 선택</label>
@@ -442,14 +433,16 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                   />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {QUICK_WEAKNESS_TAGS.map((tag) => (
-                      <button
+                      <Button
                         key={tag}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => appendTag("weaknesses", tag)}
-                        className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 hover:bg-amber-100 font-medium transition-colors cursor-pointer"
+                        className="min-h-0 h-auto text-[10px] px-2.5 py-1 rounded-full bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 font-medium"
                       >
                         +{tag}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -495,9 +488,7 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

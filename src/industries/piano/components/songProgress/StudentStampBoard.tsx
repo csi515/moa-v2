@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FC, type FormEvent } from 'react';
 import { Music2, Sparkles } from 'lucide-react';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { songProgressService } from './songProgressService';
 import { fireSongCompletionConfetti, shareSongCelebration } from './songProgressEffects';
@@ -130,7 +130,7 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-400 text-center py-6">스탬프판 불러오는 중...</p>;
+    return <PageListSkeleton rows={3} message="스탬프판 로딩" />;
   }
 
   return (

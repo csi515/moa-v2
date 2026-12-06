@@ -62,7 +62,7 @@ export const GuardianSection: React.FC<Props> = ({
         </h4>
         {isEdit && (
           <p className="text-[11px] text-slate-500 mt-1">
-            부·모 각각 별도 계정으로 연결할 수 있습니다. {contactLabel} 추가 후 저장하면 link가 반영됩니다.
+            부·모 각각 별도 계정으로 연결할 수 있습니다. {contactLabel} 추가 후 저장하면 연결이 반영됩니다.
           </p>
         )}
         {fieldErrors.guardians && (

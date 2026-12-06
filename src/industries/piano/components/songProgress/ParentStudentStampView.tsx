@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { songProgressService } from './songProgressService';
 import { fireSongCompletionConfetti, shareSongCelebration } from './songProgressEffects';
 import { CompletionReport } from './CompletionReport';
+import { PageListSkeleton } from '@/shared/components/ui';
 import {
   DEFAULT_STAMP_BOARD_SIZE,
   SONG_PROGRESS_COPY,
@@ -156,7 +157,7 @@ export const ParentStudentStampView: FC<ParentStudentStampViewProps> = ({
         </label>
 
         {loading ? (
-          <p className="text-sm text-slate-400 text-center py-6">불러오는 중...</p>
+          <PageListSkeleton rows={3} message="스탬프 목록 로딩" />
         ) : (
           <>
             <p className="text-xs text-slate-500">

@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
-
 import type { Student } from '@/types/customer';
-import { X, AlertCircle, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useTerminology } from '@/core/terminology';
+import { Modal } from '@/shared/components/ui';
 
 interface AbsentReasonModalProps {
   isOpen: boolean;
@@ -52,34 +51,14 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
     onConfirm(finalReason);
   };
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col cursor-default">
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-rose-50/50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-sm sm:text-base">
-                결석 사유 입력
-              </h3>
-              <p className="text-xs text-slate-500">
-                {student.name} {customerWord} ({student.school} {student.grade})
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="결석 사유 입력"
+      description={`${student.name} ${customerWord} (${student.school} ${student.grade})`}
+      maxWidth="md"
+    >
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
           <div>
@@ -141,7 +120,6 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
