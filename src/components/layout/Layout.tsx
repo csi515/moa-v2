@@ -47,7 +47,7 @@ export const Sidebar: React.FC<{ isDrawer?: boolean; onNavigate?: () => void }> 
 
     if (menuItems) {
       menuItems.forEach((item) => {
-        if (item.route && item.name) {
+        if (item.route && item.name && !items.some((existing) => existing.href === item.route)) {
           items.push({
             name: item.name,
             href: item.route,

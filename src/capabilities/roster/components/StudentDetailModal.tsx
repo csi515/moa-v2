@@ -1,4 +1,5 @@
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui';
 
 import React, { useMemo, useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
@@ -21,7 +22,7 @@ import { getResolvedPreset } from '@/core/presets/presetResolver';
 import { getTodayAttendanceStatus, getTuitionSummaryText } from './detail/student360Helpers';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button } from '@/shared/components/ui';
+
 
 export type { DetailTab } from './detail/types';
 
@@ -179,7 +180,7 @@ const StudentDetailModalContent: React.FC<
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                {student.school} {student.grade} | {instructorTerm}: <strong>{student.teacherName || '-'}</strong> | 생년월일: {student.birthDate}
+                {[[student.school, student.grade].filter(Boolean).join(' '), `${instructorTerm}: ${student.teacherName || '-'}`, student.birthDate ? `생년월일: ${student.birthDate}` : null].filter(Boolean).join(' | ')}
               </p>
 
               {/* 슬림 핵심 요약 칩 바 (다음 수업 · 최근 출결 · 수납 현황 · 보호자) */}
@@ -206,7 +207,7 @@ const StudentDetailModalContent: React.FC<
                   ) : (
                     <Button
                       type="button"
-                      onClick={handleQuickCheckIn}
+                      variant="primary" size="sm" onClick={handleQuickCheckIn}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
                     >
                       <span>🟢</span>
@@ -216,14 +217,14 @@ const StudentDetailModalContent: React.FC<
                 )}
 
                 {canTuition && (
-                  tuitionStatus.hasUnpaid ? (
+                  (tuitionStatus.hasUnpaid || modal.allInvoices.some((inv) => inv.status !== 'cancelled' && (inv.unpaidAmount || 0) > 0)) ? (
                     <Button
                       type="button"
-                      onClick={handleQuickTuition}
+                      variant="danger" size="sm" onClick={handleQuickTuition}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 animate-pulse"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
-                      <span>{tuitionStatus.badgeLabel} 즉시 수납</span>
+                      <span>{tuitionStatus.hasUnpaid ? tuitionStatus.badgeLabel : `미납 ₩${modal.allInvoices.reduce((s, inv) => s + (inv.status !== 'cancelled' ? inv.unpaidAmount || 0 : 0), 0).toLocaleString()}`} 즉시 수납</span>
                     </Button>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
@@ -240,11 +241,14 @@ const StudentDetailModalContent: React.FC<
           <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
             <Button
               type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<Award className="w-3.5 h-3.5 text-slate-800" />}
               onClick={() => setIsReportModalOpen(true)}
-              className="px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 rounded-xl text-xs font-bold shadow-2xs gap-1.5"
               title="월간 성장 리포트 A4 인쇄 / PDF 저장"
             >
-              <Award className="w-3.5 h-3.5 text-slate-800" />
+              {/* icon via leftIcon */}
               <span className="hidden sm:inline">성장 리포트</span>
             </Button>
             {detailExtension?.renderHeaderActions?.({ student })}
@@ -260,22 +264,34 @@ const StudentDetailModalContent: React.FC<
             <>
               {canEdit && (
               <Button
+                type="button"
+                variant="outline"
+                size="icon-md"
                 onClick={() => onEdit(student)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+                className="text-slate-600 hover:text-slate-800 bg-white border-slate-200 rounded-xl hover:bg-slate-50"
                 title={`${customerLabel} 정보 수정`}
+                aria-label={`${customerLabel} 정보 수정`}
               >
                 <Edit className="w-4 h-4" />
               </Button>
               )}
               {canWithdraw && (
               <Button
+                type="button"
+                variant="outline"
+                size="icon-md"
                 onClick={modal.handleWithdraw}
-                className={`min-h-[44px] min-w-[44px] flex items-center justify-center bg-white border border-slate-200 rounded-xl transition-colors ${
+                className={`bg-white border-slate-200 rounded-xl ${
                   student.status === 'withdrawn'
                     ? 'text-emerald-600 hover:bg-emerald-50'
-                    : 'text-slate-400 hover:text-amber-700 hover:bg-amber-50'
+                    : 'text-slate-500 hover:text-amber-700 hover:bg-amber-50'
                 }`}
                 title={
+                  student.status === 'withdrawn'
+                    ? '재원 복귀'
+                    : `${modal.exitActionLabel} 처리`
+                }
+                aria-label={
                   student.status === 'withdrawn'
                     ? '재원 복귀'
                     : `${modal.exitActionLabel} 처리`
@@ -290,8 +306,11 @@ const StudentDetailModalContent: React.FC<
               )}
             </>
             <Button
+              type="button"
+              variant="outline"
+              size="icon-md"
               onClick={onClose}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+              className="text-slate-500 hover:text-slate-700 bg-white border-slate-200 rounded-xl hover:bg-slate-50"
               aria-label="닫기"
             >
               <X className="w-5 h-5" />
@@ -307,14 +326,14 @@ const StudentDetailModalContent: React.FC<
                 <Button
                   key={tab.id}
                   type="button"
-                  onClick={() => selectPrimaryTab(tab.id)}
-                  className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center gap-2 rounded-xl transition-all cursor-pointer text-left ${
+                  variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => selectPrimaryTab(tab.id)}
+                  className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center justify-start gap-2 rounded-xl transition-all cursor-pointer text-left ${
                     isActive
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-600 hover:bg-white hover:text-slate-900'
                   }`}
                 >
-                  {tab.icon}
+                  {/* icon via leftIcon */}
                   <span className="truncate">{tab.label}</span>
                 </Button>
               );
@@ -331,14 +350,14 @@ const StudentDetailModalContent: React.FC<
                     <Button
                       key={tab.id}
                       type="button"
-                      onClick={() => modal.setCurrentTab(tab.id)}
-                      className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center gap-2 rounded-xl transition-all cursor-pointer text-left ${
+                      variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => modal.setCurrentTab(tab.id)}
+                      className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center justify-start gap-2 rounded-xl transition-all cursor-pointer text-left ${
                         isActive
                           ? 'bg-slate-900 text-white shadow-xs'
                           : 'text-slate-500 hover:bg-white hover:text-slate-900'
                       }`}
                     >
-                      {tab.icon}
+                      {/* icon via leftIcon */}
                       <span className="truncate">{tab.label}</span>
                     </Button>
                   );
@@ -355,14 +374,14 @@ const StudentDetailModalContent: React.FC<
                   <Button
                     key={tab.id}
                     type="button"
-                    onClick={() => selectPrimaryTab(tab.id)}
+                    variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => selectPrimaryTab(tab.id)}
                     className={`py-3 px-3.5 text-xs font-bold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
                       isActive
                         ? 'border-slate-900 text-slate-800'
                         : 'border-transparent text-slate-500 hover:text-slate-900'
                     }`}
                   >
-                    {tab.icon}
+                    {/* icon via leftIcon */}
                     <span>{tab.label}</span>
                   </Button>
                 );
@@ -370,7 +389,7 @@ const StudentDetailModalContent: React.FC<
               {moreTabs.length > 0 && (
                 <Button
                   type="button"
-                  onClick={() => setShowMoreTabs((prev) => !prev)}
+                  variant={showMoreSection ? 'primary' : 'ghost'} size="sm" onClick={() => setShowMoreTabs((prev) => !prev)}
                   className={`py-3 px-3.5 text-xs font-bold flex items-center gap-1 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
                     showMoreSection
                       ? 'border-slate-900 text-slate-800'
@@ -392,14 +411,14 @@ const StudentDetailModalContent: React.FC<
                     <Button
                       key={tab.id}
                       type="button"
-                      onClick={() => modal.setCurrentTab(tab.id)}
+                      variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => modal.setCurrentTab(tab.id)}
                       className={`py-2.5 px-3 text-xs font-bold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
                         isActive
                           ? 'border-slate-900 text-slate-800'
                           : 'border-transparent text-slate-500 hover:text-slate-900'
                       }`}
                     >
-                      {tab.icon}
+                      {/* icon via leftIcon */}
                       <span>{tab.label}</span>
                     </Button>
                   );

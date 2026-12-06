@@ -164,7 +164,7 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
                 </span>
                 <div>
                   <span className="font-bold text-slate-800">{att.date}</span>
-                  <span className="text-slate-500 ml-2">({att.className})</span>
+                  {att.className ? <span className="text-slate-500 ml-2">({att.className})</span> : null}
                 </div>
               </div>
               <div className="text-right">
