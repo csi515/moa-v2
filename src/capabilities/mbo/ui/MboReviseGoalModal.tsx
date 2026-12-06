@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { MboService } from '../services/mboService';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface Props {
   open: boolean;
@@ -29,9 +30,15 @@ export const MboReviseGoalModal: React.FC<Props> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="월별 점검 및 계획 수정"
+      intent="form"
+      maxWidth="lg"
+    >
       <form
-        className="w-full max-w-lg space-y-3 rounded-t-2xl bg-white p-4 sm:rounded-2xl"
+        className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (!unmetReason.trim() || !revisionReason.trim() || !dueDate) {
@@ -64,16 +71,10 @@ export const MboReviseGoalModal: React.FC<Props> = ({
             .finally(() => setBusy(false));
         }}
       >
-        <header className="flex items-center justify-between">
-          <h2 className="text-base font-bold">월별 점검 및 계획 수정</h2>
-          <button type="button" className="min-h-12 min-w-12" aria-label="닫기" onClick={onClose}>
-            <X className="h-5 w-5" />
-          </button>
-        </header>
         <label className="block text-sm">
           신규 목표치
-          <input
-            className="mt-1 min-h-12 w-full rounded-lg border px-3"
+          <Input
+            className="mt-1 min-h-12"
             type="number"
             value={targetValue}
             onChange={(event) => setTargetValue(event.target.value)}
@@ -82,8 +83,8 @@ export const MboReviseGoalModal: React.FC<Props> = ({
         </label>
         <label className="block text-sm">
           변경 마감일
-          <input
-            className="mt-1 min-h-12 w-full rounded-lg border px-3"
+          <Input
+            className="mt-1 min-h-12"
             type="date"
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
@@ -109,16 +110,20 @@ export const MboReviseGoalModal: React.FC<Props> = ({
           />
         </label>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className="min-h-12 px-4" onClick={onClose}>취소</button>
-          <button
+          <Button type="button" variant="ghost" size="sm" className="min-h-12" onClick={onClose}>
+            취소
+          </Button>
+          <Button
             type="submit"
+            variant="primary"
+            size="sm"
             disabled={busy}
-            className="min-h-12 rounded-xl bg-amber-600 px-4 text-sm font-bold text-white disabled:opacity-40"
+            className="min-h-12 bg-amber-600 hover:bg-amber-700"
           >
             수정 확정
-          </button>
+          </Button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 };

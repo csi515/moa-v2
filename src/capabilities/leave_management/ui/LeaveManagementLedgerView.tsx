@@ -17,6 +17,13 @@ import {
   type StaffLeaveRequest,
 } from '../domain/leaveManagementEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  Button,
+  Input,
+  Modal,
+  StandardDataTable,
+  StatusBadge,
+} from '@/shared/components/ui';
 
 interface LeaveManagementLedgerViewProps {
   balances: StaffLeaveBalance[];
@@ -110,112 +117,138 @@ export const LeaveManagementLedgerView: React.FC<LeaveManagementLedgerViewProps>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-400">
-              <tr>
-                <th className="px-6 py-3 font-semibold">직원명</th>
-                <th className="px-6 py-3 font-semibold">소속 부서 / 직급</th>
-                <th className="px-6 py-3 font-semibold">총 발생 시간</th>
-                <th className="px-6 py-3 font-semibold">사용 시간</th>
-                <th className="px-6 py-3 font-semibold">잔여 시간</th>
-                <th className="px-6 py-3 font-semibold text-right">관리 액션</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {balances.map((staff) => {
+        <StandardDataTable
+          data={balances}
+          keyExtractor={(staff) => staff.staffId}
+          density="compact"
+          columns={[
+            {
+              key: 'staffName',
+              header: '직원명',
+              render: (staff) => (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedStaffForTimeline(staff)}
+                  leftIcon={<User className="h-3.5 w-3.5 text-slate-400" />}
+                  className="font-bold text-slate-900 dark:text-white hover:underline px-0"
+                >
+                  {staff.staffName}
+                </Button>
+              ),
+            },
+            {
+              key: 'department',
+              header: '소속 부서 / 직급',
+              render: (staff) => (
+                <div className="text-slate-600 dark:text-slate-300">
+                  <span>{staff.departmentName || '플랫폼팀'}</span>
+                  <span className="text-slate-400 text-[11px] block">{staff.roleTitle || '담당'}</span>
+                </div>
+              ),
+            },
+            {
+              key: 'totalAccruedHours',
+              header: '총 발생 시간',
+              render: (staff) => (
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
+                  {staff.totalAccruedHours}시간
+                </span>
+              ),
+            },
+            {
+              key: 'usedHours',
+              header: '사용 시간',
+              render: (staff) => {
                 const usagePercent =
                   staff.totalAccruedHours > 0
                     ? Math.round((staff.usedHours / staff.totalAccruedHours) * 100)
                     : 0;
-
                 return (
-                  <tr
-                    key={staff.staffId}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
-                  >
-                    <td className="px-6 py-4 font-bold text-slate-900 dark:text-white">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStaffForTimeline(staff)}
-                        className="text-left hover:text-slate-800 hover:underline flex items-center gap-1.5"
-                      >
-                        <User className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{staff.staffName}</span>
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
-                      <span>{staff.departmentName || '플랫폼팀'}</span>
-                      <span className="text-slate-400 text-[11px] block">{staff.roleTitle || '담당'}</span>
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
-                      {staff.totalAccruedHours}시간
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-rose-600 dark:text-rose-400">
-                      {staff.usedHours}시간 ({usagePercent}%)
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
-                        {staff.remainingHours}시간 남음
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right space-x-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStaffForTimeline(staff)}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                      >
-                        <History className="inline h-3 w-3 mr-1" />
-                        타임라인
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setGrantModalStaff(staff)}
-                        className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-400"
-                      >
-                        <Plus className="inline h-3 w-3 mr-0.5" />
-                        연차 부여
-                      </button>
-                      {onOpenRequestModal && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenRequestModal(staff)}
-                          className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-800"
-                        >
-                          대리 신청
-                        </button>
-                      )}
-                    </td>
-                  </tr>
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">
+                    {staff.usedHours}시간 ({usagePercent}%)
+                  </span>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+            {
+              key: 'remainingHours',
+              header: '잔여 시간',
+              render: (staff) => (
+                <StatusBadge status="success" size="sm" pill>
+                  {staff.remainingHours}시간 남음
+                </StatusBadge>
+              ),
+            },
+            {
+              key: 'actions',
+              header: '관리 액션',
+              align: 'right',
+              render: (staff) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedStaffForTimeline(staff)}
+                    leftIcon={<History className="h-3 w-3" />}
+                  >
+                    타임라인
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setGrantModalStaff(staff)}
+                    leftIcon={<Plus className="h-3 w-3" />}
+                  >
+                    연차 부여
+                  </Button>
+                  {onOpenRequestModal && (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => onOpenRequestModal(staff)}
+                    >
+                      대리 신청
+                    </Button>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* 일자별/시간별 상세 사용 타임라인 팝업 모달 */}
-      {selectedStaffForTimeline && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden space-y-4 p-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <History className="h-4 w-4 text-slate-700" />
-                  [{selectedStaffForTimeline.staffName}] 휴가 사용 상세 타임라인
-                </h3>
-                <p className="text-xs text-slate-500">
-                  총 발생 {selectedStaffForTimeline.totalAccruedHours}h | 사용 {selectedStaffForTimeline.usedHours}h | 잔여 {selectedStaffForTimeline.remainingHours}h
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedStaffForTimeline(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(selectedStaffForTimeline)}
+        onClose={() => setSelectedStaffForTimeline(null)}
+        title={selectedStaffForTimeline ? `[${selectedStaffForTimeline.staffName}] 휴가 사용 상세 타임라인` : ''}
+        description={
+          selectedStaffForTimeline
+            ? `총 발생 ${selectedStaffForTimeline.totalAccruedHours}h | 사용 ${selectedStaffForTimeline.usedHours}h | 잔여 ${selectedStaffForTimeline.remainingHours}h`
+            : undefined
+        }
+        intent="view"
+        maxWidth="lg"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setSelectedStaffForTimeline(null)}
+            >
+              닫기
+            </Button>
+          </div>
+        }
+      >
+        {selectedStaffForTimeline && (
+          <div className="space-y-4">
 
             <div className="max-h-72 overflow-y-auto space-y-3">
               {staffTimeline.map((item) => (
@@ -248,28 +281,20 @@ export const LeaveManagementLedgerView: React.FC<LeaveManagementLedgerViewProps>
                 </div>
               )}
             </div>
-
-            <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => setSelectedStaffForTimeline(null)}
-                className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-              >
-                닫기
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* 연차 시간 수동 부여 모달 */}
-      {grantModalStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Plus className="h-4 w-4 text-slate-700" />
-              연차 시간 부여 / 적립
-            </h3>
+      <Modal
+        isOpen={Boolean(grantModalStaff)}
+        onClose={() => setGrantModalStaff(null)}
+        title="연차 시간 부여 / 적립"
+        intent="form"
+        maxWidth="sm"
+      >
+        {grantModalStaff && (
+          <div className="space-y-4">
             <p className="text-xs text-slate-500">
               [{grantModalStaff.staffName}] 직원에게 입사 연차 또는 포상 연차 시간을 추가 부여합니다.
             </p>
@@ -279,14 +304,14 @@ export const LeaveManagementLedgerView: React.FC<LeaveManagementLedgerViewProps>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   부여할 시간 (단위: 시간) *
                 </label>
-                <input
+                <Input
                   type="number"
-                  min="1"
-                  max="160"
-                  step="1"
+                  inputSize="sm"
+                  min={1}
+                  max={160}
+                  step={1}
                   value={hoursToGrant}
                   onChange={(e) => setHoursToGrant(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   required
                 />
               </div>
@@ -298,25 +323,27 @@ export const LeaveManagementLedgerView: React.FC<LeaveManagementLedgerViewProps>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setGrantModalStaff(null)}
-                  className="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="flex items-center gap-1 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800 shadow-xs"
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
                   부여 완료
-                </button>
+                </Button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

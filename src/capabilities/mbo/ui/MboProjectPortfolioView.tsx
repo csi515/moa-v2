@@ -23,6 +23,7 @@ import {
 } from '../domain/projectCategoryEngine';
 import type { MboStatus } from '../domain/mboEngine';
 import { ProjectCategoryManager } from './ProjectCategoryManager';
+import { Button, StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
 
 const STATUS_LABEL: Record<MboStatus, string> = {
   draft: '작성중',
@@ -34,14 +35,14 @@ const STATUS_LABEL: Record<MboStatus, string> = {
   canceled: '취소',
 };
 
-const STATUS_STYLE: Record<MboStatus, string> = {
-  draft: 'bg-slate-100 text-slate-700',
-  submitted: 'bg-amber-50 text-amber-800',
-  approved: 'bg-blue-50 text-blue-800',
-  rejected: 'bg-rose-50 text-rose-800',
-  in_progress: 'bg-slate-50 text-slate-800',
-  completed: 'bg-emerald-50 text-emerald-800',
-  canceled: 'bg-slate-200 text-slate-500',
+const STATUS_TONE: Record<MboStatus, StatusBadgeTone> = {
+  draft: 'neutral',
+  submitted: 'warning',
+  approved: 'info',
+  rejected: 'danger',
+  in_progress: 'neutral',
+  completed: 'success',
+  canceled: 'neutral',
 };
 
 export type MboProjectPortfolioViewProps = {
@@ -75,12 +76,23 @@ function ProjectCard({
         selected ? 'border-slate-300 bg-slate-50/40 shadow-sm' : 'border-slate-200 bg-white hover:shadow-sm',
       ].join(' ')}
     >
-      <button type="button" className="w-full text-left" onClick={onSelect}>
+      <div
+        role="button"
+        tabIndex={0}
+        className="w-full text-left cursor-pointer"
+        onClick={onSelect}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect?.();
+          }
+        }}
+      >
         <div className="flex items-start justify-between gap-2">
           <h4 className="text-sm font-bold text-slate-900 leading-snug">{project.title}</h4>
-          <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${STATUS_STYLE[project.status]}`}>
+          <StatusBadge status={STATUS_TONE[project.status]} size="sm" className="shrink-0">
             {STATUS_LABEL[project.status]}
-          </span>
+          </StatusBadge>
         </div>
         <p className="mt-1.5 text-[11px] text-slate-500">
           {project.ownerName} · {project.startDate} ~ {project.targetDate}
@@ -104,16 +116,18 @@ function ProjectCard({
           />
         </div>
         <div className="mt-1 text-[11px] font-semibold text-slate-600">진척 {project.progressRate}%</div>
-      </button>
+      </div>
       {onReview ? (
-        <button
+        <Button
           type="button"
-          className="mt-2 inline-flex h-12 w-full items-center justify-center gap-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700"
+          variant="outline"
+          size="sm"
+          className="mt-2 h-12 w-full"
           onClick={onReview}
+          rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
         >
           분기 진척 리뷰
-          <ChevronRight className="h-3.5 w-3.5" />
-        </button>
+        </Button>
       ) : null}
     </article>
   );
@@ -203,30 +217,30 @@ export const MboProjectPortfolioView: React.FC<MboProjectPortfolioViewProps> = (
 
         <div className="flex flex-wrap items-center gap-2">
           {organizationId ? (
-            <button
+            <Button
               type="button"
-              className="inline-flex h-12 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700"
+              variant="outline"
+              size="sm"
+              className="h-12"
               onClick={() => setManageOpen(true)}
+              leftIcon={<Settings2 className="h-3.5 w-3.5" />}
             >
-              <Settings2 className="h-3.5 w-3.5" />
               분류 관리
-            </button>
+            </Button>
           ) : null}
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1">
             {modeButtons.map((btn) => (
-              <button
+              <Button
                 key={btn.mode}
                 type="button"
+                variant={viewMode === btn.mode ? 'secondary' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode(btn.mode)}
-                className={`inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-all ${
-                  viewMode === btn.mode
-                    ? 'bg-white text-slate-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className="h-12"
+                leftIcon={btn.icon}
               >
-                {btn.icon}
                 {btn.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -235,45 +249,43 @@ export const MboProjectPortfolioView: React.FC<MboProjectPortfolioViewProps> = (
       {/* 사용자 정의 분류 필터 */}
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3">
         <span className="text-xs font-bold text-slate-600">분류</span>
-        <button
+        <Button
           type="button"
-          className={`h-12 rounded-full px-3 text-xs font-bold ${
-            selectedCategoryIds.length === 0 && !includeUncategorized
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700'
-          }`}
+          variant={selectedCategoryIds.length === 0 && !includeUncategorized ? 'primary' : 'secondary'}
+          size="sm"
+          className="h-12 rounded-full"
           onClick={() => {
             setSelectedCategoryIds([]);
             setIncludeUncategorized(false);
           }}
         >
           전체
-        </button>
+        </Button>
         {activeCategories.map((cat) => {
           const on = selectedCategoryIds.includes(cat.id);
           return (
-            <button
+            <Button
               key={cat.id}
               type="button"
-              className={`h-12 rounded-full px-3 text-xs font-bold ${
-                on ? 'text-white' : 'bg-slate-100 text-slate-700'
-              }`}
-              style={on ? { backgroundColor: cat.color || '#4f46e5' } : undefined}
+              variant={on ? 'primary' : 'secondary'}
+              size="sm"
+              className="h-12 rounded-full"
+              style={on ? { backgroundColor: cat.color || '#4f46e5', color: '#ffffff' } : undefined}
               onClick={() => toggleCategory(cat.id)}
             >
               {cat.label}
-            </button>
+            </Button>
           );
         })}
-        <button
+        <Button
           type="button"
-          className={`h-12 rounded-full px-3 text-xs font-bold ${
-            includeUncategorized ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'
-          }`}
+          variant={includeUncategorized ? 'primary' : 'secondary'}
+          size="sm"
+          className="h-12 rounded-full"
           onClick={() => setIncludeUncategorized((v) => !v)}
         >
           미분류
-        </button>
+        </Button>
       </div>
 
       {/* 필터 바 */}

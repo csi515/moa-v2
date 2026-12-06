@@ -2,6 +2,8 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
+import { formatCurrency } from '@/utils/formatters';
 import React, { useState } from 'react';
 import {
   StaffEmploymentProfile,
@@ -240,7 +242,7 @@ export const WorkAttendancePayrollView: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
           <div className="text-xs font-medium text-slate-500">당월 법정 주휴수당 합계</div>
           <div className="text-2xl font-bold text-blue-600 mt-1.5 tabular-nums font-mono">
-            {totalWeeklyHolidaySum.toLocaleString()}원
+            {formatCurrency(totalWeeklyHolidaySum)}
           </div>
           <div className="text-xs text-blue-600/80 mt-1">
             주 15시간 이상 알바 자동 산출
@@ -250,7 +252,7 @@ export const WorkAttendancePayrollView: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
           <div className="text-xs font-medium text-slate-500">당월 총 급여 지급 예정액</div>
           <div className="text-2xl font-bold text-blue-600 mt-1.5 tabular-nums font-mono">
-            {totalMonthlyPayroll.toLocaleString()}원
+            {formatCurrency(totalMonthlyPayroll)}
           </div>
           <div className="text-xs text-slate-400 mt-1">
             세전 기준 (4대보험 공제 전)
@@ -312,7 +314,7 @@ export const WorkAttendancePayrollView: React.FC = () => {
                     </div>
                     <div className="mt-2.5 text-xs text-slate-600 space-y-1">
                       <div>구분: {staff.employmentType === 'salaried_regular' ? '정규직 (월급제)' : '파트타임 (시급제)'}</div>
-                      <div>시급: <strong className="tabular-nums font-mono text-slate-900">{staff.hourlyRate.toLocaleString()}원</strong></div>
+                      <div>시급: <strong className="tabular-nums font-mono text-slate-900">{formatCurrency(staff.hourlyRate)}</strong></div>
                       <div>계약 근로시간: 주 <span className="tabular-nums font-mono">{staff.contractWeeklyHours}</span>시간 {staff.contractWeeklyHours >= 15 ? '(주휴수당 대상)' : '(주휴 제외)'}</div>
                     </div>
                   </div>
@@ -343,42 +345,70 @@ export const WorkAttendancePayrollView: React.FC = () => {
           />
         ) : (
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                  <tr>
-                    <th className="px-4 py-3">근무일자</th>
-                    <th className="px-4 py-3">출근 시각</th>
-                    <th className="px-4 py-3">퇴근 시각</th>
-                    <th className="px-4 py-3 text-center">휴게시간</th>
-                    <th className="px-4 py-3 text-right">기본근로</th>
-                    <th className="px-4 py-3 text-right">연장근로(8h 초과)</th>
-                    <th className="px-4 py-3 text-right">야간근로(22~06)</th>
-                    <th className="px-4 py-3 text-right">실근로 합계</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {timecards.map((tc, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-4 py-3.5 font-medium text-slate-900 tabular-nums">{tc.date}</td>
-                      <td className="px-4 py-3.5 text-emerald-600 font-semibold tabular-nums font-mono">{tc.clockInTime}</td>
-                      <td className="px-4 py-3.5 text-red-600 font-semibold tabular-nums font-mono">{tc.clockOutTime}</td>
-                      <td className="px-4 py-3.5 text-center text-slate-500 tabular-nums font-mono">{tc.breakMinutes}분</td>
-                      <td className="px-4 py-3.5 text-right text-slate-700 tabular-nums font-mono">{tc.regularHours}h</td>
-                      <td className={`px-4 py-3.5 text-right tabular-nums font-mono ${tc.overtimeHours > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}`}>
-                        {tc.overtimeHours}h
-                      </td>
-                      <td className={`px-4 py-3.5 text-right tabular-nums font-mono ${tc.nightHours > 0 ? 'text-blue-600 font-semibold' : 'text-slate-400'}`}>
-                        {tc.nightHours}h
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-bold text-slate-900 tabular-nums font-mono">
-                        {tc.totalWorkedHours}h
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={timecards.map((tc, idx) => ({ ...tc, _rowKey: `${tc.date}-${idx}` }))}
+              keyExtractor={(tc) => tc._rowKey}
+              density="compact"
+              columns={[
+                {
+                  key: 'date',
+                  header: '근무일자',
+                  render: (tc) => <span className="font-medium text-slate-900 tabular-nums">{tc.date}</span>,
+                },
+                {
+                  key: 'clockInTime',
+                  header: '출근 시각',
+                  render: (tc) => <span className="text-emerald-600 font-semibold tabular-nums font-mono">{tc.clockInTime}</span>,
+                },
+                {
+                  key: 'clockOutTime',
+                  header: '퇴근 시각',
+                  render: (tc) => <span className="text-red-600 font-semibold tabular-nums font-mono">{tc.clockOutTime}</span>,
+                },
+                {
+                  key: 'breakMinutes',
+                  header: '휴게시간',
+                  align: 'center',
+                  render: (tc) => <span className="text-slate-500 tabular-nums font-mono">{tc.breakMinutes}분</span>,
+                },
+                {
+                  key: 'regularHours',
+                  header: '기본근로',
+                  align: 'right',
+                  render: (tc) => <span className="text-slate-700 tabular-nums font-mono">{tc.regularHours}h</span>,
+                },
+                {
+                  key: 'overtimeHours',
+                  header: '연장근로(8h 초과)',
+                  align: 'right',
+                  render: (tc) => (
+                    <span className={`tabular-nums font-mono ${tc.overtimeHours > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}`}>
+                      {tc.overtimeHours}h
+                    </span>
+                  ),
+                },
+                {
+                  key: 'nightHours',
+                  header: '야간근로(22~06)',
+                  align: 'right',
+                  render: (tc) => (
+                    <span className={`tabular-nums font-mono ${tc.nightHours > 0 ? 'text-blue-600 font-semibold' : 'text-slate-400'}`}>
+                      {tc.nightHours}h
+                    </span>
+                  ),
+                },
+                {
+                  key: 'totalWorkedHours',
+                  header: '실근로 합계',
+                  align: 'right',
+                  render: (tc) => (
+                    <span className="font-bold text-slate-900 tabular-nums font-mono">
+                      {tc.totalWorkedHours}h
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
         )
       )}
@@ -426,74 +456,134 @@ export const WorkAttendancePayrollView: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                <tr>
-                  <th className="px-3.5 py-3">직원명</th>
-                  <th className="px-3.5 py-3 text-right">총 근로시간</th>
-                  <th className="px-3.5 py-3 text-right">기본급</th>
-                  <th className="px-3.5 py-3 text-right">주휴수당</th>
-                  <th className="px-3.5 py-3 text-right">연장·야간</th>
-                  <th className="px-3.5 py-3 text-right text-emerald-600">비과세 소득</th>
-                  <th className="px-3.5 py-3 text-right">세전 총급여</th>
-                  <th className="px-3.5 py-3 text-right text-slate-600">과세 대상액</th>
-                  <th className="px-3.5 py-3 text-right">4대보험 등 공제</th>
-                  <th className="px-3.5 py-3 text-right">실수령액</th>
-                  <th className="px-3.5 py-3 text-center">명세서 교부</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {payrollSlips.map((slip) => {
+          <StandardDataTable
+            data={payrollSlips}
+            keyExtractor={(slip) => slip.staffId}
+            density="compact"
+            columns={[
+              {
+                key: 'staffName',
+                header: '직원명',
+                render: (slip) => (
+                  <div>
+                    <div className="font-bold text-slate-900">{slip.staffName}</div>
+                    <div className="text-xs text-slate-500 tabular-nums">
+                      {slip.bankName} {slip.accountNumber}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: 'totalWorkedHours',
+                header: '총 근로시간',
+                align: 'right',
+                render: (slip) => (
+                  <span className="tabular-nums font-mono">{slip.statutoryPay.totalWorkedHours}시간</span>
+                ),
+              },
+              {
+                key: 'regularPay',
+                header: '기본급',
+                align: 'right',
+                render: (slip) => (
+                  <span className="tabular-nums font-mono">{formatCurrency(slip.statutoryPay.regularPay)}</span>
+                ),
+              },
+              {
+                key: 'weeklyHolidayPay',
+                header: '주휴수당',
+                align: 'right',
+                render: (slip) => (
+                  <span className="text-blue-600 font-semibold tabular-nums font-mono">
+                    {slip.statutoryPay.weeklyHolidayPay > 0
+                      ? formatCurrency(slip.statutoryPay.weeklyHolidayPay)
+                      : '-'}
+                  </span>
+                ),
+              },
+              {
+                key: 'overtimeNightPay',
+                header: '연장·야간',
+                align: 'right',
+                render: (slip) => (
+                  <span className="text-amber-600 tabular-nums font-mono">
+                    {formatCurrency(slip.statutoryPay.overtimePay + slip.statutoryPay.nightPay)}
+                  </span>
+                ),
+              },
+              {
+                key: 'nonTaxable',
+                header: '비과세 소득',
+                align: 'right',
+                render: (slip) => {
+                  const nonTax = slip.nonTaxable?.totalNonTaxable ?? 0;
+                  return (
+                    <span className="text-emerald-600 font-semibold tabular-nums font-mono">
+                      {nonTax > 0 ? `-${formatCurrency(nonTax)}` : '-'}
+                    </span>
+                  );
+                },
+              },
+              {
+                key: 'totalGrossPay',
+                header: '세전 총급여',
+                align: 'right',
+                render: (slip) => (
+                  <span className="font-semibold text-slate-900 tabular-nums font-mono">
+                    {formatCurrency(slip.statutoryPay.totalGrossPay)}
+                  </span>
+                ),
+              },
+              {
+                key: 'taxableGrossPay',
+                header: '과세 대상액',
+                align: 'right',
+                render: (slip) => {
                   const nonTax = slip.nonTaxable?.totalNonTaxable ?? 0;
                   const taxable = slip.taxableGrossPay ?? (slip.statutoryPay.totalGrossPay - nonTax);
-
                   return (
-                    <tr key={slip.staffId} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-3.5 py-3.5">
-                        <div className="font-bold text-slate-900">{slip.staffName}</div>
-                        <div className="text-xs text-slate-500 tabular-nums">
-                          {slip.bankName} {slip.accountNumber}
-                        </div>
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right tabular-nums font-mono">{slip.statutoryPay.totalWorkedHours}시간</td>
-                      <td className="px-3.5 py-3.5 text-right tabular-nums font-mono">{slip.statutoryPay.regularPay.toLocaleString()}원</td>
-                      <td className="px-3.5 py-3.5 text-right text-blue-600 font-semibold tabular-nums font-mono">
-                        {slip.statutoryPay.weeklyHolidayPay > 0 ? `${slip.statutoryPay.weeklyHolidayPay.toLocaleString()}원` : '-'}
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right text-amber-600 tabular-nums font-mono">
-                        {(slip.statutoryPay.overtimePay + slip.statutoryPay.nightPay).toLocaleString()}원
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right text-emerald-600 font-semibold tabular-nums font-mono">
-                        {nonTax > 0 ? `-${nonTax.toLocaleString()}원` : '-'}
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right font-semibold text-slate-900 tabular-nums font-mono">
-                        {slip.statutoryPay.totalGrossPay.toLocaleString()}원
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right text-slate-600 tabular-nums font-mono">
-                        {taxable.toLocaleString()}원
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right text-red-600 tabular-nums font-mono">
-                        -{slip.deductions.totalDeductions.toLocaleString()}원
-                      </td>
-                      <td className="px-3.5 py-3.5 text-right font-bold text-emerald-600 text-sm sm:text-base tabular-nums font-mono">
-                        {slip.netPay.toLocaleString()}원
-                      </td>
-                      <td className="px-3.5 py-3.5 text-center">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setSelectedStaffForSlip(slip)}
-                        >
-                          명세서 보기
-                        </Button>
-                      </td>
-                    </tr>
+                    <span className="text-slate-600 tabular-nums font-mono">
+                      {formatCurrency(taxable)}
+                    </span>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
+                },
+              },
+              {
+                key: 'deductions',
+                header: '4대보험 등 공제',
+                align: 'right',
+                render: (slip) => (
+                  <span className="text-red-600 tabular-nums font-mono">
+                    -{formatCurrency(slip.deductions.totalDeductions)}
+                  </span>
+                ),
+              },
+              {
+                key: 'netPay',
+                header: '실수령액',
+                align: 'right',
+                render: (slip) => (
+                  <span className="font-bold text-emerald-600 text-sm sm:text-base tabular-nums font-mono">
+                    {formatCurrency(slip.netPay)}
+                  </span>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '명세서 교부',
+                align: 'center',
+                render: (slip) => (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setSelectedStaffForSlip(slip)}
+                  >
+                    명세서 보기
+                  </Button>
+                ),
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -513,7 +603,7 @@ export const WorkAttendancePayrollView: React.FC = () => {
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
               <div><strong>성명:</strong> {selectedStaffForSlip.staffName}</div>
               <div><strong>근무 형태:</strong> {selectedStaffForSlip.employmentType === 'salaried_regular' ? '정규직' : '단시간 근로자(알바)'}</div>
-              <div><strong>통상 시급:</strong> <span className="tabular-nums font-mono font-bold">{selectedStaffForSlip.hourlyRate.toLocaleString()}원</span></div>
+              <div><strong>통상 시급:</strong> <span className="tabular-nums font-mono font-bold">{formatCurrency(selectedStaffForSlip.hourlyRate)}</span></div>
             </div>
 
             {/* 지급 항목 */}
@@ -521,23 +611,23 @@ export const WorkAttendancePayrollView: React.FC = () => {
               <div className="font-bold text-slate-900">[지급 내역]</div>
               <div className="flex justify-between">
                 <span>기본 근로시간 ({selectedStaffForSlip.statutoryPay.totalWorkedHours}h)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.statutoryPay.regularPay.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.statutoryPay.regularPay)}</span>
               </div>
               <div className="flex justify-between text-blue-600 font-medium">
                 <span>법정 주휴수당 ({selectedStaffForSlip.statutoryPay.weeklyHolidayHours}h)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.statutoryPay.weeklyHolidayPay.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.statutoryPay.weeklyHolidayPay)}</span>
               </div>
               <div className="flex justify-between text-amber-600 font-medium">
                 <span>연장가산 (1.5배, {selectedStaffForSlip.statutoryPay.overtimeHours}h)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.statutoryPay.overtimePay.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.statutoryPay.overtimePay)}</span>
               </div>
               <div className="flex justify-between text-blue-600 font-medium">
                 <span>야간가산 (0.5배, {selectedStaffForSlip.statutoryPay.nightHours}h)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.statutoryPay.nightPay.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.statutoryPay.nightPay)}</span>
               </div>
               <div className="flex justify-between font-bold pt-2 border-t border-slate-200 text-slate-900">
                 <span>지급액 계 (세전)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.statutoryPay.totalGrossPay.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.statutoryPay.totalGrossPay)}</span>
               </div>
             </div>
 
@@ -548,24 +638,24 @@ export const WorkAttendancePayrollView: React.FC = () => {
                 {selectedStaffForSlip.nonTaxable.mealAllowance > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>식대 비과세 (월 최대 20만)</span>
-                    <span className="tabular-nums font-mono">{selectedStaffForSlip.nonTaxable.mealAllowance.toLocaleString()}원</span>
+                    <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.nonTaxable.mealAllowance)}</span>
                   </div>
                 )}
                 {selectedStaffForSlip.nonTaxable.drivingAllowance > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>자가운전보조금 비과세 (월 최대 20만)</span>
-                    <span className="tabular-nums font-mono">{selectedStaffForSlip.nonTaxable.drivingAllowance.toLocaleString()}원</span>
+                    <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.nonTaxable.drivingAllowance)}</span>
                   </div>
                 )}
                 {selectedStaffForSlip.nonTaxable.researchAllowance > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>연구보조비 비과세 (월 최대 20만)</span>
-                    <span className="tabular-nums font-mono">{selectedStaffForSlip.nonTaxable.researchAllowance.toLocaleString()}원</span>
+                    <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.nonTaxable.researchAllowance)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold pt-2 border-t border-emerald-200 text-emerald-900">
                   <span>과세 대상 급여 (4대보험/소득세 과표)</span>
-                  <span className="tabular-nums font-mono">{selectedStaffForSlip.taxableGrossPay?.toLocaleString()}원</span>
+                  <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.taxableGrossPay ?? 0)}</span>
                 </div>
               </div>
             )}
@@ -575,23 +665,23 @@ export const WorkAttendancePayrollView: React.FC = () => {
               <div className="font-bold text-rose-800">[공제 내역 (4대보험 및 세금)]</div>
               <div className="flex justify-between text-rose-700">
                 <span>국민연금 (4.5%)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.deductions.nationalPension.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.deductions.nationalPension)}</span>
               </div>
               <div className="flex justify-between text-rose-700">
                 <span>건강보험 (3.545%)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.deductions.healthInsurance.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.deductions.healthInsurance)}</span>
               </div>
               <div className="flex justify-between text-rose-700">
                 <span>장기요양보험 (건보의 12.95%)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.deductions.longTermCare.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.deductions.longTermCare)}</span>
               </div>
               <div className="flex justify-between text-rose-700">
                 <span>고용보험 (0.9%)</span>
-                <span className="tabular-nums font-mono">{selectedStaffForSlip.deductions.employmentInsurance.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">{formatCurrency(selectedStaffForSlip.deductions.employmentInsurance)}</span>
               </div>
               <div className="flex justify-between font-bold pt-2 border-t border-rose-200 text-rose-800">
                 <span>공제액 계</span>
-                <span className="tabular-nums font-mono">-{selectedStaffForSlip.deductions.totalDeductions.toLocaleString()}원</span>
+                <span className="tabular-nums font-mono">-{formatCurrency(selectedStaffForSlip.deductions.totalDeductions)}</span>
               </div>
             </div>
 
@@ -599,7 +689,7 @@ export const WorkAttendancePayrollView: React.FC = () => {
             <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-300 flex justify-between items-center">
               <span className="font-bold text-sm sm:text-base text-emerald-900">실지급액 (실수령액)</span>
               <span className="font-bold text-lg sm:text-xl text-emerald-600 tabular-nums font-mono">
-                {selectedStaffForSlip.netPay.toLocaleString()}원
+                {formatCurrency(selectedStaffForSlip.netPay)}
               </span>
             </div>
 

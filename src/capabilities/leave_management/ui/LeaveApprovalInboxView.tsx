@@ -17,6 +17,7 @@ import {
   type StaffLeaveRequest,
 } from '../domain/leaveManagementEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Modal, StatusBadge } from '@/shared/components/ui';
 
 interface LeaveApprovalInboxViewProps {
   currentApproverId?: string;
@@ -127,39 +128,30 @@ export const LeaveApprovalInboxView: React.FC<LeaveApprovalInboxViewProps> = ({
 
         {/* 상태 필터 버튼 */}
         <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl gap-1 shrink-0">
-          <button
+          <Button
             type="button"
+            variant={filterStatus === 'pending' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setFilterStatus('pending')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
-              filterStatus === 'pending'
-                ? 'bg-white text-slate-700 shadow-xs dark:bg-slate-700 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-            }`}
           >
             대기 중 ({requests.filter((r) => r.status === 'pending').length})
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={filterStatus === 'resolved' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setFilterStatus('resolved')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
-              filterStatus === 'resolved'
-                ? 'bg-white text-slate-700 shadow-xs dark:bg-slate-700 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-            }`}
           >
             결재 완료 ({requests.filter((r) => r.status !== 'pending').length})
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={filterStatus === 'all' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setFilterStatus('all')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
-              filterStatus === 'all'
-                ? 'bg-white text-slate-700 shadow-xs dark:bg-slate-700 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-            }`}
           >
             전체 보기
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -229,33 +221,36 @@ export const LeaveApprovalInboxView: React.FC<LeaveApprovalInboxViewProps> = ({
                 <div className="flex items-center gap-2 shrink-0">
                   {isPending ? (
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleOpenReject(req)}
-                        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400"
+                        leftIcon={<XCircle className="h-3.5 w-3.5" />}
+                        className="text-rose-600 hover:bg-rose-50 dark:text-rose-400"
                       >
-                        <XCircle className="h-3.5 w-3.5" />
                         반려
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleApprove(req)}
-                        className="flex items-center gap-1 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-slate-800"
+                        leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
                         승인 및 차감
-                      </button>
+                      </Button>
                     </div>
                   ) : isApproved ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
-                      <BadgeCheck className="h-3.5 w-3.5" />
+                    <StatusBadge status="success" size="sm" pill>
+                      <BadgeCheck className="h-3.5 w-3.5 inline mr-1" />
                       승인 완료
-                    </span>
+                    </StatusBadge>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
-                      <XCircle className="h-3.5 w-3.5" />
+                    <StatusBadge status="danger" size="sm" pill>
+                      <XCircle className="h-3.5 w-3.5 inline mr-1" />
                       반려됨
-                    </span>
+                    </StatusBadge>
                   )}
                 </div>
               </div>
@@ -272,12 +267,35 @@ export const LeaveApprovalInboxView: React.FC<LeaveApprovalInboxViewProps> = ({
       </div>
 
       {/* 반려 사유 작성 모달 */}
-      {rejectionModalReq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              휴가 신청 반려 사유 작성
-            </h3>
+      <Modal
+        isOpen={Boolean(rejectionModalReq)}
+        onClose={() => setRejectionModalReq(null)}
+        title="휴가 신청 반려 사유 작성"
+        intent="form"
+        maxWidth="sm"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setRejectionModalReq(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleConfirmReject}
+            >
+              반려 처리
+            </Button>
+          </div>
+        }
+      >
+        {rejectionModalReq && (
+          <div className="space-y-3">
             <p className="text-xs text-slate-500">
               [{rejectionModalReq.staffName}] 직원에게 전달될 반려 사유를 구체적으로 작성하세요.
             </p>
@@ -288,25 +306,9 @@ export const LeaveApprovalInboxView: React.FC<LeaveApprovalInboxViewProps> = ({
               className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 resize-none h-24 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               required
             />
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRejectionModalReq(null)}
-                className="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReject}
-                className="rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-rose-700 shadow-xs"
-              >
-                반려 처리
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

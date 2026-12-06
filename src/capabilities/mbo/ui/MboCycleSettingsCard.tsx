@@ -3,6 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input } from '@/shared/components/ui';
 import {
   DEFAULT_MBO_CYCLE,
   type MboCycleSettings,
@@ -73,25 +74,25 @@ export function MboCycleSettingsCard({ onChange }: Props) {
         <div className="flex gap-2">
           <label className="flex-1 text-xs font-bold text-slate-600">
             잠금 월
-            <input
+            <Input
               type="number"
               min={1}
               max={12}
               disabled={!canEdit || !settings.goalLockEnabled}
               value={settings.goalLockMonth}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, goalLockMonth: Number(event.target.value) }))}
             />
           </label>
           <label className="flex-1 text-xs font-bold text-slate-600">
             잠금 일
-            <input
+            <Input
               type="number"
               min={1}
               max={31}
               disabled={!canEdit || !settings.goalLockEnabled}
               value={settings.goalLockDay}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, goalLockDay: Number(event.target.value) }))}
             />
           </label>
@@ -99,63 +100,65 @@ export function MboCycleSettingsCard({ onChange }: Props) {
         <div className="flex gap-2 sm:col-span-2">
           <label className="flex-1 text-xs font-bold text-slate-600">
             평가 시작 월
-            <input
+            <Input
               type="number"
               min={1}
               max={12}
               disabled={!canEdit}
               value={settings.reviewStartMonth}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, reviewStartMonth: Number(event.target.value) }))}
             />
           </label>
           <label className="flex-1 text-xs font-bold text-slate-600">
             시작 일
-            <input
+            <Input
               type="number"
               min={1}
               max={31}
               disabled={!canEdit}
               value={settings.reviewStartDay}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, reviewStartDay: Number(event.target.value) }))}
             />
           </label>
           <label className="flex-1 text-xs font-bold text-slate-600">
             평가 종료 월
-            <input
+            <Input
               type="number"
               min={1}
               max={12}
               disabled={!canEdit}
               value={settings.reviewEndMonth}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, reviewEndMonth: Number(event.target.value) }))}
             />
           </label>
           <label className="flex-1 text-xs font-bold text-slate-600">
             종료 일
-            <input
+            <Input
               type="number"
               min={1}
               max={31}
               disabled={!canEdit}
               value={settings.reviewEndDay}
-              className="mt-1 min-h-12 w-full rounded-xl border px-3"
+              className="mt-1 min-h-12"
               onChange={(event) => setSettings((current) => ({ ...current, reviewEndDay: Number(event.target.value) }))}
             />
           </label>
         </div>
       </div>
       {canEdit ? (
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           disabled={busy}
-          className="mt-4 min-h-12 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:opacity-50"
+          className="mt-4 min-h-12"
           onClick={() => void save()}
         >
           기간 설정 저장
-        </button>
+        </Button>
       ) : (
         <p className="mt-3 text-xs text-slate-500">사업주·관리자만 기간을 변경할 수 있습니다.</p>
       )}

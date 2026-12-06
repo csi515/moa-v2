@@ -21,6 +21,7 @@ import {
 } from '../domain/workloadCapacityEngine';
 import { WorkloadThresholdSettingsModal } from './WorkloadThresholdSettingsModal';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 // 샘플 부하 데이터
 const SAMPLE_WORKLOAD_ITEMS: TeamMemberWorkloadItem[] = [
@@ -272,13 +273,15 @@ export const TeamWeeklyWorkloadView: React.FC<TeamWeeklyWorkloadViewProps> = ({
 
           {/* 임계치 설정 버튼 (관리자 전용) */}
           {userScope.canManageThresholds && (
-            <button
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setIsSettingsOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              leftIcon={<Sliders className="h-3.5 w-3.5 text-slate-700" />}
             >
-              <Sliders className="h-3.5 w-3.5 text-slate-700" />
               임계치 설정
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -418,13 +421,15 @@ export const TeamWeeklyWorkloadView: React.FC<TeamWeeklyWorkloadViewProps> = ({
                 {(currentUser.role === 'owner' ||
                   currentUser.role === 'director' ||
                   currentUser.role === 'manager') && (
-                  <button
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleOpenReassign(member)}
-                    className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:text-slate-500 dark:hover:bg-slate-900/50"
+                    leftIcon={<ArrowRightLeft className="h-3.5 w-3.5" />}
                   >
-                    <ArrowRightLeft className="h-3.5 w-3.5" />
                     업무 재분배
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -448,82 +453,82 @@ export const TeamWeeklyWorkloadView: React.FC<TeamWeeklyWorkloadViewProps> = ({
       />
 
       {/* 업무 재분배 다이얼로그 모달 */}
-      {reassignModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              팀 내 업무 부하 재분배
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              과중한 팀원의 주간 과업을 가용 역량이 있는 팀원에게 안전하게 이관합니다.
-            </p>
-
-            <div className="mt-4 space-y-3">
-              <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  출발 팀원 (업무 경감):
-                </label>
-                <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                  {items.find((i) => i.memberId === sourceMemberId)?.memberName} (
-                  {items.find((i) => i.memberId === sourceMemberId)?.departmentName})
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  도착 팀원 (업무 수임):
-                </label>
-                <select
-                  value={targetMemberId}
-                  onChange={(e) => setTargetMemberId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <option value="">수임 대상 선택</option>
-                  {items
-                    .filter((i) => i.memberId !== sourceMemberId)
-                    .map((target) => (
-                      <option key={target.memberId} value={target.memberId}>
-                        {target.memberName} ({target.departmentName}) - 부하율 {target.workloadRatePercent}%
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  이관 업무 시간:
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="20"
-                  value={taskHoursToMove}
-                  onChange={(e) => setTaskHoursToMove(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                />
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReassignModalOpen(false)}
-                className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleExecuteReassign}
-                disabled={!targetMemberId}
-                className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-              >
-                재분배 적용
-              </button>
+      <Modal
+        isOpen={reassignModalOpen}
+        onClose={() => setReassignModalOpen(false)}
+        title="팀 내 업무 부하 재분배"
+        description="과중한 팀원의 주간 과업을 가용 역량이 있는 팀원에게 안전하게 이관합니다."
+        intent="form"
+        maxWidth="md"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setReassignModalOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleExecuteReassign}
+              disabled={!targetMemberId}
+            >
+              재분배 적용
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              출발 팀원 (업무 경감):
+            </label>
+            <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              {items.find((i) => i.memberId === sourceMemberId)?.memberName} (
+              {items.find((i) => i.memberId === sourceMemberId)?.departmentName})
             </div>
           </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              도착 팀원 (업무 수임):
+            </label>
+            <select
+              value={targetMemberId}
+              onChange={(e) => setTargetMemberId(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="">수임 대상 선택</option>
+              {items
+                .filter((i) => i.memberId !== sourceMemberId)
+                .map((target) => (
+                  <option key={target.memberId} value={target.memberId}>
+                    {target.memberName} ({target.departmentName}) - 부하율 {target.workloadRatePercent}%
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              이관 업무 시간:
+            </label>
+            <Input
+              type="number"
+              inputSize="sm"
+              min={1}
+              max={20}
+              value={taskHoursToMove}
+              onChange={(e) => setTaskHoursToMove(Number(e.target.value))}
+              className="mt-1"
+            />
+          </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

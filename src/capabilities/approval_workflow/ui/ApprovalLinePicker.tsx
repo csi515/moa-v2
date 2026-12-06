@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { SavedApprovalLine } from '../services/approvalWorkflowService';
+import { Button, Input } from '@/shared/components/ui';
 
 type Props = {
   lines: SavedApprovalLine[];
@@ -28,17 +29,18 @@ export const ApprovalLinePicker: React.FC<Props> = ({
     <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-slate-700">저장된 결재선</p>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={busy || !canSave}
           onClick={() => {
             setLineTitle('');
             setSaveOpen(true);
           }}
-          className="h-9 rounded-lg bg-white px-3 text-xs font-semibold text-slate-700 border border-slate-200 disabled:opacity-50"
         >
           현재 결재선 저장
-        </button>
+        </Button>
       </div>
       <select
         aria-label="저장된 결재선"
@@ -55,40 +57,45 @@ export const ApprovalLinePicker: React.FC<Props> = ({
         ))}
       </select>
       {selectedId && onDelete ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={busy}
           onClick={() => void onDelete(selectedId)}
-          className="h-9 text-xs font-semibold text-rose-700"
+          className="text-rose-700 hover:bg-rose-50"
         >
           선택한 결재선 삭제
-        </button>
+        </Button>
       ) : null}
 
       {saveOpen ? (
         <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
           <label className="block text-xs font-semibold text-slate-700">
             결재선 이름
-            <input
+            <Input
               value={lineTitle}
               onChange={(e) => setLineTitle(e.target.value)}
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className="mt-1 h-11"
               placeholder="예: 구매 기본 결재선"
               maxLength={80}
             />
           </label>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
-              className="h-10 flex-1 rounded-lg border border-slate-200 text-xs font-medium"
+              variant="outline"
+              size="sm"
+              className="flex-1"
               onClick={() => setSaveOpen(false)}
               disabled={saving}
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="h-10 flex-1 rounded-lg bg-slate-900 text-xs font-semibold text-white disabled:opacity-50"
+              size="sm"
+              className="flex-1"
               disabled={saving || !lineTitle.trim()}
               onClick={() => {
                 setSaving(true);
@@ -98,7 +105,7 @@ export const ApprovalLinePicker: React.FC<Props> = ({
               }}
             >
               저장
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

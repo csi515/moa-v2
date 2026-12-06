@@ -3,6 +3,7 @@ import type { ApprovalMemberOption, SavedApprovalLine } from '../services/approv
 import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
 import { useAsyncLock } from '@/shared/hooks';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 type Props = {
   open: boolean;
@@ -67,18 +68,18 @@ export const ApprovalDraftModal: React.FC<Props> = ({
     setSelectedLineId('');
   }, [open, initialTitle, initialAmount, initialDescription, initialReviewerId, initialApproverId]);
 
-  if (!open) return null;
-
   const history = readRejectionHistory(content ?? undefined);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 p-0 sm:items-center sm:justify-center sm:p-4">
-      <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-lg sm:rounded-2xl">
-        <h2 className="text-lg font-bold text-slate-900">
-          {mode === 'resubmit' ? '반려 문서 수정·재상신' : '신규 전자결재 기안'}
-        </h2>
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title={mode === 'resubmit' ? '반려 문서 수정·재상신' : '신규 전자결재 기안'}
+      maxWidth="lg"
+    >
+      <div>
         {history.length > 0 ? (
-          <ol className="mt-3 space-y-2">
+          <ol className="space-y-2 mb-4">
             {history.map((note) => (
               <li key={note.id} className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
                 <p className="font-bold">{note.stepLabel} 반려</p>
@@ -88,7 +89,7 @@ export const ApprovalDraftModal: React.FC<Props> = ({
           </ol>
         ) : null}
         <form
-          className="mt-4 space-y-3"
+          className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
             void runWithLock(async () => {
@@ -98,21 +99,21 @@ export const ApprovalDraftModal: React.FC<Props> = ({
         >
           <label className="block text-xs font-semibold text-slate-700">
             기안 제목 *
-            <input
+            <Input
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className="mt-1 h-12"
               placeholder="예: 3분기 사무용품 구매 품의"
             />
           </label>
           <label className="block text-xs font-semibold text-slate-700">
             품의 금액 (원)
-            <input
+            <Input
               type="number"
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className="mt-1 h-12"
             />
           </label>
           <label className="block text-xs font-semibold text-slate-700">
@@ -193,24 +194,25 @@ export const ApprovalDraftModal: React.FC<Props> = ({
             </select>
           </label>
           <div className="flex gap-2 pt-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={onClose}
               disabled={busy}
-              className="h-12 flex-1 rounded-xl border border-slate-200 text-sm font-medium text-slate-600"
+              className="h-12 flex-1"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={busy || isLocked}
-              className="h-12 flex-1 rounded-xl bg-slate-900 text-sm font-medium text-white disabled:opacity-50"
+              className="h-12 flex-1"
             >
               {mode === 'resubmit' ? '다시 상신' : '상신'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };

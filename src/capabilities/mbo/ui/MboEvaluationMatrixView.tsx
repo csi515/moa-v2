@@ -16,6 +16,7 @@ import {
   type MboEvaluationType,
 } from '../domain/mboEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal, StatusBadge } from '@/shared/components/ui';
 
 export interface EvaluationItem {
   id: string;
@@ -85,15 +86,15 @@ export const MboEvaluationMatrixView: React.FC<MboEvaluationMatrixViewProps> = (
   const getGradeBadge = (grade: MboEvaluationGrade) => {
     switch (grade) {
       case 'S':
-        return <span className="px-2 py-0.5 rounded-full font-black text-xs bg-slate-100 text-slate-700">등급 S (탁월)</span>;
+        return <StatusBadge status="neutral" size="sm" pill>등급 S (탁월)</StatusBadge>;
       case 'A':
-        return <span className="px-2 py-0.5 rounded-full font-black text-xs bg-emerald-100 text-emerald-700">등급 A (우수)</span>;
+        return <StatusBadge status="success" size="sm" pill>등급 A (우수)</StatusBadge>;
       case 'B':
-        return <span className="px-2 py-0.5 rounded-full font-black text-xs bg-blue-100 text-blue-700">등급 B (보통)</span>;
+        return <StatusBadge status="info" size="sm" pill>등급 B (보통)</StatusBadge>;
       case 'C':
-        return <span className="px-2 py-0.5 rounded-full font-black text-xs bg-amber-100 text-amber-700">등급 C (미흡)</span>;
+        return <StatusBadge status="warning" size="sm" pill>등급 C (미흡)</StatusBadge>;
       case 'D':
-        return <span className="px-2 py-0.5 rounded-full font-black text-xs bg-rose-100 text-rose-700">등급 D (경고)</span>;
+        return <StatusBadge status="danger" size="sm" pill>등급 D (경고)</StatusBadge>;
     }
   };
 
@@ -192,14 +193,15 @@ export const MboEvaluationMatrixView: React.FC<MboEvaluationMatrixViewProps> = (
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>평가서 등록</span>
-          </button>
+            평가서 등록
+          </Button>
         </div>
       </div>
 
@@ -249,11 +251,14 @@ export const MboEvaluationMatrixView: React.FC<MboEvaluationMatrixViewProps> = (
       </div>
 
       {/* 신규 평가 모달 */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">성과 평가서 작성</h3>
-            <form onSubmit={handleSubmit} className="space-y-4">
+      <Modal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="성과 평가서 작성"
+        intent="form"
+        maxWidth="md"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">평가 유형</label>
                 <select
@@ -274,13 +279,13 @@ export const MboEvaluationMatrixView: React.FC<MboEvaluationMatrixViewProps> = (
                   <span>평가 점수: {score}점</span>
                   <span>{getGradeBadge(calculateGradeFromScore(score))}</span>
                 </div>
-                <input
+                <Input
                   type="range"
-                  min="0"
-                  max="100"
+                  min={0}
+                  max={100}
                   value={score}
                   onChange={(e) => setScore(Number(e.target.value))}
-                  className="w-full accent-purple-600"
+                  className="w-full accent-slate-900 border-none px-0 bg-transparent shadow-none"
                 />
               </div>
 
@@ -306,24 +311,24 @@ export const MboEvaluationMatrixView: React.FC<MboEvaluationMatrixViewProps> = (
               </label>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-xs"
+                  variant="primary"
+                  size="sm"
                 >
                   평가 제출
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

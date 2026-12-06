@@ -3,7 +3,7 @@ import { useList, useGetIdentity } from '@refinedev/core';
 import { FileCheck, Clock, CheckCircle2, XCircle, Plus, Search, FileText } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, Modal, PageListSkeleton } from '@/shared/components/ui';
 import { summarizeApprovalMetrics } from '../domain/approvalEngine';
 import { ApprovalDraftModal } from './ApprovalDraftModal';
 import { ApprovalRequestTable } from './ApprovalRequestTable';
@@ -180,14 +180,14 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
           </div>
           <p className="mt-1 text-sm text-slate-500">기안자가 검토자·승인자를 지정하고, 지정된 사람만 처리합니다.</p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="flex h-12 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
+          leftIcon={<Plus className="h-4 w-4" />}
+          className="h-12"
         >
-          <Plus className="h-4 w-4" />
           신규 결재 기안
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -215,25 +215,24 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
             ['approved', '승인 완료'],
             ['rejected', '반려·초안'],
           ].map(([value, label]) => (
-            <button
+            <Button
               key={value}
               type="button"
+              variant={selectedStatus === value ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setSelectedStatus(value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                selectedStatus === value ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
             >
               {label}
-            </button>
+            </Button>
           ))}
         </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
+        <div className="w-full sm:w-64">
+          <Input
+            inputSize="sm"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="기안 제목 검색..."
-            className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs"
+            leftIcon={<Search className="h-4 w-4" />}
           />
         </div>
       </div>
@@ -286,35 +285,39 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
         }}
       />
 
-      {actions.rejectTarget ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center">
-          <div className="w-full rounded-t-2xl bg-white p-5 sm:max-w-md sm:rounded-2xl">
-            <h3 className="text-base font-bold text-slate-900">반려 사유</h3>
-            <textarea
-              className="mt-3 min-h-24 w-full rounded-lg border border-slate-300 p-3 text-sm"
-              value={actions.rejectReason}
-              onChange={(e) => actions.setRejectReason(e.target.value)}
-              placeholder="보완이 필요한 항목을 구체적으로 적어 주세요"
-            />
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl border border-slate-300"
-                onClick={() => actions.setRejectTarget(null)}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl bg-rose-700 font-bold text-white"
-                onClick={() => void actions.confirmReject()}
-              >
-                반려
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(actions.rejectTarget)}
+        onClose={() => actions.setRejectTarget(null)}
+        title="반려 사유"
+        maxWidth="md"
+      >
+        <div>
+          <textarea
+            className="min-h-24 w-full rounded-lg border border-slate-300 p-3 text-sm"
+            value={actions.rejectReason}
+            onChange={(e) => actions.setRejectReason(e.target.value)}
+            placeholder="보완이 필요한 항목을 구체적으로 적어 주세요"
+          />
+          <div className="mt-3 flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 flex-1"
+              onClick={() => actions.setRejectTarget(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              className="h-12 flex-1"
+              onClick={() => void actions.confirmReject()}
+            >
+              반려
+            </Button>
           </div>
         </div>
-      ) : null}
+      </Modal>
     </div>
   );
 };

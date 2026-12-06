@@ -27,6 +27,13 @@ import {
   type InstructorContractData,
 } from './InstructorContractModal';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  Button,
+  Input,
+  StandardDataTable,
+  StatusBadge,
+} from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface CourseSettlementRecord {
   id: string;
@@ -211,9 +218,9 @@ export const InstructorCommissionSettlementView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold text-slate-900">문화센터 강사료 수강매출 정산 대장</h1>
-            <span className="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">
-              RS % & 3.3% 원천징수
-            </span>
+            <StatusBadge status="info" size="sm" pill>
+              RS % &amp; 3.3% 원천징수
+            </StatusBadge>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             강좌별 수강료 매출 총액, 재료비/카드수수료 차감, 강사 배분율(RS %) 및 사업소득세 자동 산출
@@ -222,31 +229,32 @@ export const InstructorCommissionSettlementView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           {/* 정산 월 선택 */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs">
-            <Calendar className="w-3.5 h-3.5 text-slate-500" />
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              className="border-none p-0 text-xs font-medium focus:ring-0 cursor-pointer"
-            />
-          </div>
+          <Input
+            type="month"
+            inputSize="sm"
+            leftIcon={<Calendar className="w-3.5 h-3.5" />}
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="w-36 text-xs font-medium cursor-pointer"
+          />
 
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => handleOpenContractModal()}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition-colors"
+            leftIcon={<FileSignature className="w-4 h-4" />}
           >
-            <FileSignature className="w-4 h-4" />
             강사 위탁계약 체결
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-sm transition-colors"
+            leftIcon={<Printer className="w-4 h-4 text-slate-600" />}
           >
-            <Printer className="w-4 h-4 text-slate-600" />
             정산서 인쇄
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -270,9 +278,8 @@ export const InstructorCommissionSettlementView: React.FC = () => {
           </div>
           <div className="mt-2">
             <span className="text-2xl font-extrabold text-slate-900 tabular-nums">
-              {summaryKPI.totalGrossSales.toLocaleString()}
+              {formatCurrency(summaryKPI.totalGrossSales)}
             </span>
-            <span className="text-xs text-slate-500 ml-0.5">원</span>
           </div>
         </div>
 
@@ -283,12 +290,11 @@ export const InstructorCommissionSettlementView: React.FC = () => {
           </div>
           <div className="mt-2">
             <span className="text-2xl font-extrabold text-blue-700 tabular-nums">
-              {summaryKPI.totalInstructorNetPayout.toLocaleString()}
+              {formatCurrency(summaryKPI.totalInstructorNetPayout)}
             </span>
-            <span className="text-xs text-blue-600 ml-0.5">원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-1 tabular-nums">
-            원천징수(3.3%): {summaryKPI.totalWithholdingTax.toLocaleString()}원
+            원천징수(3.3%): {formatCurrency(summaryKPI.totalWithholdingTax)}
           </div>
         </div>
 
@@ -299,55 +305,54 @@ export const InstructorCommissionSettlementView: React.FC = () => {
           </div>
           <div className="mt-2">
             <span className="text-2xl font-extrabold text-slate-700 tabular-nums">
-              {summaryKPI.totalCenterShare.toLocaleString()}
+              {formatCurrency(summaryKPI.totalCenterShare)}
             </span>
-            <span className="text-xs text-slate-800 ml-0.5">원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-1 tabular-nums">
-            재료비 공제: {summaryKPI.totalMaterialCost.toLocaleString()}원
+            재료비 공제: {formatCurrency(summaryKPI.totalMaterialCost)}
           </div>
         </div>
       </div>
 
       {/* 검색 및 필터 바 */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 print:hidden">
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
+        <div className="w-full sm:w-72">
+          <Input
             type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4" />}
             placeholder="강좌명, 강사명 검색..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            onClear={searchQuery ? () => setSearchQuery('') : undefined}
           />
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
-            <button
+          <div className="flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 gap-1">
+            <Button
+              variant={statusFilter === 'ALL' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                statusFilter === 'ALL' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'
-              }`}
             >
               전체 ({calculatedItems.length})
-            </button>
-            <button
+            </Button>
+            <Button
+              variant={statusFilter === 'PENDING' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setStatusFilter('PENDING')}
-              className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                statusFilter === 'PENDING' ? 'bg-white shadow-sm text-amber-600' : 'text-slate-500'
-              }`}
+              className={statusFilter === 'PENDING' ? 'text-amber-600' : ''}
             >
               지급대기
-            </button>
-            <button
+            </Button>
+            <Button
+              variant={statusFilter === 'COMPLETED' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setStatusFilter('COMPLETED')}
-              className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                statusFilter === 'COMPLETED' ? 'bg-white shadow-sm text-emerald-600' : 'text-slate-500'
-              }`}
+              className={statusFilter === 'COMPLETED' ? 'text-emerald-600' : ''}
             >
               정산완료
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -362,103 +367,167 @@ export const InstructorCommissionSettlementView: React.FC = () => {
 
       {/* 강좌별 정산 대장 테이블 */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th className="py-3 px-3.5 font-semibold">강좌명 / 강사</th>
-                <th className="py-3 px-3 font-semibold text-center">회원/고객</th>
-                <th className="py-3 px-3 font-semibold text-right">총 매출</th>
-                <th className="py-3 px-3 font-semibold text-right">공제(재료+카드)</th>
-                <th className="py-3 px-3 font-semibold text-right">순배분 대상</th>
-                <th className="py-3 px-3 font-semibold text-center">RS 요율</th>
-                <th className="py-3 px-3 font-semibold text-right">강사 배분(세전)</th>
-                <th className="py-3 px-3 font-semibold text-right">원천징수(3.3%)</th>
-                <th className="py-3 px-3.5 font-semibold text-right text-blue-700">강사 실수령액</th>
-                <th className="py-3 px-3 font-semibold text-right text-slate-700">센터 귀속</th>
-                <th className="py-3 px-3 font-semibold text-center print:hidden">상태</th>
-                <th className="py-3 px-3.5 font-semibold text-center print:hidden">계약/조치</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filteredItems.map((item) => {
+        <StandardDataTable
+          data={filteredItems}
+          keyExtractor={(item) => item.id}
+          density="compact"
+          columns={[
+            {
+              key: 'course',
+              header: '강좌명 / 강사',
+              render: (item) => (
+                <div>
+                  <div className="font-semibold text-slate-900">{item.courseName}</div>
+                  <div className="text-slate-500 text-[11px] flex items-center gap-1 mt-0.5">
+                    <span>강사: {item.instructorName}</span>
+                    <span className="text-slate-300">|</span>
+                    <span>{item.instructorPhone}</span>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: 'enrolled',
+              header: '회원/고객',
+              align: 'center',
+              render: (item) => (
+                <div>
+                  <span className="font-semibold text-slate-800 tabular-nums">{item.shareResult.totalEnrolled}명</span>
+                  <div className="text-[10px] text-slate-400 tabular-nums">
+                    {formatCurrency(item.shareResult.tuitionFeePerPerson)}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: 'grossSales',
+              header: '총 매출',
+              align: 'right',
+              render: (item) => (
+                <span className="font-medium text-slate-900 tabular-nums">
+                  {formatCurrency(item.shareResult.totalGrossSales)}
+                </span>
+              ),
+            },
+            {
+              key: 'deductions',
+              header: '공제(재료+카드)',
+              align: 'right',
+              render: (item) => {
                 const r = item.shareResult;
-                const isCompleted = item.status === 'COMPLETED';
-
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-3.5">
-                      <div className="font-semibold text-slate-900">{item.courseName}</div>
-                      <div className="text-slate-500 text-[11px] flex items-center gap-1 mt-0.5">
-                        <span>강사: {item.instructorName}</span>
-                        <span className="text-slate-300">|</span>
-                        <span>{item.instructorPhone}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-center">
-                      <span className="font-semibold text-slate-800 tabular-nums">{r.totalEnrolled}명</span>
-                      <div className="text-[10px] text-slate-400 tabular-nums">
-                        {r.tuitionFeePerPerson.toLocaleString()}원
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-right font-medium text-slate-900 tabular-nums">
-                      {r.totalGrossSales.toLocaleString()}원
-                    </td>
-                    <td className="py-3 px-3 text-right text-red-500 text-[11px] tabular-nums">
-                      -{(r.totalMaterialCostDeduction + r.totalCardFeeDeduction).toLocaleString()}원
-                      <div className="text-[10px] text-slate-400 tabular-nums">
-                        (재료 {r.totalMaterialCostDeduction.toLocaleString()} + 카드 {r.totalCardFeeDeduction.toLocaleString()})
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-800 tabular-nums">
-                      {r.netRevenueToShare.toLocaleString()}원
-                    </td>
-                    <td className="py-3 px-3 text-center">
-                      <span className="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md font-bold text-[11px] tabular-nums">
-                        {Math.round(r.instructorShareRate * 100)}%
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 text-right text-slate-700 tabular-nums">
-                      {r.instructorGrossPay.toLocaleString()}원
-                    </td>
-                    <td className="py-3 px-3 text-right text-slate-500 text-[11px] tabular-nums">
-                      -{r.totalWithholdingTax.toLocaleString()}원
-                      <div className="text-[10px] text-slate-400 tabular-nums">
-                        (소득 {r.incomeTax.toLocaleString()} / 지방 {r.localIncomeTax.toLocaleString()})
-                      </div>
-                    </td>
-                    <td className="py-3 px-3.5 text-right font-extrabold text-blue-600 bg-blue-50/30 tabular-nums">
-                      {r.instructorNetPayout.toLocaleString()}원
-                    </td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-700 tabular-nums">
-                      {r.centerGrossShare.toLocaleString()}원
-                    </td>
-                    <td className="py-3 px-3 text-center print:hidden">
-                      <button
-                        onClick={() => handleToggleStatus(item.id)}
-                        className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
-                          isCompleted
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                            : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
-                        }`}
-                      >
-                        {isCompleted ? '정산완료' : '지급대기'}
-                      </button>
-                    </td>
-                    <td className="py-3 px-3.5 text-center print:hidden">
-                      <button
-                        onClick={() => handleOpenContractModal(item)}
-                        className="px-2 py-1 text-[11px] font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 transition-colors"
-                      >
-                        위탁계약서
-                      </button>
-                    </td>
-                  </tr>
+                  <div className="text-red-500 text-[11px] tabular-nums">
+                    -{formatCurrency(r.totalMaterialCostDeduction + r.totalCardFeeDeduction)}
+                    <div className="text-[10px] text-slate-400 tabular-nums">
+                      (재료 {formatCurrency(r.totalMaterialCostDeduction)} + 카드 {formatCurrency(r.totalCardFeeDeduction)})
+                    </div>
+                  </div>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+            {
+              key: 'netRevenueToShare',
+              header: '순배분 대상',
+              align: 'right',
+              render: (item) => (
+                <span className="font-semibold text-slate-800 tabular-nums">
+                  {formatCurrency(item.shareResult.netRevenueToShare)}
+                </span>
+              ),
+            },
+            {
+              key: 'rsRate',
+              header: 'RS 요율',
+              align: 'center',
+              render: (item) => (
+                <StatusBadge status="info" size="sm">
+                  {Math.round(item.shareResult.instructorShareRate * 100)}%
+                </StatusBadge>
+              ),
+            },
+            {
+              key: 'instructorGrossPay',
+              header: '강사 배분(세전)',
+              align: 'right',
+              render: (item) => (
+                <span className="text-slate-700 tabular-nums">
+                  {formatCurrency(item.shareResult.instructorGrossPay)}
+                </span>
+              ),
+            },
+            {
+              key: 'withholdingTax',
+              header: '원천징수(3.3%)',
+              align: 'right',
+              render: (item) => {
+                const r = item.shareResult;
+                return (
+                  <div className="text-slate-500 text-[11px] tabular-nums">
+                    -{formatCurrency(r.totalWithholdingTax)}
+                    <div className="text-[10px] text-slate-400 tabular-nums">
+                      (소득 {formatCurrency(r.incomeTax)} / 지방 {formatCurrency(r.localIncomeTax)})
+                    </div>
+                  </div>
+                );
+              },
+            },
+            {
+              key: 'instructorNetPayout',
+              header: '강사 실수령액',
+              align: 'right',
+              render: (item) => (
+                <span className="font-extrabold text-blue-600 tabular-nums">
+                  {formatCurrency(item.shareResult.instructorNetPayout)}
+                </span>
+              ),
+            },
+            {
+              key: 'centerGrossShare',
+              header: '센터 귀속',
+              align: 'right',
+              render: (item) => (
+                <span className="font-semibold text-slate-700 tabular-nums">
+                  {formatCurrency(item.shareResult.centerGrossShare)}
+                </span>
+              ),
+            },
+            {
+              key: 'status',
+              header: '상태',
+              align: 'center',
+              render: (item) => {
+                const isCompleted = item.status === 'COMPLETED';
+                return (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleToggleStatus(item.id)}
+                    className="print:hidden p-0 hover:bg-transparent"
+                  >
+                    <StatusBadge status={isCompleted ? 'success' : 'warning'} size="sm">
+                      {isCompleted ? '정산완료' : '지급대기'}
+                    </StatusBadge>
+                  </Button>
+                );
+              },
+            },
+            {
+              key: 'contract',
+              header: '계약/조치',
+              align: 'center',
+              render: (item) => (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenContractModal(item)}
+                  className="print:hidden"
+                >
+                  위탁계약서
+                </Button>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* 위탁 계약 체결 모달 연동 */}

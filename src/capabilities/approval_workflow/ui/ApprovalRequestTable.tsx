@@ -7,6 +7,7 @@ import {
   type ApprovalRequestRow,
   type ApprovalStepRow,
 } from '../services/approvalWorkflowService';
+import { Button, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 
 type Props = {
   requests: ApprovalRequestRow[];
@@ -34,19 +35,71 @@ export const ApprovalRequestTable: React.FC<Props> = ({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs text-slate-600">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
-          <tr>
-            <th className="px-4 py-3">기안 문서</th>
-            <th className="px-4 py-3">기안자</th>
-            <th className="px-4 py-3">단계</th>
-            <th className="px-4 py-3">상태</th>
-            <th className="px-4 py-3 text-right">작업</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {requests.map((req) => {
+    <StandardDataTable
+      data={requests}
+      keyExtractor={(req) => req.id}
+      density="compact"
+      columns={[
+        {
+          key: 'title',
+          header: '기안 문서',
+          render: (req) => {
+            const history = readRejectionHistory(req.content ?? undefined);
+            return (
+              <div className="font-medium text-slate-900 text-xs">
+                <div>{req.title}</div>
+                {isResearchGateApprovalEntity(req.entity_type) ? (
+                  <span className="mt-1 inline-block rounded bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                    연구 게이트
+                  </span>
+                ) : null}
+                {history[0] ? (
+                  <p className="mt-1 text-[11px] text-rose-700">
+                    최근 반려: {history[history.length - 1].reason}
+                  </p>
+                ) : null}
+              </div>
+            );
+          },
+        },
+        {
+          key: 'requester',
+          header: '기안자',
+          className: 'text-xs text-slate-600',
+          render: (req) => req.requester_name || '직원',
+        },
+        {
+          key: 'step',
+          header: '단계',
+          className: 'text-xs text-slate-600 tabular-nums',
+          render: (req) => `${req.current_step_order} / ${req.total_steps}`,
+        },
+        {
+          key: 'status',
+          header: '상태',
+          render: (req) => (
+            <StatusBadge
+              status={
+                req.status === 'approved'
+                  ? 'success'
+                  : req.status === 'draft' || req.status === 'rejected'
+                    ? 'danger'
+                    : 'warning'
+              }
+              size="sm"
+            >
+              {req.status === 'approved' && '승인'}
+              {req.status === 'rejected' && '반려'}
+              {req.status === 'pending' && '심사 중'}
+              {req.status === 'draft' && (req.rejection_reason ? '반려 초안' : '임시 저장')}
+            </StatusBadge>
+          ),
+        },
+        {
+          key: 'actions',
+          header: '작업',
+          align: 'right',
+          render: (req) => {
             const pending = findPendingStepForRequest(req, steps);
             const canAct =
               req.status === 'pending' &&
@@ -67,80 +120,47 @@ export const ApprovalRequestTable: React.FC<Props> = ({
               req.status === 'draft' &&
               Boolean(req.rejection_reason) &&
               (!req.requester_id || req.requester_id === userId);
-            const history = readRejectionHistory(req.content ?? undefined);
             return (
-              <tr key={req.id} className="hover:bg-slate-50/50">
-                <td className="px-4 py-3.5 font-medium text-slate-900">
-                  <div>{req.title}</div>
-                  {isResearchGateApprovalEntity(req.entity_type) ? (
-                    <span className="mt-1 inline-block rounded bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                      연구 게이트
-                    </span>
-                  ) : null}
-                  {history[0] ? (
-                    <p className="mt-1 text-[11px] text-rose-700">
-                      최근 반려: {history[history.length - 1].reason}
-                    </p>
-                  ) : null}
-                </td>
-                <td className="px-4 py-3.5">{req.requester_name || '직원'}</td>
-                <td className="px-4 py-3.5">
-                  {req.current_step_order} / {req.total_steps}
-                </td>
-                <td className="px-4 py-3.5">
-                  <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                      req.status === 'approved'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : req.status === 'draft' || req.status === 'rejected'
-                          ? 'bg-rose-50 text-rose-700'
-                          : 'bg-amber-50 text-amber-700'
-                    }`}
+              <div className="flex justify-end gap-1.5">
+                {canAct && pending ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={processingId === req.id}
+                      onClick={() => onApprove(req)}
+                      className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                    >
+                      승인
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={processingId === req.id}
+                      onClick={() => onReject(req, pending.id)}
+                      className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                    >
+                      반려
+                    </Button>
+                  </>
+                ) : null}
+                {canResubmit ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onResubmit(req)}
                   >
-                    {req.status === 'approved' && '승인'}
-                    {req.status === 'rejected' && '반려'}
-                    {req.status === 'pending' && '심사 중'}
-                    {req.status === 'draft' && (req.rejection_reason ? '반려 초안' : '임시 저장')}
-                  </span>
-                </td>
-                <td className="px-4 py-3.5 text-right">
-                  <div className="flex justify-end gap-1.5">
-                    {canAct && pending ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={processingId === req.id}
-                          onClick={() => onApprove(req)}
-                          className="rounded bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 disabled:opacity-50"
-                        >
-                          승인
-                        </button>
-                        <button
-                          type="button"
-                          disabled={processingId === req.id}
-                          onClick={() => onReject(req, pending.id)}
-                          className="rounded bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 disabled:opacity-50"
-                        >
-                          반려
-                        </button>
-                      </>
-                    ) : null}
-                    {canResubmit ? (
-                      <button
-                        type="button"
-                        onClick={() => onResubmit(req)}
-                        className="rounded bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700"
-                      >
-                        수정·재상신
-                      </button>
-                    ) : null}
-                  </div>
-                </td>
-              </tr>
+                    수정·재상신
+                  </Button>
+                ) : null}
+              </div>
             );
-          })}
-        </tbody>
-      </table>
-    </div>
+          },
+        },
+      ]}
+    />
   );
 };

@@ -20,6 +20,7 @@ import {
   type WorkScheduleType,
 } from '../domain/leaveManagementEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface ApproverOption {
   id: string;
@@ -116,33 +117,15 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-500">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                시간(Hour) 단위 휴가 신청
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                유연근무 스케줄에 맞춰 필요한 시간만큼만 정밀하게 차감 신청합니다.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* 모달 본문 */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="시간(Hour) 단위 휴가 신청"
+      description="유연근무 스케줄에 맞춰 필요한 시간만큼만 정밀하게 차감 신청합니다."
+      intent="form"
+      maxWidth="lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
           {/* (1) 현재 잔여 시간 & 예상 잔여 시간 정보 카드 */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between text-xs text-slate-900 dark:text-slate-400">
@@ -180,11 +163,12 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               휴가 희망일 *
             </label>
             <div className="flex gap-2">
-              <input
+              <Input
                 type="date"
+                inputSize="sm"
                 value={requestDate}
                 onChange={(e) => setRequestDate(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="flex-1 font-semibold"
                 required
               />
               <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">
@@ -204,58 +188,62 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               사용 방식 선택 *
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button
                 type="button"
+                variant={useMode === 'full_day' ? 'secondary' : 'outline'}
+                size="sm"
                 onClick={() => setUseMode('full_day')}
-                className={`rounded-xl border p-3 text-left transition-all ${
+                className={`h-auto p-3 flex-col items-start text-left ${
                   useMode === 'full_day'
-                    ? 'border-slate-900 bg-slate-50/50 text-slate-900 font-bold dark:border-slate-400 dark:bg-slate-900 dark:text-slate-300'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'border-slate-900 bg-slate-50/50 text-slate-900 font-bold'
+                    : ''
                 }`}
               >
                 <div className="text-xs">당일 전일 휴가</div>
                 <div className="text-[11px] font-normal text-slate-500 mt-0.5">
                   당일 소정근로시간({scheduledDaily.scheduledHours}h) 자동 차감
                 </div>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant={useMode === 'time_slot' ? 'secondary' : 'outline'}
+                size="sm"
                 onClick={() => setUseMode('time_slot')}
-                className={`rounded-xl border p-3 text-left transition-all ${
+                className={`h-auto p-3 flex-col items-start text-left ${
                   useMode === 'time_slot'
-                    ? 'border-slate-900 bg-slate-50/50 text-slate-900 font-bold dark:border-slate-400 dark:bg-slate-900 dark:text-slate-300'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'border-slate-900 bg-slate-50/50 text-slate-900 font-bold'
+                    : ''
                 }`}
               >
                 <div className="text-xs">시간 단위 지정 (외출/조퇴)</div>
                 <div className="text-[11px] font-normal text-slate-500 mt-0.5">
                   시작/종료 시간만큼 정밀 차감
                 </div>
-              </button>
+              </Button>
             </div>
 
             {useMode === 'time_slot' && (
               <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
                 <div className="flex-1">
                   <span className="text-[10px] text-slate-500 block mb-0.5">시작 시간</span>
-                  <input
+                  <Input
                     type="time"
-                    step="1800"
+                    inputSize="sm"
+                    step={1800}
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   />
                 </div>
                 <span className="text-slate-400 pt-3">~</span>
                 <div className="flex-1">
                   <span className="text-[10px] text-slate-500 block mb-0.5">종료 시간</span>
-                  <input
+                  <Input
                     type="time"
-                    step="1800"
+                    inputSize="sm"
+                    step={1800}
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   />
                 </div>
                 <div className="text-right pt-3 shrink-0">
@@ -332,24 +320,20 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
 
           {/* 모달 푸터 버튼 */}
           <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant="primary"
+              size="sm"
               disabled={deductionHours <= 0}
-              className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-800 disabled:opacity-50"
+              leftIcon={<CheckCircle2 className="h-4 w-4" />}
             >
-              <CheckCircle2 className="h-4 w-4" />
               결재 상신 ({deductionHours}h 차감)
-            </button>
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 };

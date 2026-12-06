@@ -14,7 +14,7 @@ import {
   type MboStatus,
   type MboLevel,
 } from '../domain/mboEngine';
-import { StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
+import { Button, StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
 
 const MBO_STATUS_UI: Record<MboStatus, { label: string; tone: StatusBadgeTone }> = {
   draft: { label: '작성 중', tone: 'neutral' },
@@ -123,14 +123,15 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
               style={{ width: `${overallProgress}%` }}
             />
           </div>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={onOpenCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>신규 목표 등록</span>
-          </button>
+            신규 목표 등록
+          </Button>
         </div>
       </div>
 
@@ -148,7 +149,7 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
                 isSelected
                   ? 'border-slate-400 ring-2 ring-slate-900'
                   : 'border-slate-200 hover:border-slate-300'
-              } ${isChild ? 'ml-6 sm:ml-10 border-l-4 border-l-indigo-300' : ''}`}
+              } ${isChild ? 'ml-6 sm:ml-10 border-l-4 border-l-slate-400' : ''}`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -162,16 +163,18 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   {(obj.isRevised || (obj.revisionCount ?? obj.revision) > 1) && (
-                    <button
+                    <Button
                       type="button"
-                      className="min-h-12 rounded-full bg-amber-50 px-3 text-[11px] font-bold text-amber-800"
+                      variant="secondary"
+                      size="sm"
+                      className="min-h-12 rounded-full bg-amber-50 text-amber-800 hover:bg-amber-100"
                       onClick={(event) => {
                         event.stopPropagation();
                         onOpenRevisionHistory?.(obj.id);
                       }}
                     >
                       ⚠️ {(obj.revisionCount ?? obj.revision)}회 수정됨
-                    </button>
+                    </Button>
                   )}
                   {renderStatus(obj.status)}
                   <span className="text-[10px] text-slate-400 font-mono">v{obj.revision}</span>
@@ -213,42 +216,49 @@ export const MboObjectiveTreeViewer: React.FC<MboObjectiveTreeViewerProps> = ({
 
                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                   {obj.status !== 'completed' && obj.status !== 'canceled' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => onOpenRevise?.(obj.id)}
-                      className="min-h-12 rounded-lg bg-amber-50 px-2.5 text-[11px] font-bold text-amber-800"
+                      className="min-h-12 bg-amber-50 text-amber-800 hover:bg-amber-100"
                     >
                       월별 점검·수정
-                    </button>
+                    </Button>
                   )}
                   {obj.status === 'draft' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => onRequestApproval(obj.id)}
-                      className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-bold flex items-center gap-1"
+                      leftIcon={<Send className="w-3 h-3" />}
+                      className="bg-blue-50 text-blue-700 hover:bg-blue-100"
                     >
-                      <Send className="w-3 h-3" />
                       승인 요청
-                    </button>
+                    </Button>
                   )}
 
                   {obj.status === 'submitted' && (
                     <>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => onApprove(obj.id)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold flex items-center gap-1"
+                        leftIcon={<CheckCircle2 className="w-3 h-3" />}
+                        className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                       >
-                        <CheckCircle2 className="w-3 h-3" />
                         승인
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => onOpenRejectModal(obj.id)}
-                        className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold flex items-center gap-1"
                       >
                         반려
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>

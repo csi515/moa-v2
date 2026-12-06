@@ -5,6 +5,7 @@ import {
   validateWorkloadThresholds,
   type WorkloadThresholds,
 } from '../domain/workloadCapacityEngine';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface WorkloadThresholdSettingsModalProps {
   isOpen: boolean;
@@ -59,33 +60,16 @@ export const WorkloadThresholdSettingsModal: React.FC<WorkloadThresholdSettingsM
   const redWidth = Math.max(0, 100 - thresholds.yellow_max);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-        {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-500">
-              <Sliders className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                업무 부하 신호등 임계치 설정
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                조직 및 팀의 운영 기준에 맞추어 적정/주의/위험 구간을 동적으로 설정합니다.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="업무 부하 신호등 임계치 설정"
+      description="조직 및 팀의 운영 기준에 맞추어 적정/주의/위험 구간을 동적으로 설정합니다."
+      intent="form"
+      maxWidth="lg"
+    >
         {/* 본문 폼 */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* 실시간 게이지 시각화 미리보기 */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
             <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -149,14 +133,14 @@ export const WorkloadThresholdSettingsModal: React.FC<WorkloadThresholdSettingsM
                   {thresholds.green_max}%
                 </span>
               </div>
-              <input
+              <Input
                 type="range"
-                min="10"
-                max="95"
-                step="5"
+                min={10}
+                max={95}
+                step={5}
                 value={thresholds.green_max}
                 onChange={(e) => handleGreenChange(Number(e.target.value))}
-                className="mt-2 w-full accent-emerald-500"
+                className="mt-2 w-full accent-emerald-500 border-none px-0 bg-transparent shadow-none"
               />
               <p className="mt-1 text-xs text-slate-500">
                 이 수치 이하의 업무 부하는 건강한 최적 가동률로 간주합니다.
@@ -173,14 +157,14 @@ export const WorkloadThresholdSettingsModal: React.FC<WorkloadThresholdSettingsM
                   {thresholds.yellow_max}%
                 </span>
               </div>
-              <input
+              <Input
                 type="range"
-                min="20"
-                max="100"
-                step="5"
+                min={20}
+                max={100}
+                step={5}
                 value={thresholds.yellow_max}
                 onChange={(e) => handleYellowChange(Number(e.target.value))}
-                className="mt-2 w-full accent-amber-500"
+                className="mt-2 w-full accent-amber-500 border-none px-0 bg-transparent shadow-none"
               />
               <p className="mt-1 text-xs text-slate-500">
                 이 수치를 초과하는 업무 부하는 즉시 빨강(과부하 위험) 경고가 발생합니다.
@@ -198,33 +182,36 @@ export const WorkloadThresholdSettingsModal: React.FC<WorkloadThresholdSettingsM
 
           {/* 푸터 액션 */}
           <div className="flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleReset}
-              className="text-xs text-slate-500 underline-offset-2 hover:underline dark:text-slate-400"
+              className="text-slate-500 underline-offset-2 hover:underline"
             >
               기본값 복원 (75% / 85%)
-            </button>
+            </Button>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={onClose}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 취소
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
+                variant="primary"
+                size="sm"
                 disabled={Boolean(validationError)}
-                className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 disabled:opacity-50"
+                leftIcon={<Check className="h-4 w-4" />}
               >
-                <Check className="h-4 w-4" />
                 설정 저장
-              </button>
+              </Button>
             </div>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

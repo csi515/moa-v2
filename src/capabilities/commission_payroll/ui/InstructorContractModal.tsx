@@ -13,6 +13,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import { yearMonthLocal } from '@/shared/utils/localDate';
 import { generateInstructorConsignmentClauses } from '@/capabilities/digital_contract';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
@@ -195,29 +196,37 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-blue-700 via-slate-850 to-blue-800 text-white shrink-0">
-          <div className="flex items-center gap-2.5">
-            <FileSignature className="w-5 h-5 text-blue-200" />
-            <div>
-              <h2 className="text-lg font-bold">문화센터 강사 강의 위탁계약서 체결</h2>
-              <p className="text-xs text-blue-100">
-                매출 배분율(RS %), 세무 원천징수(3.3%) 설정 및 강사 자필 전자서명
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleSafeClose}
+      title="문화센터 강사 강의 위탁계약서 체결"
+      description="매출 배분율(RS %), 세무 원천징수(3.3%) 설정 및 강사 자필 전자서명"
+      intent="form"
+      maxWidth="4xl"
+      footer={
+        <div className="flex items-center justify-between w-full">
+          <div className="text-xs text-slate-500 flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span>서명 완료 시 전자서명법에 따른 위탁 효력이 발생합니다.</span>
           </div>
-          <button
-            onClick={handleSafeClose}
-            className="p-1.5 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={handleSafeClose}>
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleSaveContract}
+              leftIcon={<CheckCircle2 className="w-4 h-4" />}
+            >
+              계약 체결 및 전자서명 완료
+            </Button>
+          </div>
         </div>
-
-        {/* 모달 바디 (스크롤 가능) */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      }
+    >
+      <div className="space-y-6">
           {/* 강사 및 강좌 기본 정보 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-3 bg-slate-50/80 p-4 rounded-xl border border-slate-200">
@@ -227,41 +236,41 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
               </h3>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">강사 성명 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={instructorName}
                   onChange={(e) => setInstructorName(e.target.value)}
                   placeholder="예: 김민지"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white"
                 />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">연락처</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={instructorPhone}
                   onChange={(e) => setInstructorPhone(e.target.value)}
                   placeholder="예: 010-1234-5678"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">위탁 시작일</label>
-                  <input
+                  <Input
                     type="date"
+                    inputSize="sm"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">위탁 종료일</label>
-                  <input
+                  <Input
                     type="date"
+                    inputSize="sm"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
                   />
                 </div>
               </div>
@@ -274,12 +283,12 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
               </h3>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">강좌명 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={courseName}
                   onChange={(e) => setCourseName(e.target.value)}
                   placeholder="예: 정통 이탈리안 파스타 마스터 클래스"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 bg-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -298,12 +307,12 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">1인 수강료 (원)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     step={10000}
                     value={tuitionFee}
                     onChange={(e) => setTuitionFee(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium"
                   />
                 </div>
               </div>
@@ -320,12 +329,13 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
                 {applyMaterialDeduction && (
                   <div className="mt-1.5 flex items-center gap-2">
                     <span className="text-xs text-slate-500">인당 재료비:</span>
-                    <input
+                    <Input
                       type="number"
+                      inputSize="sm"
                       step={5000}
                       value={materialCost}
                       onChange={(e) => setMaterialCost(Number(e.target.value) || 0)}
-                      className="w-28 px-2 py-1 text-xs border rounded bg-white font-medium"
+                      className="w-28"
                     />
                     <span className="text-xs text-slate-500">원</span>
                   </div>
@@ -352,14 +362,14 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
                 <span className="font-bold text-blue-700">강사 요율: {instructorShare}%</span>
                 <span>센터 10% / 강사 90%</span>
               </div>
-              <input
+              <Input
                 type="range"
                 min={10}
                 max={90}
                 step={5}
                 value={instructorShare}
                 onChange={(e) => setInstructorShare(Number(e.target.value))}
-                className="w-full accent-blue-600 cursor-pointer"
+                className="w-full accent-blue-600 cursor-pointer border-none px-0 bg-transparent shadow-none"
               />
             </div>
 
@@ -403,14 +413,15 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
                 <FileSignature className="w-4 h-4 text-slate-800" />
                 위탁 강사 자필 전자서명 (터치/마우스 드로잉) *
               </label>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={clearSignature}
-                className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-600 px-2 py-0.5 border rounded bg-white transition-colors"
+                leftIcon={<RotateCcw className="w-3 h-3" />}
               >
-                <RotateCcw className="w-3 h-3" />
                 서명 초기화
-              </button>
+              </Button>
             </div>
 
             <div className="relative border-2 border-dashed border-slate-200 bg-white rounded-lg overflow-hidden h-32 touch-none">
@@ -434,33 +445,7 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
               )}
             </div>
           </div>
-        </div>
-
-        {/* 모달 푸터 */}
-        <div className="flex items-center justify-between px-6 py-4 border-t bg-slate-50 shrink-0">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>서명 완료 시 전자서명법에 따른 위탁 효력이 발생합니다.</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSafeClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveContract}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              계약 체결 및 전자서명 완료
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

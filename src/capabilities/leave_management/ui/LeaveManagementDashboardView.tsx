@@ -18,6 +18,7 @@ import {
 import { LeaveRequestModal } from './LeaveRequestModal';
 import { LeaveApprovalInboxView } from './LeaveApprovalInboxView';
 import { LeaveManagementLedgerView } from './LeaveManagementLedgerView';
+import { Button } from '@/shared/components/ui';
 
 export const LeaveManagementDashboardView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'ledger' | 'inbox'>('ledger');
@@ -93,46 +94,42 @@ export const LeaveManagementDashboardView: React.FC = () => {
         <div className="flex items-center gap-2">
           {/* 상단 탭 전환 버튼 */}
           <div className="flex bg-slate-100 p-1 rounded-2xl gap-1 dark:bg-slate-800">
-            <button
+            <Button
               type="button"
+              variant={activeTab === 'ledger' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('ledger')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'ledger'
-                  ? 'bg-white text-slate-700 shadow-xs dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-              }`}
+              leftIcon={<Table className="w-3.5 h-3.5" />}
             >
-              <Table className="w-3.5 h-3.5" />
-              <span>전사 휴가 대장</span>
-            </button>
-            <button
+              전사 휴가 대장
+            </Button>
+            <Button
               type="button"
+              variant={activeTab === 'inbox' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('inbox')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'inbox'
-                  ? 'bg-white text-slate-700 shadow-xs dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-              }`}
+              leftIcon={<Inbox className="w-3.5 h-3.5" />}
             >
-              <Inbox className="w-3.5 h-3.5" />
               <span>결재 수신함</span>
               {pendingCount > 0 && (
-                <span className="rounded-full bg-rose-500 text-white px-1.5 py-0.2 text-[10px] font-bold">
+                <span className="ml-1 rounded-full bg-rose-500 text-white px-1.5 py-0.2 text-[10px] font-bold">
                   {pendingCount}
                 </span>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* 휴가 신청 버튼 */}
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => handleOpenModal()}
-            className="flex items-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition-all shrink-0"
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="shrink-0"
           >
-            <Plus className="w-4 h-4" />
             휴가 신청
-          </button>
+          </Button>
         </div>
       </div>
 

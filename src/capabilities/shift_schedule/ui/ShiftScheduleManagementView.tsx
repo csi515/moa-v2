@@ -18,6 +18,14 @@ import {
   Layers,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import {
+  Button,
+  Input,
+  Modal,
+  StandardDataTable,
+  StatusBadge,
+} from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import { LocalStorageNoticeBanner } from '@/shared/components';
 import { useTenantStorage } from '@/shared/storage';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
@@ -150,32 +158,33 @@ export const ShiftScheduleManagementView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setIsProximityModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition-colors"
+            leftIcon={<MapPin className="w-4 h-4 text-emerald-600" />}
+            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
           >
-            <MapPin className="w-4 h-4 text-emerald-600" />
-            <span>GPS/Wi-Fi 인증 체크</span>
-          </button>
+            GPS/Wi-Fi 인증 체크
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setIsCycleTemplateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition-colors"
+            leftIcon={<Sparkles className="w-4 h-4" />}
           >
-            <Sparkles className="w-4 h-4" />
-            <span>교대조 템플릿 생성</span>
-          </button>
+            교대조 템플릿 생성
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setIsNewModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            leftIcon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-4 h-4" />
-            <span>근무 시프트 배정</span>
-          </button>
+            근무 시프트 배정
+          </Button>
         </div>
       </div>
 
@@ -217,17 +226,14 @@ export const ShiftScheduleManagementView: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-slate-800">{s.staffName}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                    isDanger
-                      ? 'bg-rose-600 text-white animate-pulse'
-                      : isWarning
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
-                  }`}
+                <StatusBadge
+                  status={isDanger ? 'danger' : isWarning ? 'warning' : 'success'}
+                  size="sm"
+                  pill
+                  className={isDanger ? 'animate-pulse' : ''}
                 >
                   {isDanger ? '52H 초과 (위반)' : isWarning ? '연장근로 구간' : '소정근로 정상'}
-                </span>
+                </StatusBadge>
               </div>
 
               <div className="flex items-baseline justify-between pt-1">
@@ -263,72 +269,103 @@ export const ShiftScheduleManagementView: React.FC = () => {
             </span>
           </div>
 
-          <div className="relative w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+          <div className="w-64">
+            <Input
               type="text"
+              inputSize="sm"
+              leftIcon={<Search className="w-4 h-4" />}
               placeholder="직원명 검색"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1 bg-white border border-slate-200 rounded-lg text-xs"
+              onClear={searchTerm ? () => setSearchTerm('') : undefined}
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-              <tr>
-                <th className="px-4 py-3">근무자</th>
-                <th className="px-4 py-3">시프트 시작</th>
-                <th className="px-4 py-3">시프트 종료</th>
-                <th className="px-4 py-3">휴게 시간</th>
-                <th className="px-4 py-3">예상 실근무</th>
-                <th className="px-4 py-3">시급 정산액</th>
-                <th className="px-4 py-3 text-right">상태</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredShifts.map((s) => {
+        <StandardDataTable
+          data={filteredShifts}
+          keyExtractor={(s) => s.id}
+          density="compact"
+          columns={[
+            {
+              key: 'staffName',
+              header: '근무자',
+              render: (s) => <span className="font-bold text-slate-900">{s.staffName}</span>,
+            },
+            {
+              key: 'startAt',
+              header: '시프트 시작',
+              render: (s) => (
+                <span className="font-mono text-slate-700">
+                  {new Date(s.startAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              ),
+            },
+            {
+              key: 'endAt',
+              header: '시프트 종료',
+              render: (s) => (
+                <span className="font-mono text-slate-700">
+                  {new Date(s.endAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              ),
+            },
+            {
+              key: 'breakMinutes',
+              header: '휴게 시간',
+              render: (s) => <span className="text-slate-500">{s.breakMinutes}분</span>,
+            },
+            {
+              key: 'actualWork',
+              header: '예상 실근무',
+              render: (s) => {
                 const wage = calculateShiftWage({
                   clockIn: s.startAt,
                   clockOut: s.endAt,
                   breakMinutes: s.breakMinutes,
                   hourlyRate: s.hourlyRate || 10500,
                 });
-
                 return (
-                  <tr key={s.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-4 py-3 font-bold text-slate-900">{s.staffName}</td>
-                    <td className="px-4 py-3 font-mono text-slate-700">
-                      {new Date(s.startAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-slate-700">
-                      {new Date(s.endAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                    </td>
-                    <td className="px-4 py-3 text-slate-500">{s.breakMinutes}분</td>
-                    <td className="px-4 py-3 font-bold text-blue-600 font-mono">
-                      {Math.floor(wage.actualWorkMinutes / 60)}시간 {wage.actualWorkMinutes % 60}분
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-slate-900 tabular-nums">
-                      {wage.totalPay.toLocaleString()}원
-                      {wage.nightBonusPay > 0 && (
-                        <span className="text-[10px] text-amber-600 block tabular-nums">
-                          (야간 가산 {wage.nightBonusPay.toLocaleString()}원 포함)
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
-                        편성 확정
-                      </span>
-                    </td>
-                  </tr>
+                  <span className="font-bold text-blue-600 font-mono">
+                    {Math.floor(wage.actualWorkMinutes / 60)}시간 {wage.actualWorkMinutes % 60}분
+                  </span>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+            {
+              key: 'wage',
+              header: '시급 정산액',
+              render: (s) => {
+                const wage = calculateShiftWage({
+                  clockIn: s.startAt,
+                  clockOut: s.endAt,
+                  breakMinutes: s.breakMinutes,
+                  hourlyRate: s.hourlyRate || 10500,
+                });
+                return (
+                  <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(wage.totalPay)}
+                    {wage.nightBonusPay > 0 && (
+                      <span className="text-[10px] text-amber-600 block tabular-nums">
+                        (야간 가산 {formatCurrency(wage.nightBonusPay)} 포함)
+                      </span>
+                    )}
+                  </div>
+                );
+              },
+            },
+            {
+              key: 'status',
+              header: '상태',
+              align: 'right',
+              render: () => (
+                <StatusBadge status="success" size="sm" pill>
+                  편성 확정
+                </StatusBadge>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* 신규 시프트 편성 모달 (주 52시간 인터락 탑재) */}
@@ -465,14 +502,14 @@ const NewShiftModal: React.FC<NewShiftModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">신규 근무 시프트 편성</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="신규 근무 시프트 편성"
+      intent="form"
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">근무자 선택</label>
             <select
@@ -497,34 +534,34 @@ const NewShiftModal: React.FC<NewShiftModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">근무 일자</label>
-            <input
+            <Input
               type="date"
+              inputSize="sm"
               required
               value={shiftDate}
               onChange={(e) => setShiftDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">시작 시각</label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 required
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">종료 시각</label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 required
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -561,20 +598,15 @@ const NewShiftModal: React.FC<NewShiftModalProps> = ({
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               취소
-            </button>
-            <button
-              type="submit"
-              disabled={!validation.allowed}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 shadow-xs"
-            >
+            </Button>
+            <Button type="submit" variant="primary" size="sm" disabled={!validation.allowed}>
               시프트 편성 확정
-            </button>
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 };
 
@@ -609,54 +641,50 @@ const CycleTemplateModal: React.FC<CycleTemplateModalProps> = ({ onClose, onGene
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">교대조 순환 템플릿 1개월 일괄 생성</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-
-        <div className="space-y-3">
-          <label className="block text-xs font-semibold text-slate-700">교대 순환 방식 선택</label>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setCycleType('3_SHIFT')}
-              className={`p-3 rounded-xl border text-left text-xs ${
-                cycleType === '3_SHIFT' ? 'border-blue-600 bg-blue-50 text-blue-900 font-bold' : 'border-slate-200'
-              }`}
-            >
-              <span>3조 2교대 (주간/야간/휴무)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setCycleType('2_SHIFT')}
-              className={`p-3 rounded-xl border text-left text-xs ${
-                cycleType === '2_SHIFT' ? 'border-blue-600 bg-blue-50 text-blue-900 font-bold' : 'border-slate-200'
-              }`}
-            >
-              <span>2조 1교대 (격일제)</span>
-            </button>
-          </div>
-          <p className="text-[11px] text-slate-500">
-            당월 1일부터 말일까지 3명의 직원을 대상으로 교대 순환 스케줄을 자동으로 균등 배정합니다.
-          </p>
-        </div>
-
-        <div className="flex items-center justify-end gap-2 pt-3">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="교대조 순환 템플릿 1개월 일괄 생성"
+      intent="form"
+      maxWidth="md"
+      footer={
+        <div className="flex items-center justify-end gap-2 w-full">
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             취소
-          </button>
-          <button
-            type="button"
-            onClick={handleGenerate}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs"
-          >
+          </Button>
+          <Button type="button" variant="primary" size="sm" onClick={handleGenerate}>
             1개월 스케줄 일괄 자동 생성
-          </button>
+          </Button>
         </div>
+      }
+    >
+      <div className="space-y-3">
+        <label className="block text-xs font-semibold text-slate-700">교대 순환 방식 선택</label>
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            type="button"
+            variant={cycleType === '3_SHIFT' ? 'secondary' : 'outline'}
+            size="sm"
+            onClick={() => setCycleType('3_SHIFT')}
+            className={`justify-start text-left ${cycleType === '3_SHIFT' ? 'border-blue-600 bg-blue-50 text-blue-900 font-bold' : ''}`}
+          >
+            3조 2교대 (주간/야간/휴무)
+          </Button>
+          <Button
+            type="button"
+            variant={cycleType === '2_SHIFT' ? 'secondary' : 'outline'}
+            size="sm"
+            onClick={() => setCycleType('2_SHIFT')}
+            className={`justify-start text-left ${cycleType === '2_SHIFT' ? 'border-blue-600 bg-blue-50 text-blue-900 font-bold' : ''}`}
+          >
+            2조 1교대 (격일제)
+          </Button>
+        </div>
+        <p className="text-[11px] text-slate-500">
+          당월 1일부터 말일까지 3명의 직원을 대상으로 교대 순환 스케줄을 자동으로 균등 배정합니다.
+        </p>
       </div>
-    </div>
+    </Modal>
   );
 };
 
@@ -677,54 +705,50 @@ const ProximityCheckModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   }, [wifiSsid]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">GPS & Wi-Fi 근태 인증 시뮬레이터</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-
-        <div className="space-y-3 text-xs">
-          <div>
-            <label className="block text-slate-600 font-semibold mb-1">접속 Wi-Fi SSID</label>
-            <input
-              type="text"
-              value={wifiSsid}
-              onChange={(e) => setWifiSsid(e.target.value)}
-              className="w-full px-3 py-2 border rounded-xl"
-            />
-            <span className="text-[10px] text-slate-400">매장 공인 SSID: MOA_STORE_5G</span>
-          </div>
-
-          <div className="p-3 bg-slate-50 rounded-xl border space-y-1">
-            <span className="font-bold text-slate-700 block">GPS 지오펜싱 (반경 50m)</span>
-            <p className="text-[11px] text-slate-500">
-              현재 좌표: 37.497942, 127.027621 (매장 거리 약 1.1m)
-            </p>
-          </div>
-
-          <div
-            className={`p-3 rounded-xl border text-xs font-bold ${
-              result.isAuthenticated
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                : 'bg-rose-50 border-rose-300 text-rose-800'
-            }`}
-          >
-            <span>{result.isAuthenticated ? '인증 성공' : '인증 실패'}: </span>
-            <span className="font-medium">{result.message}</span>
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"
-          >
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="GPS & Wi-Fi 근태 인증 시뮬레이터"
+      intent="view"
+      maxWidth="md"
+      footer={
+        <div className="flex justify-end w-full">
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
             닫기
-          </button>
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-3 text-xs">
+        <div>
+          <label className="block text-slate-600 font-semibold mb-1">접속 Wi-Fi SSID</label>
+          <Input
+            type="text"
+            inputSize="sm"
+            value={wifiSsid}
+            onChange={(e) => setWifiSsid(e.target.value)}
+          />
+          <span className="text-[10px] text-slate-400">매장 공인 SSID: MOA_STORE_5G</span>
+        </div>
+
+        <div className="p-3 bg-slate-50 rounded-xl border space-y-1">
+          <span className="font-bold text-slate-700 block">GPS 지오펜싱 (반경 50m)</span>
+          <p className="text-[11px] text-slate-500">
+            현재 좌표: 37.497942, 127.027621 (매장 거리 약 1.1m)
+          </p>
+        </div>
+
+        <div
+          className={`p-3 rounded-xl border text-xs font-bold ${
+            result.isAuthenticated
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'bg-rose-50 border-rose-300 text-rose-800'
+          }`}
+        >
+          <span>{result.isAuthenticated ? '인증 성공' : '인증 실패'}: </span>
+          <span className="font-medium">{result.message}</span>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

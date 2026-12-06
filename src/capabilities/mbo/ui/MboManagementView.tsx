@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import {
   Target,
   FolderKanban,
@@ -625,69 +626,54 @@ export const MboManagementView: React.FC = () => {
 
         {/* 상단 네비게이션 탭 */}
         <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
-          <button
+          <Button
             type="button"
+            variant={activeTab === 'objectives' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('objectives')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'objectives'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            leftIcon={<Target className="w-3.5 h-3.5" />}
           >
-            <Target className="w-3.5 h-3.5" />
-            <span>목표 트리 & KPI</span>
-          </button>
-          <button
+            목표 트리 &amp; KPI
+          </Button>
+          <Button
             type="button"
+            variant={activeTab === 'projects' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => {
               setActiveTab('projects');
               setProjectSubView('portfolio');
             }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'projects'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            leftIcon={<FolderKanban className="w-3.5 h-3.5" />}
           >
-            <FolderKanban className="w-3.5 h-3.5" />
-            <span>진행 프로젝트</span>
-          </button>
-          <button
+            진행 프로젝트
+          </Button>
+          <Button
             type="button"
+            variant={activeTab === 'evaluations' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('evaluations')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'evaluations'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            leftIcon={<Award className="w-3.5 h-3.5" />}
           >
-            <Award className="w-3.5 h-3.5" />
-            <span>다면 성과평가표</span>
-          </button>
-          <button
+            다면 성과평가표
+          </Button>
+          <Button
             type="button"
+            variant={activeTab === 'workload' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('workload')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'workload'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            leftIcon={<Activity className="w-3.5 h-3.5" />}
           >
-            <Activity className="w-3.5 h-3.5" />
-            <span>주간 팀 부하</span>
-          </button>
-          <button
+            주간 팀 부하
+          </Button>
+          <Button
             type="button"
+            variant={activeTab === 'forecast' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('forecast')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'forecast'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            leftIcon={<TrendingUp className="w-3.5 h-3.5" />}
           >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>캐퍼시티 예측</span>
-          </button>
+            캐퍼시티 예측
+          </Button>
         </div>
       </div>
 
@@ -779,29 +765,25 @@ export const MboManagementView: React.FC = () => {
       {/* 탭 2: 진행 프로젝트 (연도/월/개인) + 분기 진척 리뷰 */}
       {activeTab === 'projects' && (
         <div className="space-y-4">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
-            <button
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1">
+            <Button
               type="button"
-              className={`h-12 rounded-lg px-4 text-xs font-bold ${
-                projectSubView === 'portfolio'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600'
-              }`}
+              variant={projectSubView === 'portfolio' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-12"
               onClick={() => setProjectSubView('portfolio')}
             >
               연도·월·개인 뷰
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className={`h-12 rounded-lg px-4 text-xs font-bold ${
-                projectSubView === 'quarterly'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600'
-              }`}
+              variant={projectSubView === 'quarterly' ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-12"
               onClick={() => setProjectSubView('quarterly')}
             >
               분기 진척 리뷰
-            </button>
+            </Button>
           </div>
 
           {projectSubView === 'portfolio' ? (
@@ -896,21 +878,14 @@ export const MboManagementView: React.FC = () => {
       )}
 
       {/* 신규 목표 등록 모달 */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">신규 MBO 목표 등록</h3>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateObjective} className="space-y-3.5">
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="신규 MBO 목표 등록"
+        intent="form"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreateObjective} className="space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">목표 계층 구분</label>
@@ -926,37 +901,37 @@ export const MboManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">가중치 (%)</label>
-                  <input
+                  <Input
                     type="number"
-                    min="1"
-                    max="100"
+                    inputSize="sm"
+                    min={1}
+                    max={100}
                     value={newWeight}
                     onChange={(e) => setNewWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">목표 타이틀 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="예: 2026 하반기 신규 회원 유치 및 상담 전환율 35% 달성"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">핵심 성공 기준 (KPI) *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={newCriteria}
                   onChange={(e) => setNewCriteria(e.target.value)}
                   placeholder="예: 월 신규 상담 50건 이상, 등록 전환율 35% 돌파"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   required
                 />
               </div>
@@ -964,21 +939,21 @@ export const MboManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">담당 부서</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={newDept}
                     onChange={(e) => setNewDept(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">책임 담당자</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={newOwner}
                     onChange={(e) => setNewOwner(e.target.value)}
                     placeholder="담당자명"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -1003,35 +978,39 @@ export const MboManagementView: React.FC = () => {
                   </label>
                 ))}
                 {newVisibility === 'PARTIAL' ? (
-                  <button
+                  <Button
                     type="button"
-                    className="min-h-12 w-full rounded-xl border border-slate-300 text-xs font-bold"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-12 w-full"
                     onClick={() => setPickerOpen(true)}
                   >
                     + 사내 공개 대상자 선택 ({shareMemberIds.length}명)
-                  </button>
+                  </Button>
                 ) : null}
               </fieldset>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowCreateModal(false)}
-                  className="min-h-12 px-4 text-xs font-semibold text-slate-500"
+                  className="min-h-12"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="min-h-12 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-xs hover:bg-slate-800"
+                  variant="primary"
+                  size="sm"
+                  className="min-h-12"
                 >
                   등록 완료
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       <OrganizationMemberPickerModal
         open={pickerOpen}
@@ -1084,41 +1063,46 @@ export const MboManagementView: React.FC = () => {
       />
 
       {/* 반려 사유 모달 */}
-      {showRejectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">목표 반려 사유 작성</h3>
-            <textarea
-              value={rejectionInput}
-              onChange={(e) => setRejectionInput(e.target.value)}
-              placeholder="구체적인 반려 사유와 수정 권고 사항을 입력하세요."
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs resize-none h-24"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowRejectModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-500"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (showRejectModal) {
-                    handleTransitionStatus(showRejectModal, 'rejected', rejectionInput);
-                    setShowRejectModal(null);
-                    setRejectionInput('');
-                  }
-                }}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-xs"
-              >
-                반려 처리
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(showRejectModal)}
+        onClose={() => setShowRejectModal(null)}
+        title="목표 반려 사유 작성"
+        intent="form"
+        maxWidth="sm"
+        footer={
+          <div className="flex justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowRejectModal(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (showRejectModal) {
+                  handleTransitionStatus(showRejectModal, 'rejected', rejectionInput);
+                  setShowRejectModal(null);
+                  setRejectionInput('');
+                }
+              }}
+            >
+              반려 처리
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <textarea
+          value={rejectionInput}
+          onChange={(e) => setRejectionInput(e.target.value)}
+          placeholder="구체적인 반려 사유와 수정 권고 사항을 입력하세요."
+          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs resize-none h-24"
+        />
+      </Modal>
     </div>
   );
 };

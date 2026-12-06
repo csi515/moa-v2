@@ -13,6 +13,7 @@ import {
   type WorkloadThresholds,
   type YearlyCapacityForecastInput,
 } from '../domain/workloadCapacityEngine';
+import { StandardDataTable, StatusBadge } from '@/shared/components/ui';
 
 interface MboYearlyCapacityForecastViewProps {
   thresholds?: WorkloadThresholds;
@@ -146,75 +147,89 @@ export const MboYearlyCapacityForecastView: React.FC<MboYearlyCapacityForecastVi
           </h3>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-400">
-              <tr>
-                <th className="px-6 py-3 font-semibold">부서명</th>
-                <th className="px-6 py-3 font-semibold">인원</th>
-                <th className="px-6 py-3 font-semibold">연간 가용 시간</th>
-                <th className="px-6 py-3 font-semibold">목표 계획 시간</th>
-                <th className="px-6 py-3 font-semibold">가동률</th>
-                <th className="px-6 py-3 font-semibold">잔여/부족 캐퍼시티</th>
-                <th className="px-6 py-3 font-semibold">진단 및 권고</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {forecastResults.map((row) => {
-                const isRed = row.trafficLight === 'red';
-                const isYellow = row.trafficLight === 'yellow';
-
-                const badgeBg = isRed
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                  : isYellow
-                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                  : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
-
+        <StandardDataTable
+          data={forecastResults}
+          keyExtractor={(row) => row.departmentId}
+          density="compact"
+          columns={[
+            {
+              key: 'departmentName',
+              header: '부서명',
+              render: (row) => (
+                <span className="font-bold text-slate-900 dark:text-white">{row.departmentName}</span>
+              ),
+            },
+            {
+              key: 'headcount',
+              header: '인원',
+              render: (row) => (
+                <span className="text-slate-600 dark:text-slate-300">{row.headcount}명</span>
+              ),
+            },
+            {
+              key: 'totalAvailableHours',
+              header: '연간 가용 시간',
+              render: (row) => (
+                <span className="text-slate-600 dark:text-slate-300">
+                  {row.totalAvailableHours.toLocaleString()}h
+                </span>
+              ),
+            },
+            {
+              key: 'totalPlannedProjectHours',
+              header: '목표 계획 시간',
+              render: (row) => (
+                <span className="font-medium text-slate-800 dark:text-slate-500">
+                  {row.totalPlannedProjectHours.toLocaleString()}h
+                </span>
+              ),
+            },
+            {
+              key: 'utilizationRatePercent',
+              header: '가동률',
+              render: (row) => {
+                const status =
+                  row.trafficLight === 'red'
+                    ? 'danger'
+                    : row.trafficLight === 'yellow'
+                    ? 'warning'
+                    : 'success';
                 return (
-                  <tr key={row.departmentId} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                    <td className="px-6 py-4 font-bold text-slate-900 dark:text-white">
-                      {row.departmentName}
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
-                      {row.headcount}명
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
-                      {row.totalAvailableHours.toLocaleString()}h
-                    </td>
-                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-slate-500">
-                      {row.totalPlannedProjectHours.toLocaleString()}h
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${badgeBg}`}>
-                        {row.trafficLight === 'red' && '🔴'}
-                        {row.trafficLight === 'yellow' && '🟡'}
-                        {row.trafficLight === 'green' && '🟢'}
-                        {row.utilizationRatePercent}%
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 font-semibold">
-                      {row.surplusOrDeficitHours >= 0 ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">
-                          +{row.surplusOrDeficitHours.toLocaleString()}h 여유
-                        </span>
-                      ) : (
-                        <span className="text-rose-600 dark:text-rose-400">
-                          {row.surplusOrDeficitHours.toLocaleString()}h 초과
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
-                      <div className="flex items-center gap-1.5">
-                        <HelpCircle className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                        <span>{row.recommendation}</span>
-                      </div>
-                    </td>
-                  </tr>
+                  <StatusBadge status={status} size="sm" pill>
+                    {row.trafficLight === 'red' && '🔴 '}
+                    {row.trafficLight === 'yellow' && '🟡 '}
+                    {row.trafficLight === 'green' && '🟢 '}
+                    {row.utilizationRatePercent}%
+                  </StatusBadge>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+            {
+              key: 'surplusOrDeficitHours',
+              header: '잔여/부족 캐퍼시티',
+              render: (row) =>
+                row.surplusOrDeficitHours >= 0 ? (
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    +{row.surplusOrDeficitHours.toLocaleString()}h 여유
+                  </span>
+                ) : (
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">
+                    {row.surplusOrDeficitHours.toLocaleString()}h 초과
+                  </span>
+                ),
+            },
+            {
+              key: 'recommendation',
+              header: '진단 및 권고',
+              render: (row) => (
+                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                  <HelpCircle className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  <span>{row.recommendation}</span>
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
     </div>
   );

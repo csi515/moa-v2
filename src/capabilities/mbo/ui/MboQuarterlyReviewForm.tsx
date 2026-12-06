@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { Button, Input, Modal, StatusBadge } from '@/shared/components/ui';
 
 export interface ProgressLogItem {
   id: string;
@@ -107,22 +108,23 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
       {/* 헤더 및 일지 작성 버튼 */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 mb-1">
-            <FolderKanban className="w-3.5 h-3.5" />
-            <span>실행 프로젝트 리뷰</span>
-          </div>
+          <StatusBadge status="info" size="sm" pill className="mb-1">
+            <FolderKanban className="w-3.5 h-3.5 inline mr-1" />
+            실행 프로젝트 리뷰
+          </StatusBadge>
           <h2 className="text-base font-extrabold text-slate-900">{projectTitle}</h2>
           <p className="text-xs text-slate-500 mt-0.5">정기 진척 일지 작성 및 상하 간 1:1 피드백 루프</p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           onClick={() => setShowLogModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>진행 일지 등록</span>
-        </button>
+          진행 일지 등록
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -217,33 +219,32 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
             {/* 피드백 작성 폼 */}
             <form onSubmit={handleFeedbackSubmit} className="pt-2 border-t border-slate-100 space-y-2">
               <div className="flex gap-1.5 text-[11px]">
-                <button
+                <Button
                   type="button"
+                  variant={feedbackType === 'comment' ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => setFeedbackType('comment')}
-                  className={`px-2 py-0.5 rounded-md font-bold ${
-                    feedbackType === 'comment' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}
                 >
                   일반 코멘트
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant={feedbackType === 'praise' ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => setFeedbackType('praise')}
-                  className={`px-2 py-0.5 rounded-md font-bold ${
-                    feedbackType === 'praise' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'
-                  }`}
+                  className={feedbackType === 'praise' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-emerald-50 text-emerald-700'}
                 >
                   칭찬/격려
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant={feedbackType === 'revision_request' ? 'danger' : 'secondary'}
+                  size="sm"
                   onClick={() => setFeedbackType('revision_request')}
-                  className={`px-2 py-0.5 rounded-md font-bold ${
-                    feedbackType === 'revision_request' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'
-                  }`}
+                  className={feedbackType === 'revision_request' ? '' : 'bg-rose-50 text-rose-700'}
                 >
                   보완 요청
-                </button>
+                </Button>
               </div>
 
               <textarea
@@ -254,13 +255,14 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
               />
 
               <div className="flex justify-end">
-                <button
+                <Button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors"
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Send className="w-3 h-3" />}
                 >
-                  <Send className="w-3 h-3" />
-                  <span>전송</span>
-                </button>
+                  전송
+                </Button>
               </div>
             </form>
           </div>
@@ -268,22 +270,25 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
       </div>
 
       {/* 신규 진척 일지 모달 */}
-      {showLogModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">정기 진행 일지 작성</h3>
-            <form onSubmit={handleLogSubmit} className="space-y-3.5">
+      <Modal
+        isOpen={showLogModal}
+        onClose={() => setShowLogModal(false)}
+        title="정기 진행 일지 작성"
+        intent="form"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleLogSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   현재 누적 진척률: {logProgress}%
                 </label>
-                <input
+                <Input
                   type="range"
-                  min="0"
-                  max="100"
+                  min={0}
+                  max={100}
                   value={logProgress}
                   onChange={(e) => setLogProgress(Number(e.target.value))}
-                  className="w-full accent-blue-600"
+                  className="w-full accent-blue-600 border-none px-0 bg-transparent shadow-none"
                 />
               </div>
 
@@ -319,24 +324,24 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowLogModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-xs"
+                  variant="primary"
+                  size="sm"
                 >
                   일지 등록
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

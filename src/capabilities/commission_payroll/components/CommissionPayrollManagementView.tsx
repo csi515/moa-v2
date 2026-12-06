@@ -17,7 +17,14 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
-import { EmptyState } from '@/shared/components/ui';
+import {
+  Button,
+  EmptyState,
+  Input,
+  Modal,
+  StandardDataTable,
+  StatusBadge,
+} from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   calculateStaffPayroll,
@@ -204,20 +211,22 @@ export const CommissionPayrollManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800 transition"
+            leftIcon={<PlusCircle className="w-4 h-4" />}
           >
-            <PlusCircle className="w-4 h-4" />
             실적(매출) 등록
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleSendStatement}
-            className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+            leftIcon={<Send className="w-4 h-4" />}
           >
-            <Send className="w-4 h-4" />
             명세서 발송
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -275,21 +284,19 @@ export const CommissionPayrollManagementView: React.FC = () => {
         {policies.map((p) => {
           const isSelected = p.staffId === selectedStaffId;
           return (
-            <button
+            <Button
               key={p.staffId}
+              variant={isSelected ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setSelectedStaffId(p.staffId)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition flex items-center gap-2 ${
-                isSelected
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              className="whitespace-nowrap shrink-0"
+              leftIcon={<Users className="w-4 h-4" />}
             >
-              <Users className="w-4 h-4" />
               <span>{p.staffName}</span>
-              <span className={`text-xs px-1.5 py-0.5 rounded ${isSelected ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded ${isSelected ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-600'}`}>
                 {p.role}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -403,176 +410,182 @@ export const CommissionPayrollManagementView: React.FC = () => {
               className="my-4 border-dashed"
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-500 uppercase bg-slate-50">
-                    <th className="py-2.5 px-3">일자</th>
-                    <th className="py-2.5 px-3">고객명</th>
-                    <th className="py-2.5 px-3">서비스·시술명</th>
-                    <th className="py-2.5 px-3 text-right">매출액</th>
-                    <th className="py-2.5 px-3 text-center">결제수단</th>
-                    <th className="py-2.5 px-3 text-right">인센티브</th>
-                    <th className="py-2.5 px-3 text-right">공제</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {selectedItems.map((item) => {
+            <StandardDataTable
+              data={selectedItems}
+              keyExtractor={(item) => item.id}
+              density="compact"
+              columns={[
+                {
+                  key: 'serviceDate',
+                  header: '일자',
+                  render: (item) => (
+                    <span className="text-xs text-slate-500 whitespace-nowrap">{item.serviceDate}</span>
+                  ),
+                },
+                {
+                  key: 'customerName',
+                  header: '고객명',
+                  render: (item) => (
+                    <span className="font-medium text-slate-900 whitespace-nowrap">{item.customerName}</span>
+                  ),
+                },
+                {
+                  key: 'serviceName',
+                  header: '서비스·시술명',
+                  render: (item) => <span className="text-slate-700">{item.serviceName}</span>,
+                },
+                {
+                  key: 'grossSales',
+                  header: '매출액',
+                  align: 'right',
+                  render: (item) => (
+                    <span className="font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                      {formatKoreanWon(item.grossSales)}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'paymentMethod',
+                  header: '결제수단',
+                  align: 'center',
+                  render: (item) => (
+                    <StatusBadge
+                      status={item.paymentMethod === 'card' ? 'info' : 'success'}
+                      size="sm"
+                    >
+                      {item.paymentMethod === 'card' ? '카드' : '현금/이체'}
+                    </StatusBadge>
+                  ),
+                },
+                {
+                  key: 'commission',
+                  header: '인센티브',
+                  align: 'right',
+                  render: (item) => {
                     const rate = item.customRate ?? selectedPolicy.defaultCommissionRate;
                     const commission = Math.round(item.grossSales * rate);
+                    return (
+                      <div className="text-slate-800 font-semibold whitespace-nowrap tabular-nums">
+                        {formatKoreanWon(commission)}
+                        <span className="text-xs text-slate-400 block font-normal tabular-nums">
+                          ({Math.round(rate * 100)}%)
+                        </span>
+                      </div>
+                    );
+                  },
+                },
+                {
+                  key: 'deduction',
+                  header: '공제',
+                  align: 'right',
+                  render: (item) => {
                     const cardFee =
                       item.paymentMethod === 'card'
                         ? Math.round(item.grossSales * (selectedPolicy.cardFeeDeductionRate ?? 0))
                         : 0;
                     const deduction = cardFee + (item.materialCost ?? 0);
-
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50 transition">
-                        <td className="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">
-                          {item.serviceDate}
-                        </td>
-                        <td className="py-3 px-3 font-medium text-slate-900 whitespace-nowrap">
-                          {item.customerName}
-                        </td>
-                        <td className="py-3 px-3 text-slate-700">{item.serviceName}</td>
-                        <td className="py-3 px-3 text-right font-semibold text-slate-900 whitespace-nowrap tabular-nums">
-                          {formatKoreanWon(item.grossSales)}
-                        </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded text-xs ${
-                              item.paymentMethod === 'card'
-                                ? 'bg-blue-50 text-blue-700'
-                                : 'bg-emerald-50 text-emerald-700'
-                            }`}
-                          >
-                            {item.paymentMethod === 'card' ? '카드' : '현금/이체'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-right text-slate-800 font-semibold whitespace-nowrap tabular-nums">
-                          {formatKoreanWon(commission)}
-                          <span className="text-xs text-slate-400 block font-normal tabular-nums">
-                            ({Math.round(rate * 100)}%)
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-right text-red-500 text-xs whitespace-nowrap tabular-nums">
-                          {deduction > 0 ? `-${formatKoreanWon(deduction)}` : '-'}
-                        </td>
-                      </tr>
+                      <span className="text-red-500 text-xs whitespace-nowrap tabular-nums">
+                        {deduction > 0 ? `-${formatKoreanWon(deduction)}` : '-'}
+                      </span>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  },
+                },
+              ]}
+            />
           )}
         </div>
       </div>
 
       {/* 신규 실적 추가 모달 */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                {selectedPolicy.staffName} 실적 등록
-              </h3>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                ✕
-              </button>
+      <Modal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        title={`${selectedPolicy.staffName} 실적 등록`}
+        intent="form"
+        maxWidth="md"
+      >
+        <form onSubmit={handleAddPerformance} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              시술/레슨/정비 서비스명
+            </label>
+            <Input
+              type="text"
+              required
+              value={newServiceName}
+              onChange={(e) => setNewServiceName(e.target.value)}
+              placeholder="예: 발레아쥬 옴브레 염색, 1:1 PT 10회 등"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">고객명</label>
+            <Input
+              type="text"
+              required
+              value={newCustomerName}
+              onChange={(e) => setNewCustomerName(e.target.value)}
+              placeholder="고객 이름"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">매출액 (원)</label>
+              <Input
+                type="number"
+                required
+                min={1000}
+                step={1000}
+                value={newGrossSales}
+                onChange={(e) => setNewGrossSales(Number(e.target.value))}
+              />
             </div>
 
-            <form onSubmit={handleAddPerformance} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  시술/레슨/정비 서비스명
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newServiceName}
-                  onChange={(e) => setNewServiceName(e.target.value)}
-                  placeholder="예: 발레아쥬 옴브레 염색, 1:1 PT 10회 등"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">고객명</label>
-                <input
-                  type="text"
-                  required
-                  value={newCustomerName}
-                  onChange={(e) => setNewCustomerName(e.target.value)}
-                  placeholder="고객 이름"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">매출액 (원)</label>
-                  <input
-                    type="number"
-                    required
-                    min={1000}
-                    step={1000}
-                    value={newGrossSales}
-                    onChange={(e) => setNewGrossSales(Number(e.target.value))}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">결제 수단</label>
-                  <select
-                    value={newPaymentMethod}
-                    onChange={(e) => setNewPaymentMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  >
-                    <option value="card">신용카드</option>
-                    <option value="cash">현금</option>
-                    <option value="transfer">계좌이체</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  재료비/부자재 실비 공제액 (선택)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={newMaterialCost}
-                  onChange={(e) => setNewMaterialCost(Number(e.target.value))}
-                  placeholder="0"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800"
-                >
-                  등록 완료
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">결제 수단</label>
+              <select
+                value={newPaymentMethod}
+                onChange={(e) => setNewPaymentMethod(e.target.value as PaymentMethod)}
+                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              >
+                <option value="card">신용카드</option>
+                <option value="cash">현금</option>
+                <option value="transfer">계좌이체</option>
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              재료비/부자재 실비 공제액 (선택)
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1000}
+              value={newMaterialCost}
+              onChange={(e) => setNewMaterialCost(Number(e.target.value))}
+              placeholder="0"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => setShowAddModal(false)}
+            >
+              취소
+            </Button>
+            <Button type="submit" variant="primary" size="md">
+              등록 완료
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
