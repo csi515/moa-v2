@@ -23,6 +23,7 @@ import type {
   UpsertBookableResourceInput,
 } from '../types';
 import { upsertBookableResource } from '../resourceService';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface StaffOption {
   id: string;
@@ -254,36 +255,14 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
   useEscapeKey(onClose);
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-slate-100 text-slate-700 rounded-xl">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                {initialData?.id ? '자원 정보 및 승인권자 수정' : '새 공유 자원 등록'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                차량, 회의실, 보건실 등 사내 공용 자원의 규격과 승인 권한을 지정합니다.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors cursor-pointer"
-            aria-label="닫기"
-            title="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* 폼 본문 (스크롤) */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={initialData?.id ? '자원 정보 및 승인권자 수정' : '새 공유 자원 등록'}
+      description="차량, 회의실, 보건실 등 사내 공용 자원의 규격과 승인 권한을 지정합니다."
+      maxWidth="2xl"
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -301,11 +280,12 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 const Icon = cat.icon;
                 const isSelected = category === cat.id;
                 return (
-                  <button
+                  <Button
                     key={cat.id}
                     type="button"
+                    variant="outline"
                     onClick={() => setCategory(cat.id)}
-                    className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all ${
+                    className={`flex-col h-auto p-3 ${
                       isSelected
                         ? 'border-slate-900 bg-slate-50/60 text-slate-900 font-bold shadow-2xs ring-1 ring-slate-900'
                         : 'border-slate-200 hover:border-slate-300 text-slate-600 bg-white'
@@ -313,7 +293,7 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                   >
                     <Icon className={`w-5 h-5 mb-1.5 ${isSelected ? 'text-slate-800' : 'text-slate-400'}`} />
                     <span className="text-[11px] leading-tight">{cat.label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -325,7 +305,7 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 자원 명칭 <span className="text-rose-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -336,7 +316,6 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                     ? '예: 본관 3층 대회의실'
                     : '예: 중앙 건강상담실'
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
                 required
               />
             </div>
@@ -345,16 +324,13 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 최대 정원 / 수용 인원
               </label>
-              <div className="relative">
-                <Users className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="number"
-                  min={1}
-                  value={capacity}
-                  onChange={(e) => setCapacity(Number(e.target.value) || 1)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
+              <Input
+                type="number"
+                min={1}
+                value={capacity}
+                onChange={(e) => setCapacity(Number(e.target.value) || 1)}
+                leftIcon={<Users className="w-4 h-4" />}
+              />
             </div>
 
             <div>
@@ -362,18 +338,20 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 운영 가능 시간 (시작 ~ 종료)
               </label>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   type="time"
+                  inputSize="sm"
                   value={openTime}
                   onChange={(e) => setOpenTime(e.target.value)}
-                  className="w-1/2 px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-1/2"
                 />
                 <span className="text-slate-400 text-xs">~</span>
-                <input
+                <Input
                   type="time"
+                  inputSize="sm"
                   value={closeTime}
                   onChange={(e) => setCloseTime(e.target.value)}
-                  className="w-1/2 px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-1/2"
                 />
               </div>
             </div>
@@ -505,22 +483,24 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">차량 번호</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={plateNumber}
                     onChange={(e) => setPlateNumber(e.target.value)}
                     placeholder="예: 12가 3456"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">차종 / 모델</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={vehicleModel}
                     onChange={(e) => setVehicleModel(e.target.value)}
                     placeholder="예: 카니발 9인승"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
@@ -538,32 +518,35 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">주차 위치</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={parkingLocation}
                     onChange={(e) => setParkingLocation(e.target.value)}
                     placeholder="예: 지하 2층 B-04"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">전용 주유카드 번호</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={fuelCardNumber}
                     onChange={(e) => setFuelCardNumber(e.target.value)}
                     placeholder="예: 9410-****-****-1234"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">현재 주행거리 (km)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={initialOdometerKm}
                     onChange={(e) => setInitialOdometerKm(Number(e.target.value) || 0)}
                     placeholder="예: 42500"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
               </div>
@@ -579,22 +562,24 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">시리얼 번호 (S/N)</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={serialNumber}
                     onChange={(e) => setSerialNumber(e.target.value)}
                     placeholder="예: SN-2026-IT-9821"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">고유 자산 번호 (Asset Tag)</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={assetTag}
                     onChange={(e) => setAssetTag(e.target.value)}
                     placeholder="예: AST-MOA-0042"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
               </div>
@@ -691,22 +676,24 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">해상도 / 규격</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={screenResolution}
                     onChange={(e) => setScreenResolution(e.target.value)}
                     placeholder="예: 4K UHD (3840x2160)"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">설치 위치</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={displayLocation}
                     onChange={(e) => setDisplayLocation(e.target.value)}
                     placeholder="예: 1층 로비 정문 전광판"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   />
                 </div>
               </div>
@@ -729,30 +716,26 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
 
           {/* 하단 액션 버튼 */}
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-200">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              size="sm"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 active:bg-slate-950 transition-all shadow-sm flex items-center gap-1.5"
+              leftIcon={!isSubmitting ? <CheckCircle2 className="w-4 h-4" /> : undefined}
             >
-              {isSubmitting ? '저장 중...' : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  자원 및 승인권자 설정 저장
-                </>
-              )}
-            </button>
+              {isSubmitting ? '저장 중...' : '자원 및 승인권자 설정 저장'}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

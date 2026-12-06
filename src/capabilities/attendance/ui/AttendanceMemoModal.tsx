@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal } from '@/shared/components';
-import { FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { attendanceMemoCopy } from '../attendanceIndustryCopy';
 import type { Student } from '@/types/customer';
@@ -53,20 +53,20 @@ export function AttendanceMemoModal({
           className={`${FORM_CONTROL_CLASS} resize-none`}
         />
         <div className="flex justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={onClose}
-            className="px-4 py-2.5 min-h-[44px] text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl"
           >
             닫기
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={onSave}
-            className={`px-4 py-2.5 min-h-[44px] text-sm font-bold text-white rounded-xl ${saveButtonClassName}`}
+            className={saveButtonClassName}
           >
             저장
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

@@ -6,7 +6,7 @@ import { useActiveUser } from '@/shared/session/useActiveUser';
 import { listResources, setResourceActive, upsertBookableResource } from '../resourceService';
 import type { Resource } from '../types';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, PageListSkeleton } from '@/shared/components/ui';
 
 export const VEHICLE_RESOURCE_KIND = 'vehicle';
 
@@ -105,14 +105,13 @@ export function SharedVehicleCatalogView() {
           </p>
         </div>
         {canWrite ? (
-          <button
+          <Button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
+            leftIcon={<Plus className="h-4 w-4" aria-hidden />}
             onClick={() => setFormOpen((v) => !v)}
           >
-            <Plus className="h-4 w-4" aria-hidden />
             차량 추가
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -120,8 +119,8 @@ export function SharedVehicleCatalogView() {
         <form onSubmit={handleCreate} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <label className="block text-sm font-medium text-slate-700">
             차량명
-            <input
-              className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3"
+            <Input
+              className="mt-1 min-h-11"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="예: 1호 업무용 승용차"
@@ -130,20 +129,20 @@ export function SharedVehicleCatalogView() {
           </label>
           <label className="block text-sm font-medium text-slate-700">
             메모 (선택)
-            <input
-              className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3"
+            <Input
+              className="mt-1 min-h-11"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="번호판·비고"
             />
           </label>
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="min-h-11 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white disabled:opacity-50"
+            className="bg-emerald-600 hover:bg-emerald-700"
           >
             {saving ? '저장 중…' : '등록'}
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -163,14 +162,16 @@ export function SharedVehicleCatalogView() {
                 <p className="text-xs text-slate-400">{row.active ? '이용 가능' : '비활성'}</p>
               </div>
               {canWrite ? (
-                <button
+                <Button
                   type="button"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-600"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11 min-w-11"
                   onClick={() => void toggleActive(row)}
                   aria-label={row.active ? '비활성화' : '활성화'}
                 >
                   <Power className={`h-4 w-4 ${row.active ? 'text-emerald-600' : 'text-slate-400'}`} />
-                </button>
+                </Button>
               ) : null}
             </li>
           ))}

@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { ChevronRight, Clock, Users } from 'lucide-react';
 import { EmptyState } from '@/shared/components';
+import { Button } from '@/shared/components/ui/Button';
 import type { ClassItem } from '@/types/classItem';
 
 export interface TimetableDayClassRow {
@@ -62,13 +63,14 @@ export const TimetableDayTimeline: FC<TimetableDayTimelineProps> = ({
               }`}
               aria-hidden
             />
-            <button
+            <Button
               type="button"
+              variant="outline"
               data-testid="today-schedule-item"
               onClick={() => onSelect(cls)}
-              className={`w-full text-left rounded-2xl p-3.5 border shadow-2xs transition-all min-h-[72px] cursor-pointer ${highlightClass}`}
+              className={`w-full h-auto justify-between text-left rounded-2xl p-3.5 shadow-2xs min-h-[72px] ${highlightClass}`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 w-full">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 mb-1">
                     <span className="font-mono text-sm font-bold text-slate-700 tabular-nums">
@@ -105,7 +107,7 @@ export const TimetableDayTimeline: FC<TimetableDayTimelineProps> = ({
                 />
                 <ChevronRight className="w-4 h-4 text-slate-300 shrink-0 mt-1" />
               </div>
-            </button>
+            </Button>
           </li>
         );
       })}

@@ -25,7 +25,7 @@ import { notifyBookingChange } from '@/capabilities/booking';
 import { validateScheduleConstraints } from '@/capabilities/scheduling';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
-import { EmptyState, FilterTabs, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
+import { Button, EmptyState, FilterTabs, Input, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -852,32 +852,28 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
   const headerActions = (
     <div className="flex items-center gap-2 flex-wrap">
       <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-bold text-slate-600">
-        <button
+        <Button
           type="button"
+          variant={displayMode === 'calendar' ? 'outline' : 'ghost'}
+          size="sm"
           onClick={() => setDisplayMode('calendar')}
-          className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-            displayMode === 'calendar'
-              ? 'bg-white text-slate-700 shadow-2xs font-extrabold'
-              : 'hover:text-slate-900'
-          }`}
+          leftIcon={<Calendar className="w-4 h-4" />}
+          className={displayMode === 'calendar' ? 'bg-white text-slate-700 shadow-2xs font-extrabold border-transparent' : ''}
         >
-          <Calendar className="w-4 h-4" />
           캘린더
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={displayMode === 'list' ? 'outline' : 'ghost'}
+          size="sm"
           onClick={() => setDisplayMode('list')}
-          className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-            displayMode === 'list'
-              ? 'bg-white text-slate-700 shadow-2xs font-extrabold'
-              : 'hover:text-slate-900'
-          }`}
+          leftIcon={<List className="w-4 h-4" />}
+          className={displayMode === 'list' ? 'bg-white text-slate-700 shadow-2xs font-extrabold border-transparent' : ''}
         >
-          <List className="w-4 h-4" />
           목록
-        </button>
+        </Button>
       </div>
-      <button
+      <Button
         type="button"
         onClick={() => {
           if (!classSlots && !appointment) {
@@ -886,10 +882,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
           }
           form.openCreateModal();
         }}
-        className={`${displayMode === 'calendar' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center px-4 py-2.5 ${accentBtn} text-white text-sm font-bold rounded-xl min-h-[44px] cursor-pointer`}
+        className={`${displayMode === 'calendar' ? 'hidden lg:inline-flex' : 'inline-flex'} ${accentBtn}`}
       >
         + 예약 등록
-      </button>
+      </Button>
     </div>
   );
 
@@ -924,49 +920,43 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
           </div>
 
           <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl flex-wrap">
-            <button
+            <Button
               type="button"
+              variant={scheduleScopeMode === 'my_only' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => {
                 setScheduleScopeMode('my_only');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'my_only'
-                  ? 'bg-white text-slate-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              leftIcon={<UserCheck className="w-3.5 h-3.5" />}
+              className={scheduleScopeMode === 'my_only' ? 'bg-white text-slate-700 shadow-2xs border-transparent' : ''}
             >
-              <UserCheck className="w-3.5 h-3.5" />
               내 일정만 보기
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={scheduleScopeMode === 'all' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => {
                 setScheduleScopeMode('all');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'all'
-                  ? 'bg-white text-slate-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              leftIcon={<Eye className="w-3.5 h-3.5" />}
+              className={scheduleScopeMode === 'all' ? 'bg-white text-slate-700 shadow-2xs border-transparent' : ''}
             >
-              <Eye className="w-3.5 h-3.5" />
               전체 동료 일정 함께 보기
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={scheduleScopeMode === 'custom_staff' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => {
                 setScheduleScopeMode('custom_staff');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'custom_staff'
-                  ? 'bg-white text-slate-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              leftIcon={<Users className="w-3.5 h-3.5" />}
+              className={scheduleScopeMode === 'custom_staff' ? 'bg-white text-slate-700 shadow-2xs border-transparent' : ''}
             >
-              <Users className="w-3.5 h-3.5" />
               직원 다중 선택
               {selectedStaffIds.length > 0 && ` (${selectedStaffIds.length}명)`}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -977,19 +967,16 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
             {instructors.map((inst) => {
               const isSelected = selectedStaffIds.includes(inst.id);
               return (
-                <button
+                <Button
                   key={inst.id}
                   type="button"
+                  variant={isSelected ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => {
                     setSelectedStaffIds((prev) =>
                       isSelected ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
                     );
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-                  }`}
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
@@ -1006,12 +993,14 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                       ({inst.roleTitle})
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
             {instructors.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   if (selectedStaffIds.length === instructors.length) {
                     setSelectedStaffIds([]);
@@ -1019,10 +1008,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                     setSelectedStaffIds(instructors.map((i) => i.id));
                   }
                 }}
-                className="text-[11px] text-slate-800 hover:underline font-bold ml-1.5 cursor-pointer"
+                className="text-slate-800 hover:underline font-bold ml-1.5"
               >
                 {selectedStaffIds.length === instructors.length ? '전체 해제' : '전체 선택'}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -1060,38 +1049,32 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-1.5">
-                <button
+                <Button
                   type="button"
+                  variant={scheduleScopeMode === 'my_only' ? 'primary' : 'outline'}
+                  size="sm"
                   onClick={() => setScheduleScopeMode('my_only')}
-                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center gap-2 transition-colors cursor-pointer ${
-                    scheduleScopeMode === 'my_only'
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
+                  leftIcon={<UserCheck className="w-3.5 h-3.5 shrink-0" />}
+                  className="justify-start"
                 >
-                  <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>내 일정만 보기</span>
-                </button>
-                <button
+                  내 일정만 보기
+                </Button>
+                <Button
                   type="button"
+                  variant={scheduleScopeMode === 'all' ? 'primary' : 'outline'}
+                  size="sm"
                   onClick={() => setScheduleScopeMode('all')}
-                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center gap-2 transition-colors cursor-pointer ${
-                    scheduleScopeMode === 'all'
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
+                  leftIcon={<Eye className="w-3.5 h-3.5 shrink-0" />}
+                  className={scheduleScopeMode === 'all' ? 'justify-start bg-blue-600 border-blue-600 hover:bg-blue-700' : 'justify-start'}
                 >
-                  <Eye className="w-3.5 h-3.5 shrink-0" />
-                  <span>전체 동료 함께 보기</span>
-                </button>
-                <button
+                  전체 동료 함께 보기
+                </Button>
+                <Button
                   type="button"
+                  variant={scheduleScopeMode === 'custom_staff' ? 'primary' : 'outline'}
+                  size="sm"
                   onClick={() => setScheduleScopeMode('custom_staff')}
-                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between transition-colors cursor-pointer ${
-                    scheduleScopeMode === 'custom_staff'
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                  }`}
+                  className="justify-between"
                 >
                   <span className="flex items-center gap-2">
                     <Users className="w-3.5 h-3.5 shrink-0" />
@@ -1100,25 +1083,27 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                   {selectedStaffIds.length > 0 && (
                     <span className="text-[10px] opacity-80">{selectedStaffIds.length}명</span>
                   )}
-                </button>
+                </Button>
               </div>
               {scheduleScopeMode === 'custom_staff' && (
                 <div className="pt-2 border-t border-slate-100 space-y-1 max-h-48 overflow-y-auto">
                   {instructors.map((inst) => {
                     const isSelected = selectedStaffIds.includes(inst.id);
                     return (
-                      <button
+                      <Button
                         key={inst.id}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => {
                           setSelectedStaffIds((prev) =>
                             isSelected ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
                           );
                         }}
-                        className={`w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                        className={`w-full justify-start ${
                           isSelected
-                            ? 'bg-blue-50 text-blue-900 border border-blue-200'
-                            : 'bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'bg-blue-50 text-blue-900 border-blue-200'
+                            : 'bg-white text-slate-700 border-slate-200'
                         }`}
                       >
                         <span
@@ -1130,7 +1115,7 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                         {inst.roleTitle && (
                           <span className="text-[10px] text-slate-400 shrink-0">{inst.roleTitle}</span>
                         )}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -1240,8 +1225,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                       </span>
                     )}
                     {appointment && b.depositStatus && b.depositStatus !== 'confirmed' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => {
                           const { createdIncome, income } = confirmBookingDeposit(b);
                           showToast(
@@ -1251,23 +1238,25 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                             'success'
                           );
                         }}
-                        className="px-2 py-1 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                        className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                       >
                         입금 확인
-                      </button>
+                      </Button>
                     )}
                     {appointment && b.waitlist && (
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => promoteWaitlist(b)}
-                        className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
                       >
                         일반 신청으로
-                      </button>
+                      </Button>
                     )}
                     {appointment && (b.status === 'scheduled' || b.status === 'confirmed') && (
-                      <input
+                      <Input
                         type="time"
+                        inputSize="sm"
                         defaultValue={b.startsAt.slice(11, 16)}
                         aria-label="예약 시간 변경"
                         onBlur={(e) => {
@@ -1275,17 +1264,18 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                             handleLegacyReschedule(b, e.target.value);
                           }
                         }}
-                        className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px]"
+                        className="w-auto min-h-[44px]"
                       />
                     )}
                     {b.serviceId && b.staffId && capacity && (
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => toggleRecruitment(b)}
-                        className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
                       >
                         {capacity.closedManually ? '모집 재개' : '모집 마감'}
-                      </button>
+                      </Button>
                     )}
                     {appointment && b.requestedBy === 'customer' && b.status === 'scheduled' && (
                       <div className="flex flex-wrap gap-2 w-full">
@@ -1321,39 +1311,44 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                       </div>
                     )}
                     {appointment && (
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => form.openChart(b)}
-                        className="px-2 py-1 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                        className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                       >
                         기록
-                      </button>
+                      </Button>
                     )}
                     {b.status === 'scheduled' && (
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
                         onClick={() => updateStatus(b, 'confirmed')}
-                        className={`px-2 py-1 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                        className={bookingUi.statusConfirmBtnClass}
                       >
                         확정
-                      </button>
+                      </Button>
                     )}
                     {(b.status === 'scheduled' || b.status === 'confirmed') && (
                       <>
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
                           onClick={() => updateStatus(b, 'completed')}
-                          className="px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                          className="bg-emerald-600 hover:bg-emerald-700"
                         >
                           완료
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="danger"
+                          size="sm"
                           onClick={() => updateStatus(b, 'cancelled')}
-                          className="px-2 py-1 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
                         >
                           취소
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
@@ -1384,30 +1379,33 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                     {BOOKING_STATUS_LABEL[b.status]}
                   </span>
                   {b.status === 'scheduled' && (
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
                       onClick={() => updateStatus(b, 'confirmed')}
-                      className={`px-2 py-1 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                      className={bookingUi.statusConfirmBtnClass}
                     >
                       확정
-                    </button>
+                    </Button>
                   )}
                   {(b.status === 'scheduled' || b.status === 'confirmed') && (
                     <>
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
                         onClick={() => updateStatus(b, 'completed')}
-                        className="px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                        className="bg-emerald-600 hover:bg-emerald-700"
                       >
                         완료
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => updateStatus(b, 'cancelled')}
-                        className="px-2 py-1 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
                       >
                         취소
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -1456,13 +1454,13 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                 </div>
 
                 <div className="pt-2 flex justify-end">
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     onClick={() => setSelectedBookingForDetail(null)}
-                    className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
                   >
                     확인
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -1491,8 +1489,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
               </span>
 
               {appointment && selectedBookingForDetail.depositStatus && selectedBookingForDetail.depositStatus !== 'confirmed' && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     const { createdIncome, income } = confirmBookingDeposit(selectedBookingForDetail);
                     showToast(
@@ -1503,60 +1503,64 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                     );
                     setSelectedBookingForDetail(null);
                   }}
-                  className="px-3 py-1.5 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                  className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                 >
                   입금 확인
-                </button>
+                </Button>
               )}
 
               {appointment && selectedBookingForDetail.waitlist && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
                     promoteWaitlist(selectedBookingForDetail);
                     setSelectedBookingForDetail(null);
                   }}
-                  className="px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
                 >
                   일반 신청으로
-                </button>
+                </Button>
               )}
 
               {selectedBookingForDetail.status === 'scheduled' && (
-                <button
+                <Button
                   type="button"
+                  size="sm"
                   onClick={() => {
                     updateStatus(selectedBookingForDetail, 'confirmed');
                     setSelectedBookingForDetail(null);
                   }}
-                  className={`px-3 py-1.5 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                  className={bookingUi.statusConfirmBtnClass}
                 >
                   확정
-                </button>
+                </Button>
               )}
 
               {(selectedBookingForDetail.status === 'scheduled' || selectedBookingForDetail.status === 'confirmed') && (
                 <>
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     onClick={() => {
                       updateStatus(selectedBookingForDetail, 'completed');
                       setSelectedBookingForDetail(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                    className="bg-emerald-600 hover:bg-emerald-700"
                   >
                     완료
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() => {
                       updateStatus(selectedBookingForDetail, 'cancelled');
                       setSelectedBookingForDetail(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
                   >
                     취소
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -1629,10 +1633,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
         >
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">피부 상태</label>
-            <input
+            <Input
               value={form.skinCondition}
               onChange={(e) => form.setSkinCondition(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+              className="min-h-[44px]"
             />
           </div>
           <div>
@@ -1644,12 +1648,13 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
               className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
             />
           </div>
-          <button
+          <Button
             type="submit"
-            className="w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl text-sm min-h-[44px]"
+            variant="danger"
+            className="w-full"
           >
             저장
-          </button>
+          </Button>
         </form>
       </Modal>
     </div>

@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { PIN_ATTENDANCE_DIRECTOR_COPY } from '../domain/attendanceNotifyCopy';
+import { Button } from '@/shared/components/ui/Button';
 
 interface Props {
   enabled: boolean;
@@ -53,18 +54,19 @@ function ChoiceButton({
   label: string;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`w-full min-h-[44px] px-4 py-3 rounded-xl border-2 text-sm font-bold text-left ${
+      className={`w-full justify-start min-h-[44px] px-4 py-3 rounded-xl border-2 text-sm font-bold text-left ${
         selected
           ? 'border-slate-400 bg-slate-50 text-slate-900'
           : 'border-slate-200 bg-white text-slate-700'
       }`}
     >
       {label}
-    </button>
+    </Button>
   );
 }

@@ -22,6 +22,7 @@ import {
   type StandardColumn,
   StatusBadge,
   Button,
+  Input,
 } from '@/shared/components';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { getAttendanceSummaryMetric, getCustomerListTab, getIndustryAccent } from '@/core/industry/industryUi';
@@ -157,14 +158,14 @@ export const AttendanceManagementView: React.FC = () => {
         title="PIN 출결이 꺼져 있습니다"
         description={attendancePinDisabledDescription(industry, labels.customer.singular)}
         action={
-          <button
+          <Button
             type="button"
             onClick={() => setActiveTab('settings')}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl text-white text-xs font-bold ${accent.btn} ${accent.btnHover}`}
+            leftIcon={<Settings className="w-4 h-4" />}
+            className={`${accent.btn} ${accent.btnHover}`}
           >
-            <Settings className="w-4 h-4" />
             설정으로 이동
-          </button>
+          </Button>
         }
         className="border-amber-200 bg-amber-50/30"
       />
@@ -227,28 +228,32 @@ export const AttendanceManagementView: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <FilterBar className="border-0 shadow-none rounded-none border-b border-slate-100">
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => changeDate(-1)}
-                  className="p-2 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 hover:bg-slate-50"
+                  className="min-h-[44px] min-w-[44px] px-2"
                   aria-label="이전 날짜"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                </button>
-                <input
+                </Button>
+                <Input
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="flex-1 sm:flex-none px-3 py-2 min-h-[44px] text-sm font-bold border border-slate-200 rounded-xl"
+                  className="flex-1 sm:flex-none min-h-[44px] font-bold"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => changeDate(1)}
-                  className="p-2 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 hover:bg-slate-50"
+                  className="min-h-[44px] min-w-[44px] px-2"
                   aria-label="다음 날짜"
                 >
                   <ChevronRight className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
               <SearchField
                 value={searchQuery}
@@ -317,16 +322,18 @@ export const AttendanceManagementView: React.FC = () => {
                     header: '이름',
                     render: (student) => (
                       <div>
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => {
                             setSelectedStudentId(student.id);
                             setActiveTab(customerTab);
                           }}
-                          className="font-bold text-slate-900 hover:underline text-left block"
+                          className="font-bold text-slate-900 hover:underline text-left px-0 min-h-0 h-auto"
                         >
                           {student.name}
-                        </button>
+                        </Button>
                         <p className="text-[10px] text-slate-400">{student.grade}</p>
                         {student.specialNotes && (
                           <p className="mt-1 text-[10px] font-semibold text-amber-800 bg-amber-50 rounded-md px-1.5 py-0.5 inline-block max-w-[14rem] truncate">
@@ -413,16 +420,18 @@ export const AttendanceManagementView: React.FC = () => {
                   return (
                     <div className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => {
                             setSelectedStudentId(student.id);
                             setActiveTab(customerTab);
                           }}
-                          className="font-bold text-slate-900 hover:underline text-sm text-left"
+                          className="font-bold text-slate-900 hover:underline text-sm text-left px-0 min-h-0 h-auto"
                         >
                           {student.name}
-                        </button>
+                        </Button>
                         <StatusBadge
                           status={
                             status.tone === 'success'

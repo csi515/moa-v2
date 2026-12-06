@@ -12,6 +12,7 @@ import {
 } from '../infrastructure/resolveKioskOrganizationId';
 import { Delete, RotateCcw, Settings } from 'lucide-react';
 import { getIndustryAccent, runsPinCheckInSideEffects } from '@/core/industry/industryUi';
+import { Button, Modal } from '@/shared/components/ui';
 import {
   kioskAdminExitBody,
   kioskAlreadyCheckedMessage,
@@ -222,13 +223,13 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
           <p className="text-sm text-slate-500 leading-relaxed mb-6">
             {kioskModuleDisabledHint(industry)}
           </p>
-          <button
+          <Button
             type="button"
             onClick={() => (standalone ? navigate('/', { replace: true }) : window.history.back())}
-            className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl min-h-[44px] transition-colors"
+            className="bg-amber-600 hover:bg-amber-700"
           >
             {standalone ? '앱으로 이동' : '뒤로 가기'}
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -261,8 +262,9 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
   return (
     <div className={shellClass}>
       {standalone && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           aria-label="관리자 종료 (길게 누르기)"
           className="absolute top-0 left-0 w-16 h-16 opacity-0"
           onPointerDown={startAdminExitHold}
@@ -308,18 +310,17 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
 
         <div className="grid grid-cols-3 gap-3">
           {KEYPAD.map((key) => (
-            <button
+            <Button
               key={key}
               type="button"
+              variant={key === 'enter' ? 'primary' : key === 'clear' ? 'secondary' : 'outline'}
               disabled={processing}
               onClick={() => handleKey(key)}
               className={`min-h-[56px] rounded-2xl text-lg font-black transition-all active:scale-95 ${
                 key === 'enter'
                   ? `${accent.btn} text-white ${accent.btnHover}`
-                  : key === 'clear'
-                    ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    : 'bg-white border border-slate-200 text-slate-800 hover:bg-slate-50'
-              } ${processing ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                  : ''
+              }`}
             >
               {key === 'clear' ? (
                 <Delete className="w-5 h-5 mx-auto" />
@@ -328,49 +329,54 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
               ) : (
                 key
               )}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => {
             setPin('');
             setFeedback(null);
           }}
-          className="mt-4 w-full py-2 text-xs text-slate-500 font-semibold flex items-center justify-center gap-1 min-h-[44px]"
+          leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+          className="mt-4 w-full"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
           초기화
-        </button>
+        </Button>
       </div>
 
-      {exitPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
-            <h4 className="font-bold text-slate-900 text-lg">관리자 화면으로 나가기</h4>
-            <p className="text-sm text-slate-500">
-              {kioskAdminExitBody(industry)}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setExitPrompt(false)}
-                className="flex-1 min-h-[44px] rounded-xl border border-slate-200 text-sm font-bold text-slate-600"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={confirmAdminExit}
-                className={`flex-1 min-h-[44px] rounded-xl text-sm font-bold text-white ${accent.btn}`}
-              >
-                종료
-              </button>
-            </div>
+      <Modal
+        isOpen={exitPrompt}
+        onClose={() => setExitPrompt(false)}
+        title="관리자 화면으로 나가기"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-500">
+            {kioskAdminExitBody(industry)}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setExitPrompt(false)}
+              className="flex-1"
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              onClick={confirmAdminExit}
+              className={`flex-1 ${accent.btn}`}
+            >
+              종료
+            </Button>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

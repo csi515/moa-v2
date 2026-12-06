@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Users } from 'lucide-react';
-import { InlineBusy, SearchField } from '@/shared/components/ui';
+import { Button, InlineBusy, SearchField } from '@/shared/components/ui';
 import type { CalendarStaffMember } from './calendarMembersService';
 
 export interface StaffFilterContentProps {
@@ -67,29 +67,24 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
 
       {/* 퀵 버튼: 내 일정만 / 전체 선택 */}
       <div className="grid grid-cols-2 gap-1.5">
-        <button
+        <Button
           type="button"
+          variant={isMineOnly ? 'primary' : 'outline'}
+          size="sm"
           disabled={!currentUserId}
           onClick={onSelectMineOnly}
-          className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer disabled:opacity-40 ${
-            isMineOnly
-              ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-          }`}
         >
           내 일정만
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={isAllSelected ? 'primary' : 'outline'}
+          size="sm"
           onClick={onSelectAll}
-          className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-            isAllSelected
-              ? 'bg-teal-600 text-white border-teal-600'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-          }`}
+          className={isAllSelected ? 'bg-teal-600 border-teal-600 hover:bg-teal-700' : ''}
         >
           전체 선택
-        </button>
+        </Button>
       </div>
 
       {/* 이름 검색 */}
@@ -113,13 +108,14 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
             const checked = isAllSelected || selectedSet.has(member.userId);
             const isMe = member.userId === currentUserId;
             return (
-              <button
+              <Button
                 key={member.userId}
                 type="button"
+                variant="outline"
                 role="checkbox"
                 aria-checked={checked}
                 onClick={() => onToggleStaff(member.userId)}
-                className={`w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                className={`w-full min-h-[44px] px-2.5 py-1.5 justify-start gap-2.5 font-normal ${
                   checked
                     ? 'bg-slate-50 border-slate-300 text-slate-900'
                     : 'bg-white border-slate-100 text-slate-500 hover:bg-slate-50/70'
@@ -153,7 +149,7 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
                 <span className="text-[10px] text-slate-400 font-medium shrink-0">
                   {member.role}
                 </span>
-              </button>
+              </Button>
             );
           })
         )}

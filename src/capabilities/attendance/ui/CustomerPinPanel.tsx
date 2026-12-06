@@ -8,6 +8,8 @@ import { attendanceStorage } from '@/capabilities/attendance/infrastructure/atte
 import type { Student } from '@/types/customer';
 import { KeyRound, RefreshCw } from 'lucide-react';
 import { PIN_ATTENDANCE_DIRECTOR_COPY } from '../domain/attendanceNotifyCopy';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 
 interface CustomerPinPanelProps {
   student: Student;
@@ -101,7 +103,7 @@ export const CustomerPinPanel: React.FC<CustomerPinPanelProps> = ({ student }) =
       )}
 
       <div className="flex gap-2">
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           pattern="[0-9]*"
@@ -109,37 +111,40 @@ export const CustomerPinPanel: React.FC<CustomerPinPanelProps> = ({ student }) =
           placeholder="직접 입력 (4~8자리)"
           value={customPin}
           onChange={(e) => setCustomPin(e.target.value.replace(/\D/g, ''))}
-          className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-slate-900 focus:outline-none"
+          className="flex-1 font-mono"
           disabled={loading}
         />
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           disabled={loading || customPin.length < 4}
           onClick={handleSaveCustom}
-          className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold disabled:opacity-50 hover:bg-slate-50 active:scale-[0.98] transition-all min-h-[44px]"
+          className="min-h-[44px]"
         >
           저장
-        </button>
+        </Button>
       </div>
 
       <div className="flex gap-2">
-        <button
+        <Button
           type="button"
           disabled={loading}
           onClick={handleGenerate}
-          className="flex-1 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 min-h-[44px] hover:bg-slate-800 active:scale-[0.98] transition-all disabled:opacity-50"
+          leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+          className="flex-1 min-h-[44px]"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           {loading ? '발급 중...' : 'PIN 자동 발급'}
-        </button>
+        </Button>
         {pinSet && (
-          <button
+          <Button
             type="button"
+            variant="danger"
             onClick={handleClear}
-            className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 active:scale-[0.98] transition-all min-h-[44px]"
+            className="min-h-[44px]"
           >
             삭제
-          </button>
+          </Button>
         )}
       </div>
     </div>

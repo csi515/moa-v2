@@ -19,6 +19,7 @@ import {
 } from '../reservationService';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { createApprovalWithChosenLine } from '@/capabilities/approval_workflow';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface ResourceReservationRequestModalProps {
   organizationId: string;
@@ -194,28 +195,14 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
   useEscapeKey(onClose);
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden cursor-default">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-slate-100 text-slate-700 rounded-xl">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">공용 자원 예약 신청</h3>
-              <p className="text-xs text-slate-500">{resource.name}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+    <Modal
+      isOpen
+      onClose={onClose}
+      title="공용 자원 예약 신청"
+      description={resource.name}
+      maxWidth="lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -321,11 +308,11 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 예약 날짜
               </label>
-              <input
+              <Input
                 type="date"
+                inputSize="sm"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
                 required
               />
             </div>
@@ -333,11 +320,11 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 시작 시간
               </label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
                 required
               />
             </div>
@@ -345,11 +332,11 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 종료 시간
               </label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
                 required
               />
             </div>
@@ -360,12 +347,12 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
             <label className="block text-xs font-bold text-slate-700 mb-1">
               사용 목적 <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
               placeholder="예: 고객사 외근 미팅, 4분기 부서 주간회의, 임직원 건강상담"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
               required
             />
           </div>
@@ -375,12 +362,12 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
             <label className="block text-xs font-bold text-slate-700 mb-1">
               참석자 / 동승자 (선택)
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={attendees}
               onChange={(e) => setAttendees(e.target.value)}
               placeholder="예: 김철수 팀장, 박영희 주임 (외 2명)"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
 
@@ -400,30 +387,26 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
 
           {/* 하단 버튼 */}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              size="sm"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 active:bg-slate-950 transition-all shadow-sm flex items-center gap-1.5"
+              leftIcon={!isSubmitting ? <CheckCircle2 className="w-4 h-4" /> : undefined}
             >
-              {isSubmitting ? '신청 처리 중...' : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  {isRequireApproval ? '승인 결재 신청' : '예약 즉시 확정'}
-                </>
-              )}
-            </button>
+              {isSubmitting ? '신청 처리 중...' : (isRequireApproval ? '승인 결재 신청' : '예약 즉시 확정')}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

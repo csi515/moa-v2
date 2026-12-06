@@ -20,7 +20,7 @@ import {
   FormField,
   FORM_CONTROL_CLASS,
 } from '@/shared/components';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
 import {
   UnifiedScheduleCalendar,
   type CalendarEventItem,
@@ -345,14 +345,13 @@ export function ScheduleCalendarPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
+          <Button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer min-h-[44px]"
+            leftIcon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-4 h-4" />
-            <span>수업 개설</span>
-          </button>
+            수업 개설
+          </Button>
         </div>
       </div>
 
@@ -364,43 +363,41 @@ export function ScheduleCalendarPage() {
             활성 회원 퀵 필터 ({activeMembers.length}명)
           </span>
           {selectedMemberId && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleClearMemberFilter}
-              className="text-slate-800 font-bold hover:underline"
+              className="text-slate-800 font-bold hover:underline h-auto min-h-0 px-1"
             >
               전체 보기
-            </button>
+            </Button>
           )}
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          <button
+          <Button
             type="button"
+            variant={!selectedMemberId ? 'primary' : 'secondary'}
+            size="sm"
             onClick={handleClearMemberFilter}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
-              !selectedMemberId
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
+            className="shrink-0"
           >
             전체 보기
-          </button>
+          </Button>
           {activeMembers.map((m) => {
             const isSelected = m.id === selectedMemberId;
             return (
-              <button
+              <Button
                 key={m.id}
                 type="button"
+                variant={isSelected ? 'primary' : 'secondary'}
+                size="sm"
                 onClick={() => handleSelectMember(m.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all ${
-                  isSelected
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                className="shrink-0"
               >
                 <span>{m.name}</span>
                 {isSelected && <Check className="w-3 h-3" />}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -416,14 +413,15 @@ export function ScheduleCalendarPage() {
               (총 {calendarEvents.length}개 일정)
             </span>
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleClearMemberFilter}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold cursor-pointer"
+            leftIcon={<X className="w-3.5 h-3.5" />}
           >
-            <X className="w-3.5 h-3.5" />
-            <span>필터 해제 (전체 보기)</span>
-          </button>
+            필터 해제 (전체 보기)
+          </Button>
         </div>
       )}
 
@@ -598,42 +596,29 @@ export function ScheduleCalendarPage() {
           </div>
 
           {/* 검색 인풋 */}
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="회원 이름 검색..."
-              value={memberSearchQuery}
-              onChange={(e) => setMemberSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-7 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 min-h-[38px]"
-            />
-            {memberSearchQuery && (
-              <button
-                type="button"
-                onClick={() => setMemberSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          <Input
+            type="text"
+            inputSize="sm"
+            placeholder="회원 이름 검색..."
+            value={memberSearchQuery}
+            onChange={(e) => setMemberSearchQuery(e.target.value)}
+            leftIcon={<Search className="w-3.5 h-3.5" />}
+            onClear={() => setMemberSearchQuery('')}
+          />
 
           {/* [전체 보기] 기본 버튼 */}
-          <button
+          <Button
             type="button"
+            variant={!selectedMemberId ? 'primary' : 'secondary'}
             onClick={handleClearMemberFilter}
-            className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-between transition-all cursor-pointer min-h-[42px] ${
-              !selectedMemberId
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
-            }`}
+            className="w-full justify-between"
           >
             <span className="flex items-center gap-1.5">
               <CalendarIcon className="w-3.5 h-3.5 text-slate-400" />
               전체 일정 보기
             </span>
             <span className="text-[11px] opacity-80">전체</span>
-          </button>
+          </Button>
 
           {/* 회원 목록 */}
           <div className="space-y-1.5 max-h-[560px] overflow-y-auto pr-1">
@@ -649,11 +634,12 @@ export function ScheduleCalendarPage() {
                 const enrolledClassesCount = (member.classIds || []).length;
 
                 return (
-                  <button
+                  <Button
                     key={member.id}
                     type="button"
+                    variant="outline"
                     onClick={() => handleSelectMember(member.id)}
-                    className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer min-h-[46px] ${
+                    className={`w-full text-left p-2.5 h-auto justify-between gap-2.5 min-h-[46px] ${
                       isSelected
                         ? 'bg-slate-50/80 border-slate-300 ring-2 ring-slate-900 text-slate-950 font-bold'
                         : 'bg-white hover:bg-slate-50 border-slate-200/80 text-slate-800'
@@ -685,7 +671,7 @@ export function ScheduleCalendarPage() {
                         <Check className="w-3.5 h-3.5 text-slate-800 stroke-[3]" />
                       )}
                     </div>
-                  </button>
+                  </Button>
                 );
               })
             )}
@@ -702,12 +688,11 @@ export function ScheduleCalendarPage() {
       >
         <form onSubmit={handleSaveNewClass} className="space-y-4 p-5">
           <FormField label="수업명" required>
-            <input
+            <Input
               type="text"
               placeholder="예: 초등 피아노 기초반"
               value={newClassName}
               onChange={(e) => setNewClassName(e.target.value)}
-              className={FORM_CONTROL_CLASS}
               required
             />
           </FormField>
@@ -730,12 +715,11 @@ export function ScheduleCalendarPage() {
             </FormField>
 
             <FormField label="강의실/공간">
-              <input
+              <Input
                 type="text"
                 placeholder="예: 1강의실"
                 value={newRoom}
                 onChange={(e) => setNewRoom(e.target.value)}
-                className={FORM_CONTROL_CLASS}
               />
             </FormField>
           </div>
@@ -756,34 +740,31 @@ export function ScheduleCalendarPage() {
             </FormField>
 
             <FormField label="시작 시간" required>
-              <input
+              <Input
                 type="time"
                 value={newStartTime}
                 onChange={(e) => setNewStartTime(e.target.value)}
-                className={FORM_CONTROL_CLASS}
                 required
               />
             </FormField>
 
             <FormField label="종료 시간" required>
-              <input
+              <Input
                 type="time"
                 value={newEndTime}
                 onChange={(e) => setNewEndTime(e.target.value)}
-                className={FORM_CONTROL_CLASS}
                 required
               />
             </FormField>
           </div>
 
           <FormField label="수강 정원 (명)">
-            <input
+            <Input
               type="number"
               min={1}
               max={50}
               value={newCapacity}
               onChange={(e) => setNewCapacity(Number(e.target.value) || 6)}
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
 
@@ -819,19 +800,20 @@ export function ScheduleCalendarPage() {
           </FormField>
 
           <div className="flex gap-2 pt-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setCreateModalOpen(false)}
-              className="flex-1 min-h-[44px] rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="flex-1"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="flex-1"
             >
               수업 개설 완료
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
+import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import { useTenantStorage } from '@/shared/storage';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
@@ -300,14 +302,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => setIsStockInModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="bg-blue-600 hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
-            <span>로트 정밀 입고</span>
-          </button>
+            로트 정밀 입고
+          </Button>
         </div>
       </div>
 
@@ -348,7 +350,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
             <SlidersHorizontal className="w-4 h-4 text-slate-800" />
           </div>
           <div className="text-2xl font-black text-slate-950">
-            {auditAnalysis.totalShortageAmount.toLocaleString('ko-KR')}원
+            {formatCurrency(auditAnalysis.totalShortageAmount)}
           </div>
           <p className="text-[11px] text-slate-800 font-medium">
             전산 대비 {auditAnalysis.discrepancies.filter((d) => d.status === 'SHORTAGE').length}건 차이 발생
@@ -359,39 +361,45 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
       {/* 탭 네비게이션 */}
       <div className="flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center gap-4">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('items')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
+            className={`pb-3 rounded-none px-1 ${
               activeTab === 'items'
                 ? 'text-blue-600 border-b-2 border-blue-600'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <span>품목 및 창고 랙/빈 위치 ({items.length})</span>
-          </button>
-          <button
+            품목 및 창고 랙/빈 위치 ({items.length})
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('lots')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
+            className={`pb-3 rounded-none px-1 ${
               activeTab === 'lots'
                 ? 'text-blue-600 border-b-2 border-blue-600'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <span>로트 번호 및 유효기간 관제 (FEFO) ({lots.length})</span>
-          </button>
-          <button
+            로트 번호 및 유효기간 관제 (FEFO) ({lots.length})
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('audit')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
+            className={`pb-3 rounded-none px-1 ${
               activeTab === 'audit'
                 ? 'text-blue-600 border-b-2 border-blue-600'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <span>정기 재고 실사 대사표 (Stock Audit)</span>
-          </button>
+            정기 재고 실사 대사표 (Stock Audit)
+          </Button>
         </div>
       </div>
 
@@ -400,14 +408,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="flex flex-wrap items-center gap-2 flex-1">
-              <div className="relative flex-1 min-w-[200px] max-w-sm">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
+              <div className="flex-1 min-w-[200px] max-w-sm">
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={`${itemTypeLabel}명, SKU, 바코드 검색`}
-                  className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  leftIcon={<Search className="w-4 h-4" />}
                 />
               </div>
               {showItemTypeFilter && (
@@ -423,18 +431,16 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                           : '소모품';
                     const isSelected = itemTypeFilter === typeKey;
                     return (
-                      <button
+                      <Button
                         key={typeKey}
                         type="button"
+                        variant={isSelected ? 'outline' : 'ghost'}
+                        size="sm"
                         onClick={() => setItemTypeFilter(typeKey)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-white text-blue-700 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
+                        className={isSelected ? 'bg-white text-blue-700 shadow-2xs border-transparent' : ''}
                       >
                         {label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -445,79 +451,97 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">SKU</th>
-                    <th className="px-4 py-3">품목명</th>
-                    <th className="px-4 py-3">물리적 적재 위치 (Zone / Rack / Bin)</th>
-                    <th className="px-4 py-3">현재고 / 안전재고</th>
-                    <th className="px-4 py-3">단위 단가</th>
-                    <th className="px-4 py-3">공급처</th>
-                    <th className="px-4 py-3 text-right">FEFO 출고 액션</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredItems.map((it) => {
-                    const isShortage = checkSafetyStockWarning(it);
-                    return (
-                      <tr key={it.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-4 py-3 font-mono font-bold text-slate-600">{it.sku}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span>{it.name}</span>
-                            {it.itemType === 'textbook' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-semibold">
-                                {it.metadata?.level ? String(it.metadata.level) : '교재'}
-                              </span>
-                            )}
-                            {it.itemType === 'consumable' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold">
-                                소모품
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
-                            <Warehouse className="w-3 h-3 text-blue-600" />
-                            <span>{formatPickingLocation(it.location)}</span>
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-bold">
-                          <span className={isShortage ? 'text-rose-600 font-extrabold' : 'text-slate-800'}>
-                            {it.currentStock}개
-                          </span>
-                          <span className="text-slate-400 text-[11px] font-normal ml-1">
-                            (안전: {it.safetyStock}개)
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-mono text-slate-700">
-                          {it.unitPrice.toLocaleString('ko-KR')}원
-                        </td>
-                        <td className="px-4 py-3 text-slate-500">{it.vendorName || '-'}</td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedItemForFefo(it);
-                              setIsStockOutFefoModalOpen(true);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition-colors inline-flex items-center gap-1"
-                          >
-                            <span>FEFO 출고 추천</span>
-                            <ArrowDownRight className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <StandardDataTable
+            data={filteredItems}
+            keyExtractor={(it) => it.id}
+            density="compact"
+            columns={[
+              {
+                key: 'sku',
+                header: 'SKU',
+                className: 'font-mono font-bold text-slate-600 text-xs',
+                render: (it) => it.sku,
+              },
+              {
+                key: 'name',
+                header: '품목명',
+                render: (it) => (
+                  <div className="flex items-center gap-1.5 flex-wrap font-bold text-slate-900 text-xs">
+                    <span>{it.name}</span>
+                    {it.itemType === 'textbook' && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-semibold">
+                        {it.metadata?.level ? String(it.metadata.level) : '교재'}
+                      </span>
+                    )}
+                    {it.itemType === 'consumable' && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold">
+                        소모품
+                      </span>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: 'location',
+                header: '물리적 적재 위치 (Zone / Rack / Bin)',
+                render: (it) => (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
+                    <Warehouse className="w-3 h-3 text-blue-600" />
+                    <span>{formatPickingLocation(it.location)}</span>
+                  </span>
+                ),
+              },
+              {
+                key: 'stock',
+                header: '현재고 / 안전재고',
+                render: (it) => {
+                  const isShortage = checkSafetyStockWarning(it);
+                  return (
+                    <div className="font-bold text-xs">
+                      <span className={isShortage ? 'text-rose-600 font-extrabold' : 'text-slate-800'}>
+                        {it.currentStock}개
+                      </span>
+                      <span className="text-slate-400 text-[11px] font-normal ml-1">
+                        (안전: {it.safetyStock}개)
+                      </span>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: 'price',
+                header: '단위 단가',
+                className: 'font-mono text-slate-700 text-xs tabular-nums',
+                render: (it) => formatCurrency(it.unitPrice),
+              },
+              {
+                key: 'vendor',
+                header: '공급처',
+                className: 'text-slate-500 text-xs',
+                render: (it) => it.vendorName || '-',
+              },
+              {
+                key: 'action',
+                header: 'FEFO 출고 액션',
+                align: 'right',
+                render: (it) => (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedItemForFefo(it);
+                      setIsStockOutFefoModalOpen(true);
+                    }}
+                    rightIcon={<ArrowDownRight className="w-3 h-3" />}
+                    className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                  >
+                    FEFO 출고 추천
+                  </Button>
+                ),
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -525,14 +549,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
       {activeTab === 'lots' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-            <div className="relative flex-1 w-full max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+            <div className="flex-1 w-full max-w-sm">
+              <Input
                 type="text"
+                inputSize="sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="로트 번호 검색"
-                className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                leftIcon={<Search className="w-4 h-4" />}
               />
             </div>
 
@@ -553,52 +577,62 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">로트 번호</th>
-                    <th className="px-4 py-3">대상 품목</th>
-                    <th className="px-4 py-3">유효기간</th>
-                    <th className="px-4 py-3">상태 판정</th>
-                    <th className="px-4 py-3">로트 잔여 수량</th>
-                    <th className="px-4 py-3">적재 위치</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredLots.map((lot) => {
-                    const status = evaluateInventoryExpiryStatus(lot.expiryDate);
-                    const targetItem = items.find((it) => it.id === lot.itemId);
-
-                    const badgeMap: Record<ExpiryAlertStatus, { bg: string; text: string; label: string }> = {
-                      EXPIRED: { bg: 'bg-rose-100', text: 'text-rose-800', label: '유효기간 만료' },
-                      CRITICAL_7_DAYS: { bg: 'bg-rose-50', text: 'text-rose-700', label: '7일 이내 임박' },
-                      WARNING_30_DAYS: { bg: 'bg-amber-50', text: 'text-amber-700', label: '30일 이내' },
-                      NORMAL: { bg: 'bg-emerald-50', text: 'text-emerald-700', label: '정상 유효' },
-                    };
-
-                    const b = badgeMap[status];
-
-                    return (
-                      <tr key={lot.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-4 py-3 font-mono font-extrabold text-blue-900">{lot.lotNumber}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900">{targetItem?.name || lot.itemId}</td>
-                        <td className="px-4 py-3 font-mono text-slate-700">{lot.expiryDate}</td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.bg} ${b.text}`}>
-                            {b.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-bold text-slate-900">{lot.quantity}개</td>
-                        <td className="px-4 py-3 text-slate-500 text-[11px]">{lot.locationName || '-'}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <StandardDataTable
+            data={filteredLots}
+            keyExtractor={(lot) => lot.id}
+            density="compact"
+            columns={[
+              {
+                key: 'lotNumber',
+                header: '로트 번호',
+                className: 'font-mono font-extrabold text-blue-900 text-xs',
+                render: (lot) => lot.lotNumber,
+              },
+              {
+                key: 'item',
+                header: '대상 품목',
+                className: 'font-bold text-slate-900 text-xs',
+                render: (lot) => items.find((it) => it.id === lot.itemId)?.name || lot.itemId,
+              },
+              {
+                key: 'expiryDate',
+                header: '유효기간',
+                className: 'font-mono text-slate-700 text-xs tabular-nums',
+                render: (lot) => lot.expiryDate,
+              },
+              {
+                key: 'status',
+                header: '상태 판정',
+                render: (lot) => {
+                  const status = evaluateInventoryExpiryStatus(lot.expiryDate);
+                  const statusMap: Record<ExpiryAlertStatus, { tone: 'danger' | 'warning' | 'success'; label: string }> = {
+                    EXPIRED: { tone: 'danger', label: '유효기간 만료' },
+                    CRITICAL_7_DAYS: { tone: 'danger', label: '7일 이내 임박' },
+                    WARNING_30_DAYS: { tone: 'warning', label: '30일 이내' },
+                    NORMAL: { tone: 'success', label: '정상 유효' },
+                  };
+                  const b = statusMap[status];
+                  return (
+                    <StatusBadge status={b.tone} size="sm">
+                      {b.label}
+                    </StatusBadge>
+                  );
+                },
+              },
+              {
+                key: 'quantity',
+                header: '로트 잔여 수량',
+                className: 'font-bold text-slate-900 text-xs tabular-nums',
+                render: (lot) => `${lot.quantity}개`,
+              },
+              {
+                key: 'location',
+                header: '적재 위치',
+                className: 'text-slate-500 text-[11px]',
+                render: (lot) => lot.locationName || '-',
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -611,92 +645,102 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 <h3 className="text-xs font-bold text-slate-800">
                   전산 재고 vs 현장 실사 대조표 (순 차이액:{' '}
                   <span className={auditAnalysis.netVarianceAmount < 0 ? 'text-rose-600 font-extrabold' : 'text-blue-600 font-extrabold'}>
-                    {auditAnalysis.netVarianceAmount.toLocaleString('ko-KR')}원
+                    {formatCurrency(auditAnalysis.netVarianceAmount)}
                   </span>
                   )
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  총 감모손실: <strong className="text-rose-600">{auditAnalysis.totalShortageAmount.toLocaleString('ko-KR')}원</strong> | 총 잉여: <strong className="text-blue-600">{auditAnalysis.totalSurplusAmount.toLocaleString('ko-KR')}원</strong>
+                  총 감모손실: <strong className="text-rose-600">{formatCurrency(auditAnalysis.totalShortageAmount)}</strong> | 총 잉여: <strong className="text-blue-600">{formatCurrency(auditAnalysis.totalSurplusAmount)}</strong>
                 </p>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={handleCreateAuditAuditSlipClick}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+                leftIcon={<FileCheck2 className="w-4 h-4" />}
               >
-                <FileCheck2 className="w-4 h-4" />
-                <span>감모 승인 전표 발행</span>
-              </button>
+                감모 승인 전표 발행
+              </Button>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">품목명 / SKU</th>
-                    <th className="px-4 py-3">전산 현재고</th>
-                    <th className="px-4 py-3">현장 실사 수량</th>
-                    <th className="px-4 py-3">수량 차이</th>
-                    <th className="px-4 py-3">단가</th>
-                    <th className="px-4 py-3">차이 금액</th>
-                    <th className="px-4 py-3">판정</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {auditAnalysis.discrepancies.map((d) => (
-                    <tr key={d.itemId} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="px-4 py-3 font-bold text-slate-900">
-                        {d.itemName}
-                        <span className="text-[10px] text-slate-400 font-mono block">{d.sku}</span>
-                      </td>
-                      <td className="px-4 py-3 font-bold text-slate-700">{d.bookQuantity}개</td>
-                      <td className="px-4 py-3">
-                        <input
-                          type="number"
-                          value={auditQuantities[d.itemId] !== undefined ? auditQuantities[d.itemId] : d.bookQuantity}
-                          onChange={(e) => {
-                            const val = Number(e.target.value) || 0;
-                            setAuditQuantities((prev) => ({ ...prev, [d.itemId]: val }));
-                          }}
-                          className="w-20 px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg text-right font-mono focus:ring-2 focus:ring-blue-500"
-                        />
-                      </td>
-                      <td className="px-4 py-3 font-bold font-mono">
-                        <span className={d.diffQuantity < 0 ? 'text-rose-600' : d.diffQuantity > 0 ? 'text-blue-600' : 'text-slate-400'}>
-                          {d.diffQuantity > 0 ? `+${d.diffQuantity}` : d.diffQuantity}개
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-slate-600">
-                        {items.find((it) => it.id === d.itemId)?.unitPrice.toLocaleString('ko-KR')}원
-                      </td>
-                      <td className="px-4 py-3 font-extrabold font-mono">
-                        <span className={d.diffAmount < 0 ? 'text-rose-600' : d.diffAmount > 0 ? 'text-blue-600' : 'text-slate-400'}>
-                          {d.diffAmount > 0 ? `+${d.diffAmount.toLocaleString('ko-KR')}` : d.diffAmount.toLocaleString('ko-KR')}원
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {d.status === 'MATCH' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
-                            일치
-                          </span>
-                        )}
-                        {d.status === 'SHORTAGE' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
-                            감모손실
-                          </span>
-                        )}
-                        {d.status === 'SURPLUS' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
-                            재고잉여
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={auditAnalysis.discrepancies}
+              keyExtractor={(d) => d.itemId}
+              density="compact"
+              columns={[
+                {
+                  key: 'itemName',
+                  header: '품목명 / SKU',
+                  render: (d) => (
+                    <div className="font-bold text-slate-900 text-xs">
+                      {d.itemName}
+                      <span className="text-[10px] text-slate-400 font-mono block">{d.sku}</span>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'bookQuantity',
+                  header: '전산 현재고',
+                  className: 'font-bold text-slate-700 text-xs tabular-nums',
+                  render: (d) => `${d.bookQuantity}개`,
+                },
+                {
+                  key: 'auditQuantity',
+                  header: '현장 실사 수량',
+                  render: (d) => (
+                    <Input
+                      type="number"
+                      inputSize="sm"
+                      value={auditQuantities[d.itemId] !== undefined ? auditQuantities[d.itemId] : d.bookQuantity}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) || 0;
+                        setAuditQuantities((prev) => ({ ...prev, [d.itemId]: val }));
+                      }}
+                      className="w-20 text-right font-mono font-bold"
+                    />
+                  ),
+                },
+                {
+                  key: 'diffQuantity',
+                  header: '수량 차이',
+                  className: 'font-bold font-mono text-xs tabular-nums',
+                  render: (d) => (
+                    <span className={d.diffQuantity < 0 ? 'text-rose-600' : d.diffQuantity > 0 ? 'text-blue-600' : 'text-slate-400'}>
+                      {d.diffQuantity > 0 ? `+${d.diffQuantity}` : d.diffQuantity}개
+                    </span>
+                  ),
+                },
+                {
+                  key: 'unitPrice',
+                  header: '단가',
+                  className: 'font-mono text-slate-600 text-xs tabular-nums',
+                  render: (d) => formatCurrency(items.find((it) => it.id === d.itemId)?.unitPrice ?? 0),
+                },
+                {
+                  key: 'diffAmount',
+                  header: '차이 금액',
+                  className: 'font-extrabold font-mono text-xs tabular-nums',
+                  render: (d) => (
+                    <span className={d.diffAmount < 0 ? 'text-rose-600' : d.diffAmount > 0 ? 'text-blue-600' : 'text-slate-400'}>
+                      {d.diffAmount > 0 ? `+${formatCurrency(d.diffAmount)}` : formatCurrency(d.diffAmount)}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'status',
+                  header: '판정',
+                  render: (d) => (
+                    <StatusBadge
+                      status={d.status === 'MATCH' ? 'neutral' : d.status === 'SHORTAGE' ? 'danger' : 'info'}
+                      size="sm"
+                    >
+                      {d.status === 'MATCH' ? '일치' : d.status === 'SHORTAGE' ? '감모손실' : '재고잉여'}
+                    </StatusBadge>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -783,27 +827,26 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
   }, [lots, requestQty]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <span className="text-[11px] font-bold text-blue-600">FEFO (First Expired, First Out)</span>
-            <h3 className="text-base font-bold text-slate-900">{item.name} 선입선출 출고</h3>
-          </div>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
-
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={`${item.name} 선입선출 출고`}
+      description="FEFO (First Expired, First Out)"
+      maxWidth="lg"
+    >
+      <div className="space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
             출고 요청 수량 (개)
           </label>
-          <input
+          <Input
             type="number"
-            min="1"
+            inputSize="sm"
+            min={1}
             max={item.currentStock}
             value={requestQty}
             onChange={(e) => setRequestQty(Math.max(1, Number(e.target.value) || 1))}
-            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+            className="font-mono"
           />
         </div>
 
@@ -823,20 +866,21 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
             disabled={!fefoResult.isFullyAllocated}
             onClick={() => onDeducted(fefoResult.allocatedLots, fefoResult.totalAllocated)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 shadow-xs"
+            className="bg-blue-600 hover:bg-blue-700"
           >
             권고 로트로 즉시 출고 확정
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 
@@ -897,78 +941,79 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">신규 로트 정밀 입고</h3>
-          <button type="button" onClick={handleSafeClose} className="text-slate-400 hover:text-slate-600">✕</button>
+    <Modal
+      isOpen
+      onClose={handleSafeClose}
+      title="신규 로트 정밀 입고"
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">입고 대상 품목</label>
+          <select
+            value={selectedItemId}
+            onChange={(e) => setSelectedItemId(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+          >
+            {items.map((it) => (
+              <option key={it.id} value={it.id}>
+                {it.name} ({it.sku})
+              </option>
+            ))}
+          </select>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">입고 대상 품목</label>
-            <select
-              value={selectedItemId}
-              onChange={(e) => setSelectedItemId(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-            >
-              {items.map((it) => (
-                <option key={it.id} value={it.id}>
-                  {it.name} ({it.sku})
-                </option>
-              ))}
-            </select>
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">로트 번호 (Lot Number)</label>
+          <Input
+            type="text"
+            inputSize="sm"
+            required
+            value={lotNumber}
+            onChange={(e) => setLotNumber(e.target.value)}
+            placeholder="예: LOT-202610-01"
+            className="font-mono"
+          />
+        </div>
 
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">로트 번호 (Lot Number)</label>
-            <input
-              type="text"
+            <label className="block text-xs font-semibold text-slate-700 mb-1">유효기간 (Expiry Date)</label>
+            <Input
+              type="date"
+              inputSize="sm"
               required
-              value={lotNumber}
-              onChange={(e) => setLotNumber(e.target.value)}
-              placeholder="예: LOT-202610-01"
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
             />
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">유효기간 (Expiry Date)</label>
-              <input
-                type="date"
-                required
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">입고 수량 (개)</label>
-              <input
-                type="number"
-                required
-                min="1"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">입고 수량 (개)</label>
+            <Input
+              type="number"
+              inputSize="sm"
+              required
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className="font-mono"
+            />
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onClick={handleSafeClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-            >
-              입고 처리 완료
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button type="button" variant="ghost" size="sm" onClick={handleSafeClose}>
+            취소
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            입고 처리 완료
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };

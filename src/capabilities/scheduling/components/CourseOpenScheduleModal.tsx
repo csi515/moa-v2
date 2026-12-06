@@ -1,6 +1,7 @@
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import React, { useEffect,  useState } from 'react';
 import {
   X,
@@ -147,34 +148,15 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
     onClose();
   };
 
-  useEscapeKey(onClose);
-
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden my-6 cursor-default">
-        {/* 모달 헤더 */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center font-bold">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-lg">문화센터 정규 강좌 개설</h3>
-              <p className="text-xs text-slate-500">강의실 점유, 담당 강사 배정 및 12주 시간표를 스케줄링합니다.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50 cursor-pointer"
-            aria-label="닫기"
-            title="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+    <Modal
+      isOpen
+      onClose={onClose}
+      title="문화센터 정규 강좌 개설"
+      description="강의실 점유, 담당 강사 배정 및 12주 시간표를 스케줄링합니다."
+      maxWidth="xl"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {hasConflict && (
             <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -187,13 +169,12 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
           {/* 강좌명 */}
           <div>
             <label className="block font-bold text-slate-800 mb-1">강좌명 *</label>
-            <input
+            <Input
               type="text"
               required
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
               placeholder="예: 홈베이킹 제과제빵 초급반 (12주 코스)"
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900 text-slate-900 text-sm"
             />
           </div>
 
@@ -243,18 +224,16 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
               {DAYS.map((day) => {
                 const isSelected = selectedDays.includes(day);
                 return (
-                  <button
+                  <Button
                     key={day}
                     type="button"
+                    variant={isSelected ? 'primary' : 'secondary'}
+                    size="sm"
                     onClick={() => toggleDay(day)}
-                    className={`flex-1 py-1.5 rounded-lg font-bold text-xs transition-colors ${
-                      isSelected
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    className="flex-1"
                   >
                     {day}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -267,11 +246,11 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <Clock className="w-3.5 h-3.5 text-slate-800" />
                 시작 시각
               </label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
             <div>
@@ -279,11 +258,11 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <Clock className="w-3.5 h-3.5 text-slate-800" />
                 종료 시각
               </label>
-              <input
+              <Input
                 type="time"
+                inputSize="sm"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
           </div>
@@ -292,31 +271,32 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block font-bold text-slate-800 mb-1">개강일 *</label>
-              <input
+              <Input
                 type="date"
+                inputSize="sm"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-800 mb-1">과정 기간 (주)</label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 min={1}
                 max={52}
                 value={durationWeeks}
                 onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-800 mb-1">종강 예정일</label>
-              <input
+              <Input
                 type="date"
+                inputSize="sm"
                 disabled
                 value={endDate}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-500 bg-slate-50"
+                className="text-slate-500 bg-slate-50"
               />
             </div>
           </div>
@@ -328,13 +308,13 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <Users className="w-3.5 h-3.5 text-slate-800" />
                 모집 정원 (명)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 min={1}
                 max={selectedRoom.maxCapacity}
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
             <div>
@@ -342,45 +322,45 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <CreditCard className="w-3.5 h-3.5 text-slate-800" />
                 수강료 (원)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 step={10000}
                 value={tuitionFee}
                 onChange={(e) => setTuitionFee(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-800 mb-1">별도 재료비 (원)</label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 step={5000}
                 value={materialFee}
                 onChange={(e) => setMaterialFee(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
               />
             </div>
           </div>
 
           {/* 모달 하단 버튼 */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-100 font-semibold"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-5 py-2 bg-slate-900 text-white rounded-xl hover:bg-slate-800 font-bold flex items-center gap-1.5 shadow-xs"
+              size="sm"
+              leftIcon={<CheckCircle2 className="w-4 h-4" />}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>강좌 시간표 개설 확정</span>
-            </button>
+              강좌 시간표 개설 확정
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

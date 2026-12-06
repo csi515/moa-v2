@@ -39,6 +39,7 @@ import {
 import { ResourceMasterSettingsModal } from './ResourceMasterSettingsModal';
 import { ResourceReservationRequestModal } from './ResourceReservationRequestModal';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { ResourceApprovalInboxView } from './ResourceApprovalInboxView';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { listApprovalOrgMembers } from '@/capabilities/approval_workflow';
@@ -279,25 +280,21 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
         <div className="flex items-center gap-2">
           {!hideApprovalInbox ? (
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button
+              <Button
                 type="button"
+                variant={activeTab === 'calendar' ? 'outline' : 'ghost'}
+                size="sm"
                 onClick={() => setActiveTab('calendar')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === 'calendar'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={activeTab === 'calendar' ? 'bg-white text-slate-900 shadow-xs border-transparent' : ''}
               >
                 예약 달력
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={activeTab === 'inbox' ? 'outline' : 'ghost'}
+                size="sm"
                 onClick={() => setActiveTab('inbox')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
-                  activeTab === 'inbox'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={activeTab === 'inbox' ? 'bg-white text-slate-900 shadow-xs border-transparent' : ''}
               >
                 승인 대기함
                 {pendingCount > 0 && (
@@ -305,19 +302,19 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                     {pendingCount}
                   </span>
                 )}
-              </button>
+              </Button>
             </div>
           ) : null}
 
           {allowResourceWrite && !hideMasterButton ? (
-            <button
+            <Button
               type="button"
+              size="sm"
               onClick={() => setIsMasterModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+              leftIcon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4" />
               새 자원 등록
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -345,10 +342,13 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
               const isSelected = selectedCategory === tab.id;
               const count = categoryCountMap[tab.id] ?? 0;
               return (
-                <button
+                <Button
                   key={tab.id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer ${
+                  className={`shrink-0 ${
                     isSelected
                       ? 'border-slate-900 bg-slate-50 text-slate-900 shadow-2xs'
                       : 'border-slate-200 hover:border-slate-300 text-slate-600 bg-white'
@@ -359,7 +359,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                   <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-slate-200 text-slate-900' : 'bg-slate-100 text-slate-500'}`}>
                     {count}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -368,26 +368,34 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
           <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
             {/* 날짜 조작 */}
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={handlePrev}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
                 title="이전"
+                aria-label="이전"
               >
                 <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleNext}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
                 title="다음"
+                aria-label="다음"
               >
                 <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleToday}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 오늘
-              </button>
+              </Button>
               <div className="text-base font-black text-slate-900 ml-2">
                 {viewMode === 'month' ? yearMonthString : dateString}
               </div>
@@ -395,36 +403,33 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
 
             {/* 3-Way 뷰 모드 토글 */}
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button
+              <Button
+                type="button"
+                variant={viewMode === 'month' ? 'outline' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'month'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={viewMode === 'month' ? 'bg-white text-slate-900 shadow-xs border-transparent' : ''}
               >
                 월간
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant={viewMode === 'week' ? 'outline' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('week')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'week'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={viewMode === 'week' ? 'bg-white text-slate-900 shadow-xs border-transparent' : ''}
               >
                 주간
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant={viewMode === 'day' ? 'outline' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('day')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'day'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={viewMode === 'day' ? 'bg-white text-slate-900 shadow-xs border-transparent' : ''}
               >
                 일간
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -490,11 +495,12 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                             const isPending = booked.status === 'pending';
                             const isMine = user?.id && booked.requested_by === user.id;
                             return (
-                              <button
+                              <Button
                                 key={res.id}
                                 type="button"
+                                variant="ghost"
                                 onClick={() => setSelectedBooking(booked)}
-                                className={`p-1.5 border-r border-slate-100 last:border-r-0 flex flex-col justify-center text-left w-full ${
+                                className={`p-1.5 h-auto rounded-none border-r border-slate-100 last:border-r-0 flex-col items-start justify-center text-left w-full ${
                                   isPending
                                     ? 'bg-amber-50/80 border-l-2 border-l-amber-500'
                                     : isMine
@@ -502,26 +508,28 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                                       : 'bg-slate-50/90 border-l-2 border-l-indigo-600'
                                 }`}
                               >
-                                <div className="text-[11px] font-bold truncate text-slate-800">
+                                <div className="text-[11px] font-bold truncate text-slate-800 w-full">
                                   {displayBookingLabel(booked)}
                                 </div>
-                                <div className="text-[10px] text-slate-500 truncate">
+                                <div className="text-[10px] text-slate-500 truncate w-full font-normal">
                                   {booked.memo || (isPending ? '승인 대기 중' : '확정')}
                                 </div>
-                              </button>
+                              </Button>
                             );
                           }
 
                           // 빈 슬롯 -> 클릭하여 예약 신청
                           return (
-                            <button
+                            <Button
                               key={res.id}
+                              type="button"
+                              variant="ghost"
                               onClick={() => handleOpenBooking(res, slot)}
-                              className="p-1 border-r border-slate-100 last:border-r-0 hover:bg-slate-50/40 transition-colors group flex items-center justify-center text-slate-300 hover:text-slate-800"
+                              className="p-1 h-auto rounded-none border-r border-slate-100 last:border-r-0 hover:bg-slate-50/40 group text-slate-300 hover:text-slate-800"
                               title={`${res.name} ${slot} 예약 신청`}
                             >
                               <Plus className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -645,22 +653,24 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
             <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
               {canCancelSelected &&
               (selectedBooking.status === 'approved' || selectedBooking.status === 'pending') ? (
-                <button
+                <Button
                   type="button"
+                  variant="danger"
                   disabled={cancelBusy}
                   onClick={() => void handleCancelBooking()}
-                  className="min-h-12 flex-1 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                  className="flex-1"
                 >
                   {cancelBusy ? '취소 중…' : '예약 취소'}
-                </button>
+                </Button>
               ) : null}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => setSelectedBooking(null)}
-                className="min-h-12 flex-1 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700"
+                className="flex-1"
               >
                 닫기
-              </button>
+              </Button>
             </div>
           }
         >

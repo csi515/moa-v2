@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Printer, Copy, Check, X, FileText, Settings2 } from 'lucide-react';
-import { Modal } from '@/shared/components';
+import { Button, Input, Modal } from '@/shared/components';
 import {
   type InventoryItem,
   type LabelSheetLayoutType,
@@ -64,13 +64,14 @@ export const BarcodeLabelPrintModal: React.FC<BarcodeLabelPrintModalProps> = ({
 
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">인쇄 매수:</label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 min={1}
                 max={500}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                className="w-20 px-2.5 py-1.5 text-sm font-bold border border-slate-300 rounded-xl bg-white text-center"
+                className="w-20 font-bold text-center"
               />
               <span className="text-xs text-slate-500 font-medium">장</span>
             </div>
@@ -81,26 +82,27 @@ export const BarcodeLabelPrintModal: React.FC<BarcodeLabelPrintModalProps> = ({
               const cfg = LABEL_LAYOUT_CONFIGS[key];
               const isSelected = layout === key;
               return (
-                <button
+                <Button
                   key={key}
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setLayout(key);
                     if (key === 'A4_24_FORMTEC' && quantity === 16) setQuantity(24);
                     if (key === 'A4_16_FORMTEC' && quantity === 24) setQuantity(16);
                     if (key === 'THERMAL_50_30') setQuantity(Math.min(quantity, 50));
                   }}
-                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`p-2.5 h-auto flex-col items-start text-left ${
                     isSelected
                       ? 'border-teal-600 bg-teal-50/80 text-teal-950 font-bold ring-1 ring-teal-500'
                       : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100/60'
                   }`}
                 >
-                  <div className="text-xs font-bold truncate">{cfg.title}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-xs font-bold truncate w-full">{cfg.title}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 font-normal">
                     {cfg.labelWidthMm}mm × {cfg.labelHeightMm}mm
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -128,14 +130,15 @@ export const BarcodeLabelPrintModal: React.FC<BarcodeLabelPrintModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={handlePrint}
-                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                leftIcon={<Printer className="w-4 h-4" />}
+                className="bg-teal-600 hover:bg-teal-700"
               >
-                <Printer className="w-4 h-4" />
                 라벨 인쇄하기 ({printLabels.length}장)
-              </button>
+              </Button>
             </div>
           </div>
         </div>

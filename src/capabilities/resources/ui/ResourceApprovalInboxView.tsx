@@ -20,7 +20,7 @@ import {
 } from '../reservationService';
 import { listResources, canUserApproveReservation } from '../resourceService';
 import { showToast as showGlobalToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Modal, PageListSkeleton, StatusBadge } from '@/shared/components/ui';
 
 interface ResourceApprovalInboxViewProps {
   organizationId: string;
@@ -144,14 +144,15 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
           </div>
         </div>
 
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+          leftIcon={<RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
         >
-          <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           새로고침
-        </button>
+        </Button>
       </div>
 
       {/* 목록 컨텐츠 */}
@@ -193,9 +194,9 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
                         {item.resourceName || res?.name || '자원'}
                       </h4>
                     </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    <StatusBadge status="warning" size="sm">
                       승인 대기
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   {/* 시간 및 목적 정보 */}
@@ -221,29 +222,33 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
 
                 {/* 하단 결재 버튼 */}
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setRejectingItem(item);
                       setRejectReason('');
                     }}
                     disabled={isProcessing}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors"
+                    leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                    className="border-rose-200 text-rose-600 hover:bg-rose-50"
                   >
-                    <XCircle className="w-3.5 h-3.5" />
                     반려
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    size="sm"
                     onClick={() => handleApprove(item)}
                     disabled={isProcessing}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-xs"
+                    leftIcon={
+                      isProcessing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      )
+                    }
                   >
-                    {isProcessing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                    )}
                     승인 확정
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -252,10 +257,14 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
       )}
 
       {/* 반려 사유 입력 모달 */}
-      {rejectingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900">예약 신청 반려</h3>
+      <Modal
+        isOpen={Boolean(rejectingItem)}
+        onClose={() => setRejectingItem(null)}
+        title="예약 신청 반려"
+        maxWidth="md"
+      >
+        {rejectingItem && (
+          <div className="space-y-4">
             <p className="text-xs text-slate-500">
               '{rejectingItem.resourceName}' 신청을 반려하시겠습니까? 신청자에게 전달될 반려 사유를 입력하세요.
             </p>
@@ -268,23 +277,25 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
               required
             />
             <div className="flex justify-end gap-2 pt-2">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setRejectingItem(null)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 취소
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
                 onClick={handleConfirmReject}
                 disabled={!rejectReason.trim()}
-                className="px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
               >
                 반려 확정
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

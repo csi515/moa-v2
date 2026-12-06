@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Printer, Smartphone, CheckCircle, Sparkles, Building2, QrCode } from 'lucide-react';
-import { Modal } from '@/shared/components';
+import { Button, Input, Modal } from '@/shared/components';
 import { QrCodeSvg } from './BarcodeQrSvg';
 
 export interface StoreQrPopPrintModalProps {
@@ -38,50 +38,44 @@ export const StoreQrPopPrintModal: React.FC<StoreQrPopPrintModalProps> = ({
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-700">용지 규격:</span>
               <div className="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
-                <button
+                <Button
                   type="button"
+                  variant={popPaperSize === 'A4' ? 'primary' : 'ghost'}
+                  size="sm"
                   onClick={() => setPopPaperSize('A4')}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    popPaperSize === 'A4'
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   A4 거치용
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant={popPaperSize === 'A5' ? 'primary' : 'ghost'}
+                  size="sm"
                   onClick={() => setPopPaperSize('A5')}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    popPaperSize === 'A5'
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   A5 미니 스탠드용
-                </button>
+                </Button>
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
+              size="sm"
               onClick={handlePrint}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+              leftIcon={<Printer className="w-4 h-4" />}
             >
-              <Printer className="w-4 h-4" />
               POP 서식 인쇄하기
-            </button>
+            </Button>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1">
               안내 문구 수정:
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={customWelcomeText}
               onChange={(e) => setCustomWelcomeText(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white"
             />
           </div>
         </div>
