@@ -8,6 +8,7 @@ import { getCoreClient } from '../../../lib/supabase';
 import { writeLocal } from '../localStorageEngine';
 import { STORAGE_KEYS, type StorageKey } from '../storageKeys';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
+import { filterValidSyncRows, validatePersonSyncRow } from './syncValidation';
 import {
   paymentToPianoRow,
   studentToPianoCustomerRow,
@@ -29,8 +30,13 @@ export async function persistPianoCustomers(
   isAborted: PersistAbortGuard
 ): Promise<boolean> {
   if (isAborted()) return false;
-  const students = requireCacheList<Student>(cache, STORAGE_KEYS.STUDENTS, 'piano.customers');
-  if (!students) return false;
+  const rawStudents = requireCacheList<Student>(cache, STORAGE_KEYS.STUDENTS, 'piano.customers');
+  if (!rawStudents) return false;
+  const students = filterValidSyncRows(
+    rawStudents,
+    (s) => validatePersonSyncRow({ id: s.id, organizationId: orgId, name: s.name }),
+    'piano.customers'
+  );
 
   const client = getPianoClient();
 

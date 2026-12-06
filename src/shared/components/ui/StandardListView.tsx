@@ -252,7 +252,7 @@ export function StandardListView<T>({
     return (
       <div className={`p-8 text-center bg-white rounded-xl border border-rose-200/80 shadow-2xs ${className}`}>
         <AlertCircle className="w-10 h-10 text-rose-500 mx-auto mb-3" />
-        <h3 className="text-base font-bold text-slate-900 mb-1">데이터를 불러오지 못했습니다</h3>
+        <h3 className="text-base font-bold text-slate-900 mb-1">데이터를 조회하지 못했습니다</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto mb-4">{userFacingErrorMessage(error)}</p>
         {onRetry && (
           <button

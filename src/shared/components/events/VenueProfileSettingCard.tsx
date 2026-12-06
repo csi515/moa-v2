@@ -3,6 +3,7 @@ import { ToggleSwitch } from '@/shared/components/ui/ToggleSwitch';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { formatCurrency } from '@/utils/formatters';
 import {
   Building2,
   Eye,
@@ -628,8 +629,8 @@ export const VenueProfileSettingCard: React.FC<VenueProfileSettingCardProps> = (
                 <div className="flex justify-between items-start">
                   <div>
                     <span className="font-bold text-slate-800 text-sm block">{pkg.name}</span>
-                    <span className="text-slate-600">
-                      식대 인당 {pkg.pricePerPerson.toLocaleString()}원 / 대관료 {pkg.rentalFee.toLocaleString()}원
+                    <span className="text-slate-600 tabular-nums">
+                      식대 인당 {formatCurrency(pkg.pricePerPerson)} / 대관료 {formatCurrency(pkg.rentalFee)}
                     </span>
                   </div>
                   {pkg.badge && <Badge variant="brand">{pkg.badge}</Badge>}

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 import { OrganizationTreePage } from '../organization/OrganizationTreePage';
 import { StorageService } from '@/services/storage';
 import {
@@ -379,40 +380,42 @@ export function DynamicRoleSettingsPage() {
         </>
       )}
 
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-t-2xl bg-white p-4 sm:rounded-2xl">
-            <h2 className="text-lg font-bold">{editingId ? '직급 수정' : '새 직급'}</h2>
-            <label className="mt-3 block text-sm">
-              직급명
-              <input
-                className="mt-1 min-h-11 w-full rounded-lg border px-3"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </label>
-            <div className="mt-4">
-              <RolePermissionMatrix
-                value={permissions}
-                onChange={setPermissions}
-                activeCapabilityIds={scopedCapIds}
-              />
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="min-h-11 px-4 cursor-pointer" onClick={() => setOpen(false)}>
-                닫기
-              </button>
-              <button
-                type="button"
-                className="min-h-11 rounded-xl bg-slate-900 px-4 text-white cursor-pointer"
-                onClick={() => void saveRole()}
-              >
-                저장
-              </button>
-            </div>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title={editingId ? '직급 수정' : '새 직급'}
+        maxWidth="lg"
+      >
+        <div>
+          <label className="block text-sm">
+            직급명
+            <input
+              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <div className="mt-4">
+            <RolePermissionMatrix
+              value={permissions}
+              onChange={setPermissions}
+              activeCapabilityIds={scopedCapIds}
+            />
+          </div>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className="min-h-11 px-4 cursor-pointer" onClick={() => setOpen(false)}>
+              닫기
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-slate-900 px-4 text-white cursor-pointer"
+              onClick={() => void saveRole()}
+            >
+              저장
+            </button>
           </div>
         </div>
-      ) : null}
+      </Modal>
     </div>
   );
 }

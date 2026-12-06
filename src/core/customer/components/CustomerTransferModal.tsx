@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
+import { Modal } from '@/shared/components/ui/Modal';
 
 import {
   X,
@@ -142,29 +142,14 @@ export const CustomerTransferModal: React.FC<CustomerTransferModalProps> = ({
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150 cursor-default">
-        {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-slate-50 text-slate-800">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-black text-slate-900">회원 신원 안전 인계</h3>
-              <p className="text-[11px] text-slate-500">번호 재개통/변경 시 계정 탈취 및 충돌 방어</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors cursor-pointer"
-            aria-label="닫기"
-            title="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="회원 신원 안전 인계"
+      description="번호 재개통/변경 시 계정 탈취 및 충돌 방어"
+      maxWidth="md"
+    >
+      <div className="space-y-5">
 
         {/* 에러 알림 */}
         {errorMessage && (
@@ -298,6 +283,6 @@ export const CustomerTransferModal: React.FC<CustomerTransferModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

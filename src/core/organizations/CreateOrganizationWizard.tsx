@@ -22,6 +22,7 @@ import {
   isRetailIndustry,
 } from '../industry/industryUi';
 import { StorageService } from '@/services/storage';
+import { Modal } from '@/shared/components/ui/Modal';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import {
   OrganizationLocationSetupError,
@@ -187,25 +188,14 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
   const selectedIndustryLabel = getIndustryLabel(formData.industryType);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-100 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 z-10 px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-slate-800" />
-            <h2 className="font-bold text-slate-900">새 사업장 등록</h2>
-          </div>
-          {step < 2 && (
-            <button
-              onClick={onCancel}
-              className="text-slate-400 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label="취소"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-
-        <div className="px-6 pt-5 pb-2">
+    <Modal
+      isOpen
+      onClose={step < 2 ? onCancel : () => void handleEnterOrganization()}
+      title="새 사업장 등록"
+      maxWidth="lg"
+    >
+      <div>
+        <div className="pb-4">
           <div className="flex items-center gap-2">
             {steps.map((s, i) => {
               const Icon = s.icon;
@@ -453,6 +443,6 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

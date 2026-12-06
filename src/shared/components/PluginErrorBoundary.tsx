@@ -44,7 +44,7 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Sta
             <AlertTriangle className="w-5 h-5 text-slate-600" />
           </div>
           <h3 className="text-base font-bold text-slate-900 mb-1">
-            화면을 불러오는 중 문제가 발생했습니다
+            화면을 조회하는 중 문제가 발생했습니다
           </h3>
           <p className="text-xs text-slate-500 mb-4 max-w-sm mx-auto">
             {this.props.pluginName ? `${this.props.pluginName} 모듈` : '해당 기능'}에서 일시적인 오류가 발생했습니다.

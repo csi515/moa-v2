@@ -86,10 +86,13 @@ export default defineConfig({
               return "react-vendor";
             }
           }
+          if (id.includes("/src/app/presets/")) {
+            return "presets-data";
+          }
         },
       },
     },
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 600,
   },
   esbuild: {
     drop: process.env.NODE_ENV === "production" ? ["console", "debugger"] : [],

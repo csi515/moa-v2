@@ -16,6 +16,7 @@ import {
   type DynamicMemberRow,
 } from '@/core/organizations/services/dynamicRoleService';
 import { transferOrganizationOwnership } from '@/core/organizations/services/organizationService';
+import { Modal } from '@/shared/components/ui/Modal';
 
 const CONFIRM_TEXT = '소유권 이전 확인';
 
@@ -224,17 +225,18 @@ export function OwnershipTransferCard(): React.JSX.Element {
         )}
 
         {/* 최종 컨펌 모달 */}
-        {showConfirmModal && selectedMember && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-              <div className="flex items-center gap-3 text-rose-600">
-                <ShieldAlert className="h-7 w-7" />
-                <h4 className="text-base font-bold text-slate-900">
-                  {isOwner ? '최종 확인: 소유권을 이전하시겠습니까?' : '[인사팀 대행] 대표이사 소유권을 이전하시겠습니까?'}
-                </h4>
-              </div>
-
-              <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700">
+        <Modal
+          isOpen={showConfirmModal && Boolean(selectedMember)}
+          onClose={() => {
+            if (!submitting) setShowConfirmModal(false);
+          }}
+          title={isOwner ? '최종 확인: 소유권을 이전하시겠습니까?' : '[인사팀 대행] 대표이사 소유권을 이전하시겠습니까?'}
+          intent="form"
+          maxWidth="md"
+        >
+          {selectedMember && (
+            <div>
+              <div className="space-y-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700">
                 <div className="flex justify-between">
                   <span className="text-slate-500">실행자:</span>
                   <span className="font-semibold text-slate-900">{isOwner ? '본인 (대표이사)' : '본인 (인사팀 대행)'}</span>
@@ -276,8 +278,8 @@ export function OwnershipTransferCard(): React.JSX.Element {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </Modal>
       </div>
     </CanAccess>
   );

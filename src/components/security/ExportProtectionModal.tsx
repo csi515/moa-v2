@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { FormModal } from '@/shared/components/ui/FormModal';
+import { Input } from '@/shared/components/ui/Input';
 
 type Props = {
   open: boolean;
@@ -9,41 +11,41 @@ type Props = {
 export function ExportProtectionModal({ open, onClose, onConfirm }: Props) {
   const [pin, setPin] = useState('');
   const [reason, setReason] = useState('');
-  if (!open) return null;
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    onConfirm(pin, reason.trim());
+    setPin('');
+    setReason('');
+  };
+
   return (
-    <div className="fixed inset-0 z-[75] flex items-end justify-center bg-black/40 sm:items-center">
-      <form
-        className="w-full max-w-md rounded-t-2xl bg-white p-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onConfirm(pin, reason.trim());
-          setPin('');
-          setReason('');
-        }}
-      >
-        <h2 className="text-lg font-bold">명부 반출 확인</h2>
-        <p className="mt-2 text-sm text-slate-600">사업자 마스터 PIN과 반출 사유를 입력해야 회원 명부를 내려받을 수 있습니다.</p>
-        <input
+    <FormModal
+      isOpen={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title="명부 반출 확인"
+      description="사업자 마스터 PIN과 반출 사유를 입력해야 회원 명부를 내려받을 수 있습니다."
+      maxWidth="md"
+      submitLabel="확인하고 내려받기"
+      submitDisabled={pin.length < 4 || reason.trim().length < 2}
+    >
+      <div className="space-y-3">
+        <Input
           type="password"
           inputMode="numeric"
           value={pin}
           onChange={(event) => setPin(event.target.value)}
           placeholder="마스터 PIN"
-          className="mt-4 min-h-12 w-full rounded-xl border px-3"
+          className="min-h-12"
         />
-        <input
+        <Input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="반출 사유"
-          className="mt-2 min-h-12 w-full rounded-xl border px-3"
+          className="min-h-12"
         />
-        <button type="submit" disabled={pin.length < 4 || reason.trim().length < 2} className="mt-3 min-h-12 w-full rounded-xl bg-slate-900 text-sm font-bold text-white">
-          확인하고 내려받기
-        </button>
-        <button type="button" className="mt-2 min-h-12 w-full text-sm" onClick={onClose}>
-          취소
-        </button>
-      </form>
-    </div>
+      </div>
+    </FormModal>
   );
 }

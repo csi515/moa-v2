@@ -16,6 +16,7 @@ import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { shareLink } from "@/core/utils/shareLink";
 import { issueStaffInviteToken } from "@/core/staff/services/issueStaffInviteToken";
 import type { TenantRoleRecord } from "@/pages/settings/RolesPage";
+import { Modal } from "@/shared/components/ui/Modal";
 
 export interface StaffInviteQrModalProps {
   isOpen: boolean;
@@ -185,47 +186,39 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div className="flex items-center space-x-2">
-            <div className="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-800">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">현장 직원 초대 QR</h2>
-              <p className="text-xs text-slate-500">
-                {currentOrganization?.name || "매장"}
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="현장 직원 초대 QR"
+      description={currentOrganization?.name || "매장"}
+      maxWidth="md"
+      footer={
+        <div className="flex items-center justify-between text-[11px] text-slate-400 w-full">
+          <div className="flex items-center space-x-1">
+            <Shield className="w-3.5 h-3.5 text-slate-400" />
+            <span>1회용 단회성 토큰 (W3C 표준)</span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <span>비용 0원 P2P 방식</span>
         </div>
-
+      }
+    >
+      <div className="space-y-5">
         {/* 피드백 토스트 */}
         {toastMsg && (
-          <div className="mx-6 mt-3 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl text-center shadow-lg animate-fade-in">
+          <div className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl text-center shadow-lg animate-fade-in">
             {toastMsg}
           </div>
         )}
 
         {/* 에러 메시지 */}
         {errorMsg && (
-          <div className="mx-6 mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2 text-rose-700 text-xs font-medium">
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2 text-rose-700 text-xs font-medium">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="space-y-5">
           {/* 직급 선택 영역 */}
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -370,16 +363,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* 모달 풋터 */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <div className="flex items-center space-x-1">
-            <Shield className="w-3.5 h-3.5 text-slate-400" />
-            <span>1회용 단회성 토큰 (W3C 표준)</span>
-          </div>
-          <span>비용 0원 P2P 방식</span>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

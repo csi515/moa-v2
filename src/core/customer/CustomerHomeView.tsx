@@ -7,6 +7,7 @@ import {
   isInvoiceVisibleToParent,
 } from '@/capabilities/billing/finance/paymentMethodLabels';
 import { Modal } from '@/shared/components/ui/Modal';
+import { StatusBadge } from '@/shared/components/ui';
 import { useParentAttendanceSessions } from '@/core/parent/hooks/useParentAttendanceSessions';
 import {
   formatSessionTime,
@@ -229,9 +230,9 @@ export function CustomerHomeView({
             <span className="text-sm font-bold text-slate-800">
               {todaySession.sessionDate} {todaySession.checkInAt ? formatSessionTime(todaySession.checkInAt) : ''}
             </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <StatusBadge status="success" size="sm">
               {getSessionStatusLabel(todaySession).label}
-            </span>
+            </StatusBadge>
           </div>
         ) : (
           <p className="text-xs text-slate-400 py-1">오늘 기록된 출석이 없습니다.</p>

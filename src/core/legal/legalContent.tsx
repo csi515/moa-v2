@@ -1,5 +1,6 @@
 import React from 'react';
 import { legalConfig } from './config';
+import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 
 export const legalHeadingClass = 'text-base font-bold text-slate-900 mt-6 mb-2 border-b border-slate-100 pb-1.5';
 export const legalSubHeadingClass = 'text-sm font-semibold text-slate-800 mt-4 mb-1.5';
@@ -91,29 +92,28 @@ export function PrivacyContent() {
       <p className={legalParagraphClass}>
         회사는 원활한 개인정보 업무처리를 위하여 다음과 같이 개인정보 처리업무를 위탁하고 있습니다.
       </p>
-      <div className="overflow-x-auto mt-2">
-        <table className="w-full text-xs text-left border border-slate-200 rounded-lg">
-          <thead className="bg-slate-100 text-slate-700 font-bold">
-            <tr>
-              <th className="p-2 border-b border-slate-200">수탁업체</th>
-              <th className="p-2 border-b border-slate-200">위탁 업무 내용</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-600">
-            <tr>
-              <td className="p-2 font-medium">Supabase Inc. / AWS Cloud</td>
-              <td className="p-2">클라우드 서버 인프라 호스팅 및 데이터베이스 보관·백업</td>
-            </tr>
-            <tr>
-              <td className="p-2 font-medium">PG 결제대행사 (토스페이먼츠 등)</td>
-              <td className="p-2">유료 요금제 결제 및 본인인증 처리</td>
-            </tr>
-            <tr>
-              <td className="p-2 font-medium">알림톡 및 SMS 발송 대행사</td>
-              <td className="p-2">출결 안내, 청구서 도착, 가입 승인 알림톡/문자 발송</td>
-            </tr>
-          </tbody>
-        </table>
+      <div className="mt-2">
+        <StandardDataTable
+          data={[
+            { vendor: 'Supabase Inc. / AWS Cloud', task: '클라우드 서버 인프라 호스팅 및 데이터베이스 보관·백업' },
+            { vendor: 'PG 결제대행사 (토스페이먼츠 등)', task: '유료 요금제 결제 및 본인인증 처리' },
+            { vendor: '알림톡 및 SMS 발송 대행사', task: '출결 안내, 청구서 도착, 가입 승인 알림톡/문자 발송' },
+          ]}
+          keyExtractor={(item) => item.vendor}
+          density="compact"
+          columns={[
+            {
+              key: 'vendor',
+              header: '수탁업체',
+              render: (item) => <span className="font-medium text-slate-700 text-xs">{item.vendor}</span>,
+            },
+            {
+              key: 'task',
+              header: '위탁 업무 내용',
+              render: (item) => <span className="text-slate-600 text-xs">{item.task}</span>,
+            },
+          ]}
+        />
       </div>
 
       <h2 className={legalHeadingClass}>제7조 (정보주체와 법정대리인의 권리·의무 및 행사방법)</h2>

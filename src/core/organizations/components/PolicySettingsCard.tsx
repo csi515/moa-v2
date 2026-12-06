@@ -6,6 +6,7 @@ import {
   Button,
   FORM_CONTROL_CLASS,
   FormField,
+  PageListSkeleton,
   SettingsCard,
 } from '@/shared/components/ui';
 import {
@@ -128,7 +129,7 @@ export const PolicySettingsCard: FC = () => {
         {!organizationId ? (
           <p className="text-sm text-slate-500">{COPY.noOrg}</p>
         ) : loading || !allocation || !tax ? (
-          <p className="text-sm text-slate-500 py-4 text-center">불러오는 중…</p>
+          <PageListSkeleton rows={2} />
         ) : (
           <>
             <section className="space-y-3">

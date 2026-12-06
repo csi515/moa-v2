@@ -98,7 +98,7 @@ export const IndustryAppRouter: React.FC = () => {
 
   return (
     <PluginErrorBoundary pluginName={industryKey}>
-      <Suspense fallback={<LoadingScreen message="화면을 불러오는 중..." />}>
+      <Suspense fallback={<LoadingScreen message="화면 준비 중" />}>
         <IndustryApp />
       </Suspense>
     </PluginErrorBoundary>

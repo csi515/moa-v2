@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatCurrency } from '@/utils/formatters';
 
 const PRINT_RECEIPT_STYLES = `
 .receipt-screen-container {
@@ -177,7 +178,7 @@ export const PrintReceipt: React.FC<ReceiptProps> = ({
                 <span className="truncate pr-2 font-medium">{item.name}</span>
                 <span className="whitespace-nowrap font-mono">
                   {item.quantity > 1 ? `${item.quantity} x ` : ''}
-                  {item.amount.toLocaleString()}원
+                  {formatCurrency(item.amount)}
                 </span>
               </div>
             ))}
@@ -188,12 +189,12 @@ export const PrintReceipt: React.FC<ReceiptProps> = ({
         <div className="py-2 border-b border-slate-800 text-[11px] space-y-1">
           <div className="flex justify-between text-slate-600">
             <span>주문 금액</span>
-            <span className="font-mono">{subtotal.toLocaleString()}원</span>
+            <span className="font-mono">{formatCurrency(subtotal)}</span>
           </div>
           {discountAmount > 0 && (
             <div className="flex justify-between text-red-600">
               <span>할인 금액</span>
-              <span className="font-mono">-{discountAmount.toLocaleString()}원</span>
+              <span className="font-mono">-{formatCurrency(discountAmount)}</span>
             </div>
           )}
           {pointsUsed > 0 && (
@@ -204,7 +205,7 @@ export const PrintReceipt: React.FC<ReceiptProps> = ({
           )}
           <div className="flex justify-between items-baseline pt-1 border-t border-slate-200 text-sm font-bold text-slate-900">
             <span>총 결제금액</span>
-            <span className="font-mono text-base">{totalPaid.toLocaleString()}원</span>
+            <span className="font-mono text-base">{formatCurrency(totalPaid)}</span>
           </div>
         </div>
 

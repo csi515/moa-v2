@@ -1,5 +1,7 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
 import React, { useState } from 'react';
+import { StandardDataTable } from '@/shared/components';
+import { formatCurrency } from '@/utils/formatters';
 import {
   LocationKpiInput,
   InterBranchTransferOrder,
@@ -175,7 +177,7 @@ export const BranchConsolidationHqView: React.FC = () => {
         <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '16px' }}>
           <div style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>전 지점 통합 월 매출</div>
           <div style={{ fontSize: '26px', fontWeight: 'bold', color: '#111827', marginTop: '6px' }}>
-            {hqSummary.totalGrossSales.toLocaleString()}원
+            {formatCurrency(hqSummary.totalGrossSales)}
           </div>
           <div style={{ fontSize: '12px', color: '#059669', marginTop: '4px' }}>
             당월 목표 달성률 104.2%
@@ -241,65 +243,79 @@ export const BranchConsolidationHqView: React.FC = () => {
 
       {/* 탭 1: 전 지점 경영 KPI 매트릭스 */}
       {activeTab === 'kpi_matrix' && (
-        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-            <thead>
-              <tr style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb', color: '#4b5563' }}>
-                <th style={{ padding: '12px 16px', textAlign: 'center' }}>순위</th>
-                <th style={{ padding: '12px 16px' }}>지점명</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>당월 매출액</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>매출 비중</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>평균 객단가</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>활성 회원 수</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>시설 가동률</th>
-              </tr>
-            </thead>
-            <tbody>
-              {hqSummary.branches.map((b) => (
-                <tr key={b.locationId} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                  <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '50%',
-                        background: b.salesRank === 1 ? '#fef3c7' : b.salesRank === 2 ? '#f3f4f6' : '#fff',
-                        color: b.salesRank === 1 ? '#d97706' : '#374151',
-                        border: '1px solid #e5e7eb',
-                        fontWeight: 'bold',
-                        lineHeight: '22px',
-                        fontSize: '12px',
-                      }}
-                    >
-                      {b.salesRank}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 16px', fontWeight: 600, color: '#111827' }}>
-                    {b.locationName}
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600, color: '#111827' }}>
-                    {b.grossSales.toLocaleString()}원
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', color: '#2563eb', fontWeight: 500 }}>
-                    {b.salesSharePercent}%
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', color: '#4b5563' }}>
-                    {b.averageTicketPrice.toLocaleString()}원
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', color: '#4b5563' }}>
-                    {b.activeMembersCount.toLocaleString()}명
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                    <span style={{ fontWeight: 600, color: b.occupancyRatePercent >= 80 ? '#059669' : '#d97706' }}>
-                      {b.occupancyRatePercent}%
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StandardDataTable
+          data={hqSummary.branches}
+          keyExtractor={(b) => b.locationId}
+          columns={[
+            {
+              key: 'salesRank',
+              header: '순위',
+              align: 'center',
+              render: (b) => (
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    background: b.salesRank === 1 ? '#fef3c7' : b.salesRank === 2 ? '#f3f4f6' : '#fff',
+                    color: b.salesRank === 1 ? '#d97706' : '#374151',
+                    border: '1px solid #e5e7eb',
+                    fontWeight: 'bold',
+                    lineHeight: '22px',
+                    fontSize: '12px',
+                  }}
+                >
+                  {b.salesRank}
+                </span>
+              ),
+            },
+            {
+              key: 'locationName',
+              header: '지점명',
+              className: 'font-semibold text-slate-900',
+              render: (b) => b.locationName,
+            },
+            {
+              key: 'grossSales',
+              header: '당월 매출액',
+              align: 'right',
+              className: 'font-semibold text-slate-900 tabular-nums',
+              render: (b) => formatCurrency(b.grossSales),
+            },
+            {
+              key: 'salesSharePercent',
+              header: '매출 비중',
+              align: 'right',
+              className: 'text-blue-600 font-medium tabular-nums',
+              render: (b) => `${b.salesSharePercent}%`,
+            },
+            {
+              key: 'averageTicketPrice',
+              header: '평균 객단가',
+              align: 'right',
+              className: 'text-slate-600 tabular-nums',
+              render: (b) => formatCurrency(b.averageTicketPrice),
+            },
+            {
+              key: 'activeMembersCount',
+              header: '활성 회원 수',
+              align: 'right',
+              className: 'text-slate-600 tabular-nums',
+              render: (b) => `${b.activeMembersCount.toLocaleString()}명`,
+            },
+            {
+              key: 'occupancyRatePercent',
+              header: '시설 가동률',
+              align: 'right',
+              render: (b) => (
+                <span style={{ fontWeight: 600, color: b.occupancyRatePercent >= 80 ? '#059669' : '#d97706' }}>
+                  {b.occupancyRatePercent}%
+                </span>
+              ),
+            },
+          ]}
+        />
       )}
 
       {/* 탭 2: 지점 간 재고 수평 이동 (Inter-Branch Transfer) */}
@@ -310,66 +326,86 @@ export const BranchConsolidationHqView: React.FC = () => {
             <span style={{ fontSize: '13px', color: '#6b7280' }}>지점 간 품목 전출입 시 원자적 재고 증감 연동</span>
           </div>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-            <thead>
-              <tr style={{ background: '#fff', borderBottom: '1px solid #e5e7eb', color: '#4b5563' }}>
-                <th style={{ padding: '12px 16px' }}>전표번호 / 요청일</th>
-                <th style={{ padding: '12px 16px' }}>발송(전출) 지점</th>
-                <th style={{ padding: '12px 16px' }}>수신(전입) 지점</th>
-                <th style={{ padding: '12px 16px' }}>이동 품목 요약</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>총 이동수량</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>이동 원가총액</th>
-                <th style={{ padding: '12px 16px', textAlign: 'center' }}>진행 상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {transfers.map((t) => (
-                <tr key={t.transferId} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                  <td style={{ padding: '14px 16px' }}>
-                    <div style={{ fontWeight: 600, color: '#111827' }}>{t.transferId}</div>
-                    <div style={{ fontSize: '12px', color: '#6b7280' }}>{t.requestDate}</div>
-                  </td>
-                  <td style={{ padding: '14px 16px', color: '#dc2626', fontWeight: 500 }}>
-                    {t.fromLocationName}
-                  </td>
-                  <td style={{ padding: '14px 16px', color: '#059669', fontWeight: 500 }}>
-                    {t.toLocationName}
-                  </td>
-                  <td style={{ padding: '14px 16px', color: '#374151' }}>
+          <StandardDataTable
+            data={transfers}
+            keyExtractor={(t) => t.transferId}
+            columns={[
+              {
+                key: 'transferId',
+                header: '전표번호 / 요청일',
+                render: (t) => (
+                  <div>
+                    <div className="font-semibold text-slate-900">{t.transferId}</div>
+                    <div className="text-xs text-slate-500">{t.requestDate}</div>
+                  </div>
+                ),
+              },
+              {
+                key: 'fromLocationName',
+                header: '발송(전출) 지점',
+                className: 'text-red-600 font-medium',
+                render: (t) => t.fromLocationName,
+              },
+              {
+                key: 'toLocationName',
+                header: '수신(전입) 지점',
+                className: 'text-emerald-600 font-medium',
+                render: (t) => t.toLocationName,
+              },
+              {
+                key: 'items',
+                header: '이동 품목 요약',
+                className: 'text-slate-700',
+                render: (t) => (
+                  <>
                     {t.items[0]?.itemName}
                     {t.items.length > 1 ? ` 외 ${t.items.length - 1}건` : ''}
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right' }}>{t.totalQuantity}개</td>
-                  <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600 }}>
-                    {t.totalTransferCost.toLocaleString()}원
-                  </td>
-                  <td style={{ padding: '14px 16px', textAlign: 'center' }}>
-                    {t.status === 'in_transit' ? (
-                      <button
-                        onClick={() => handleConfirmReceipt(t.transferId)}
-                        style={{
-                          background: '#2563eb',
-                          color: '#fff',
-                          border: 'none',
-                          padding: '6px 12px',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        이동 중 (수령 확정)
-                      </button>
-                    ) : (
-                      <span style={{ background: '#ecfdf5', color: '#059669', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: 600 }}>
-                        수령 완료 ({t.receivedDate})
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </>
+                ),
+              },
+              {
+                key: 'totalQuantity',
+                header: '총 이동수량',
+                align: 'right',
+                className: 'tabular-nums',
+                render: (t) => `${t.totalQuantity}개`,
+              },
+              {
+                key: 'totalTransferCost',
+                header: '이동 원가총액',
+                align: 'right',
+                className: 'font-semibold tabular-nums',
+                render: (t) => formatCurrency(t.totalTransferCost),
+              },
+              {
+                key: 'status',
+                header: '진행 상태',
+                align: 'center',
+                render: (t) =>
+                  t.status === 'in_transit' ? (
+                    <button
+                      onClick={() => handleConfirmReceipt(t.transferId)}
+                      style={{
+                        background: '#2563eb',
+                        color: '#fff',
+                        border: 'none',
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      이동 중 (수령 확정)
+                    </button>
+                  ) : (
+                    <span style={{ background: '#ecfdf5', color: '#059669', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: 600 }}>
+                      수령 완료 ({t.receivedDate})
+                    </span>
+                  ),
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -459,15 +495,15 @@ export const BranchConsolidationHqView: React.FC = () => {
                     <div style={{ fontWeight: 600, color: '#111827', marginBottom: '6px' }}>[지점 간 내부 정산 분개표]</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>1회 환산 가액:</span>
-                      <strong>{lastCheckInResult.settlementRecord.settlementAmount.toLocaleString()}원</strong>
+                      <strong>{formatCurrency(lastCheckInResult.settlementRecord.settlementAmount)}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: '#2563eb' }}>
                       <span>발급(홈) 지점 귀속 (30%):</span>
-                      <strong>+{lastCheckInResult.settlementRecord.homeShareAmount.toLocaleString()}원</strong>
+                      <strong>+{formatCurrency(lastCheckInResult.settlementRecord.homeShareAmount)}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669' }}>
                       <span>방문(서비스) 지점 귀속 (70%):</span>
-                      <strong>+{lastCheckInResult.settlementRecord.visitingShareAmount.toLocaleString()}원</strong>
+                      <strong>+{formatCurrency(lastCheckInResult.settlementRecord.visitingShareAmount)}</strong>
                     </div>
                   </div>
                 )}

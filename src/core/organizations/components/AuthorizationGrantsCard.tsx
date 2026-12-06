@@ -4,6 +4,7 @@ import {
   Button,
   FORM_CONTROL_CLASS,
   FormField,
+  PageListSkeleton,
   SettingsCard,
 } from '@/shared/components/ui';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
@@ -237,7 +238,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
       </Button>
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <PageListSkeleton rows={2} />
       ) : grants.length === 0 ? (
         <p className="text-sm text-slate-500">{COPY.empty}</p>
       ) : (

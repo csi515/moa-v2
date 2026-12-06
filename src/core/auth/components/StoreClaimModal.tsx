@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { X, RefreshCw, Share2, CheckCircle2, Clock, Copy } from 'lucide-react';
 import { supabase, getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { shareLink } from '@/core/utils/shareLink';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface StoreClaimModalProps {
   isOpen: boolean;
@@ -153,27 +154,14 @@ export const StoreClaimModal: React.FC<StoreClaimModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">스마트폰 1회용 QR 연결</h2>
-            <p className="text-xs text-slate-500">
-              {customerName ? `${customerName} 고객 연결용` : '고객 계정 본인 연결'}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-6 flex flex-col items-center">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="스마트폰 1회용 QR 연결"
+      description={customerName ? `${customerName} 고객 연결용` : '고객 계정 본인 연결'}
+      maxWidth="md"
+    >
+      <div className="flex flex-col items-center">
           {toastMessage && (
             <div className="w-full mb-4 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl text-center font-medium">
               {toastMessage}
@@ -245,8 +233,7 @@ export const StoreClaimModal: React.FC<StoreClaimModalProps> = ({
               </div>
             </>
           )}
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { formatCurrency } from '@/utils/formatters';
 import {
   Calendar,
   Clock,
@@ -183,7 +184,7 @@ export const PlannerAvailabilityCalendar: React.FC<PlannerAvailabilityCalendarPr
                           {slot.eventSummary.commissionAmount !== undefined && (
                             <span className="font-bold text-slate-700 flex items-center gap-0.5 shrink-0">
                               <Coins className="w-3 h-3" />
-                              ₩{slot.eventSummary.commissionAmount.toLocaleString()}
+                              {formatCurrency(slot.eventSummary.commissionAmount)}
                             </span>
                           )}
                         </div>

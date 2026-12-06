@@ -9,6 +9,7 @@ import {
   FormField,
   FORM_CONTROL_CLASS,
   SettingsCard,
+  Modal,
 } from '@/shared/components/ui';
 import {
   Download,
@@ -361,88 +362,85 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
         </div>
       </SettingsCard>
 
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-lg shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-rose-100 bg-rose-50 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-rose-600" />
-              </div>
-              <div>
-                <h2 className="font-bold text-slate-900">조직 영구 삭제</h2>
-                <p className="text-xs text-rose-600">이 작업은 되돌릴 수 없습니다</p>
-              </div>
+      <Modal
+        isOpen={showDeleteModal}
+        onClose={() => {
+          if (isDeleting) return;
+          setShowDeleteModal(false);
+          setDeleteConfirmName('');
+        }}
+        title="조직 영구 삭제"
+        description="이 작업은 되돌릴 수 없습니다"
+        intent="form"
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <strong className="text-rose-700">{org.currentOrganization.name}</strong> 조직과 관련된
+              모든 데이터가 영구적으로 삭제됩니다.
+            </p>
+            <ul className="text-xs text-slate-600 space-y-1 pl-4 list-disc">
+              <li>모든 {customerLabel} 및 {contactLabel} 정보</li>
+              <li>출석 및 {sessionLabel} 기록</li>
+              <li>{feeLabel} 및 결제 내역</li>
+              <li>{staffLabel} 및 {sessionLabel} 정보</li>
+              <li>공지사항 및 기타 데이터</li>
+            </ul>
+          </div>
+
+          <div className="pt-3 border-t border-slate-200">
+            <label className="block text-xs font-bold text-slate-700 mb-2">
+              삭제를 확인하려면 조직명을 정확히 입력하세요:
+            </label>
+            <div className="p-2 bg-slate-100 rounded-lg mb-3">
+              <p className="text-sm font-bold text-slate-900 text-center">
+                {org.currentOrganization.name}
+              </p>
             </div>
+            <input
+              type="text"
+              value={deleteConfirmName}
+              onChange={(e) => setDeleteConfirmName(e.target.value)}
+              placeholder="조직명을 입력하세요"
+              className="w-full px-3 py-2.5 text-sm border-2 border-slate-300 rounded-lg focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
+              autoFocus
+            />
+          </div>
 
-            <div className="p-6 space-y-4">
-              <div className="space-y-2">
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  <strong className="text-rose-700">{org.currentOrganization.name}</strong> 조직과 관련된
-                  모든 데이터가 영구적으로 삭제됩니다.
-                </p>
-                <ul className="text-xs text-slate-600 space-y-1 pl-4 list-disc">
-                  <li>모든 {customerLabel} 및 {contactLabel} 정보</li>
-                  <li>출석 및 {sessionLabel} 기록</li>
-                  <li>{feeLabel} 및 결제 내역</li>
-                  <li>{staffLabel} 및 {sessionLabel} 정보</li>
-                  <li>공지사항 및 기타 데이터</li>
-                </ul>
-              </div>
-
-              <div className="pt-3 border-t border-slate-200">
-                <label className="block text-xs font-bold text-slate-700 mb-2">
-                  삭제를 확인하려면 조직명을 정확히 입력하세요:
-                </label>
-                <div className="p-2 bg-slate-100 rounded-lg mb-3">
-                  <p className="text-sm font-bold text-slate-900 text-center">
-                    {org.currentOrganization.name}
-                  </p>
-                </div>
-                <input
-                  type="text"
-                  value={deleteConfirmName}
-                  onChange={(e) => setDeleteConfirmName(e.target.value)}
-                  placeholder="조직명을 입력하세요"
-                  className="w-full px-3 py-2.5 text-sm border-2 border-slate-300 rounded-lg focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
-                  autoFocus
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowDeleteModal(false);
-                    setDeleteConfirmName('');
-                  }}
-                  disabled={isDeleting}
-                  className="flex-1 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-lg transition-colors disabled:opacity-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDeleteOrganization}
-                  disabled={isDeleting || deleteConfirmName !== org.currentOrganization.name}
-                  className="flex-1 py-2.5 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {isDeleting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      삭제 중...
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="w-4 h-4" />
-                      영구 삭제
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowDeleteModal(false);
+                setDeleteConfirmName('');
+              }}
+              disabled={isDeleting}
+              className="flex-1 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-lg transition-colors disabled:opacity-50"
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteOrganization}
+              disabled={isDeleting || deleteConfirmName !== org.currentOrganization.name}
+              className="flex-1 py-2.5 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  삭제 중...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="w-4 h-4" />
+                  영구 삭제
+                </>
+              )}
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 };

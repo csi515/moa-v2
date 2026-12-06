@@ -256,7 +256,7 @@ export function CustomerSignUpFlow() {
           </div>
         )}
         {preloading && (
-          <p className="text-center text-sm text-slate-500 mb-4">사업장 정보를 불러오는 중...</p>
+          <p className="text-center text-sm text-slate-500 mb-4">사업장 정보 확인 중</p>
         )}
         {preloadError && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

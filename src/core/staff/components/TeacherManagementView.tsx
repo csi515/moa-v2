@@ -22,6 +22,7 @@ import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsP
 import { PageHeader } from '@/shared/components';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
@@ -490,7 +491,7 @@ export const TeacherManagementView: React.FC = () => {
   };
 
   if (isStaffLoading || isClassesLoading || isCustomersLoading) {
-    return <PageListSkeleton rows={3} message="직원 목록을 불러오는 중입니다..." />;
+    return <PageListSkeleton rows={3} message="직원 목록 로딩" />;
   }
 
   return (
@@ -655,151 +656,165 @@ export const TeacherManagementView: React.FC = () => {
       ) : (
         <>
           {/* 데스크탑 테이블 뷰 */}
-          <div className="hidden md:block rounded-lg border border-slate-200 bg-white overflow-hidden shadow-2xs">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                <tr>
-                  <th className="px-4 py-3">성명 / 전공</th>
-                  <th className="px-4 py-3">연락처</th>
-                  <th className="px-4 py-3">담당 현황</th>
-                  <th className="px-4 py-3">정산 방식</th>
-                  {canManageAccounts && <th className="px-4 py-3">계정 연동</th>}
-                  <th className="px-4 py-3 text-right">관리</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredTeachers.map((t) => {
-                  const teacherClasses = classes.filter((c) => c.teacherId === t.id);
-                  const teacherStudents = students.filter((s) => s.status === 'active' && s.teacherId === t.id);
-                  const accountStatus = resolveStatus(t);
-                  const isInviting = invitingStaffId === t.id;
-
-                  return (
-                    <tr key={t.id} className="hover:bg-slate-50/70 transition-colors">
-                      {/* 성명 & 전공 */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-8 h-8 rounded-md text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs"
-                            style={{ backgroundColor: t.color || '#2563eb' }}
-                          >
-                            {t.name.slice(0, 1)}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1.5 font-semibold text-slate-900 text-sm">
-                              {t.name}
-                              {t.status === 'active' ? (
-                                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="재직" />
-                              ) : (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-500 font-medium">
-                                  휴직
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">
-                              {t.specialty || '전공 미입력'}
-                            </div>
-                          </div>
+          <div className="hidden md:block">
+            <StandardDataTable
+              data={filteredTeachers}
+              keyExtractor={(t) => t.id}
+              density="compact"
+              columns={[
+                {
+                  key: 'name',
+                  header: '성명 / 전공',
+                  render: (t) => (
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-8 h-8 rounded-md text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs"
+                        style={{ backgroundColor: t.color || '#2563eb' }}
+                      >
+                        {t.name.slice(0, 1)}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-900 text-sm">
+                          {t.name}
+                          {t.status === 'active' ? (
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="재직" />
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-500 font-medium">
+                              휴직
+                            </span>
+                          )}
                         </div>
-                      </td>
-
-                      {/* 연락처 */}
-                      <td className="px-4 py-3 text-slate-600">
-                        <div className="flex items-center gap-1 font-mono">{t.phone || '-'}</div>
-                        {t.email && <div className="text-[11px] text-slate-400 mt-0.5">{t.email}</div>}
-                      </td>
-
-                      {/* 담당 현황 */}
-                      <td className="px-4 py-3">
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {t.specialty || '전공 미입력'}
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'contact',
+                  header: '연락처',
+                  render: (t) => (
+                    <div className="text-slate-600 text-xs">
+                      <div className="flex items-center gap-1 font-mono">{t.phone || '-'}</div>
+                      {t.email && <div className="text-[11px] text-slate-400 mt-0.5">{t.email}</div>}
+                    </div>
+                  ),
+                },
+                {
+                  key: 'assignment',
+                  header: '담당 현황',
+                  render: (t) => {
+                    const teacherClasses = classes.filter((c) => c.teacherId === t.id);
+                    const teacherStudents = students.filter((s) => s.status === 'active' && s.teacherId === t.id);
+                    return (
+                      <div className="text-xs">
                         <div className="font-semibold text-slate-800">
                           담당 {labels.customer?.singular || '원생'} {teacherStudents.length}명
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
                           개설 클래스 {teacherClasses.length}개 반
                         </div>
-                      </td>
-
-                      {/* 정산 방식 */}
-                      <td className="px-4 py-3 text-slate-700">
-                        {(() => {
-                          const type =
-                            t.payType ||
-                            ((t.hourlyRate || 0) > 0
-                              ? 'hourly'
-                              : (t.salary || 0) > 0
-                                ? 'monthly'
-                                : 'none');
-                          if (type === 'none') return <span className="text-slate-400">미설정</span>;
-                          if (type === 'monthly') return <span className="font-medium text-slate-900">월급 {formatTeacherPay(t.salary)}</span>;
-                          return <span className="font-medium text-slate-900">{payTypeLabel(type)} {formatTeacherPay(t.hourlyRate)}</span>;
-                        })()}
-                      </td>
-
-                      {/* 계정 연동 */}
-                      {canManageAccounts && (
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <AccountStatusBadge status={accountStatus} loading={statusLoading} />
-                            {accountStatus === 'none' && (
-                              <button
-                                type="button"
-                                onClick={() => handleInvite(t)}
-                                disabled={isInviting}
-                                className="px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors disabled:opacity-50"
-                              >
-                                {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : '초대'}
-                              </button>
-                            )}
-                            {accountStatus === 'invited' && (
-                              <div className="flex items-center gap-1">
+                      </div>
+                    );
+                  },
+                },
+                {
+                  key: 'pay',
+                  header: '정산 방식',
+                  render: (t) => {
+                    const type =
+                      t.payType ||
+                      ((t.hourlyRate || 0) > 0
+                        ? 'hourly'
+                        : (t.salary || 0) > 0
+                          ? 'monthly'
+                          : 'none');
+                    if (type === 'none') return <span className="text-slate-400 text-xs">미설정</span>;
+                    if (type === 'monthly') {
+                      return <span className="font-medium text-slate-900 text-xs">월급 {formatTeacherPay(t.salary)}</span>;
+                    }
+                    return (
+                      <span className="font-medium text-slate-900 text-xs">
+                        {payTypeLabel(type)} {formatTeacherPay(t.hourlyRate)}
+                      </span>
+                    );
+                  },
+                },
+                ...(canManageAccounts
+                  ? [
+                      {
+                        key: 'account',
+                        header: '계정 연동',
+                        render: (t: Teacher) => {
+                          const accountStatus = resolveStatus(t);
+                          const isInviting = invitingStaffId === t.id;
+                          return (
+                            <div className="flex items-center gap-2">
+                              <AccountStatusBadge status={accountStatus} loading={statusLoading} />
+                              {accountStatus === 'none' && (
                                 <button
                                   type="button"
                                   onClick={() => handleInvite(t)}
                                   disabled={isInviting}
-                                  className="text-[11px] text-slate-600 hover:text-slate-900 underline"
+                                  className="px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors disabled:opacity-50"
                                 >
-                                  재발급
+                                  {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : '초대'}
                                 </button>
-                                <span className="text-slate-300">·</span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRevokeInvite(t)}
-                                  className="text-[11px] text-rose-500 hover:text-rose-700 underline"
-                                >
-                                  취소
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                      )}
-
-                      {/* 관리 버튼 */}
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(t)}
-                            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
-                            title="정보 수정"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(t)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
-                            title="삭제"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                              )}
+                              {accountStatus === 'invited' && (
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleInvite(t)}
+                                    disabled={isInviting}
+                                    className="text-[11px] text-slate-600 hover:text-slate-900 underline"
+                                  >
+                                    재발급
+                                  </button>
+                                  <span className="text-slate-300">·</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRevokeInvite(t)}
+                                    className="text-[11px] text-rose-500 hover:text-rose-700 underline"
+                                  >
+                                    취소
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+                {
+                  key: 'actions',
+                  header: '관리',
+                  align: 'right' as const,
+                  render: (t) => (
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(t)}
+                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors"
+                        title="정보 수정"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(t)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+                        title="삭제"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </div>
 
           {/* 모바일 카드 뷰 */}

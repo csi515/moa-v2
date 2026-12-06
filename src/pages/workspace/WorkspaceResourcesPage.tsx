@@ -11,6 +11,7 @@ import { UniversalResourceCalendarView } from '@/capabilities/resources';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { filterRowsByMemberDepartmentScope } from '@/core/organizations/departmentScope';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 type ResourceTypeRow = {
   id: string;
@@ -337,7 +338,7 @@ export const WorkspaceResourcesPage: React.FC = () => {
             </p>
           ) : null}
 
-          {loadingInstances ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
+          {loadingInstances ? <PageListSkeleton rows={3} /> : null}
           <ul className="divide-y rounded-2xl border border-slate-200 bg-white">
             {instances.map((row) => (
               <li key={row.id} className="p-4">

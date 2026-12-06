@@ -1,3 +1,4 @@
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { type FC, type ReactNode, useMemo, useState, useEffect, lazy, Suspense } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { CAPABILITY_LIST_VIEWS } from './capabilityListViews';
@@ -764,37 +765,37 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const defaultViewMap: Record<string, () => ReactNode> = {
     dashboard: () => <GenericDashboardView onNavigate={setActiveTab} enabledCaps={enabledCaps} />,
     calendar: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">캘린더를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkplaceCalendarView />
       </Suspense>
     ),
     'intranet-hub': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사내 허브를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkspaceIntranetHubPage enabledCapabilityIds={enabledCaps} />
       </Suspense>
     ),
     'approval-workflow': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 결재를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ApprovalWorkflowWithLinkedSync />
       </Suspense>
     ),
     approvals: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 결재를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ApprovalWorkflowWithLinkedSync />
       </Suspense>
     ),
     students: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">명단을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <StudentListView />
       </Suspense>
     ),
     bookings: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">예약 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <BookingView />
       </Suspense>
     ),
     fleet: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공용자원 예약을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <UniversalResourceCalendarView
           compact
           hideApprovalInbox
@@ -805,417 +806,417 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
       </Suspense>
     ),
     grievances: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">노경 건의함을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <GrievanceListPage />
       </Suspense>
     ),
     'seat-rooms': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공간·좌석 현황을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SeatRoomView />
       </Suspense>
     ),
     attendance: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">출결 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <AttendanceView />
       </Suspense>
     ),
     passes: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">이용권 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PassesView />
       </Suspense>
     ),
     lockers: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사물함 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LockersView />
       </Suspense>
     ),
     consultations: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">상담 내역을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ConsultationView />
       </Suspense>
     ),
     'billing-invoices': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">청구서 관리를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         {financeViewEntries.finance()}
       </Suspense>
     ),
     ledger: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">원장 내역을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         {financeViewEntries.finance()}
       </Suspense>
     ),
     wallets: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">크레딧 지갑을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         {financeViewEntries.finance()}
       </Suspense>
     ),
     sales: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">판매 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SalePosView />
       </Suspense>
     ),
     retail: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">상품 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ProductListView />
       </Suspense>
     ),
     products: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">상품 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ProductListView />
       </Suspense>
     ),
     inventory: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">재고 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <InventoryView />
       </Suspense>
     ),
     consents: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">안전 동의서 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SafetyConsentView />
       </Suspense>
     ),
     pipelines: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">작업 파이프라인 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <TaskPipelineView />
       </Suspense>
     ),
     charts: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">시술 차트 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <TreatmentChartView />
       </Suspense>
     ),
     rentals: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">장비 대여 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <RentalEquipmentView />
       </Suspense>
     ),
     maintenance: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">시설 점검 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <MaintenanceChecklistView />
       </Suspense>
     ),
     shifts: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">근무 시프트 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ShiftScheduleView />
       </Suspense>
     ),
     curriculum: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">학습 진도 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <CurriculumProgressView />
       </Suspense>
     ),
     retention: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">리텐션 마케팅 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <RetentionMarketingView />
       </Suspense>
     ),
     kds: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">주방 디스플레이를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <KitchenDisplaySystemView />
       </Suspense>
     ),
     'diet-body-log': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">식단·체성분 다이어리를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DietBodyLogView />
       </Suspense>
     ),
     shuttle: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">안심통학·셔틀 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <VehicleShuttleView />
       </Suspense>
     ),
     'commission-payroll': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">인센티브·정산 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <CommissionPayrollView />
       </Suspense>
     ),
     'lost-found': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">분실물 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LostFoundView />
       </Suspense>
     ),
     'recipe-bom': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">레시피 BOM 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <RecipeBomView />
       </Suspense>
     ),
     contracts: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자계약 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DigitalContractView />
       </Suspense>
     ),
     'seat-timers': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">시간제 타이머 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SeatTimerBillingView />
       </Suspense>
     ),
     portfolio: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">시술 포트폴리오 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <TreatmentPortfolioView />
       </Suspense>
     ),
     'work-orders': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">정비 작업지시서 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkOrderKanbanView />
       </Suspense>
     ),
     'turn-queue': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">순번 대기 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WaitlistTurnQueueView />
       </Suspense>
     ),
     'deposit-escrow': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">예약 보증금 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DepositEscrowView />
       </Suspense>
     ),
     'equipment-lifecycle': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">장비 수명 주기 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <EquipmentLifecycleView />
       </Suspense>
     ),
     'package-billing': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">복합 패키지 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PackageSplitBillingView />
       </Suspense>
     ),
     'grade-analytics': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">단원평가 분석 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ExamGradeAnalyticsView />
       </Suspense>
     ),
     'staff-call': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">직원 호출 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <KioskStaffCallView />
       </Suspense>
     ),
     'family-tree': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">패밀리 그룹 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <MembershipReferralTreeView />
       </Suspense>
     ),
     'hygiene-log': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">위생 점검 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <HygieneHaccpLogView />
       </Suspense>
     ),
     'sop-risk': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">작업표준 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DesktopSopRiskMatrixView />
       </Suspense>
     ),
     'risk-approvals': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">결재 대기함을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <RiskApprovalInboxView />
       </Suspense>
     ),
     'vendor-ap': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공급처 및 매입 전표 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <VendorApInvoiceView />
       </Suspense>
     ),
     'work-payroll': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">직원 근태 및 급여 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkAttendancePayrollView />
       </Suspense>
     ),
     'pickup-orders': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사전예약 픽업 칸반 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PickupOrdersKanbanView />
       </Suspense>
     ),
     'loyalty-stamps': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 스탬프 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LoyaltyStampView />
       </Suspense>
     ),
     policies: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">매장 사규 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkplacePolicyView />
       </Suspense>
     ),
     handover: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">교대 인수인계장을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <FeedbacksAndHandoverView />
       </Suspense>
     ),
     feedbacks: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">VOC 및 건의함을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <FeedbacksAndHandoverView />
       </Suspense>
     ),
     incidents: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">안전사고 감사 일지를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <FeedbacksAndHandoverView />
       </Suspense>
     ),
     'trial-funnel': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">체험·상담 파이프라인을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <TrialFunnelKanbanView />
       </Suspense>
     ),
     'learning-journal': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">수업 일지·알림장을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LearningJournalFeedView />
       </Suspense>
     ),
     'level-assessment': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">승급 심사·합격증을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LevelAssessmentView />
       </Suspense>
     ),
     'space-turnaround': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공간 턴어라운드를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SpaceTurnaroundView />
       </Suspense>
     ),
     'supply-restock': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">소모품 안전재고를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SupplyRestockView />
       </Suspense>
     ),
     'makeup-lesson-pass': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">결석 보강 매칭 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <MakeupLessonPassView />
       </Suspense>
     ),
     'intake-assessment': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사전 문진표 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <IntakeAssessmentView />
       </Suspense>
     ),
     'daily-care-report': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">일일 알림장 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DailyCareReportView />
       </Suspense>
     ),
     'substitute-dispatch': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">강사 대강 긴급호출 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SubstituteDispatchView />
       </Suspense>
     ),
     'entry-pass-ticket': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">일일 모바일 입장권 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <EntryPassTicketView />
       </Suspense>
     ),
     'event-contest-hub': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">원내 발표회·대회 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <EventContestHubView />
       </Suspense>
     ),
     'facility-incident-report': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">안전사고 대장 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <FacilityIncidentReportView />
       </Suspense>
     ),
     'nps-survey-collector': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">만족도·NPS 설문 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <NpsSurveyCollectorView />
       </Suspense>
     ),
     'achievement-quest-badge': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">성취 퀘스트 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <AchievementQuestBadgeView />
       </Suspense>
     ),
     'parking-validator': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">무료주차 등록·정산 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ParkingValidatorView />
       </Suspense>
     ),
     'emergency-broadcast': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">긴급휴원·재난공지 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <EmergencyAlertBroadcastView />
       </Suspense>
     ),
     'digital-guestbook': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 방명록 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DigitalGuestbookView />
       </Suspense>
     ),
     mbo: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">목표관리(MBO) 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <MboManagementView />
       </Suspense>
     ),
     'lab-projects': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">연구과제 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ResearchProjectManagementView />
       </Suspense>
     ),
     'research-projects': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">연구과제 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ResearchProjectManagementView />
       </Suspense>
     ),
     quality: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">품질 검사 대장을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <QualityInspectionManagementView />
       </Suspense>
     ),
     'change-management': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">4M 변경관리(ECN) 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <ChangeManagementView />
       </Suspense>
     ),
     'patent-ip-asset': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">특허 및 직무발명 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PatentAssetManagementView />
       </Suspense>
     ),
     'leave-management': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">휴가·연차 관리 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <LeaveManagementDashboardView />
       </Suspense>
     ),
     capabilities: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사이드바 메뉴 표시 설정을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <CapabilitySwitchboardView />
       </Suspense>
     ),
     'menu-visibility': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사이드바 메뉴 표시 설정을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <CapabilitySwitchboardView />
       </Suspense>
     ),
     dispatch: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">출장 파견 일정을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DispatchListPage />
       </Suspense>
     ),
     'field-dispatch': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">출장 파견 일정을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <DispatchListPage />
       </Suspense>
     ),
     promotions: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">특가 프로모션을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PromotionListPage />
       </Suspense>
     ),
     'promotional-deals': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">특가 프로모션을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <PromotionListPage />
       </Suspense>
     ),
     turnaround: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공간 턴어라운드를 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <SpaceTurnaroundView />
       </Suspense>
     ),
     waitlist: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">취소 대기열을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WaitlistPage />
       </Suspense>
     ),
     'waitlist-queue': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">취소 대기열을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WaitlistPage />
       </Suspense>
     ),
     leads: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">체험·상담 리드 파이프라인을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <TrialFunnelKanbanView />
       </Suspense>
     ),
@@ -1223,7 +1224,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
       Object.entries(CAPABILITY_LIST_VIEWS).map(([tab, { View }]) => [
         tab,
         () => (
-          <Suspense fallback={<div className="p-8 text-center text-slate-400">화면을 불러오는 중...</div>}>
+          <Suspense fallback={<PageListSkeleton rows={4} />}>
             <View />
           </Suspense>
         ),
@@ -1231,7 +1232,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     ),
     ...financeViewEntries,
     settings: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">설정 화면을 불러오는 중...</div>}>
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
         <WorkplaceSettingsView />
       </Suspense>
     ),

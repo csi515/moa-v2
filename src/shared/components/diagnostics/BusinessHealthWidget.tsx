@@ -20,6 +20,7 @@ import {
   type BusinessDiagnosticInput,
   type HealthMetricItem,
 } from '@/core/diagnostics/businessHealthEngine';
+import { StatusBadge } from '@/shared/components/ui';
 
 export interface BusinessHealthWidgetProps {
   industryType?: string;
@@ -74,24 +75,24 @@ export const BusinessHealthWidget: React.FC<BusinessHealthWidgetProps> = ({
     switch (status) {
       case 'good':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-md">
+          <StatusBadge status="success" size="sm">
             <CheckCircle2 className="w-3 h-3" />
             우수
-          </span>
+          </StatusBadge>
         );
       case 'warning':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 rounded-md">
+          <StatusBadge status="warning" size="sm">
             <AlertTriangle className="w-3 h-3" />
             주의
-          </span>
+          </StatusBadge>
         );
       case 'danger':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-rose-100 text-rose-800 rounded-md">
+          <StatusBadge status="danger" size="sm">
             <AlertTriangle className="w-3 h-3" />
             경고
-          </span>
+          </StatusBadge>
         );
     }
   };

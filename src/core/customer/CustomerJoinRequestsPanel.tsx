@@ -15,7 +15,7 @@ import {
 import type { CustomerJoinRequest, JoinRequestType } from '@/core/customer/joinTypes';
 import { customerJoinService } from './services/customerJoinService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { Modal } from '@/shared/components/ui';
+import { Modal, PageListSkeleton } from '@/shared/components/ui';
 
 function getStatusLabel(
   status: string,
@@ -361,10 +361,7 @@ export function CustomerJoinRequestsPanel({
       </div>
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block w-8 h-8 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-slate-600">로딩 중...</p>
-        </div>
+        <PageListSkeleton rows={3} />
       ) : requests.length === 0 ? (
         <EmptyState
           icon={<Clock className="w-10 h-10 text-slate-300" />}

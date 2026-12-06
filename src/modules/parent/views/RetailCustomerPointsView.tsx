@@ -65,7 +65,7 @@ export const RetailCustomerPointsView: FC<Props> = ({ student }) => {
 
       <Section title="적립/사용 내역">
         {loading ? (
-          <PageListSkeleton rows={3} message="내역을 불러오는 중입니다..." />
+          <PageListSkeleton rows={3} message="내역 로딩" />
         ) : txs.length === 0 ? (
           <EmptyState title="포인트 내역이 없습니다." className="!bg-transparent !border-none !p-4" />
         ) : (

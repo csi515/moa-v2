@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { appBrand } from '@/core/brand';
+import { LoadingScreen } from '@/shared/components/LoadingScreen';
 import { getIndustryLabel } from '@/core/industry/types';
 import { storePendingOrgPublicCode } from '@/core/parent/services/pendingOrgConnect';
 import { setParentPortalModeActive } from '@/core/parent/services/appModeService';
@@ -63,14 +64,7 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block w-12 h-12 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-slate-600">조직 정보를 불러오는 중...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="조직 정보 준비 중" />;
   }
 
   if (error || !org) {

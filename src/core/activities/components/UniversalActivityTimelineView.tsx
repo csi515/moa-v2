@@ -16,6 +16,7 @@ import {
   recordActivity,
   type ActivityItem,
 } from '../services/activityService';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export interface UniversalActivityTimelineViewProps {
   targetType: string;
@@ -128,7 +129,7 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
 
       {/* 타임라인 피드 */}
       {isLoading ? (
-        <div className="py-6 text-center text-xs text-slate-400">이력을 불러오는 중...</div>
+        <div className="py-2"><PageListSkeleton rows={3} /></div>
       ) : activities.length === 0 ? (
         <div className="py-8 text-center text-xs text-slate-400">기록된 활동 이력이 없습니다.</div>
       ) : (

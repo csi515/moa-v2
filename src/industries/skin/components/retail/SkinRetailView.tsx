@@ -144,7 +144,7 @@ export function SkinRetailView() {
       />
 
       {loading ? (
-        <PageListSkeleton rows={3} message="목록을 불러오는 중..." />
+        <PageListSkeleton rows={3} />
       ) : catalog.length === 0 ? (
         <EmptyState title="등록된 상품이 없습니다" description="판매할 상품을 먼저 등록해 주세요" />
       ) : (

@@ -14,6 +14,7 @@ import {
 import { useTerminology } from "@/core/terminology";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import type { CustomerRecord } from "./list";
+import { PageListSkeleton } from "@/shared/components/ui/Skeleton";
 
 export const StudentShowPage: React.FC = () => {
   const { list, edit } = useNavigation();
@@ -96,11 +97,8 @@ export const StudentShowPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="inline-flex items-center gap-2 text-slate-500 text-sm">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-          {customerWord} 상세 정보를 불러오는 중...
-        </div>
+      <div className="p-4">
+        <PageListSkeleton rows={4} message={`${customerWord} 상세 정보 로딩`} />
       </div>
     );
   }

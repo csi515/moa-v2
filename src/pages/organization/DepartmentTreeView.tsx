@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import type { OrgNode, DepartmentMemberRow } from './useOrganizationTree';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { ORG_CHART_COPY } from './orgChartCopy';
+import { StatusBadge } from '@/shared/components/ui';
 
 function isDescendant(nodes: OrgNode[], ancestorId: string, nodeId: string): boolean {
   const node = nodes.find((n) => n.id === nodeId);
@@ -95,10 +96,10 @@ export const DepartmentTreeView: React.FC<Props> = ({
               </span>
             </button>
             {leadMember ? (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 flex items-center gap-1 shrink-0">
+              <StatusBadge status="warning" size="sm" className="shrink-0">
                 <span>👑</span>
                 <span>{leadRole ? `${leadRole}: ` : '부서장: '}{leadMember.name || leadMember.email || '지정됨'}</span>
-              </span>
+              </StatusBadge>
             ) : null}
           </div>
           {canManage ? (

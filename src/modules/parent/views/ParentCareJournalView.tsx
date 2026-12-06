@@ -4,7 +4,7 @@ import { useStorageRefresh } from '@/hooks';
 import type { Student } from '@/types/customer';
 import { CARE_JOURNAL_MOOD_LABEL } from '@/types/care';
 import { Section } from './shared';
-import { EmptyState } from '@/shared/components';
+import { EmptyState, StatusBadge } from '@/shared/components';
 
 export function ParentCareJournalView({ student }: { student: Student }) {
   const refreshKey = useStorageRefresh();
@@ -26,9 +26,9 @@ export function ParentCareJournalView({ student }: { student: Student }) {
             <article key={j.id} className="p-4 rounded-2xl border border-slate-100 bg-slate-50/80">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-sm font-bold text-slate-900 font-mono">{j.journalDate}</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700">
+                <StatusBadge status="info" size="sm">
                   기분 {CARE_JOURNAL_MOOD_LABEL[j.mood]}
-                </span>
+                </StatusBadge>
               </div>
               <dl className="space-y-1.5 text-xs text-slate-600">
                 <div>

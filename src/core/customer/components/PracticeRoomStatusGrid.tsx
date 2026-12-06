@@ -86,39 +86,58 @@ export const PracticeRoomStatusGrid: FC<Props> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] border-collapse text-left">
-          <thead>
-            <tr className="bg-slate-50">
-              <th className="sticky left-0 z-10 bg-slate-50 px-2 py-2 text-[11px] font-bold text-slate-500 w-16 border-b border-slate-200">
-                시간
-              </th>
-              {activeRooms.map((room) => (
-                <th
-                  key={room.id}
-                  className="px-2 py-2 text-xs font-bold text-slate-800 border-b border-l border-slate-200 min-w-[96px]"
-                >
-                  {room.name}
-                  <span className="block text-[10px] font-medium text-slate-400 mt-0.5">
-                    {String(room.open_time).slice(0, 5)}–{String(room.close_time).slice(0, 5)}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
+        <div
+          className="w-full min-w-[480px] text-left"
+          role="grid"
+          aria-label="연습실 예약 현황"
+        >
+          <div
+            className="grid bg-slate-50 border-b border-slate-200"
+            style={{ gridTemplateColumns: `64px repeat(${activeRooms.length}, minmax(96px, 1fr))` }}
+            role="row"
+          >
+            <div
+              className="sticky left-0 z-10 bg-slate-50 px-2 py-2 text-[11px] font-bold text-slate-500"
+              role="columnheader"
+            >
+              시간
+            </div>
+            {activeRooms.map((room) => (
+              <div
+                key={room.id}
+                className="px-2 py-2 text-xs font-bold text-slate-800 border-l border-slate-200"
+                role="columnheader"
+              >
+                {room.name}
+                <span className="block text-[10px] font-medium text-slate-400 mt-0.5">
+                  {String(room.open_time).slice(0, 5)}–{String(room.close_time).slice(0, 5)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div>
             {slots.map((slot) => (
-              <tr key={slot} className="border-b border-slate-100 last:border-b-0">
-                <th className="sticky left-0 z-10 bg-white px-2 py-1 text-[11px] font-mono font-bold text-slate-600 whitespace-nowrap border-r border-slate-100">
+              <div
+                key={slot}
+                className="grid border-b border-slate-100 last:border-b-0"
+                style={{ gridTemplateColumns: `64px repeat(${activeRooms.length}, minmax(96px, 1fr))` }}
+                role="row"
+              >
+                <div
+                  className="sticky left-0 z-10 bg-white px-2 py-1 text-[11px] font-mono font-bold text-slate-600 whitespace-nowrap border-r border-slate-100 flex items-center"
+                  role="rowheader"
+                >
                   {slot}
-                </th>
+                </div>
                 {activeRooms.map((room) => {
                   const outside = !isWithinRoomHours(room, slot, STEP_MINUTES);
                   if (outside) {
                     return (
-                      <td
+                      <div
                         key={room.id}
                         className="px-1 py-1 border-l border-slate-100 bg-slate-50/80"
                         aria-label="운영 외"
+                        role="gridcell"
                       />
                     );
                   }
@@ -139,7 +158,7 @@ export const PracticeRoomStatusGrid: FC<Props> = ({
                         : '예약됨'
                       : occ.customers?.name || (pending ? '대기' : '확정');
                     return (
-                      <td key={room.id} className="px-1 py-1 border-l border-slate-100">
+                      <div key={room.id} className="px-1 py-1 border-l border-slate-100" role="gridcell">
                         <button
                           type="button"
                           onClick={() => onPickBusySlot?.(occ)}
@@ -153,13 +172,13 @@ export const PracticeRoomStatusGrid: FC<Props> = ({
                         >
                           {label}
                         </button>
-                      </td>
+                      </div>
                     );
                   }
 
                   const canPick = Boolean(onPickFreeSlot);
                   return (
-                    <td key={room.id} className="px-1 py-1 border-l border-slate-100">
+                    <div key={room.id} className="px-1 py-1 border-l border-slate-100" role="gridcell">
                       <button
                         type="button"
                         disabled={!canPick}
@@ -179,13 +198,13 @@ export const PracticeRoomStatusGrid: FC<Props> = ({
                       >
                         {canPick ? '예약' : '가능'}
                       </button>
-                    </td>
+                    </div>
                   );
                 })}
-              </tr>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        </div>
       </div>
     </div>
   );

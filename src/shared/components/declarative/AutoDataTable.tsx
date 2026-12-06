@@ -5,6 +5,7 @@ import { SearchField } from '@/shared/components/ui/SearchField';
 import { PaginationBar } from '@/shared/components/ui/PaginationBar';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { Button } from '@/shared/components/ui/Button';
+import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 import type { AutoColumn, AutoDataTableProps } from './types';
 
 /**
@@ -128,7 +129,7 @@ export function AutoDataTable<TRecord extends BaseRecord = BaseRecord>({
               !
             </div>
             <h3 className="text-base font-semibold text-slate-900">
-              데이터를 불러오는 중 오류가 발생했습니다
+              데이터 조회 중 오류가 발생했습니다
             </h3>
             <p className="text-sm text-slate-500 max-w-md">
               {error.message || '네트워크 연결 상태를 확인하고 잠시 후 다시 시도해주세요.'}
@@ -175,63 +176,26 @@ export function AutoDataTable<TRecord extends BaseRecord = BaseRecord>({
         {!isLoading && !error && filteredRecords.length > 0 && (
           <>
             {/* 데스크톱 테이블 뷰 (sm: 이상) */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/75 border-b border-slate-200/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    {columns.map((col) => {
-                      const isRight = col.align === 'right' || col.isNumeric;
-                      const isCenter = col.align === 'center';
-                      const alignClass = isRight ? 'text-right' : isCenter ? 'text-center' : 'text-left';
-
-                      return (
-                        <th
-                          key={col.key}
-                          style={col.width ? { width: col.width } : undefined}
-                          className={`px-4 py-3.5 ${alignClass}`}
-                        >
-                          {col.header}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                  {filteredRecords.map((record, rIdx) => {
+            <div className="hidden sm:block">
+              <StandardDataTable<TRecord>
+                data={filteredRecords}
+                keyExtractor={(record, rIdx) => {
+                  const row = record as Record<string, unknown>;
+                  return typeof row.id === 'string' || typeof row.id === 'number' ? row.id : rIdx;
+                }}
+                onRowClick={onRowClick}
+                columns={columns.map((col) => ({
+                  key: col.key,
+                  header: col.header,
+                  align: col.align === 'right' || col.isNumeric ? 'right' : col.align === 'center' ? 'center' : 'left',
+                  className: col.isNumeric ? 'tabular-nums font-medium text-slate-900 whitespace-nowrap' : 'whitespace-nowrap',
+                  render: (record, rIdx) => {
                     const row = record as Record<string, unknown>;
-                    const rowKey = typeof row.id === 'string' || typeof row.id === 'number' ? row.id : rIdx;
-
-                    return (
-                      <tr
-                        key={rowKey}
-                        onClick={() => onRowClick?.(record)}
-                        className={`transition-colors duration-150 ${
-                          onRowClick
-                            ? 'cursor-pointer hover:bg-slate-50/80 active:bg-slate-100/60'
-                            : 'hover:bg-slate-50/40'
-                        }`}
-                      >
-                        {columns.map((col) => {
-                          const val = row[col.key];
-                          const isRight = col.align === 'right' || col.isNumeric;
-                          const isCenter = col.align === 'center';
-                          const alignClass = isRight ? 'text-right' : isCenter ? 'text-center' : 'text-left';
-                          const fontClass = col.isNumeric ? 'tabular-nums font-medium text-slate-900' : '';
-
-                          return (
-                            <td
-                              key={col.key}
-                              className={`px-4 py-3.5 whitespace-nowrap ${alignClass} ${fontClass}`}
-                            >
-                              {col.render ? col.render(val, record, rIdx) : (val as React.ReactNode) ?? '-'}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    const val = row[col.key];
+                    return col.render ? col.render(val, record, rIdx) : (val as React.ReactNode) ?? '-';
+                  },
+                }))}
+              />
             </div>
 
             {/* 모바일 카드 뷰 (sm: 미만 - 360px 모바일 완벽 최적화) */}

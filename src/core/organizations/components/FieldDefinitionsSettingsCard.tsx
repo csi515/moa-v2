@@ -8,6 +8,7 @@ import {
   FORM_CONTROL_CLASS,
   FormField,
   Modal,
+  PageListSkeleton,
   SettingsCard,
 } from '@/shared/components/ui';
 import { EmptyState, SegmentedControl } from '@/shared/components';
@@ -257,7 +258,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
               </div>
 
               {loading ? (
-                <p className="text-sm text-slate-500 py-6 text-center">불러오는 중…</p>
+                <PageListSkeleton rows={3} />
               ) : rows.length === 0 ? (
                 <EmptyState
                   icon={<ListPlus className="w-10 h-10" />}

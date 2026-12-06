@@ -84,7 +84,7 @@ function ParentShellContent() {
   };
 
   if (loading && !portalTree) {
-    return <LoadingScreen message="학부모 포털을 불러오는 중..." />;
+    return <LoadingScreen message="학부모 포털 준비 중" />;
   }
 
   return (
@@ -320,7 +320,7 @@ function ParentPortalWithStudent({
   }, [student, customerId]);
 
   if (!student && !waited) {
-    return <PageListSkeleton rows={3} message="자녀 정보를 불러오는 중..." />;
+    return <PageListSkeleton rows={3} message="자녀 정보 로딩" />;
   }
 
   if (!student) {

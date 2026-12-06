@@ -144,24 +144,6 @@ export const LEGACY_OVERLAY_BASELINE = new Set([
   "src/capabilities/vehicle_mileage_log/ui/VehicleMileageLogManagementView.tsx",
   "src/capabilities/vehicle_shuttle/ui/StaffShuttleRideRequestModal.tsx",
   "src/capabilities/workplace_policy/ui/WorkplacePolicyManagementView.tsx",
-  "src/components/security/ExportProtectionModal.tsx",
-  "src/components/staff/StaffInviteQrModal.tsx",
-  "src/core/auth/components/CustomerQrDrawer.tsx",
-  "src/core/auth/components/StoreClaimModal.tsx",
-  "src/core/customer/components/CustomerTransferModal.tsx",
-  "src/core/locations/HeaderLocationControl.tsx",
-  "src/core/notifications/components/AnnouncementBannerView.tsx",
-  "src/core/notifications/components/NotificationDrawer.tsx",
-  "src/core/organizations/CreateOrganizationWizard.tsx",
-  "src/core/organizations/RoleContextSwitcher.tsx",
-  "src/core/organizations/components/OrganizationSettingsCards.tsx",
-  "src/core/search/components/OmniSearchModal.tsx",
-  "src/modules/parent/GuardianLinkInviteModal.tsx",
-  "src/modules/parent/components/GuardianLinkQrScanner.tsx",
-  "src/modules/parent/views/ParentTuitionView.tsx",
-  "src/pages/settings/DynamicRoleSettingsPage.tsx",
-  "src/pages/settings/OwnershipTransferCard.tsx",
-  "src/pages/settings/RolesPage.tsx",
 ]);
 
 /**
@@ -217,12 +199,6 @@ export const LEGACY_TABLE_BASELINE = new Set([
   "src/capabilities/vehicle_mileage_log/ui/VehicleMileageLogManagementView.tsx",
   "src/capabilities/vendor_ap_invoice/components/VendorApInvoiceView.tsx",
   "src/capabilities/work_attendance_payroll/components/WorkAttendancePayrollView.tsx",
-  "src/core/customer/components/PracticeRoomStatusGrid.tsx",
-  "src/core/legal/legalContent.tsx",
-  "src/core/locations/components/BranchConsolidationHqView.tsx",
-  "src/core/staff/components/TeacherManagementView.tsx",
-  "src/pages/admin/SuperAdminTenantsPage.tsx",
-  "src/shared/components/declarative/AutoDataTable.tsx",
 ]);
 
 
@@ -270,13 +246,13 @@ export const LEGACY_LISTPAGE_BASELINE = new Set([]);
  */
 export const UI_LEGACY_BASELINE_CAPS = Object.freeze({
   LEGACY_MODAL_BASELINE: 0,
-  LEGACY_OVERLAY_BASELINE: 76,
-  LEGACY_TABLE_BASELINE: 45,
+  LEGACY_OVERLAY_BASELINE: 58,
+  LEGACY_TABLE_BASELINE: 39,
   LEGACY_RAW_BUTTON_BASELINE: 154,
   LEGACY_RAW_INPUT_BASELINE: 110,
-  LEGACY_STATUS_CHIP_BASELINE: 27,
-  LEGACY_TEXT_LOADING_BASELINE: 33,
-  LEGACY_RAW_MONEY_BASELINE: 38,
+  LEGACY_STATUS_CHIP_BASELINE: 19,
+  LEGACY_TEXT_LOADING_BASELINE: 0,
+  LEGACY_RAW_MONEY_BASELINE: 31,
   LEGACY_RAW_TOAST_ERROR_BASELINE: 0,
   LEGACY_SETTINGS_TILE_BASELINE: 0,
   LEGACY_HUB_MASTER_DETAIL_BASELINE: 0,
@@ -315,13 +291,6 @@ export const LEGACY_RAW_MONEY_BASELINE = new Set([
   "src/capabilities/treatment_portfolio/components/TreatmentPortfolioView.tsx",
   "src/capabilities/vehicle_mileage_log/ui/VehicleMileageLogManagementView.tsx",
   "src/capabilities/work_attendance_payroll/components/WorkAttendancePayrollView.tsx",
-  "src/core/locations/components/BranchConsolidationHqView.tsx",
-  "src/shared/components/events/FirstBirthdayEventDetailModal.tsx",
-  "src/shared/components/events/PlannerAvailabilityCalendar.tsx",
-  "src/shared/components/events/PlannerSettlementDashboard.tsx",
-  "src/shared/components/events/PlannerVenueDirectory.tsx",
-  "src/shared/components/events/VenueProfileSettingCard.tsx",
-  "src/shared/components/receipt/PrintReceipt.tsx",
 ]);
 export const LEGACY_RAW_TOAST_ERROR_BASELINE = new Set([
 ]);
@@ -329,39 +298,6 @@ export const LEGACY_RAW_TOAST_ERROR_BASELINE = new Set([
 
 
 export const LEGACY_TEXT_LOADING_BASELINE = new Set([
-  "src/App.tsx",
-  "src/app/industry/GenericIndustryShell.tsx",
-  "src/app/industry/IndustryAppRouter.tsx",
-  "src/core/activities/components/UniversalActivityTimelineView.tsx",
-  "src/core/address/components/AddressSearchModal.tsx",
-  "src/core/customer/CustomerJoinRequestsPanel.tsx",
-  "src/core/customer/CustomerNoticesView.tsx",
-  "src/core/customer/CustomerPracticeRoomView.tsx",
-  "src/core/customer/CustomerSignUpFlow.tsx",
-  "src/core/notifications/components/NotificationDrawer.tsx",
-  "src/core/organizations/OrganizationSelector.tsx",
-  "src/core/organizations/components/AuthorizationGrantsCard.tsx",
-  "src/core/organizations/components/FieldDefinitionsSettingsCard.tsx",
-  "src/core/organizations/components/PolicySettingsCard.tsx",
-  "src/core/public/PublicBookingSection.tsx",
-  "src/core/public/PublicOrgLanding.tsx",
-  "src/core/staff/components/TeacherManagementView.tsx",
-  "src/industries/bath/viewMap.tsx",
-  "src/industries/skin/components/retail/SkinRetailView.tsx",
-  "src/modules/parent/ParentShell.tsx",
-  "src/modules/parent/views/ParentNoticesView.tsx",
-  "src/modules/parent/views/RetailCustomerHome.tsx",
-  "src/modules/parent/views/RetailCustomerPointsView.tsx",
-  "src/modules/parent/views/RetailCustomerPurchasesView.tsx",
-  "src/pages/organization/OrganizationTreePage.tsx",
-  "src/pages/public/PublicStoreLandingPage.tsx",
-  "src/pages/settings/RolesPage.tsx",
-  "src/pages/students/show.tsx",
-  "src/pages/workspace/WorkspaceResourcesPage.tsx",
-  "src/shared/components/LoadingScreen.tsx",
-  "src/shared/components/PluginErrorBoundary.tsx",
-  "src/shared/components/declarative/AutoDataTable.tsx",
-  "src/shared/components/ui/StandardListView.tsx",
 ]);
 
 export const LEGACY_STATUS_CHIP_BASELINE = new Set([
@@ -384,14 +320,6 @@ export const LEGACY_STATUS_CHIP_BASELINE = new Set([
   "src/capabilities/supply_restock/ui/ProcurementVettingQueueView.tsx",
   "src/capabilities/vehicle_shuttle/components/VehicleShuttleManagementView.tsx",
   "src/capabilities/vehicle_shuttle/ui/ShuttleRouteScheduleManagerView.tsx",
-  "src/core/customer/CustomerHomeView.tsx",
-  "src/core/organizations/OrganizationSelector.tsx",
-  "src/modules/parent/views/ParentCareJournalView.tsx",
-  "src/modules/parent/views/RetailCustomerPurchasesView.tsx",
-  "src/pages/onboarding/QuickSetupPage.tsx",
-  "src/pages/organization/DepartmentTreeView.tsx",
-  "src/pages/settings/MenuVisibilitySettingsView.tsx",
-  "src/shared/components/diagnostics/BusinessHealthWidget.tsx",
 ]);
 
 function hasRawVisibleInput(source) {

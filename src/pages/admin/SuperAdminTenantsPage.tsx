@@ -760,27 +760,29 @@ export const SuperAdminTenantsPage: React.FC = () => {
             {/* 데스크탑 테이블 뷰 (>= lg) */}
             <div className="hidden lg:block bg-slate-800/50 rounded-2xl border border-slate-700/80 overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-200 divide-y divide-slate-700/80">
-                  <thead className="bg-slate-800 text-slate-300 uppercase text-[11px] font-bold tracking-wider">
-                    <tr>
-                      <th className="px-4 py-3.5">사업장 / 공개코드</th>
-                      <th className="px-3 py-3.5">업종 프리셋</th>
-                      <th className="px-3 py-3.5">대표자 / 연락처</th>
-                      <th className="px-3 py-3.5 text-center">규모 (직원/고객)</th>
-                      <th className="px-3 py-3.5">구독 플랜 & 만료일</th>
-                      <th className="px-3 py-3.5 text-center">상태</th>
-                      <th className="px-4 py-3.5 text-right">관리 제어</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-700/60 font-medium">
+                <div className="w-full min-w-[960px] text-left text-xs text-slate-200 divide-y divide-slate-700/80" role="table">
+                  <div
+                    className="grid grid-cols-[1.6fr_0.9fr_1.4fr_1fr_1.2fr_0.7fr_1.8fr] bg-slate-800 text-slate-300 uppercase text-[11px] font-bold tracking-wider"
+                    role="row"
+                  >
+                    <div className="px-4 py-3.5" role="columnheader">사업장 / 공개코드</div>
+                    <div className="px-3 py-3.5" role="columnheader">업종 프리셋</div>
+                    <div className="px-3 py-3.5" role="columnheader">대표자 / 연락처</div>
+                    <div className="px-3 py-3.5 text-center" role="columnheader">규모 (직원/고객)</div>
+                    <div className="px-3 py-3.5" role="columnheader">구독 플랜 & 만료일</div>
+                    <div className="px-3 py-3.5 text-center" role="columnheader">상태</div>
+                    <div className="px-4 py-3.5 text-right" role="columnheader">관리 제어</div>
+                  </div>
+                  <div className="divide-y divide-slate-700/60 font-medium">
                     {filteredTenants.map((tenant) => {
                       const isBusy = mutatingTenantId === tenant.id;
                       return (
-                        <tr
+                        <div
                           key={tenant.id}
-                          className="hover:bg-slate-800/70 transition-colors"
+                          className="grid grid-cols-[1.6fr_0.9fr_1.4fr_1fr_1.2fr_0.7fr_1.8fr] items-center hover:bg-slate-800/70 transition-colors"
+                          role="row"
                         >
-                          <td className="px-4 py-3.5">
+                          <div className="px-4 py-3.5" role="cell">
                             <div className="flex items-center gap-2.5">
                               <div className="w-8 h-8 rounded-lg bg-slate-700/70 text-slate-200 border border-slate-600 flex items-center justify-center shrink-0">
                                 <Building2 className="w-4 h-4" />
@@ -794,20 +796,20 @@ export const SuperAdminTenantsPage: React.FC = () => {
                                 </span>
                               </div>
                             </div>
-                          </td>
+                          </div>
 
-                          <td className="px-3 py-3.5">
+                          <div className="px-3 py-3.5" role="cell">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-700 text-slate-100 text-[11px] font-semibold border border-slate-600">
                               {tenant.industryLabel}
                             </span>
-                          </td>
+                          </div>
 
-                          <td className="px-3 py-3.5">
-                            <div className="text-slate-100">{tenant.ownerEmail}</div>
+                          <div className="px-3 py-3.5 min-w-0" role="cell">
+                            <div className="text-slate-100 truncate">{tenant.ownerEmail}</div>
                             <div className="text-[11px] text-slate-400 tabular-nums">{tenant.ownerPhone}</div>
-                          </td>
+                          </div>
 
-                          <td className="px-3 py-3.5 text-center tabular-nums">
+                          <div className="px-3 py-3.5 text-center tabular-nums" role="cell">
                             <div className="inline-flex items-center gap-2 text-xs">
                               <span
                                 title="등록 직원 수"
@@ -825,9 +827,9 @@ export const SuperAdminTenantsPage: React.FC = () => {
                                 {tenant.customerCount}명
                               </span>
                             </div>
-                          </td>
+                          </div>
 
-                          <td className="px-3 py-3.5">
+                          <div className="px-3 py-3.5" role="cell">
                             <div className="flex items-center gap-1.5 mb-1">
                               <select
                                 aria-label={`${tenant.name} 구독 플랜`}
@@ -864,9 +866,9 @@ export const SuperAdminTenantsPage: React.FC = () => {
                               <Calendar className="w-3 h-3 text-slate-500" />
                               <span>만료: {tenant.subscriptionExpiresAt || '기한 없음'}</span>
                             </div>
-                          </td>
+                          </div>
 
-                          <td className="px-3 py-3.5 text-center">
+                          <div className="px-3 py-3.5 text-center" role="cell">
                             {tenant.isActive ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
                                 <CheckCircle2 className="w-3 h-3" />
@@ -878,9 +880,9 @@ export const SuperAdminTenantsPage: React.FC = () => {
                                 정지됨
                               </span>
                             )}
-                          </td>
+                          </div>
 
-                          <td className="px-4 py-3.5 text-right">
+                          <div className="px-4 py-3.5 text-right" role="cell">
                             <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
                               <button
                                 type="button"
@@ -941,12 +943,12 @@ export const SuperAdminTenantsPage: React.FC = () => {
                                 {tenant.isActive ? '정지' : '복구'}
                               </button>
                             </div>
-                          </td>
-                        </tr>
+                          </div>
+                        </div>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
               </div>
             </div>
           </>

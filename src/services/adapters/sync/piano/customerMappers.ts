@@ -46,11 +46,11 @@ type PianoCustomerRow = {
 
 // ─── Piano Customers (Student extension) ──────────────────────────
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { toOptionalUuid } from '../syncValidation';
 
 export function studentToPianoCustomerRow(student: Student, organizationId: string) {
   const gender = selectedStudentGender(student.gender);
-  const teacherId = student.teacherId && UUID_RE.test(student.teacherId) ? student.teacherId : null;
+  const teacherId = toOptionalUuid(student.teacherId);
   return {
     customer_id: student.id,
     organization_id: organizationId,

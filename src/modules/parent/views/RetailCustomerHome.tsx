@@ -66,7 +66,7 @@ export const RetailCustomerHome: FC<Props> = ({ onNavigate }) => {
       </div>
 
       {loading ? (
-        <PageListSkeleton rows={2} message="멤버십 정보를 불러오는 중입니다..." />
+        <PageListSkeleton rows={2} message="멤버십 정보 로딩" />
       ) : (
         <>
           <Section title="내 포인트">

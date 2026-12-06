@@ -18,7 +18,7 @@ import { AppProvider } from "@/context/AppContext";
 import { SupabaseRoleSync } from "@/SupabaseRoleSync";
 import { SupabaseAppGate } from "@/SupabaseAppGate";
 import { AppBootstrapGate } from "@/core/application/AppBootstrapGate";
-import { IndustryAppRouter } from "@/app/industry/IndustryAppRouter";
+const IndustryAppRouter = lazy(() => import("@/app/industry/IndustryAppRouter").then((m) => ({ default: m.IndustryAppRouter })));
 import { provisionIndustryResources } from "@/app/industry/resourceProvisioner";
 import "@/app/presets/presetManualEngine";
 import { registerQueryClientClear } from "@/core/auth/services/signOutCoordinator";
@@ -36,8 +36,9 @@ import { ToastContainer, ConfirmDialog, AppErrorBoundary } from "@/shared/compon
 import { LoadingScreen } from "@/shared/components/LoadingScreen";
 import { OverlayProvider } from "@/shared/overlay";
 
-import { DynamicRoleSettingsPage, FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
-import { ConsentSignatureModal } from "@/capabilities/safety_consent/ui/ConsentSignatureModal";
+import { FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
+const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
+const ConsentSignatureModal = lazy(() => import("@/capabilities/safety_consent/ui/ConsentSignatureModal").then((m) => ({ default: m.ConsentSignatureModal })));
 
 import { Header } from "./components/layout/Header";
 import { Layout } from "./components/layout/Layout";
@@ -324,7 +325,7 @@ const RefineApp: React.FC = () => {
                   <Header />
                   <div className="flex min-h-0 flex-1 flex-col">
                     <Layout>
-                      <Suspense fallback={<LoadingScreen message="화면을 불러오는 중..." />}>
+                      <Suspense fallback={<LoadingScreen message="화면 준비 중" />}>
                         <Outlet />
                       </Suspense>
                     </Layout>

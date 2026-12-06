@@ -13,7 +13,7 @@ interface LoadingScreenProps {
  * 8초 이상 지연 시 새로고침/재시도/로그아웃 탈출 UI를 노출하여 무한 로딩을 방지합니다.
  */
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
-  message = '불러오는 중...',
+  message = '화면 준비 중',
   timeoutMs = 8000,
   onRetry,
 }) => {

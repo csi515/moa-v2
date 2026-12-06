@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
+import { formatCurrency } from '@/utils/formatters';
 import {
   Building2,
   Calendar,
@@ -225,14 +226,14 @@ export const PlannerVenueDirectory: React.FC<PlannerVenueDirectoryProps> = ({
                         <span className="font-bold text-slate-800">
                           {policy
                             ? policy.type === 'FIXED_PER_BOOKING'
-                              ? `성사 수수료: 건당 ₩${policy.value.toLocaleString()}`
+                              ? `성사 수수료: 건당 ${formatCurrency(policy.value)}`
                               : `성사 수수료: 결제액의 ${policy.value}% 비율제`
                             : '성사 수수료: 건당 협의'}
                         </span>
                         {policy?.bonusTier?.offPeakSlotBonusAmount ? (
                           <div className="text-[11px] text-amber-700 font-medium flex items-center gap-1 mt-0.5">
                             <Gift className="w-3 h-3 text-amber-600" />
-                            비선호 타임 성사 시 +₩{policy.bonusTier.offPeakSlotBonusAmount.toLocaleString()} 추가 보너스!
+                            비선호 타임 성사 시 +{formatCurrency(policy.bonusTier.offPeakSlotBonusAmount)} 추가 보너스!
                           </div>
                         ) : null}
                       </div>
@@ -288,8 +289,8 @@ export const PlannerVenueDirectory: React.FC<PlannerVenueDirectoryProps> = ({
                           className="border border-slate-200 rounded p-2 bg-white space-y-0.5"
                         >
                           <span className="font-bold text-slate-800">{pkg.name}</span>
-                          <div className="text-[11px] text-slate-500">
-                            식대 {pkg.pricePerPerson.toLocaleString()}원 / 대관료 {pkg.rentalFee.toLocaleString()}원
+                          <div className="text-[11px] text-slate-500 tabular-nums">
+                            식대 {formatCurrency(pkg.pricePerPerson)} / 대관료 {formatCurrency(pkg.rentalFee)}
                           </div>
                         </div>
                       ))}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, Bell, ChevronRight, X, Megaphone } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 import {
   filterActiveAnnouncements,
   type TenantAnnouncement,
@@ -93,41 +94,37 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
       )}
 
       {/* 2. 첫 진입 팝업 모달 (우선순위 높은 팝업부터 노출) */}
-      {popupList.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-slate-800" />
-                <h3 className="font-bold text-slate-900 text-base">사업장 주요 공지</h3>
-              </div>
-              <button
-                onClick={() => handleDismissPopup(popupList[0].id)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div>
-              <div className="font-bold text-slate-900 text-lg mb-1">{popupList[0].title}</div>
-              <div className="text-sm text-slate-600 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">
-                {popupList[0].content}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t text-xs text-slate-500">
+      <Modal
+        isOpen={popupList.length > 0}
+        onClose={() => {
+          if (popupList[0]) handleDismissPopup(popupList[0].id);
+        }}
+        title="사업장 주요 공지"
+        maxWidth="md"
+        footer={
+          popupList.length > 0 ? (
+            <div className="flex items-center justify-between w-full text-xs text-slate-500">
               <span>게시 기간: {popupList[0].startDate} ~ {popupList[0].endDate}</span>
               <button
+                type="button"
                 onClick={() => handleDismissPopup(popupList[0].id)}
                 className="px-4 py-2 bg-slate-900 text-white rounded-lg font-semibold hover:bg-slate-800 transition-colors"
               >
                 확인 (닫기)
               </button>
             </div>
+          ) : undefined
+        }
+      >
+        {popupList.length > 0 && (
+          <div>
+            <div className="font-bold text-slate-900 text-lg mb-2">{popupList[0].title}</div>
+            <div className="text-sm text-slate-600 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">
+              {popupList[0].content}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </>
   );
 };

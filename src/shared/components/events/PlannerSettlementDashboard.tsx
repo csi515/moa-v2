@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { formatCurrency } from '@/utils/formatters';
 import {
   Coins,
   Calendar,
@@ -82,8 +83,8 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
 
           <div className="text-right bg-white/10 px-5 py-3 rounded-xl backdrop-blur-md border border-white/10 shrink-0">
             <span className="text-[11px] text-slate-300 block font-medium">총 확보 성사 수수료 (누적)</span>
-            <span className="text-2xl font-black text-amber-300">
-              ₩{summary.totalCommissionAmount.toLocaleString()}
+            <span className="text-2xl font-black text-amber-300 tabular-nums">
+              {formatCurrency(summary.totalCommissionAmount)}
             </span>
           </div>
         </div>
@@ -117,8 +118,8 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
             </span>
             <Badge variant="warning">{summary.pendingEventCount}건</Badge>
           </div>
-          <div className="text-xl font-black text-amber-950">
-            ₩{summary.pendingEventAmount.toLocaleString()}
+          <div className="text-xl font-black text-amber-950 tabular-nums">
+            {formatCurrency(summary.pendingEventAmount)}
           </div>
           <span className="text-[11px] text-amber-800 font-medium block">
             {summary.averageDaysUntilEvent
@@ -134,8 +135,8 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
             </span>
             <Badge variant="brand">{summary.readyToSettleCount}건</Badge>
           </div>
-          <div className="text-xl font-extrabold text-slate-900">
-            ₩{summary.readyToSettleAmount.toLocaleString()}
+          <div className="text-xl font-extrabold text-slate-900 tabular-nums">
+            {formatCurrency(summary.readyToSettleAmount)}
           </div>
           <span className="text-[11px] text-slate-700 block">행사 완료 (익월 10일 입금)</span>
         </Card>
@@ -147,8 +148,8 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
             </span>
             <Badge variant="success">{summary.settledCount}건</Badge>
           </div>
-          <div className="text-xl font-extrabold text-emerald-900">
-            ₩{summary.settledAmount.toLocaleString()}
+          <div className="text-xl font-extrabold text-emerald-900 tabular-nums">
+            {formatCurrency(summary.settledAmount)}
           </div>
           <span className="text-[11px] text-emerald-700 block">지급 완료된 총 수수료</span>
         </Card>
@@ -218,7 +219,7 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
                         {isPending ? (
                           <span className="bg-amber-100 text-amber-900 font-black text-xs px-2.5 py-0.5 rounded-full border border-amber-300 flex items-center gap-1">
                             <Clock className="w-3 h-3 text-amber-600" />
-                            확정 예정 수수료 ₩{total.toLocaleString()} ({dday.label})
+                            확정 예정 수수료 {formatCurrency(total)} ({dday.label})
                           </span>
                         ) : event.settlementStatus === 'READY_TO_SETTLE' ? (
                           <Badge variant="brand">정산 승인 대기 ({estimatedPayDate} 입금 예정)</Badge>
@@ -243,16 +244,16 @@ export const PlannerSettlementDashboard: React.FC<PlannerSettlementDashboardProp
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0">
+                    <div className="text-right shrink-0 tabular-nums">
                       <div className="text-base font-black text-slate-700">
-                        ₩{total.toLocaleString()}
+                        {formatCurrency(total)}
                       </div>
                       <div className="text-[11px] text-slate-500 flex items-center justify-end gap-1">
-                        <span>기본 ₩{base.toLocaleString()}</span>
+                        <span>기본 {formatCurrency(base)}</span>
                         {bonus > 0 && (
                           <span className="text-amber-600 font-semibold flex items-center">
                             <Gift className="w-3 h-3 inline mr-0.5" />
-                            +보너스 ₩{bonus.toLocaleString()}
+                            +보너스 {formatCurrency(bonus)}
                           </span>
                         )}
                       </div>

@@ -182,7 +182,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 gap-2">
                 <Loader2 className="w-8 h-8 text-slate-800 animate-spin" />
                 <p className="text-xs font-semibold text-slate-600">
-                  카카오 주소 검색을 불러오는 중...
+                  카카오 주소 검색 준비 중
                 </p>
               </div>
             )}

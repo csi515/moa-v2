@@ -13,6 +13,7 @@ import { GuardianLinkQrDisplay } from '@/modules/parent/components/GuardianLinkQ
 import { useModuleLabels } from '@/core/labels';
 import { guardianLinkContactLabel } from '@/modules/parent/guardianLinkContactLabel';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface GuardianLinkInviteModalProps {
   studentId: string;
@@ -118,17 +119,13 @@ export const GuardianLinkInviteModal: React.FC<GuardianLinkInviteModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-slate-800" />
-            {contactLabel}에게 MOA 연결 안내
-          </h3>
-          <button type="button" onClick={handleClose} aria-label="닫기">
-            <X className="w-5 h-5 text-slate-400" />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={`${contactLabel}에게 MOA 연결 안내`}
+      maxWidth="sm"
+    >
+      <div>
 
         <p className="text-sm text-slate-600 mb-4">
           <strong>{studentName}</strong> 학생과 연결할 {contactLabel}님께 QR·링크를 전달합니다.
@@ -253,6 +250,6 @@ export const GuardianLinkInviteModal: React.FC<GuardianLinkInviteModalProps> = (
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };

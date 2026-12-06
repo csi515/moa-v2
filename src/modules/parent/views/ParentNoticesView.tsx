@@ -7,6 +7,7 @@ import {
 import type { Student } from '@/types/customer';
 import type { IndustryType } from '@/core/industry/types';
 import { Section } from './shared';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export function ParentNoticesView({
   student,
@@ -26,7 +27,7 @@ export function ParentNoticesView({
         </p>
       )}
       {loading && notifications.length === 0 ? (
-        <p className="text-sm text-slate-400 text-center py-6">알림을 불러오는 중...</p>
+        <PageListSkeleton rows={3} />
       ) : notifications.length === 0 ? (
         <div className="text-center py-10 space-y-3">
           <div className="text-4xl">📢</div>

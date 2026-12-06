@@ -16,6 +16,7 @@ import {
 import type { ParentStudentLink } from '../../../core/parent/types';
 import { linkToRow } from './parentLinkEntityMappers';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
+import { filterValidSyncRows, validatePersonSyncRow } from './syncValidation';
 import { requireCacheList, runRowUpserts, upsertThenDiffDeleteByKeys } from './persistHelpers';
 import type { CoreClient } from './corePersistSyncTable';
 import { syncTable } from './corePersistSyncTable';
@@ -100,8 +101,18 @@ export async function persistCustomers(
     console.error('[sync] Refusing customers persist: STUDENTS/PARENTS cache incomplete');
     return false;
   }
-  const students = cache.get<Student[]>(STORAGE_KEYS.STUDENTS) || [];
-  const parents = cache.get<Parent[]>(STORAGE_KEYS.PARENTS) || [];
+  const rawStudents = cache.get<Student[]>(STORAGE_KEYS.STUDENTS) || [];
+  const rawParents = cache.get<Parent[]>(STORAGE_KEYS.PARENTS) || [];
+  const students = filterValidSyncRows(
+    rawStudents,
+    (s) => validatePersonSyncRow({ id: s.id, organizationId: orgId, name: s.name }),
+    'core.students'
+  );
+  const parents = filterValidSyncRows(
+    rawParents,
+    (p) => validatePersonSyncRow({ id: p.id, organizationId: orgId, name: p.name }),
+    'core.parents'
+  );
   const allIds = [...students.map((s) => s.id), ...parents.map((p) => p.id)];
 
   const ok = await syncTable(

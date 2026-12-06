@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import type { Html5Qrcode } from 'html5-qrcode';
 import { Camera, Loader2, X } from 'lucide-react';
 import { parseGuardianLinkCode } from '@/core/platform/deepLinkParser';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface GuardianLinkQrScannerProps {
   isOpen: boolean;
@@ -98,26 +99,14 @@ export const GuardianLinkQrScanner: React.FC<GuardianLinkQrScannerProps> = ({
     };
   }, [isOpen, onClose, onScan, scannerId]);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/70">
-      <div className="bg-white rounded-2xl p-4 w-full max-w-sm shadow-2xl">
-        <div className="flex justify-between items-center mb-3">
-          <h3 className="font-bold flex items-center gap-2 text-sm">
-            <Camera className="w-4 h-4 text-slate-800" />
-            QR 코드 스캔
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-100 min-w-[44px] min-h-[44px] flex items-center justify-center"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5 text-slate-400" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="QR 코드 스캔"
+      maxWidth="sm"
+    >
+      <div>
         <div
           id={`guardian-qr-scanner-${scannerId}`}
           className="w-full overflow-hidden rounded-xl bg-slate-900 min-h-[240px]"
@@ -138,6 +127,6 @@ export const GuardianLinkQrScanner: React.FC<GuardianLinkQrScannerProps> = ({
           받은 QR 코드를 화면 중앙에 맞춰 주세요.
         </p>
       </div>
-    </div>
+    </Modal>
   );
 };

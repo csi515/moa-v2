@@ -23,6 +23,7 @@ import {
   clearRecentItems,
   type RecentItem,
 } from '../services/coreRecentStore';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface OmniSearchModalProps {
   isOpen?: boolean;
@@ -175,13 +176,14 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
   };
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4"
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="통합 검색"
+      hideHeader
+      maxWidth="2xl"
     >
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+      <div className="-m-5 sm:-m-6">
         {/* 검색 입력창 */}
         <div className="flex items-center px-4 py-3 border-b border-slate-200 gap-2 sm:gap-3">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
@@ -311,6 +313,6 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
           <span className="hidden sm:inline text-slate-400">검색어를 입력하면 즉시 이동할 항목이 표시됩니다</span>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

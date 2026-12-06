@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@refinedev/react-hook-form';
+import { StatusBadge } from '@/shared/components/ui';
 import {
   Building2,
   CheckCircle2,
@@ -766,9 +767,9 @@ export const QuickSetupPage: React.FC = () => {
                         <span className="text-sm font-bold text-slate-900">
                           {aiResult.topRecommendation.presetName}
                         </span>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                        <StatusBadge status="success" size="sm">
                           일치도 {aiResult.topRecommendation.score}%
-                        </span>
+                        </StatusBadge>
                       </div>
                       <span className="text-xs text-slate-700 font-medium">
                         ✓ 추천 설정이 아래 폼에 자동 적용되었습니다
@@ -1261,9 +1262,9 @@ export const QuickSetupPage: React.FC = () => {
                     <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
                       {activePreset ? `${activePreset.name} 추천 설정 준비 완료` : '맞춤 매장 설정 준비 완료'}
                     </h2>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <StatusBadge status="success" size="sm">
                       10초 셋업
-                    </span>
+                    </StatusBadge>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
                     업종 표준 직급, 공간, 운영시간 및 추천 [매장 도구]가 자동으로 최적 세팅되었습니다.

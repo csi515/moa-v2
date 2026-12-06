@@ -18,6 +18,7 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { shareLink } from "@/core/utils/shareLink";
 import { publicOrgService } from "@/core/public/services/publicOrgService";
 import { AdSlotPlaceholder } from "@/components/ads/AdSlotPlaceholder";
+import { LoadingScreen } from "@/shared/components/LoadingScreen";
 
 interface StoreData {
   id: string;
@@ -184,14 +185,7 @@ export const PublicStoreLandingPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-slate-900 border-t-transparent" />
-          <p className="mt-3 text-sm font-medium text-slate-600">매장 정보를 불러오는 중...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="매장 정보 준비 중" />;
   }
 
   if (error || !store) {

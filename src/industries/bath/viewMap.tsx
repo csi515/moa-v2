@@ -1,3 +1,4 @@
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { lazy, Suspense, useState, type FC, type ReactNode } from 'react';
 import {
   CalendarDays,
@@ -160,22 +161,22 @@ const BATH_VIEW_MAP: Record<string, () => ReactNode> = {
   members: () => <StudentListView />,
   students: () => <StudentListView />,
   lockers: () => (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">사물함 화면을 불러오는 중...</div>}>
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
       <LockersView />
     </Suspense>
   ),
   passes: () => (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">이용권 화면을 불러오는 중...</div>}>
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
       <PassesView />
     </Suspense>
   ),
   bookings: () => (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">예약 화면을 불러오는 중...</div>}>
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
       <BookingView />
     </Suspense>
   ),
   calendar: () => (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">캘린더를 불러오는 중...</div>}>
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
       <WorkplaceCalendarView />
     </Suspense>
   ),

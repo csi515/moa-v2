@@ -107,7 +107,7 @@ export const HeaderLocationControl: React.FC = () => {
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => closeListbox(true)} aria-hidden />
+          <div className="fixed top-0 left-0 w-screen h-screen z-40" onClick={() => closeListbox(true)} aria-hidden />
           <ul
             ref={listRef}
             id={listboxId}

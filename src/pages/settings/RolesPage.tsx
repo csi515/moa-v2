@@ -20,6 +20,8 @@ import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { isCorporateChromePreset } from "@/app/industry/resolveModuleIndustry";
 import { StaffInviteQrModal } from "@/components/staff/StaffInviteQrModal";
 import { getZeroConfigRoleTemplates } from "@/core/authorization/roleMatrix";
+import { Modal } from "@/shared/components/ui/Modal";
+import { PageListSkeleton } from "@/shared/components/ui/Skeleton";
 
 export interface TenantRoleRecord {
   id: string;
@@ -375,7 +377,7 @@ export const RolesPage: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-slate-400">직급 목록을 불러오는 중...</div>
+          <div className="p-6"><PageListSkeleton rows={4} /></div>
         ) : roles.length === 0 ? (
           <div className="p-16 text-center text-slate-500 space-y-4">
             <Users className="w-12 h-12 text-slate-300 mx-auto" />
@@ -477,23 +479,13 @@ export const RolesPage: React.FC = () => {
       </div>
 
       {/* 직급 추가/수정 모달 */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-xl bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900">
-                {editingRole ? "직급 및 권한 수정" : "신규 직급 추가"}
-              </h2>
-              <button
-                type="button"
-                onClick={handleCloseModal}
-                className="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmitRole)} className="p-6 space-y-6">
+      <Modal
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title={editingRole ? "직급 및 권한 수정" : "신규 직급 추가"}
+        maxWidth="xl"
+      >
+        <form onSubmit={handleSubmit(onSubmitRole)} className="space-y-6">
               {/* 우리 업종 추천 직급 프리셋 원클릭 자동완성 */}
               <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
@@ -654,9 +646,7 @@ export const RolesPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* 직원 초대 1회용 QR 모달 */}
       <StaffInviteQrModal

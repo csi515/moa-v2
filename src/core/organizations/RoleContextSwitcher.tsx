@@ -175,7 +175,7 @@ export const RoleContextSwitcher: React.FC = () => {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={closeMenu} aria-hidden />
+          <div className="fixed top-0 left-0 w-screen h-screen z-40" onClick={closeMenu} aria-hidden />
           <div
             ref={menuRef}
             id="role-context-menu"

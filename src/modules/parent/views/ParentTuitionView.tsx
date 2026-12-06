@@ -23,6 +23,7 @@ import { Section } from './shared';
 import { buildYearMonthOptions } from '@/capabilities/finance/categories';
 import { ParentIndustryAdapter } from '@/capabilities/parent/ParentIndustryAdapter';
 import { showsTextbooksLink, getPlaceLabel } from '@/core/industry/industryUi';
+import { Modal } from '@/shared/components/ui/Modal';
 import { EmptyState } from '@/shared/components';
 
 function statusLabel(status: 'paid' | 'partial' | 'unpaid'): string {
@@ -64,24 +65,14 @@ function ParentInvoiceDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
-          <div>
-            <h3 className="font-bold text-slate-900 text-base">{monthLabel} 수강료 청구서</h3>
-            <p className="text-xs text-slate-500">{invoice.title || `${invoice.yearMonth} 수강료`}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4">
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={`${monthLabel} 수강료 청구서`}
+      description={invoice.title || `${invoice.yearMonth} 수강료`}
+      maxWidth="md"
+    >
+      <div className="space-y-4">
           <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">청구 금액</span>
@@ -134,9 +125,8 @@ function ParentInvoiceDetailModal({
                 : '현금영수증 발행을 학원에 요청'}
             </button>
           )}
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 

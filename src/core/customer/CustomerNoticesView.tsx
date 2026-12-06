@@ -6,6 +6,7 @@ import {
 } from '@/core/notices';
 import { StorageService } from '@/services/storage';
 import type { Student } from '@/types/customer';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 function resolveStudent(customerId: string, displayName: string): Student {
   const found = StorageService.getStudents().find((s) => s.id === customerId);
@@ -63,7 +64,7 @@ export function CustomerNoticesView({
         </p>
       )}
       {loading && list.length === 0 ? (
-        <p className="text-sm text-slate-400 text-center py-4">알림을 불러오는 중...</p>
+        <PageListSkeleton rows={2} />
       ) : list.length === 0 ? (
         <div className="text-center py-6 space-y-1">
           <p className="text-sm font-bold text-slate-700">아직 알림이 없습니다</p>

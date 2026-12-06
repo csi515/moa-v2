@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Badge } from '@/shared/components/ui/Badge';
+import { formatCurrency } from '@/utils/formatters';
 import {
   Plus,
   Trash2,
@@ -161,7 +162,7 @@ export const FirstBirthdayEventDetailModal: React.FC<FirstBirthdayEventDetailMod
         return (
           <span className="bg-amber-100 text-amber-900 font-black text-xs px-2.5 py-0.5 rounded-full border border-amber-300 flex items-center gap-1">
             <Clock className="w-3 h-3 text-amber-600" />
-            확정 예정 수수료 ₩{totalCommission.toLocaleString()} ({dday.label})
+            확정 예정 수수료 {formatCurrency(totalCommission)} ({dday.label})
           </span>
         );
       case 'READY_TO_SETTLE':

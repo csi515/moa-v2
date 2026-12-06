@@ -2,6 +2,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PracticeRoomStatusGrid } from './components/PracticeRoomStatusGrid';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import {
   practiceRoomReservationService,
   seoulDateFromIso,
@@ -139,7 +140,7 @@ export function CustomerPracticeRoomView({ organizationId }: { organizationId: s
   };
 
   if (loading) {
-    return <p className="text-sm text-slate-400 text-center py-8">연습실 불러오는 중...</p>;
+    return <PageListSkeleton rows={3} />;
   }
 
   return (

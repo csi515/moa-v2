@@ -9,6 +9,7 @@ import { OrganizationGovernancePanel } from './OrganizationGovernancePanel';
 import { DepartmentTreeView } from './DepartmentTreeView';
 import { useOrganizationTree } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 function isOrgChartEnabled(
   industryType: string | null | undefined,
@@ -92,7 +93,7 @@ export const OrganizationTreePage: React.FC = () => {
         </div>
       </div>
 
-      {loading ? <p className="mt-2 text-sm text-slate-500">불러오는 중…</p> : null}
+      {loading ? <div className="mt-2"><PageListSkeleton rows={3} /></div> : null}
       {error || localError ? (
         <p className="mt-2 text-sm text-rose-600">{error || localError}</p>
       ) : null}

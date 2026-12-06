@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState, type FC } from 'react';
 import { History } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { customerPurchaseService } from '@/capabilities/commerce';
-import { EmptyState, Section } from '@/shared/components';
+import { EmptyState, Section, StatusBadge } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 interface Props {
@@ -34,7 +34,7 @@ export const RetailCustomerPurchasesView: FC<Props> = ({ student }) => {
     <div className="p-4 sm:p-6 space-y-4">
       <Section title="결제 및 구매 내역">
         {loading ? (
-          <PageListSkeleton rows={3} message="구매 내역을 불러오는 중입니다..." />
+          <PageListSkeleton rows={3} message="구매 내역 로딩" />
         ) : sales.length === 0 ? (
           <EmptyState title="구매 내역이 없습니다." className="!bg-transparent !border-none !p-4" />
         ) : (
@@ -59,14 +59,14 @@ export const RetailCustomerPurchasesView: FC<Props> = ({ student }) => {
                   </p>
                 </div>
                 {sale.status === 'refunded' && (
-                  <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-600">
+                  <StatusBadge status="danger" size="sm" className="mt-1">
                     환불/반품
-                  </span>
+                  </StatusBadge>
                 )}
                 {sale.status === 'partial_refunded' && (
-                  <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-600">
+                  <StatusBadge status="warning" size="sm" className="mt-1">
                     부분 환불
-                  </span>
+                  </StatusBadge>
                 )}
               </div>
             ))}
