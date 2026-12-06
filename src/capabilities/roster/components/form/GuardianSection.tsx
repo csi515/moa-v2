@@ -18,6 +18,7 @@ import { RELATIONSHIP_OPTIONS } from './studentFormTypes';
 import { STUDENT_FORM_FIELD_IDS } from './studentFormValidation';
 import { useModuleLabels } from '@/core/labels';
 import { FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
+import { Button, Input } from '@/shared/components/ui';
 import { formatSmartPhoneInput } from './studentSmartInputHelpers';
 
 interface Props {
@@ -71,13 +72,16 @@ export const GuardianSection: React.FC<Props> = ({
           </p>
         )}
       </div>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={onAddGuardian}
-        className="text-xs font-bold text-slate-800 flex items-center gap-1 shrink-0 min-h-[44px] px-2"
+        leftIcon={<UserPlus className="w-3.5 h-3.5" />}
+        className="text-slate-800 shrink-0 min-h-[44px]"
       >
-        <UserPlus className="w-3.5 h-3.5" /> {contactLabel} 추가
-      </button>
+        {contactLabel} 추가
+      </Button>
     </div>
 
     <div className="space-y-4">
@@ -94,59 +98,58 @@ export const GuardianSection: React.FC<Props> = ({
             </span>
             <div className="flex items-center gap-2">
               {!g.isPrimary && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onSetPrimary(idx)}
-                  className="text-[10px] text-slate-800 font-bold"
+                  className="text-[10px] text-slate-800 font-bold px-1.5 min-h-0 h-auto"
                 >
                   주 {contactLabel}로
-                </button>
+                </Button>
               )}
               {guardians.length > 1 && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onRemoveGuardian(idx)}
-                  className="text-rose-500 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  className="text-rose-500 hover:bg-rose-50 min-w-[44px] min-h-[44px]"
                   title="연결 해제"
                   aria-label={`${contactLabel} 연결 해제`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               )}
             </div>
           </div>
 
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant={g.mode === 'existing' ? 'primary' : 'outline'}
+              size="sm"
               onClick={() => onUpdateGuardian(idx, { mode: 'existing' })}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl border ${
-                g.mode === 'existing'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white border-slate-200 text-slate-600'
-              }`}
+              leftIcon={<Link2 className="w-3 h-3" />}
+              className="flex-1"
             >
-              <Link2 className="w-3 h-3 inline mr-1" />
               기존 {contactLabel}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={g.mode === 'new' ? 'primary' : 'outline'}
+              size="sm"
               onClick={() => onUpdateGuardian(idx, { mode: 'new', existingParentId: '' })}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl border ${
-                g.mode === 'new'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white border-slate-200 text-slate-600'
-              }`}
+              leftIcon={<UserPlus className="w-3 h-3" />}
+              className="flex-1"
             >
-              <UserPlus className="w-3 h-3 inline mr-1" />
               새 {contactLabel}
-            </button>
+            </Button>
           </div>
 
           {g.mode === 'existing' ? (
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
                 id={STUDENT_FORM_FIELD_IDS.guardianExisting(idx)}
                 type="search"
                 placeholder="이름·전화·자녀명으로 검색"
@@ -158,12 +161,10 @@ export const GuardianSection: React.FC<Props> = ({
                     existingParentId: '',
                   })
                 }
+                leftIcon={<Search className="w-4 h-4" />}
+                hasError={Boolean(fieldErrors[`guardian-${idx}-existing`])}
                 aria-invalid={Boolean(fieldErrors[`guardian-${idx}-existing`])}
-                className={`w-full pl-9 pr-3 py-2 text-sm border rounded-xl bg-white min-h-[44px] ${
-                  fieldErrors[`guardian-${idx}-existing`]
-                    ? FORM_CONTROL_ERROR_CLASS
-                    : 'border-slate-200'
-                }`}
+                className="bg-white min-h-[44px]"
               />
               {fieldErrors[`guardian-${idx}-existing`] && (
                 <p className="mt-1 text-xs text-rose-600" role="alert">
@@ -173,18 +174,19 @@ export const GuardianSection: React.FC<Props> = ({
               {activeSearchIdx === idx && searchResults.length > 0 && (
                 <div className="absolute z-10 inset-x-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
                   {searchResults.map((p) => (
-                    <button
+                    <Button
                       key={p.id}
                       type="button"
+                      variant="ghost"
                       onClick={() => onSelectExistingParent(idx, p)}
-                      className="w-full text-left px-3 py-2.5 hover:bg-slate-50 border-b border-slate-50 last:border-0"
+                      className="w-full h-auto flex-col items-start text-left px-3 py-2.5 rounded-none border-b border-slate-50 last:border-0 font-normal"
                     >
                       <p className="text-sm font-bold text-slate-900">{p.name}</p>
                       <p className="text-[10px] text-slate-500">{p.phone}</p>
                       <p className="text-[10px] text-slate-800">
                         자녀: {getParentChildNames(p).join(', ') || '없음'}
                       </p>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -192,16 +194,15 @@ export const GuardianSection: React.FC<Props> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <input
+                <Input
                   id={STUDENT_FORM_FIELD_IDS.guardianName(idx)}
                   type="text"
                   placeholder={`${contactLabel} 이름 *`}
                   value={g.name}
                   onChange={(e) => onUpdateGuardian(idx, { name: e.target.value })}
+                  hasError={Boolean(fieldErrors[`guardian-${idx}-name`])}
                   aria-invalid={Boolean(fieldErrors[`guardian-${idx}-name`])}
-                  className={`w-full px-3 py-2 text-sm border rounded-xl bg-white min-h-[44px] ${
-                    fieldErrors[`guardian-${idx}-name`] ? FORM_CONTROL_ERROR_CLASS : 'border-slate-200'
-                  }`}
+                  className="bg-white min-h-[44px]"
                 />
                 {fieldErrors[`guardian-${idx}-name`] && (
                   <p className="mt-1 text-xs text-rose-600" role="alert">
@@ -210,17 +211,16 @@ export const GuardianSection: React.FC<Props> = ({
                 )}
               </div>
               <div>
-                <input
+                <Input
                   id={STUDENT_FORM_FIELD_IDS.guardianPhone(idx)}
                   type="tel"
                   inputMode="tel"
                   placeholder="전화번호 * (010 또는 8자리 입력)"
                   value={g.phone}
                   onChange={(e) => onUpdateGuardian(idx, { phone: formatSmartPhoneInput(e.target.value) })}
+                  hasError={Boolean(fieldErrors[`guardian-${idx}-phone`])}
                   aria-invalid={Boolean(fieldErrors[`guardian-${idx}-phone`])}
-                  className={`w-full px-3 py-2 text-sm border rounded-xl bg-white min-h-[44px] ${
-                    fieldErrors[`guardian-${idx}-phone`] ? FORM_CONTROL_ERROR_CLASS : 'border-slate-200'
-                  }`}
+                  className="bg-white min-h-[44px]"
                 />
                 {fieldErrors[`guardian-${idx}-phone`] && (
                   <p className="mt-1 text-xs text-rose-600" role="alert">
@@ -252,15 +252,14 @@ export const GuardianSection: React.FC<Props> = ({
               <label className="block text-[10px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
                 <Mail className="w-3 h-3" /> 이메일
               </label>
-              <input
+              <Input
                 id={STUDENT_FORM_FIELD_IDS.guardianEmail(idx)}
                 type="email"
                 value={g.email}
                 onChange={(e) => onUpdateGuardian(idx, { email: e.target.value })}
+                hasError={Boolean(fieldErrors[`guardian-${idx}-email`])}
                 aria-invalid={Boolean(fieldErrors[`guardian-${idx}-email`])}
-                className={`w-full px-3 py-2 text-sm border rounded-xl bg-white min-h-[44px] ${
-                  fieldErrors[`guardian-${idx}-email`] ? FORM_CONTROL_ERROR_CLASS : 'border-slate-200'
-                }`}
+                className="bg-white min-h-[44px]"
               />
               {fieldErrors[`guardian-${idx}-email`] && (
                 <p className="mt-1 text-xs text-rose-600" role="alert">

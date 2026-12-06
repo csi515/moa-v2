@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, type DragEvent } from 'react';
 import { Download, FileSpreadsheet, Loader2, Upload, ClipboardCheck, Sparkles, AlertCircle } from 'lucide-react';
-import { Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, StandardDataTable } from '@/shared/components/ui';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
@@ -256,12 +256,13 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
             <p className="text-[11px] text-slate-500 mt-0.5">엑셀 파일에 원비 열이 없거나 비어있는 경우 적용할 기본 금액</p>
           </div>
           <div className="flex items-center gap-1 font-bold shrink-0">
-            <input
+            <Input
               type="number"
-              step="10000"
+              inputSize="sm"
+              step={10000}
               value={defaultFee}
               onChange={(e) => setDefaultFee(Math.max(0, Number(e.target.value) || 0))}
-              className="w-28 px-2.5 py-1.5 text-right font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 text-xs font-bold"
+              className="w-28 text-right font-mono bg-white font-bold"
             />
             <span className="text-slate-600">원</span>
           </div>
@@ -273,30 +274,26 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
             기존 엑셀 장부나 다른 프로그램의 명단을 손쉽게 대량 등록합니다.
           </p>
           <div className="flex bg-slate-100 p-1 rounded-xl self-start shrink-0">
-            <button
+            <Button
               type="button"
+              variant={importMode === 'paste' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setImportMode('paste')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                importMode === 'paste'
-                  ? 'bg-white text-slate-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              leftIcon={<Sparkles className="w-3.5 h-3.5 text-slate-800" />}
+              className={importMode === 'paste' ? 'bg-white text-slate-700 shadow-2xs border-transparent' : ''}
             >
-              <Sparkles className="w-3.5 h-3.5 text-slate-800" />
-              <span>표 복사·붙여넣기 (Ctrl+V)</span>
-            </button>
-            <button
+              표 복사·붙여넣기 (Ctrl+V)
+            </Button>
+            <Button
               type="button"
+              variant={importMode === 'file' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setImportMode('file')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                importMode === 'file'
-                  ? 'bg-white text-slate-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
+              className={importMode === 'file' ? 'bg-white text-slate-700 shadow-2xs border-transparent' : ''}
             >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>파일 업로드 (.xlsx/.csv)</span>
-            </button>
+              파일 업로드 (.xlsx/.csv)
+            </Button>
           </div>
         </div>
 
@@ -320,13 +317,15 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                 className="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent bg-slate-50/50 focus:bg-white transition-all placeholder:text-slate-400"
               />
               {pasteText && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => reset()}
-                  className="absolute top-2.5 right-2.5 text-[11px] font-semibold text-slate-400 hover:text-slate-700 bg-white/80 px-2 py-0.5 rounded-md border border-slate-200 shadow-2xs"
+                  className="absolute top-2.5 right-2.5 text-[11px] bg-white/80 min-h-0 h-auto px-2 py-0.5"
                 >
                   지우기
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -334,28 +333,33 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
           /* 모드 2: 파일 업로드 (.xlsx, .csv) */
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={downloadTemplateCsv}
-                className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
+                leftIcon={<Download className="w-3.5 h-3.5" />}
+                className="min-h-[40px]"
               >
-                <Download className="w-3.5 h-3.5" />
                 {STUDENT_IMPORT_UI.downloadTemplate}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={downloadTemplateXlsx}
-                className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
+                leftIcon={<Download className="w-3.5 h-3.5" />}
+                className="min-h-[40px]"
               >
-                <Download className="w-3.5 h-3.5" />
                 {STUDENT_IMPORT_UI.downloadTemplateXlsx}
-              </button>
+              </Button>
             </div>
 
-            <button
-              type="button"
-              disabled={importing}
-              onClick={() => fileRef.current?.click()}
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => { if (!importing) fileRef.current?.click(); }}
+              onKeyDown={(e) => { if (!importing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileRef.current?.click(); } }}
               onDragEnter={(e) => {
                 e.preventDefault();
                 setDragOver(true);
@@ -382,8 +386,8 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                 {dragOver ? STUDENT_IMPORT_UI.dropActive : STUDENT_IMPORT_UI.dropHint}
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">.xlsx · .xls · .csv</p>
-            </button>
-            <input
+            </div>
+            <Input
               ref={fileRef}
               type="file"
               accept={ACCEPT}
@@ -439,35 +443,48 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                 등록 전 정보를 확인하세요
               </span>
             </div>
-            <div className="border border-slate-200 rounded-xl overflow-auto max-h-52 shadow-2xs">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 sticky top-0 border-b border-slate-200">
-                  <tr>
-                    <th className="px-3 py-2 font-bold text-slate-600">행</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">이름</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">생년월일</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">{contactLabel}</th>
-                    <th className="px-3 py-2 font-bold text-slate-600">수강과목</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {validRows.slice(0, 50).map((r) => (
-                    <tr key={r.rowNumber} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-3 py-2 text-slate-400 tabular-nums">{r.rowNumber}</td>
-                      <td className="px-3 py-2 font-bold text-slate-800">{r.name}</td>
-                      <td className="px-3 py-2 text-slate-600 tabular-nums">
-                        {r.birthDate || '-'}
-                      </td>
-                      <td className="px-3 py-2 text-slate-600">
-                        {r.isAdultSelf
-                          ? `성인 · ${r.phone || '-'}`
-                          : `${r.guardianName || '보호자'} · ${r.guardianPhone || '-'}`}
-                      </td>
-                      <td className="px-3 py-2 text-slate-600">{r.courseSubject || '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="max-h-52 overflow-auto rounded-xl border border-slate-200 shadow-2xs">
+              <StandardDataTable
+                data={validRows.slice(0, 50)}
+                keyExtractor={(r) => r.rowNumber}
+                density="compact"
+                stickyHeader
+                columns={[
+                  {
+                    key: 'rowNumber',
+                    header: '행',
+                    className: 'text-slate-400 tabular-nums text-xs',
+                    render: (r) => r.rowNumber,
+                  },
+                  {
+                    key: 'name',
+                    header: '이름',
+                    className: 'font-bold text-slate-800 text-xs',
+                    render: (r) => r.name,
+                  },
+                  {
+                    key: 'birthDate',
+                    header: '생년월일',
+                    className: 'text-slate-600 tabular-nums text-xs',
+                    render: (r) => r.birthDate || '-',
+                  },
+                  {
+                    key: 'contact',
+                    header: contactLabel,
+                    className: 'text-slate-600 text-xs',
+                    render: (r) =>
+                      r.isAdultSelf
+                        ? `성인 · ${r.phone || '-'}`
+                        : `${r.guardianName || '보호자'} · ${r.guardianPhone || '-'}`,
+                  },
+                  {
+                    key: 'courseSubject',
+                    header: '수강과목',
+                    className: 'text-slate-600 text-xs',
+                    render: (r) => r.courseSubject || '-',
+                  },
+                ]}
+              />
               {validRows.length > 50 && (
                 <p className="px-3 py-2 text-[11px] text-slate-400 bg-slate-50/50 border-t border-slate-100 text-center">
                   외 {validRows.length - 50}명…
@@ -488,25 +505,22 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
 
         {/* 모달 하단 버튼 */}
         <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={handleClose}
             disabled={importing}
-            className="min-h-[44px] px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl disabled:opacity-50"
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => void handleImport()}
             disabled={importing || validRows.length === 0}
-            className="min-h-[44px] px-5 py-2 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl disabled:opacity-50 inline-flex items-center gap-2 shadow-2xs"
+            leftIcon={importing ? <Loader2 className="w-4 h-4 animate-spin" /> : undefined}
           >
-            {importing && <Loader2 className="w-4 h-4 animate-spin" />}
-            <span>
-              {validRows.length > 0 ? `${validRows.length}명 원스톱 일괄 등록` : STUDENT_IMPORT_UI.importAction}
-            </span>
-          </button>
+            {validRows.length > 0 ? `${validRows.length}명 원스톱 일괄 등록` : STUDENT_IMPORT_UI.importAction}
+          </Button>
         </div>
       </div>
     </Modal>

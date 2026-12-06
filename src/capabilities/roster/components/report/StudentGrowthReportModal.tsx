@@ -2,6 +2,7 @@ import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import React, { useState, useEffect } from 'react';
 import { Printer, X, Sparkles, Award, Music, Clock, CheckCircle2, BookOpen, Edit3 } from 'lucide-react';
+import { Button, Modal } from '@/shared/components/ui';
 import type { StudentReportTarget } from './growthReportHelpers';
 import { buildGrowthReportData, type StudentGrowthReportData } from './growthReportHelpers';
 
@@ -46,50 +47,27 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto cursor-pointer print:p-0 print:bg-white print:static"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`${student.name} 월간 성장 리포트`}
+      description="A4 규격 인쇄 및 PDF 저장 지원"
+      maxWidth="4xl"
+      headerActions={
+        <Button
+          type="button"
+          size="sm"
+          onClick={handlePrint}
+          leftIcon={<Printer className="w-3.5 h-3.5" />}
+          className="print:hidden"
+        >
+          A4 인쇄 / PDF 저장
+        </Button>
+      }
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh] cursor-default print:max-h-none print:shadow-none print:border-none print:rounded-none"
-      >
-        {/* 모달 툴바 (인쇄 시 숨김) */}
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0 print:hidden">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
-              <Award className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-sm">
-                {student.name} 월간 성장 리포트
-              </h3>
-              <p className="text-[11px] text-slate-500">A4 규격 인쇄 및 PDF 저장 지원</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>A4 인쇄 / PDF 저장</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer"
-              aria-label="닫기"
-              title="닫기"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
+      <div>
         {/* 리포트 본문 (A4 규격 프리뷰 & 인쇄 전용 영역) */}
-        <div className="p-4 sm:p-8 overflow-y-auto bg-slate-100/60 flex justify-center print:p-0 print:bg-white">
+        <div className="p-4 sm:p-8 bg-slate-100/60 flex justify-center print:p-0 print:bg-white rounded-xl">
           <article className="w-full max-w-[210mm] bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-6 text-slate-800 print:shadow-none print:border-none print:p-6 print:rounded-none">
             {/* 리포트 헤더 */}
             <header className="border-b-2 border-slate-900 pb-4 flex items-end justify-between">
@@ -179,14 +157,16 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
                   <span>담당 강사 지도 총평 & 격려 말씀</span>
                 </h4>
                 {!isEditingComment && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setIsEditingComment(true)}
-                    className="text-[11px] font-bold text-slate-800 hover:text-slate-900 flex items-center gap-1 print:hidden cursor-pointer"
+                    leftIcon={<Edit3 className="w-3 h-3" />}
+                    className="text-[11px] font-bold text-slate-800 print:hidden"
                   >
-                    <Edit3 className="w-3 h-3" />
                     총평 수정
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -199,20 +179,21 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
                     className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 leading-relaxed font-sans"
                   />
                   <div className="flex justify-end gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => setIsEditingComment(false)}
-                      className="px-3 py-1 text-xs text-slate-600 font-bold bg-white border border-slate-200 rounded-lg cursor-pointer"
                     >
                       취소
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      size="sm"
                       onClick={handleSaveComment}
-                      className="px-3 py-1 text-xs text-white font-bold bg-slate-900 rounded-lg cursor-pointer"
                     >
                       저장
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
@@ -235,6 +216,6 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
           </article>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

@@ -9,6 +9,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getStudentLevelLabel, getStudentLevelOptions } from '@/core/students/levelOptions';
 import { Button, FORM_CONTROL_CLASS, Input } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import type { ClassItem } from '@/types/classItem';
 import type { Teacher } from '@/types/teacher';
 import {
@@ -212,25 +213,26 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                   ).map((opt) => {
                     const active = formData.billingMode === opt.value;
                     return (
-                      <button
+                      <Button
                         key={opt.value}
                         type="button"
+                        variant={active ? 'primary' : 'outline'}
                         onClick={() => onChange({ billingMode: opt.value })}
-                        className={`min-h-[52px] rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+                        className={`min-h-[52px] h-auto flex-col items-start px-3 py-2 text-left ${
                           active
-                            ? 'bg-slate-900 text-white border-slate-900'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                            ? ''
+                            : 'text-slate-700 hover:border-slate-300'
                         }`}
                       >
                         <span className="block text-sm font-bold">{opt.label}</span>
                         <span
-                          className={`block text-[10px] mt-0.5 ${
+                          className={`block text-[10px] mt-0.5 font-normal ${
                             active ? 'text-slate-200' : 'text-slate-400'
                           }`}
                         >
                           {opt.hint}
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -257,7 +259,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                             const nextFee = applyTuitionStep(formData.tuitionFee, step.value);
                             onChange({ tuitionFee: nextFee });
                           }}
-                          className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-800 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-800 transition-colors cursor-pointer"
                         >
                           {step.label}
                         </Button>
@@ -271,7 +273,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                             const nextFee = applyTuitionDiscount(formData.tuitionFee, discount.value);
                             onChange({ tuitionFee: nextFee });
                           }}
-                          className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer"
                         >
                           {discount.label}
                         </Button>
@@ -279,7 +281,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                       <Button
                         type="button"
                         onClick={() => onChange({ tuitionFee: 0 })}
-                        className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
                       >
                         초기화
                       </Button>
@@ -336,7 +338,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                             <MicroGuideTooltip guideKey="auto_invoice" />
                           </span>
                           <span className="block text-[11px] text-slate-800 mt-0.5">
-                            등록 완료 시 당월 청구서({Number(formData.tuitionFee || 0).toLocaleString()}원)를 즉시 생성하여 바로 현장 결제할 수 있습니다.
+                            등록 완료 시 당월 청구서({formatCurrency(Number(formData.tuitionFee || 0))})를 즉시 생성하여 바로 현장 결제할 수 있습니다.
                           </span>
                         </div>
                       </label>

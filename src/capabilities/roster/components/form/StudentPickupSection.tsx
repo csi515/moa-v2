@@ -6,6 +6,7 @@ import {
   SHUTTLE_DIRECTION_OPTIONS,
 } from '@/capabilities/transport/types';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
+import { Button, Input } from '@/shared/components/ui';
 import { STUDENT_FORM_FIELD_IDS } from './studentFormValidation';
 import { useModuleLabels } from '@/core/labels';
 
@@ -82,12 +83,11 @@ export const StudentPickupSection: React.FC<StudentPickupSectionProps> = ({
       </div>
 
       <FormField label="거주지 주소">
-        <input
+        <Input
           type="text"
           value={address}
           onChange={(e) => onAddressChange(e.target.value)}
           placeholder="예: 서울시 강남구 테헤란로 123"
-          className={FORM_CONTROL_CLASS}
         />
       </FormField>
 
@@ -111,39 +111,42 @@ export const StudentPickupSection: React.FC<StudentPickupSectionProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-500">주소 {index + 1}</span>
                 <div className="flex items-center gap-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => onPickupAddressesChange(setDefaultAddress(pickupAddresses, item.id))}
-                    className={`p-2 rounded-lg min-w-[44px] min-h-[44px] flex items-center justify-center ${
+                    className={`min-w-[44px] min-h-[44px] ${
                       item.isDefault ? 'text-amber-600 bg-amber-50' : 'text-slate-400 hover:bg-slate-100'
                     }`}
                     aria-label="기본 주소로 설정"
                     title="기본 주소"
                   >
                     <Star className={`w-4 h-4 ${item.isDefault ? 'fill-current' : ''}`} />
-                  </button>
+                  </Button>
                   {pickupAddresses.length > 1 && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => removeAddress(item.id)}
-                      className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                      className="text-rose-500 hover:bg-rose-50 min-w-[44px] min-h-[44px]"
                       aria-label="주소 삭제"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <FormField label="구분">
-                  <input
+                  <Input
                     type="text"
                     list={`pickup-label-${item.id}`}
                     value={item.label}
                     onChange={(e) => updateAddress(item.id, { label: e.target.value })}
                     placeholder="집, 할머니댁"
-                    className={FORM_CONTROL_CLASS}
                   />
                   <datalist id={`pickup-label-${item.id}`}>
                     {PICKUP_ADDRESS_LABEL_PRESETS.map((label) => (
@@ -176,48 +179,41 @@ export const StudentPickupSection: React.FC<StudentPickupSectionProps> = ({
                 required
                 error={index === 0 ? pickupError : undefined}
               >
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={item.address}
-                    onChange={(e) => updateAddress(item.id, { address: e.target.value })}
-                    placeholder="도로명 또는 지번 주소"
-                    aria-invalid={index === 0 && Boolean(pickupError)}
-                    className={`${FORM_CONTROL_CLASS} pl-9 ${
-                      index === 0 && pickupError ? FORM_CONTROL_ERROR_CLASS : ''
-                    }`}
-                  />
-                </div>
+                <Input
+                  type="text"
+                  value={item.address}
+                  onChange={(e) => updateAddress(item.id, { address: e.target.value })}
+                  placeholder="도로명 또는 지번 주소"
+                  leftIcon={<MapPin className="w-4 h-4" />}
+                  hasError={index === 0 && Boolean(pickupError)}
+                  aria-invalid={index === 0 && Boolean(pickupError)}
+                />
               </FormField>
 
               <FormField label="상세 주소">
-                <input
+                <Input
                   type="text"
                   value={item.detail || ''}
                   onChange={(e) => updateAddress(item.id, { detail: e.target.value })}
                   placeholder="동·호수, 건물명"
-                  className={FORM_CONTROL_CLASS}
                 />
               </FormField>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <FormField label="연락 받을 분">
-                  <input
+                  <Input
                     type="text"
                     value={item.contactName || ''}
                     onChange={(e) => updateAddress(item.id, { contactName: e.target.value })}
                     placeholder={`${contactLabel} 이름`}
-                    className={FORM_CONTROL_CLASS}
                   />
                 </FormField>
                 <FormField label="연락처">
-                  <input
+                  <Input
                     type="tel"
                     value={item.contactPhone || ''}
                     onChange={(e) => updateAddress(item.id, { contactPhone: e.target.value })}
                     placeholder="010-0000-0000"
-                    className={FORM_CONTROL_CLASS}
                   />
                 </FormField>
               </div>
@@ -234,14 +230,15 @@ export const StudentPickupSection: React.FC<StudentPickupSectionProps> = ({
             </div>
           ))}
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={addAddress}
-            className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-sky-200 rounded-xl text-sm font-bold text-sky-700 hover:bg-sky-50 min-h-[44px]"
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="w-full border-2 border-dashed border-sky-200 text-sky-700 hover:bg-sky-50"
           >
-            <Plus className="w-4 h-4" />
             픽업·하원 주소 추가
-          </button>
+          </Button>
         </div>
       )}
     </section>

@@ -13,6 +13,8 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { createGuardianLinkToken } from '@/core/parent/services/guardianLinkService';
 import { buildParentInviteUrl } from '@/core/parent/services/parentInviteService';
@@ -237,9 +239,9 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                   {inviteItems[0].guardianPhone ? ` (${inviteItems[0].guardianPhone})` : ''}
                 </span>
               </div>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+              <StatusBadge status="success" size="sm">
                 7일간 유효
-              </span>
+              </StatusBadge>
             </div>
 
             {/* 전송용 카톡 문구 에디터/미리보기 */}
@@ -262,10 +264,12 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
             {/* 링크 전용 박스 */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
               <span className="text-xs font-mono text-slate-600 truncate">{inviteItems[0].inviteUrl}</span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => void handleCopy('link_only', inviteItems[0].inviteUrl)}
-                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="shrink-0"
               >
                 {copiedKey === 'link_only' ? (
                   <>
@@ -278,15 +282,15 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                     <span>링크만 복사</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
 
             {/* 하단 메인 액션 버튼 */}
             <div className="pt-2 flex flex-col sm:flex-row gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => void handleCopy('main_message', editableMessage)}
-                className="flex-1 min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 min-h-[44px]"
               >
                 {copiedKey === 'main_message' ? (
                   <>
@@ -299,16 +303,16 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                     <span>카톡 / 문자 문구 전체 복사</span>
                   </>
                 )}
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
                 onClick={() => void handleShare(inviteItems[0])}
-                className="min-h-[44px] py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="min-h-[44px] bg-amber-500 hover:bg-amber-600"
               >
                 <Share2 className="w-4 h-4" />
                 <span>카톡 / 앱으로 공유</span>
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -316,29 +320,33 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
           <div className="space-y-4">
             {/* 탭 스위처: [학생별 개별 복사] vs [대량 문자 일괄 복사] */}
             <div className="flex border-b border-slate-200 text-xs font-bold">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab('individual')}
-                className={`pb-2.5 px-3 border-b-2 transition-colors cursor-pointer ${
+                className={`pb-2.5 px-3 rounded-none border-b-2 ${
                   activeTab === 'individual'
                     ? 'border-slate-900 text-slate-800'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
                 }`}
               >
                 개별 카톡 복사 ({inviteItems.length}명)
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab('bulk')}
-                className={`pb-2.5 px-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
+                className={`pb-2.5 px-3 rounded-none border-b-2 ${
                   activeTab === 'bulk'
                     ? 'border-slate-900 text-slate-800'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
                 }`}
               >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                <span>대량 문자 솔루션용 일괄 복사</span>
-              </button>
+                대량 문자 솔루션용 일괄 복사
+              </Button>
             </div>
 
             {activeTab === 'individual' ? (
@@ -363,10 +371,10 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
                         onClick={() => void handleCopy(item.student.id, item.shareMessage)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                       >
                         {copiedKey === item.student.id ? (
                           <>
@@ -379,15 +387,16 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                             <span>카톡 문구 복사</span>
                           </>
                         )}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        size="sm"
                         onClick={() => void handleShare(item)}
-                        className="p-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+                        className="bg-amber-500 hover:bg-amber-600"
                         title="공유하기"
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -403,12 +412,12 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                   value={buildBulkInviteCopyText(inviteItems)}
                   className="w-full p-3 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono leading-relaxed select-all"
                 />
-                <button
+                <Button
                   type="button"
                   onClick={() =>
                     void handleCopy('bulk_all', buildBulkInviteCopyText(inviteItems))
                   }
-                  className="w-full min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px]"
                 >
                   {copiedKey === 'bulk_all' ? (
                     <>
@@ -421,7 +430,7 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                       <span>전체 명단 클립보드 복사</span>
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -429,13 +438,15 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
 
         {/* 닫기 버튼 */}
         <div className="pt-2 border-t border-slate-100 flex justify-end">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onClose}
-            className="px-4 py-2 min-h-[40px] rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+            className="min-h-[40px]"
           >
             닫기
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

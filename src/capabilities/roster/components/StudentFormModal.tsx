@@ -22,6 +22,7 @@ import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorag
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import type { Student, Parent } from '@/types/customer';
+import { formatCurrency } from '@/utils/formatters';
 import {
   getCustomFieldsForIndustry,
   extractCustomFieldValues,
@@ -496,7 +497,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
       let message = `${result.student.name} ${customerLabel}이 등록되었습니다.`;
       if (autoInvoiceCreated) {
-        message += ` (첫 달 수강료 ${payload.tuitionFee.toLocaleString()}원 청구서 자동 생성됨)`;
+        message += ` (첫 달 수강료 ${formatCurrency(payload.tuitionFee)} 청구서 자동 생성됨)`;
       }
       if (result.invitesSent > 0) message += ` (${contactLabel} 초대 ${result.invitesSent}건)`;
       showToast(message, 'success');
@@ -718,7 +719,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     </p>
                     {!showDetails && (
                       <p className="text-[11px] text-slate-800/80 mt-0.5">
-                        기본 설정 적용: 일반(매월 {formData.paymentDay}일 · {Number(formData.tuitionFee).toLocaleString()}원) · 오늘 등록
+                        기본 설정 적용: 일반(매월 {formData.paymentDay}일 · {formatCurrency(Number(formData.tuitionFee))}) · 오늘 등록
                       </p>
                     )}
                   </div>

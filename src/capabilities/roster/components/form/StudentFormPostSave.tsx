@@ -2,6 +2,8 @@ import React from 'react';
 import { Calendar, CheckCircle2, CreditCard } from 'lucide-react';
 import type { Student } from '@/types/customer';
 import { ROSTER_TIMETABLE_PLACE_BUTTON } from './rosterFormCopy';
+import { Button } from '@/shared/components/ui/Button';
+import { formatCurrency } from '@/utils/formatters';
 
 interface Props {
   student: Student;
@@ -48,7 +50,7 @@ export const StudentFormPostSave: React.FC<Props> = ({
           {hasAutoInvoice && (
             <p className="font-semibold text-slate-900 flex items-center gap-1">
               <CreditCard className="w-3.5 h-3.5 text-slate-800" />
-              첫 달 수강료({Number(student.tuitionFee || 0).toLocaleString()}원) 청구서가 바로 발행되었습니다.
+              첫 달 수강료({formatCurrency(Number(student.tuitionFee || 0))}) 청구서가 바로 발행되었습니다.
             </p>
           )}
         </div>
@@ -57,62 +59,69 @@ export const StudentFormPostSave: React.FC<Props> = ({
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {/* 원클릭 첫 달 수강료 즉시 수납 버튼 */}
         {hasAutoInvoice && onPayNow && (
-          <button
+          <Button
             type="button"
+            size="sm"
             onClick={onPayNow}
-            className="min-h-[44px] px-4 rounded-xl text-xs font-black flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer ring-2 ring-slate-400"
+            leftIcon={<CreditCard className="w-4 h-4" />}
+            className="min-h-[44px] font-black ring-2 ring-slate-400"
           >
-            <CreditCard className="w-4 h-4" />
-            <span>첫 달 수강료 지금 수납하기</span>
-          </button>
+            첫 달 수강료 지금 수납하기
+          </Button>
         )}
 
         {showTimetablePlacement && (
-          <button
+          <Button
             type="button"
+            variant={hasClassesAssigned || hasAutoInvoice ? 'outline' : 'primary'}
+            size="sm"
             onClick={onPlaceTimetable}
-            className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
-              hasClassesAssigned || hasAutoInvoice
-                ? 'bg-white border border-slate-200 text-slate-800 hover:bg-slate-50'
-                : 'bg-slate-900 text-white border border-slate-900 hover:bg-slate-800'
-            }`}
+            leftIcon={<Calendar className="w-3.5 h-3.5" />}
+            className="min-h-[44px]"
           >
-            <Calendar className="w-3.5 h-3.5" />
             {hasClassesAssigned ? '시간표 확인하기' : ROSTER_TIMETABLE_PLACE_BUTTON}
-          </button>
+          </Button>
         )}
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onOpenDetail}
-          className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 transition-colors cursor-pointer"
+          className="min-h-[44px] border-emerald-200 text-emerald-800 hover:bg-emerald-50"
         >
           상세 정보 보기
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onOpenAttendance}
-          className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 transition-colors cursor-pointer"
+          className="min-h-[44px] border-emerald-200 text-emerald-800 hover:bg-emerald-50"
         >
           출결 화면
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onOpenTuition}
-          className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 transition-colors cursor-pointer"
+          className="min-h-[44px] border-emerald-200 text-emerald-800 hover:bg-emerald-50"
         >
           수납 관리
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onDismiss}
-          className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+          className="min-h-[44px]"
         >
           닫기
-        </button>
+        </Button>
       </div>
     </div>
   );

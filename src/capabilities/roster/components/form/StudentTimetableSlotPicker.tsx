@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Calendar, Check, User } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 export type SlotDayOfWeek = '월' | '화' | '수' | '목' | '금' | '토' | '일';
 
@@ -142,18 +143,16 @@ export const StudentTimetableSlotPicker: React.FC<StudentTimetableSlotPickerProp
         {WEEKDAYS.map((day) => {
           const isActive = dayFilter === day.value;
           return (
-            <button
+            <Button
               key={day.value}
               type="button"
+              variant={isActive ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setDayFilter(day.value)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 min-h-[36px] ${
-                isActive
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+              className="whitespace-nowrap shrink-0 min-h-[36px]"
             >
               {day.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -175,11 +174,12 @@ export const StudentTimetableSlotPicker: React.FC<StudentTimetableSlotPickerProp
               : '시간미정';
 
             return (
-              <button
+              <Button
                 key={classItem.id}
                 type="button"
+                variant="outline"
                 onClick={() => handleToggle(classItem)}
-                className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between relative cursor-pointer min-h-[72px] ${
+                className={`p-3 h-auto flex-col items-stretch justify-between text-left relative min-h-[72px] ${
                   isSelected
                     ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900 shadow-xs'
                     : isFull
@@ -231,7 +231,7 @@ export const StudentTimetableSlotPicker: React.FC<StudentTimetableSlotPickerProp
                     <Check className="w-3 h-3 stroke-[3]" />
                   </div>
                 )}
-              </button>
+              </Button>
             );
           })
         )}

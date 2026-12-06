@@ -3,6 +3,7 @@ import type { AttendanceRecord } from '@/capabilities/attendance';
 import type { ClassItem } from '@/types/classItem';
 import { getAttendanceBadge } from '@/utils/formatters';
 import { Plus } from 'lucide-react';
+import { Button, Input } from '@/shared/components/ui';
 
 interface StudentDetailAttendanceTabProps {
   allAttendance: AttendanceRecord[];
@@ -55,12 +56,13 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
           총 {totalAttCount}회 중 출석 {presentCount}회 (출석률 {attRate}%)
         </p>
       </div>
-      <button
+      <Button
+        size="sm"
         onClick={() => setIsAddAttOpen(true)}
-        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+        leftIcon={<Plus className="w-3.5 h-3.5" />}
       >
-        <Plus className="w-3.5 h-3.5" /> 출결 기록 추가
-      </button>
+        출결 기록 추가
+      </Button>
     </div>
 
     {isAddAttOpen && (
@@ -69,11 +71,12 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label className="text-[11px] font-semibold text-slate-700 block mb-1">날짜</label>
-            <input
+            <Input
               type="date"
+              inputSize="sm"
               value={newAttDate}
               onChange={(e) => setNewAttDate(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+              className="bg-white"
             />
           </div>
           <div>
@@ -92,12 +95,13 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
           </div>
           <div>
             <label className="text-[11px] font-semibold text-slate-700 block mb-1">메모/사유</label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               placeholder="사유 또는 메모..."
               value={newAttMemo}
               onChange={(e) => setNewAttMemo(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+              className="bg-white"
             />
           </div>
         </div>
@@ -130,19 +134,20 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
         )}
 
         <div className="flex justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setIsAddAttOpen(false)}
-            className="px-3 py-1 text-xs text-slate-600 bg-white border border-slate-200 rounded-lg"
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className="px-4 py-1 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800"
+            size="sm"
           >
             저장
-          </button>
+          </Button>
         </div>
       </form>
     )}

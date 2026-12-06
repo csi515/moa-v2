@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useStaffScope, useIsMdUp, useStorageRefresh } from '@/hooks';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
-import { PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
+import { Button, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
 import type { ClassItem } from '@/types/classItem';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import {
@@ -204,24 +204,24 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
 
   const viewToggle = (
     <div className="bg-slate-100 p-1 rounded-xl hidden md:flex items-center gap-1 text-xs font-bold text-slate-600 no-print">
-      <button
+      <Button
         type="button"
+        variant={showDailyView ? 'outline' : 'ghost'}
+        size="sm"
         onClick={() => setViewMode('daily')}
-        className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-          showDailyView ? 'bg-white text-slate-800 shadow-2xs' : 'hover:text-slate-900'
-        }`}
+        className={`min-h-[44px] ${showDailyView ? 'bg-white text-slate-800 shadow-2xs border-transparent' : ''}`}
       >
         일간 목록
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant={showWeeklyView ? 'outline' : 'ghost'}
+        size="sm"
         onClick={() => setViewMode('weekly')}
-        className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-          showWeeklyView ? 'bg-white text-slate-800 shadow-2xs' : 'hover:text-slate-900'
-        }`}
+        className={`min-h-[44px] ${showWeeklyView ? 'bg-white text-slate-800 shadow-2xs border-transparent' : ''}`}
       >
         주간 그리드
-      </button>
+      </Button>
     </div>
   );
 
@@ -235,14 +235,16 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
           actions={
             <div className="flex items-center gap-2 flex-wrap">
               {viewToggle}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => window.print()}
-                className="hidden lg:inline-flex px-3.5 py-2 min-h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-2xs items-center gap-1.5 cursor-pointer no-print"
+                leftIcon={<Printer className="w-4 h-4" />}
+                className="hidden lg:inline-flex min-h-[44px] no-print"
               >
-                <Printer className="w-4 h-4" />
-                <span>인쇄</span>
-              </button>
+                인쇄
+              </Button>
             </div>
           }
         />
@@ -251,33 +253,35 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
       {embedded && (
         <div className="flex items-center justify-between gap-2 flex-wrap no-print">
           <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-bold text-slate-600">
-            <button
+            <Button
               type="button"
+              variant={showDailyView ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('daily')}
-              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-                showDailyView ? 'bg-white text-slate-800 shadow-2xs' : 'hover:text-slate-900'
-              }`}
+              className={`min-h-[44px] ${showDailyView ? 'bg-white text-slate-800 shadow-2xs border-transparent' : ''}`}
             >
               일간
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={showWeeklyView ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('weekly')}
-              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-                showWeeklyView ? 'bg-white text-slate-800 shadow-2xs' : 'hover:text-slate-900'
-              }`}
+              className={`min-h-[44px] ${showWeeklyView ? 'bg-white text-slate-800 shadow-2xs border-transparent' : ''}`}
             >
               주간
-            </button>
+            </Button>
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => window.print()}
-            className="hidden lg:inline-flex px-3.5 py-2 min-h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-2xs items-center gap-1.5 cursor-pointer"
+            leftIcon={<Printer className="w-4 h-4" />}
+            className="hidden lg:inline-flex min-h-[44px]"
           >
-            <Printer className="w-4 h-4" />
-            <span>인쇄</span>
-          </button>
+            인쇄
+          </Button>
         </div>
       )}
 
@@ -328,13 +332,15 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {todayDay && selectedDay !== todayDay && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setSelectedDay(todayDay)}
-              className="px-2.5 py-2 rounded-xl text-xs font-bold shrink-0 min-h-[44px] bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer"
+              className="shrink-0 min-h-[44px] bg-slate-50 text-slate-700"
             >
               오늘로
-            </button>
+            </Button>
           )}
           {DAYS.map((day) => {
             const count = filteredClasses.filter((c) => c.daysOfWeek.includes(day)).length;
@@ -342,14 +348,16 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
             const isSelected = selectedDay === day;
 
             return (
-              <button
+              <Button
                 key={day}
                 type="button"
+                variant={isSelected ? 'primary' : 'outline'}
+                size="sm"
                 onClick={() => setSelectedDay(day)}
-                className={`px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 min-h-[44px] ${
+                className={`shrink-0 min-h-[44px] ${
                   isSelected
-                    ? 'bg-slate-900 text-white shadow-md shadow-indigo-600/20'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'shadow-md shadow-indigo-600/20'
+                    : ''
                 }`}
               >
                 <span>{day}요일</span>
@@ -369,7 +377,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                 >
                   {count}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -395,16 +403,17 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
               }
               emptyAction={
                 (teacherFilter !== 'ALL' || roomFilter !== 'ALL') && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setTeacherFilter('ALL');
                       setRoomFilter('ALL');
                     }}
-                    className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition-all"
                   >
                     필터 초기화
-                  </button>
+                  </Button>
                 )
               }
               onSelect={setSelectedClass}
@@ -417,21 +426,22 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                   보강 ({selectedDayDate}) · {dayMakeups.length}건
                 </h4>
                 {dayMakeups.map((m) => (
-                  <button
+                  <Button
                     key={m.attendanceId}
                     type="button"
+                    variant="outline"
                     onClick={() => setActiveTab('makeups')}
-                    className="w-full text-left rounded-xl bg-white border border-slate-200 px-3 py-2.5 min-h-[44px] hover:border-slate-300"
+                    className="w-full h-auto flex-col items-start text-left px-3 py-2.5 min-h-[44px]"
                   >
                     <p className="text-sm font-bold text-slate-900">{m.studentName}</p>
-                    <p className="text-xs text-slate-700 mt-0.5">
+                    <p className="text-xs text-slate-700 mt-0.5 font-normal">
                       {m.makeUpStartTime && m.makeUpEndTime
                         ? `${m.makeUpStartTime}–${m.makeUpEndTime}`
                         : '시간 미정'}
                       {m.makeUpRoom ? ` · ${m.makeUpRoom}` : ''}
                       {m.makeUpTeacherName ? ` · ${m.makeUpTeacherName}` : ''}
                     </p>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -472,99 +482,84 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
         )}
       </div>
 
-      {selectedClass && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs no-print animate-in fade-in duration-200">
-          <div className="bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full sm:max-w-md overflow-hidden max-h-[90vh] flex flex-col">
-            <div
-              className="p-5 text-white flex items-center justify-between"
-              style={{ backgroundColor: selectedClass.color || '#4f46e5' }}
-            >
-              <div>
-                <span className="text-xs bg-black/20 px-2 py-0.5 rounded-md font-semibold">
-                  {selectedClass.room}
-                </span>
-                <h3 className="font-bold text-lg mt-1">{selectedClass.name}</h3>
-                <p className="text-xs text-white/80">
-                  {selectedClass.daysOfWeek.join(', ')} | {selectedClass.startTime} ~{' '}
-                  {selectedClass.endTime}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedClass(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/80 hover:text-white rounded-xl cursor-pointer"
-                aria-label="닫기"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      <Modal
+        isOpen={Boolean(selectedClass)}
+        onClose={() => setSelectedClass(null)}
+        title={selectedClass?.name || '수업 상세'}
+        description={
+          selectedClass
+            ? `${selectedClass.room} · ${selectedClass.daysOfWeek.join(', ')} | ${selectedClass.startTime} ~ ${selectedClass.endTime}`
+            : undefined
+        }
+        maxWidth="md"
+      >
+        {selectedClass && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl gap-2 flex-wrap">
+              <span>
+                담당: <strong>{selectedClass.teacherName}</strong>
+              </span>
+              <span>
+                정원: <strong>{selectedClass.capacity}명</strong>
+              </span>
+              <span>교재: {selectedClass.textbook || '-'}</span>
             </div>
 
-            <div className="p-5 space-y-4 overflow-y-auto">
-              <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl gap-2 flex-wrap">
-                <span>
-                  담당: <strong>{selectedClass.teacherName}</strong>
-                </span>
-                <span>
-                  정원: <strong>{selectedClass.capacity}명</strong>
-                </span>
-                <span>교재: {selectedClass.textbook || '-'}</span>
-              </div>
-
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  수강 중인 학생
-                </p>
-                <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                  {students
-                    .filter(
-                      (s) => s.status === 'active' && s.classIds?.includes(selectedClass.id)
-                    )
-                    .map((st) => (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedStudentId(st.id);
-                          setActiveTab('students');
-                        }}
-                        className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-slate-50 flex items-center justify-between text-xs transition-colors cursor-pointer min-h-[44px]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">{st.name}</span>
-                          <span className="text-slate-500">
-                            {st.school} {st.grade}
-                          </span>
-                        </div>
-                        <span className="text-slate-800 font-semibold flex items-center">
-                          상세 <ChevronRight className="w-3.5 h-3.5" />
-                        </span>
-                      </button>
-                    ))}
-                  {students.filter(
+            <div>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                수강 중인 학생
+              </p>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                {students
+                  .filter(
                     (s) => s.status === 'active' && s.classIds?.includes(selectedClass.id)
-                  ).length === 0 && (
-                    <p className="text-xs text-slate-400 text-center py-4">등록된 학생이 없습니다.</p>
-                  )}
-                </div>
+                  )
+                  .map((st) => (
+                    <Button
+                      key={st.id}
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setSelectedStudentId(st.id);
+                        setActiveTab('students');
+                      }}
+                      className="w-full justify-between text-xs min-h-[44px]"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-slate-900">{st.name}</span>
+                        <span className="text-slate-500 font-normal">
+                          {st.school} {st.grade}
+                        </span>
+                      </div>
+                      <span className="text-slate-800 font-semibold flex items-center">
+                        상세 <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </Button>
+                  ))}
+                {students.filter(
+                  (s) => s.status === 'active' && s.classIds?.includes(selectedClass.id)
+                ).length === 0 && (
+                  <p className="text-xs text-slate-400 text-center py-4">등록된 학생이 없습니다.</p>
+                )}
               </div>
+            </div>
 
-              <div className="flex gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedClass(null);
-                    setActiveTab('attendance');
-                  }}
-                  className="w-full py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-                >
-                  <CalendarCheck className="w-4 h-4" />
-                  출결 체크하러 가기
-                </button>
-              </div>
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <Button
+                type="button"
+                onClick={() => {
+                  setSelectedClass(null);
+                  setActiveTab('attendance');
+                }}
+                leftIcon={<CalendarCheck className="w-4 h-4" />}
+                className="w-full"
+              >
+                출결 체크하러 가기
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

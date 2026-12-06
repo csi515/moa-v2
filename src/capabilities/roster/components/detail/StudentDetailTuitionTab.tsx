@@ -9,6 +9,7 @@ import {
 } from '@/capabilities/finance/latestTuitionPayment';
 import { TuitionService } from '@/capabilities/finance';
 import { AlertCircle, CheckCircle2, Plus, Receipt } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 interface StudentDetailTuitionTabProps {
   allInvoices: TuitionInvoice[];
@@ -172,8 +173,10 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="danger"
+            size="sm"
             onClick={() => {
               if (unpaidInvoices.length > 0) {
                 onOpenPayModal(unpaidInvoices[0]);
@@ -181,10 +184,10 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
                 onOpenTextbookPayment(unpaidTextbookSales[0]);
               }
             }}
-            className="shrink-0 px-3.5 py-2 min-h-[38px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="shrink-0 min-h-[38px]"
           >
             간편 수납
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 shadow-2xs">
@@ -208,13 +211,16 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
           <p className="text-[11px] text-slate-500">개인의 월회비 및 교재비 납부 히스토리입니다.</p>
         </div>
         {onOpenTextbookSale && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onOpenTextbookSale}
-            className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer min-h-[38px]"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
+            className="min-h-[38px]"
           >
-            <Plus className="w-3.5 h-3.5" /> 교재 수납
-          </button>
+            교재 수납
+          </Button>
         )}
       </div>
 
@@ -289,8 +295,9 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
                 {/* 우측 액션 버튼 */}
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   {item.unpaidAmount > 0 ? (
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
                       onClick={() => {
                         if (item.kind === 'invoice') {
                           onOpenPayModal(item.raw);
@@ -298,10 +305,10 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
                           onOpenTextbookPayment(item.raw);
                         }
                       }}
-                      className="px-3.5 py-1.5 min-h-[38px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer"
+                      className="min-h-[38px] bg-emerald-600 hover:bg-emerald-700"
                     >
                       수납
-                    </button>
+                    </Button>
                   ) : (
                     <span className="text-[11px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded-lg">
                       정산 완료

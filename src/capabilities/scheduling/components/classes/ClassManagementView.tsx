@@ -7,7 +7,7 @@ import { useModuleLabels } from '@/core/labels';
 import { useTenantTerms } from '@/core/i18n';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
 import { settingsStorage } from '@/services/storage/settingsStorage';
-import { PageHeader } from '@/shared/components';
+import { Button, Input, Modal, PageHeader } from '@/shared/components';
 import type { ClassItem } from '@/types/classItem';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import {
@@ -211,13 +211,13 @@ export const ClassManagementView: React.FC = () => {
         badge={`${classes.length}개`}
         description={`요일 및 시간대별 ${serviceLabel} 편성 및 정원을 관리합니다.`}
         actions={
-          <button
+          <Button
+            size="sm"
             onClick={handleOpenCreate}
-            className="px-3.5 py-1.5 min-h-[36px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>신규 {serviceLabel} 추가</span>
-          </button>
+            신규 {serviceLabel} 추가
+          </Button>
         }
       />
 
@@ -229,13 +229,13 @@ export const ClassManagementView: React.FC = () => {
           <p className="text-sm text-slate-500 mb-4">
             예: 월·수 16:00 — 학생을 배정하면 해당 요일에 오늘 일정에 나타납니다
           </p>
-          <button
+          <Button
             onClick={handleOpenCreate}
-            className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-xl transition-all flex items-center gap-2 mx-auto min-h-[44px]"
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="mx-auto"
           >
-            <Plus className="w-4 h-4" />
             {serviceLabel} 추가
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -305,34 +305,44 @@ export const ClassManagementView: React.FC = () => {
                 {enrolled.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {enrolled.map((st) => (
-                      <button
+                      <Button
                         key={st.id}
+                        type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           setSelectedStudentId(st.id);
                           setActiveTab('students');
                         }}
-                        className="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 hover:bg-slate-100 text-slate-700 hover:text-slate-900 rounded-lg transition-colors cursor-pointer"
+                        className="px-2 py-0.5 min-h-0 h-auto text-[11px]"
                       >
                         {st.name}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 )}
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleOpenEdit(cls)}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
+                  leftIcon={<Edit className="w-3.5 h-3.5" />}
                 >
-                  <Edit className="w-3.5 h-3.5" /> 수정
-                </button>
-                <button
+                  수정
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleDelete(cls)}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
+                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                  className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> 삭제
-                </button>
+                  삭제
+                </Button>
               </div>
             </div>
           );
@@ -341,223 +351,213 @@ export const ClassManagementView: React.FC = () => {
       )}
 
       {/* Class Form Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
-                {editingClass ? `${serviceLabel} 수정` : `${serviceLabel} 추가`}
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {serviceLabel} 이름 <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="예: 월수 16시 개인반"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  수업 요일 <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                  {DAYS_OF_WEEK.map((d) => {
-                    const isChecked = formData.daysOfWeek.includes(d);
-                    return (
-                      <button
-                        type="button"
-                        key={d}
-                        onClick={() => handleDayToggle(d)}
-                        className={`py-2.5 min-h-[44px] text-xs font-bold rounded-xl border transition-all cursor-pointer ${
-                          isChecked
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                        }`}
-                      >
-                        {d}요일
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">시작 시간</label>
-                  <input
-                    type="time"
-                    required
-                    value={formData.startTime}
-                    onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">종료 시간</label>
-                  <input
-                    type="time"
-                    required
-                    value={formData.endTime}
-                    onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">담당 {instructorTerm}</label>
-                  <select
-                    value={formData.teacherId}
-                    onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                  >
-                    {teachers.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">{spaceTerm}</label>
-                  {roomNames.length === 0 ? (
-                    <div className="space-y-2">
-                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
-                        등록된 공간이 없습니다. {placeLabel} 설정에서 {spaceTerm}을(를) 먼저 등록해 주세요.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsModalOpen(false);
-                          setActiveTab('settings');
-                        }}
-                        className="text-xs font-bold text-slate-800 min-h-[44px]"
-                      >
-                        {placeLabel} 설정으로 이동
-                      </button>
-                      <input
-                        type="text"
-                        value={formData.room}
-                        onChange={(e) => setFormData({ ...formData, room: e.target.value })}
-                        placeholder="임시로 실 이름 입력"
-                        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                      />
-                    </div>
-                  ) : (
-                    <select
-                      value={formData.room}
-                      onChange={(e) => setFormData({ ...formData, room: e.target.value })}
-                      className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                    >
-                      {roomNames.map((name) => (
-                        <option key={name} value={name}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">최대 정원 (명)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="30"
-                    value={formData.capacity}
-                    onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">구분 색상</label>
-                  <input
-                    type="color"
-                    value={formData.color}
-                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="w-full h-10 p-1 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">사용 교재</label>
-                {textbooks.length > 0 && (
-                  <select
-                    value={textbooks.some((t) => t.title === formData.textbook) ? formData.textbook : ''}
-                    onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}
-                    className="w-full mb-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                  >
-                    <option value="">카탈로그에서 선택…</option>
-                    {textbooks.map((tb) => (
-                      <option key={tb.id} value={tb.title}>
-                        {tb.title}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <input
-                  type="text"
-                  placeholder={
-                    textbooks.length > 0
-                      ? '선택하거나 직접 입력 (여러 권은 쉼표로)'
-                      : '예: 바이엘 상권 — 교재 관리에서 미리 등록할 수 있습니다'
-                  }
-                  value={formData.textbook}
-                  onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">반 메모</label>
-                <textarea
-                  rows={2}
-                  placeholder="반 특성 및 유의사항..."
-                  value={formData.memo}
-                  onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md flex items-center gap-1.5"
-                >
-                  <Save className="w-4 h-4" />
-                  {editingClass ? '수정 내용 저장' : `${serviceLabel} 저장`}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingClass ? `${serviceLabel} 수정` : `${serviceLabel} 추가`}
+        maxWidth="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              {serviceLabel} 이름 <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              type="text"
+              required
+              placeholder="예: 월수 16시 개인반"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="bg-slate-50 focus:bg-white"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              수업 요일 <span className="text-rose-500">*</span>
+            </label>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {DAYS_OF_WEEK.map((d) => {
+                const isChecked = formData.daysOfWeek.includes(d);
+                return (
+                  <Button
+                    type="button"
+                    key={d}
+                    variant={isChecked ? 'primary' : 'outline'}
+                    size="sm"
+                    onClick={() => handleDayToggle(d)}
+                    className="min-h-[44px]"
+                  >
+                    {d}요일
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">시작 시간</label>
+              <Input
+                type="time"
+                required
+                value={formData.startTime}
+                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                className="bg-slate-50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">종료 시간</label>
+              <Input
+                type="time"
+                required
+                value={formData.endTime}
+                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                className="bg-slate-50 focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">담당 {instructorTerm}</label>
+              <select
+                value={formData.teacherId}
+                onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
+              >
+                {teachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">{spaceTerm}</label>
+              {roomNames.length === 0 ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                    등록된 공간이 없습니다. {placeLabel} 설정에서 {spaceTerm}을(를) 먼저 등록해 주세요.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setActiveTab('settings');
+                    }}
+                    className="text-slate-800 min-h-[44px]"
+                  >
+                    {placeLabel} 설정으로 이동
+                  </Button>
+                  <Input
+                    type="text"
+                    value={formData.room}
+                    onChange={(e) => setFormData({ ...formData, room: e.target.value })}
+                    placeholder="임시로 실 이름 입력"
+                    className="bg-slate-50 focus:bg-white"
+                  />
+                </div>
+              ) : (
+                <select
+                  value={formData.room}
+                  onChange={(e) => setFormData({ ...formData, room: e.target.value })}
+                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
+                >
+                  {roomNames.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">최대 정원 (명)</label>
+              <Input
+                type="number"
+                min={1}
+                max={30}
+                value={formData.capacity}
+                onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
+                className="bg-slate-50 focus:bg-white font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">구분 색상</label>
+              <Input
+                type="color"
+                value={formData.color}
+                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                className="h-10 p-1 bg-slate-50 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">사용 교재</label>
+            {textbooks.length > 0 && (
+              <select
+                value={textbooks.some((t) => t.title === formData.textbook) ? formData.textbook : ''}
+                onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}
+                className="w-full mb-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
+              >
+                <option value="">카탈로그에서 선택…</option>
+                {textbooks.map((tb) => (
+                  <option key={tb.id} value={tb.title}>
+                    {tb.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <Input
+              type="text"
+              placeholder={
+                textbooks.length > 0
+                  ? '선택하거나 직접 입력 (여러 권은 쉼표로)'
+                  : '예: 바이엘 상권 — 교재 관리에서 미리 등록할 수 있습니다'
+              }
+              value={formData.textbook}
+              onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}
+              className="bg-slate-50 focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">반 메모</label>
+            <textarea
+              rows={2}
+              placeholder="반 특성 및 유의사항..."
+              value={formData.memo}
+              onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none resize-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsModalOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              leftIcon={<Save className="w-4 h-4" />}
+            >
+              {editingClass ? '수정 내용 저장' : `${serviceLabel} 저장`}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

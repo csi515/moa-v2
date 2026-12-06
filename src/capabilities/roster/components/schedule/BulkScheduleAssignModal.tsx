@@ -16,6 +16,7 @@ import type { DayOfWeek } from '@/core/staff/workWindow';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 
 export interface AssignableStudent {
   id: string;
@@ -360,23 +361,24 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
               </p>
             </div>
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   handleClose();
                   onNavigateToTimetable?.();
                 }}
-                className="flex-1 min-h-[44px] px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 min-h-[44px]"
               >
-                <span>주간 시간표에서 바로 확인하기 →</span>
-              </button>
-              <button
+                주간 시간표에서 바로 확인하기 →
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleClose}
-                className="min-h-[44px] px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                className="min-h-[44px]"
               >
                 확인 (닫기)
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -466,28 +468,24 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
         {/* 배정 모드 탭 (신규 반 생성 vs 기존 반 연결) */}
         <div className="p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
-            <button
+            <Button
               type="button"
+              variant={assignMode === 'create_new' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setAssignMode('create_new')}
-              className={`py-2 px-3 text-xs font-black rounded-xl transition-all cursor-pointer ${
-                assignMode === 'create_new'
-                  ? 'bg-white text-slate-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={assignMode === 'create_new' ? 'bg-white text-slate-700 shadow-xs border-transparent font-black' : ''}
             >
               새 시간표 슬롯 생성
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={assignMode === 'join_existing' ? 'outline' : 'ghost'}
+              size="sm"
               onClick={() => setAssignMode('join_existing')}
-              className={`py-2 px-3 text-xs font-black rounded-xl transition-all cursor-pointer ${
-                assignMode === 'join_existing'
-                  ? 'bg-white text-slate-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={assignMode === 'join_existing' ? 'bg-white text-slate-700 shadow-xs border-transparent font-black' : ''}
             >
               기존 반에 연결
-            </button>
+            </Button>
           </div>
 
           {/* MODE 1: 신규 반 생성 */}
@@ -501,45 +499,49 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                     수업 요일 선택
                   </label>
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => applyPresetDays(['월', '수', '금'])}
-                      className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      className="text-[11px] min-h-0 h-auto px-2 py-0.5"
                     >
                       월수금
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => applyPresetDays(['화', '목'])}
-                      className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      className="text-[11px] min-h-0 h-auto px-2 py-0.5"
                     >
                       화목
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => applyPresetDays(['월', '화', '수', '목', '금'])}
-                      className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                      className="text-[11px] min-h-0 h-auto px-2 py-0.5"
                     >
                       평일매일
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5">
                   {ALL_DAYS.map((d) => {
                     const isSelected = selectedDays.includes(d.key);
                     return (
-                      <button
+                      <Button
                         key={d.key}
                         type="button"
+                        variant={isSelected ? 'primary' : 'secondary'}
+                        size="sm"
                         onClick={() => toggleDay(d.key)}
-                        className={`min-h-[44px] flex items-center justify-center rounded-xl text-xs font-black transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
+                        className="min-h-[44px] font-black"
                       >
                         {d.label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -555,18 +557,16 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                   {QUICK_TIME_SLOTS.map((slot) => {
                     const isSelected = startTime === slot;
                     return (
-                      <button
+                      <Button
                         key={slot}
                         type="button"
+                        variant={isSelected ? 'primary' : 'secondary'}
+                        size="sm"
                         onClick={() => setStartTime(slot)}
-                        className={`py-1.5 text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'bg-slate-50 text-slate-700 hover:bg-slate-50'
-                        }`}
+                        className="font-mono font-bold min-h-0 py-1.5"
                       >
                         {slot}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -643,23 +643,25 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-2">
                   <label className="text-xs font-black text-slate-700 mb-1.5 block">반 이름</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     placeholder={autoGeneratedName}
                     value={customClassName}
                     onChange={(e) => setCustomClassName(e.target.value)}
-                    className="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                    className="font-semibold"
                   />
                 </div>
                 <div>
                   <label className="text-xs font-black text-slate-700 mb-1.5 block">반 정원</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     min={1}
                     max={30}
                     value={capacity}
                     onChange={(e) => setCapacity(Number(e.target.value))}
-                    className="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 text-center focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                    className="font-semibold text-center"
                   />
                 </div>
               </div>
@@ -685,19 +687,20 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                       const isFull = enrolledCount >= cap;
 
                       return (
-                        <button
+                        <Button
                           key={cls.id}
                           type="button"
+                          variant="outline"
                           onClick={() => setSelectedExistingClassId(cls.id)}
-                          className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                          className={`w-full h-auto text-left p-3 rounded-2xl justify-between gap-2 ${
                             isSelected
                               ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
-                              : 'border-slate-200 hover:border-slate-200 hover:bg-slate-50'
+                              : 'border-slate-200 hover:bg-slate-50'
                           }`}
                         >
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-slate-900 truncate">{cls.name}</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
+                            <p className="text-[11px] text-slate-500 mt-0.5 font-normal">
                               {cls.daysOfWeek?.join(',')} · {cls.startTime}~{cls.endTime} · {cls.room || '연습실'}
                             </p>
                           </div>
@@ -710,7 +713,7 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                               {enrolledCount}/{cap}명
                             </span>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -754,28 +757,23 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
 
         {/* 액션 버튼 */}
         <div className="p-5 sm:p-6 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-colors cursor-pointer"
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={handleConfirmAssign}
             disabled={isOverCapacity && !allowOverCapacity}
-            className={`min-h-[44px] px-5 py-2.5 rounded-xl text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 ${
-              isOverCapacity && !allowOverCapacity
-                ? 'bg-slate-300 cursor-not-allowed text-slate-500 shadow-none'
-                : 'bg-slate-900 hover:bg-slate-800 shadow-indigo-600/20'
-            }`}
+            leftIcon={<CheckCircle2 className="w-4 h-4" />}
+            className="min-h-[44px]"
           >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>
-              {selectedStudents.length}명 일괄 배정 완료
-            </span>
-          </button>
+            {selectedStudents.length}명 일괄 배정 완료
+          </Button>
         </div>
           </>
         )}

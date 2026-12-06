@@ -4,7 +4,7 @@ import type { StudentFormData } from './studentFormTypes';
 import { useModuleLabels } from '@/core/labels';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { showSchoolFields } from '@/core/students/levelOptions';
-import { BirthDateInput, FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui';
+import { BirthDateInput, FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS, Input } from '@/shared/components/ui';
 import { STUDENT_FORM_FIELD_IDS } from './studentFormValidation';
 import { formatSmartPhoneInput } from './studentSmartInputHelpers';
 
@@ -44,17 +44,18 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
           required
           error={nameError}
         >
-          <input
+          <Input
             id={STUDENT_FORM_FIELD_IDS.name}
             type="text"
             required
             value={formData.name}
             onChange={(e) => onChange({ name: e.target.value })}
             autoComplete="name"
+            hasError={Boolean(nameError)}
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? `${STUDENT_FORM_FIELD_IDS.name}-error` : undefined}
             placeholder={`${customerLabel} 이름 입력 (예: 김하은)`}
-            className={`${FORM_CONTROL_CLASS} text-base font-semibold min-h-[46px] ${nameError ? FORM_CONTROL_ERROR_CLASS : ''}`}
+            className="text-base font-semibold min-h-[46px]"
           />
         </FormField>
       </section>
@@ -71,11 +72,11 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">등록일</label>
-            <input
+            <Input
               type="date"
               value={formData.joinDate}
               onChange={(e) => onChange({ joinDate: e.target.value })}
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+              className="bg-slate-50 min-h-[44px]"
             />
           </div>
           <div>
@@ -101,22 +102,22 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
             <>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">학교</label>
-                <input
+                <Input
                   type="text"
                   placeholder="예: 서울초등학교"
                   value={formData.school}
                   onChange={(e) => onChange({ school: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+                  className="bg-slate-50 min-h-[44px]"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">학년</label>
-                <input
+                <Input
                   type="text"
                   placeholder="예: 3학년"
                   value={formData.grade}
                   onChange={(e) => onChange({ grade: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+                  className="bg-slate-50 min-h-[44px]"
                 />
               </div>
             </>
@@ -125,14 +126,14 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               본인 연락처 <span className="text-slate-400 font-normal text-[11px]">휴대폰이 있는 경우만 입력</span>
             </label>
-            <input
+            <Input
               type="tel"
               inputMode="tel"
               value={formData.phone}
               onChange={(e) => onChange({ phone: formatSmartPhoneInput(e.target.value) })}
               placeholder="010-0000-0000"
               autoComplete="tel"
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+              className="bg-slate-50 min-h-[44px]"
             />
           </div>
         </div>
@@ -153,26 +154,27 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
           required
           error={nameError}
         >
-          <input
+          <Input
             id={STUDENT_FORM_FIELD_IDS.name}
             type="text"
             required
             value={formData.name}
             onChange={(e) => onChange({ name: e.target.value })}
             autoComplete="name"
+            hasError={Boolean(nameError)}
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? `${STUDENT_FORM_FIELD_IDS.name}-error` : undefined}
             placeholder={`${customerLabel} 이름 입력`}
-            className={`${FORM_CONTROL_CLASS} min-h-[44px] ${nameError ? FORM_CONTROL_ERROR_CLASS : ''}`}
+            className="min-h-[44px]"
           />
         </FormField>
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">등록일</label>
-          <input
+          <Input
             type="date"
             value={formData.joinDate}
             onChange={(e) => onChange({ joinDate: e.target.value })}
-            className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+            className="bg-slate-50 min-h-[44px]"
           />
         </div>
         <div>
@@ -198,22 +200,22 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
           <>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">학교</label>
-              <input
+              <Input
                 type="text"
                 placeholder="예: 서울초등학교"
                 value={formData.school}
                 onChange={(e) => onChange({ school: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+                className="bg-slate-50 min-h-[44px]"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">학년</label>
-              <input
+              <Input
                 type="text"
                 placeholder="예: 3학년"
                 value={formData.grade}
                 onChange={(e) => onChange({ grade: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+                className="bg-slate-50 min-h-[44px]"
               />
             </div>
           </>
@@ -222,14 +224,14 @@ export const StudentBasicInfoSection: React.FC<Props> = ({
           <label className="block text-xs font-semibold text-slate-700 mb-1">
             본인 연락처 <span className="text-slate-400 font-normal text-[11px]">휴대폰이 있는 경우만 입력</span>
           </label>
-          <input
+          <Input
             type="tel"
             inputMode="tel"
             value={formData.phone}
             onChange={(e) => onChange({ phone: formatSmartPhoneInput(e.target.value) })}
             placeholder="010-0000-0000"
             autoComplete="tel"
-            className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none min-h-[44px]"
+            className="bg-slate-50 min-h-[44px]"
           />
         </div>
       </div>
