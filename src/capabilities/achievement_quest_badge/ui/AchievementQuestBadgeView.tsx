@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { useTerminology } from '@/core/terminology';
 import { useClipboard } from '@/shared/hooks';
+import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 import {
   recordQuestProgress,
   renderAchievementBadgeSvg,
@@ -141,20 +142,14 @@ export const AchievementQuestBadgeView: React.FC = () => {
             {customerTerm}에게 도전 과제를 부여하고, 목표 완주 시 비용 0원의 고품질 W3C SVG 공식 메달 뱃지를 수여합니다.
           </p>
         </div>
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
           onClick={() => setShowCreateModal(true)}
-          style={{
-            backgroundColor: '#f59e0b',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            border: 'none',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-          }}
         >
           + 새 퀘스트 만들기
-        </button>
+        </Button>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: selectedMember && activeQuest ? '1fr 380px' : '1fr', gap: '24px' }}>
@@ -162,139 +157,114 @@ export const AchievementQuestBadgeView: React.FC = () => {
           {/* 퀘스트 탭 */}
           <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', padding: '8px 16px', gap: '8px', overflowX: 'auto' }}>
             {quests.map((q) => (
-              <button
+              <Button
                 key={q.id}
+                type="button"
+                size="sm"
+                variant={activeQuestId === q.id ? 'primary' : 'ghost'}
                 onClick={() => {
                   setSelectedQuestId(q.id);
                   setSelectedMember(null);
                 }}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: activeQuestId === q.id ? '#f59e0b' : 'transparent',
-                  color: activeQuestId === q.id ? '#fff' : '#64748b',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                }}
               >
                 {q.title} ({q.badgeTier.toUpperCase()})
-              </button>
+              </Button>
             ))}
           </div>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              <tr>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>도전자({customerTerm})</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>진척도 / 목표</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>달성률</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>뱃지 상태</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentMembers.length === 0 ? (
-                <tr>
-                  <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-                    현재 이 퀘스트에 도전 중인 {customerTerm}이(가) 없습니다.
-                  </td>
-                </tr>
-              ) : (
-                currentMembers.map((m) => {
+          <StandardDataTable
+            data={currentMembers}
+            keyExtractor={(m) => m.id}
+            emptyTitle={`현재 이 퀘스트에 도전 중인 ${customerTerm}이(가) 없습니다.`}
+            onRowClick={(m) => setSelectedMember(m)}
+            columns={[
+              {
+                key: 'memberName',
+                header: `도전자(${customerTerm})`,
+                render: (m) => <span className="font-bold text-slate-900">{m.memberName}</span>,
+              },
+              {
+                key: 'progress',
+                header: '진척도 / 목표',
+                render: (m) => {
+                  const target = activeQuest ? activeQuest.targetCount : 10;
+                  return (
+                    <span className="text-slate-700">
+                      {m.currentProgress} / {target} {activeQuest?.unit || '회'}
+                    </span>
+                  );
+                },
+              },
+              {
+                key: 'pct',
+                header: '달성률',
+                render: (m) => {
                   const target = activeQuest ? activeQuest.targetCount : 10;
                   const pct = Math.min(100, Math.round((m.currentProgress / target) * 100));
                   return (
-                    <tr
-                      key={m.id}
-                      onClick={() => setSelectedMember(m)}
-                      style={{
-                        borderBottom: '1px solid #f1f5f9',
-                        cursor: 'pointer',
-                        background: selectedMember?.id === m.id ? '#fffbeb' : 'transparent',
+                    <div>
+                      <div style={{ width: '100px', background: '#e2e8f0', borderRadius: '4px', height: '8px', overflow: 'hidden' }}>
+                        <div style={{ width: `${pct}%`, background: m.isCompleted ? '#16a34a' : '#f59e0b', height: '100%' }} />
+                      </div>
+                      <span className="text-[11px] text-slate-500">{pct}%</span>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: 'badge',
+                header: '뱃지 상태',
+                render: (m) => (
+                  <StatusBadge status={m.isCompleted ? 'success' : 'neutral'} size="sm">
+                    {m.isCompleted ? '🎖️ 뱃지 수여 완료' : '진행 중'}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '관리',
+                render: (m) => (
+                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedMember(m);
+                        setShowProgressModal(true);
                       }}
                     >
-                      <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 'bold' }}>
-                        {m.memberName}
-                      </td>
-                      <td style={{ padding: '12px 16px', fontSize: '13px' }}>
-                        {m.currentProgress} / {target} {activeQuest?.unit || '회'}
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <div style={{ width: '100px', background: '#e2e8f0', borderRadius: '4px', height: '8px', overflow: 'hidden' }}>
-                          <div style={{ width: `${pct}%`, background: m.isCompleted ? '#16a34a' : '#f59e0b', height: '100%' }} />
-                        </div>
-                        <span style={{ fontSize: '11px', color: '#64748b' }}>{pct}%</span>
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        {m.isCompleted ? (
-                          <span style={{ padding: '4px 8px', borderRadius: '12px', background: '#fef3c7', color: '#b45309', fontSize: '12px', fontWeight: 'bold' }}>
-                            🎖️ 뱃지 수여 완료
-                          </span>
-                        ) : (
-                          <span style={{ padding: '4px 8px', borderRadius: '12px', background: '#f1f5f9', color: '#64748b', fontSize: '12px' }}>
-                            진행 중
-                          </span>
-                        )}
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedMember(m);
-                            setShowProgressModal(true);
-                          }}
-                          style={{
-                            padding: '4px 8px',
-                            borderRadius: '4px',
-                            border: '1px solid #cbd5e1',
-                            background: '#fff',
-                            fontSize: '12px',
-                            cursor: 'pointer',
-                            marginRight: '6px',
-                          }}
-                        >
-                          + 진척 추가
-                        </button>
-                        {m.isCompleted && activeQuest && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCopyCelebration(activeQuest, m);
-                            }}
-                            style={{
-                              padding: '4px 8px',
-                              borderRadius: '4px',
-                              border: 'none',
-                              background: '#fef3c7',
-                              color: '#b45309',
-                              fontSize: '12px',
-                              fontWeight: 'bold',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {copySuccess ? '복사됨!' : '축하글 복사'}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                      + 진척 추가
+                    </Button>
+                    {m.isCompleted && activeQuest && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleCopyCelebration(activeQuest, m)}
+                      >
+                        {copySuccess ? '복사됨!' : '축하글 복사'}
+                      </Button>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
 
         {selectedMember && activeQuest && (
           <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>디지털 뱃지 인증서</h2>
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setSelectedMember(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}
               >
                 ✕
-              </button>
+              </Button>
             </div>
 
             <div
@@ -302,155 +272,151 @@ export const AchievementQuestBadgeView: React.FC = () => {
               dangerouslySetInnerHTML={{ __html: renderAchievementBadgeSvg(activeQuest, selectedMember) }}
             />
 
-            <button
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
               onClick={() => handleCopyCelebration(activeQuest, selectedMember)}
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '8px',
-                border: 'none',
-                background: '#f59e0b',
-                color: '#fff',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-              }}
+              className="w-full"
             >
               {copySuccess ? '축하 메시지 복사 완료!' : '📢 카카오톡/학부모 축하 메시지 전송'}
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {/* 새 퀘스트 생성 모달 */}
-      {showCreateModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', width: '480px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px' }}>🎖️ 새 성취 퀘스트 개설</h2>
-            <form onSubmit={handleCreateSubmit}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>퀘스트 명칭 *</label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="예: 체르니 100번 완주 퀘스트"
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>목표 수치 *</label>
-                  <input
-                    type="number"
-                    value={targetCount}
-                    onChange={(e) => setTargetCount(Number(e.target.value))}
-                    min={1}
-                    required
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>단위</label>
-                  <input
-                    type="text"
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value)}
-                    placeholder="예: 회, 곡, 일"
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>뱃지 티어</label>
-                  <select
-                    value={badgeTier}
-                    onChange={(e) => setBadgeTier(e.target.value as BadgeTier)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  >
-                    <option value="bronze">브론즈 (동)</option>
-                    <option value="silver">실버 (은)</option>
-                    <option value="gold">골드 (금)</option>
-                    <option value="platinum">플래티넘</option>
-                    <option value="diamond">다이아몬드</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>보상 포인트 (P)</label>
-                  <input
-                    type="number"
-                    value={rewardPoints}
-                    onChange={(e) => setRewardPoints(Number(e.target.value))}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  {isSubmitting ? '등록 중...' : '퀘스트 개설'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="🎖️ 새 성취 퀘스트 개설"
+        maxWidth="md"
+      >
+        <form onSubmit={handleCreateSubmit} className="space-y-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">퀘스트 명칭 *</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예: 체르니 100번 완주 퀘스트"
+              required
+            />
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">목표 수치 *</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                value={targetCount}
+                onChange={(e) => setTargetCount(Number(e.target.value))}
+                min={1}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">단위</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                placeholder="예: 회, 곡, 일"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">뱃지 티어</label>
+              <select
+                value={badgeTier}
+                onChange={(e) => setBadgeTier(e.target.value as BadgeTier)}
+                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
+              >
+                <option value="bronze">브론즈 (동)</option>
+                <option value="silver">실버 (은)</option>
+                <option value="gold">골드 (금)</option>
+                <option value="platinum">플래티넘</option>
+                <option value="diamond">다이아몬드</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">보상 포인트 (P)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                value={rewardPoints}
+                onChange={(e) => setRewardPoints(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowCreateModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? '등록 중...' : '퀘스트 개설'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 진척도 추가 모달 */}
-      {showProgressModal && selectedMember && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', width: '360px' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '16px' }}>
-              {selectedMember.memberName} {customerTerm} 진척 추가
-            </h2>
-            <form onSubmit={handleAddProgress}>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>
-                  추가할 달성량 ({activeQuest?.unit || '회'})
-                </label>
-                <input
-                  type="number"
-                  value={progressDelta}
-                  onChange={(e) => setProgressDelta(Number(e.target.value))}
-                  min={1}
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowProgressModal(false)}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  진척 반영
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showProgressModal && Boolean(selectedMember)}
+        onClose={() => setShowProgressModal(false)}
+        title={selectedMember ? `${selectedMember.memberName} ${customerTerm} 진척 추가` : '진척 추가'}
+        maxWidth="sm"
+      >
+        <form onSubmit={handleAddProgress} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              추가할 달성량 ({activeQuest?.unit || '회'})
+            </label>
+            <Input
+              type="number"
+              inputSize="sm"
+              value={progressDelta}
+              onChange={(e) => setProgressDelta(Number(e.target.value))}
+              min={1}
+              required
+            />
           </div>
-        </div>
-      )}
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowProgressModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+            >
+              진척 반영
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

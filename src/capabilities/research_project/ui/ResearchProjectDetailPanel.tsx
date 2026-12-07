@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Button, Input } from '@/shared/components/ui';
 import {
   Users,
   Wallet,
@@ -197,20 +198,22 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input
+          <Input
             type="number"
+            inputSize="sm"
             min={1}
             value={spendAmount}
             onChange={(e) => setSpendAmount(Number(e.target.value))}
-            className="min-h-[44px] w-36 rounded-lg border border-slate-200 px-3 text-sm"
+            className="w-36"
           />
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             onClick={handleSpend}
-            className="min-h-[44px] rounded-lg bg-slate-800 px-3 text-sm text-white hover:bg-slate-700"
           >
             집행 기록
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -220,13 +223,14 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
             <FileCheck className="h-4 w-4" /> 학술 및 연구 산출물 (논문·특허·보고서)
           </h3>
           {onAddDeliverable && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setShowAddDeliverable((prev) => !prev)}
-              className="flex items-center gap-1 text-xs text-slate-800 hover:text-slate-900 font-medium"
             >
-              <Plus className="h-3.5 w-3.5" /> 산출물 추가
-            </button>
+              <Plus className="h-3.5 w-3.5 mr-1" /> 산출물 추가
+            </Button>
           )}
         </div>
 
@@ -245,39 +249,43 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                   </option>
                 ))}
               </select>
-              <input
-                type="text"
-                placeholder="산출물 명칭 (예: 저널 투고 논문, 디펜스 논문)"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-2"
-              />
+              <div className="sm:col-span-2">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="산출물 명칭 (예: 저널 투고 논문, 디펜스 논문)"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                />
+              </div>
             </div>
             <div className="flex items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-slate-500">목표 마감일:</span>
-                <input
+                <Input
                   type="date"
+                  inputSize="sm"
                   value={newDueDate}
                   onChange={(e) => setNewDueDate(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
                 />
               </div>
               <div className="flex items-center gap-1.5">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowAddDeliverable(false)}
-                  className="rounded px-2 py-1 text-xs text-slate-500 hover:text-slate-700"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={handleCreateDeliverable}
-                  className="rounded bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-800"
                 >
                   등록
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -422,31 +430,34 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
             <div className="flex flex-wrap items-center gap-2">
               {canDirectDecideGate(currentGate) && (
                 <>
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() => handleDirect('approved')}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
                   >
                     직접 승인
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() => handleDirect('rejected')}
-                    className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
                   >
                     직접 반려
-                  </button>
+                  </Button>
                 </>
               )}
               {hasApprovalWorkflow && currentGate.status === 'pending' && (
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   disabled={submittingApproval}
                   onClick={() => void handleSubmitApproval()}
-                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
                 >
                   {submittingApproval ? '상신 중...' : '전자결재 상신'}
-                </button>
+                </Button>
               )}
             </div>
           </div>

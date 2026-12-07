@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOpsTable } from '@/hooks/useOpsTable';
-import { Button } from '@/shared/components/ui/Button';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Button, Input, StatusBadge, StandardDataTable, EmptyState } from '@/shared/components/ui';
 import {
   TemperatureRecord,
   HealthCertificateRecord,
@@ -296,22 +295,27 @@ export const HygieneHaccpLogView: React.FC = () => {
                 <option value="refrigerator">냉장고 (기준 0~5℃)</option>
                 <option value="freezer">냉동고 (기준 -18℃ 이하)</option>
               </select>
-              <input
-                type="text"
-                value={unitNameInput}
-                onChange={e => setUnitNameInput(e.target.value)}
-                placeholder="기기명 (예: 메인 냉장고)"
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-              />
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  value={unitNameInput}
+                  onChange={e => setUnitNameInput(e.target.value)}
+                  placeholder="기기명 (예: 메인 냉장고)"
+                />
+              </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs sm:text-sm font-semibold text-slate-700">실측:</span>
-                <input
-                  type="number"
-                  step={0.1}
-                  value={inputTemp}
-                  onChange={e => setInputTemp(Number(e.target.value))}
-                  className="w-20 px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-mono tabular-nums text-center focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                />
+                <div className="w-24">
+                  <Input
+                    type="number"
+                    inputSize="sm"
+                    step={0.1}
+                    value={inputTemp}
+                    onChange={e => setInputTemp(Number(e.target.value))}
+                    className="font-mono tabular-nums text-center"
+                  />
+                </div>
                 <span className="text-xs sm:text-sm font-semibold text-slate-700">℃</span>
               </div>
               <Button
@@ -326,62 +330,70 @@ export const HygieneHaccpLogView: React.FC = () => {
           </div>
 
           {/* 온도 기록 목록 */}
-          {tempRecords.length === 0 ? (
-            <EmptyState
-              title="기록된 냉장·냉동 온도가 없습니다."
-              description="상단 폼에서 실측 온도를 입력하여 일일 HACCP 기록을 시작하세요."
-            />
-          ) : (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                  <tr>
-                    <th className="px-3.5 py-3">측정 시간</th>
-                    <th className="px-3.5 py-3">보관 기기명</th>
-                    <th className="px-3.5 py-3">구분</th>
-                    <th className="px-3.5 py-3">기준 온도</th>
-                    <th className="px-3.5 py-3">실측 온도</th>
-                    <th className="px-3.5 py-3">판정 결과</th>
-                    <th className="px-3.5 py-3">기록자</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {tempRecords.map(rec => (
-                    <tr key={rec.recordId} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-3.5 py-3.5 text-slate-500 tabular-nums font-mono">
-                        {rec.recordedAt} ({rec.timeSlot === 'morning' ? '오전' : '오후'})
-                      </td>
-                      <td className="px-3.5 py-3.5 font-semibold text-slate-900">{rec.unitName}</td>
-                      <td className="px-3.5 py-3.5 text-slate-600">
-                        {rec.unitType === 'refrigerator' ? '냉장' : '냉동'}
-                      </td>
-                      <td className="px-3.5 py-3.5 text-slate-500 tabular-nums font-mono">
-                        {rec.unitType === 'refrigerator' ? '0℃ ~ 5℃' : '-18℃ 이하'}
-                      </td>
-                      <td className={`px-3.5 py-3.5 font-bold tabular-nums font-mono ${rec.isAlert ? 'text-red-600' : 'text-slate-900'}`}>
-                        {rec.recordedTemp} ℃
-                      </td>
-                      <td className="px-3.5 py-3.5">
-                        {rec.isAlert ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                            ⚠️ {rec.alertReason}
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                            정상 (적합)
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3.5 py-3.5 text-slate-500">{rec.recordedBy}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
+          <StandardDataTable
+            data={tempRecords}
+            keyExtractor={(rec) => rec.recordId}
+            emptyTitle="기록된 냉장·냉동 온도가 없습니다."
+            emptyDescription="상단 폼에서 실측 온도를 입력하여 일일 HACCP 기록을 시작하세요."
+            columns={[
+              {
+                key: 'recordedAt',
+                header: '측정 시간',
+                render: (rec) => (
+                  <span className="text-slate-500 tabular-nums font-mono">
+                    {rec.recordedAt} ({rec.timeSlot === 'morning' ? '오전' : '오후'})
+                  </span>
+                ),
+              },
+              {
+                key: 'unitName',
+                header: '보관 기기명',
+                render: (rec) => <span className="font-semibold text-slate-900">{rec.unitName}</span>,
+              },
+              {
+                key: 'unitType',
+                header: '구분',
+                render: (rec) => (
+                  <span className="text-slate-600">
+                    {rec.unitType === 'refrigerator' ? '냉장' : '냉동'}
+                  </span>
+                ),
+              },
+              {
+                key: 'target',
+                header: '기준 온도',
+                render: (rec) => (
+                  <span className="text-slate-500 tabular-nums font-mono">
+                    {rec.unitType === 'refrigerator' ? '0℃ ~ 5℃' : '-18℃ 이하'}
+                  </span>
+                ),
+              },
+              {
+                key: 'recordedTemp',
+                header: '실측 온도',
+                render: (rec) => (
+                  <span className={`font-bold tabular-nums font-mono ${rec.isAlert ? 'text-red-600' : 'text-slate-900'}`}>
+                    {rec.recordedTemp} ℃
+                  </span>
+                ),
+              },
+              {
+                key: 'status',
+                header: '판정 결과',
+                render: (rec) => (
+                  <StatusBadge status={rec.isAlert ? 'danger' : 'success'} size="sm">
+                    {rec.isAlert ? `⚠️ ${rec.alertReason}` : '정상 (적합)'}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'recordedBy',
+                header: '기록자',
+                render: (rec) => <span className="text-slate-500">{rec.recordedBy}</span>,
+              },
+            ]}
+          />
+        </div>
       ) : activeTab === 'checklist' ? (
         /* 일일 위생 체크리스트 */
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs p-5 sm:p-6 space-y-4">
@@ -404,12 +416,16 @@ export const HygieneHaccpLogView: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={item.isChecked}
-                    onChange={() => {}} // 부모 div 클릭으로 토글
-                    className="w-4 h-4 rounded-sm text-emerald-600 focus:ring-emerald-500 cursor-pointer"
-                  />
+                  <span
+                    aria-hidden="true"
+                    className={`w-4 h-4 rounded-sm border flex items-center justify-center text-[10px] font-bold ${
+                      item.isChecked
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'border-slate-300 bg-white'
+                    }`}
+                  >
+                    {item.isChecked ? '✓' : ''}
+                  </span>
                   <span className={`text-xs sm:text-sm font-medium ${item.isChecked ? 'text-emerald-950 font-semibold' : 'text-slate-700'}`}>
                     {item.task}
                   </span>
@@ -440,60 +456,72 @@ export const HygieneHaccpLogView: React.FC = () => {
           <h3 className="text-base font-bold text-slate-900">
             🪪 조리·서빙 종사자 법정 보건증(건강진단결과서) 유효 현황
           </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                <tr>
-                  <th className="px-3.5 py-3">직원명</th>
-                  <th className="px-3.5 py-3">직무/역할</th>
-                  <th className="px-3.5 py-3">최근 검진일</th>
-                  <th className="px-3.5 py-3">만료 예정일</th>
-                  <th className="px-3.5 py-3">잔여 일수 (D-Day)</th>
-                  <th className="px-3.5 py-3">상태</th>
-                  <th className="px-3.5 py-3">갱신 관리</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {healthCerts.map(cert => (
-                  <tr key={cert.certId} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-3.5 py-3.5 font-semibold text-slate-900">{cert.staffName}</td>
-                    <td className="px-3.5 py-3.5 text-slate-600">{cert.role}</td>
-                    <td className="px-3.5 py-3.5 text-slate-500 tabular-nums font-mono">{cert.examDate}</td>
-                    <td className="px-3.5 py-3.5 text-slate-500 tabular-nums font-mono">{cert.expiryDate}</td>
-                    <td className="px-3.5 py-3.5 font-bold tabular-nums font-mono">
-                      {cert.dDay < 0 ? (
-                        <span className="text-red-600">만료 {Math.abs(cert.dDay)}일 경과</span>
-                      ) : (
-                        <span className={cert.dDay <= 14 ? 'text-amber-600' : 'text-emerald-600'}>
-                          D-{cert.dDay}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-3.5">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                        cert.status === 'valid'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : cert.status === 'warning'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {cert.status === 'valid' ? '유효' : cert.status === 'warning' ? '만료 임박 (14일 이내)' : '만료 (과태료 대상)'}
+          <StandardDataTable
+            data={healthCerts}
+            keyExtractor={(cert) => cert.certId}
+            columns={[
+              {
+                key: 'staffName',
+                header: '직원명',
+                render: (cert) => <span className="font-semibold text-slate-900">{cert.staffName}</span>,
+              },
+              {
+                key: 'role',
+                header: '직무/역할',
+                render: (cert) => <span className="text-slate-600">{cert.role}</span>,
+              },
+              {
+                key: 'examDate',
+                header: '최근 검진일',
+                render: (cert) => <span className="text-slate-500 tabular-nums font-mono">{cert.examDate}</span>,
+              },
+              {
+                key: 'expiryDate',
+                header: '만료 예정일',
+                render: (cert) => <span className="text-slate-500 tabular-nums font-mono">{cert.expiryDate}</span>,
+              },
+              {
+                key: 'dDay',
+                header: '잔여 일수 (D-Day)',
+                render: (cert) => (
+                  <span className="font-bold tabular-nums font-mono">
+                    {cert.dDay < 0 ? (
+                      <span className="text-red-600">만료 {Math.abs(cert.dDay)}일 경과</span>
+                    ) : (
+                      <span className={cert.dDay <= 14 ? 'text-amber-600' : 'text-emerald-600'}>
+                        D-{cert.dDay}
                       </span>
-                    </td>
-                    <td className="px-3.5 py-3.5">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => handleRenewCert(cert.certId)}
-                      >
-                        검진 갱신(1년 연장)
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    )}
+                  </span>
+                ),
+              },
+              {
+                key: 'status',
+                header: '상태',
+                render: (cert) => (
+                  <StatusBadge
+                    status={cert.status === 'valid' ? 'success' : cert.status === 'warning' ? 'warning' : 'danger'}
+                    size="sm"
+                  >
+                    {cert.status === 'valid' ? '유효' : cert.status === 'warning' ? '만료 임박 (14일 이내)' : '만료 (과태료 대상)'}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '갱신 관리',
+                render: (cert) => (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleRenewCert(cert.certId)}
+                  >
+                    검진 갱신(1년 연장)
+                  </Button>
+                ),
+              },
+            ]}
+          />
         </div>
       )}
     </div>

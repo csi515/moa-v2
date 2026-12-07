@@ -1,4 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui';
 import React, { useState } from 'react';
 import {
   ClipboardCheck,
@@ -133,49 +134,40 @@ export const FeedbacksAndHandoverView: React.FC = () => {
         </div>
 
         <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={activeTab === 'handover' ? 'primary' : 'ghost'}
             onClick={() => setActiveTab('handover')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-              activeTab === 'handover'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             교대 인수인계장
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={activeTab === 'feedbacks' ? 'primary' : 'ghost'}
             onClick={() => setActiveTab('feedbacks')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
-              activeTab === 'feedbacks'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             <span>VOC & 건의함</span>
             {feedbackSummary.openCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-rose-500 text-white rounded-full text-[10px]">
+              <span className="ml-1.5 px-1.5 py-0.2 bg-rose-500 text-white rounded-full text-[10px]">
                 {feedbackSummary.openCount}
               </span>
             )}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={activeTab === 'incidents' ? 'primary' : 'ghost'}
             onClick={() => setActiveTab('incidents')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
-              activeTab === 'incidents'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             <span>안전사고 일지</span>
             {incidentSummary.totalUnresolved > 0 && (
-              <span className="px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">
+              <span className="ml-1.5 px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">
                 {incidentSummary.totalUnresolved}
               </span>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -186,13 +178,14 @@ export const FeedbacksAndHandoverView: React.FC = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">오늘의 교대 인수인계</h2>
-            <button
+            <Button
               type="button"
-              className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-xs hover:bg-slate-800"
+              variant="primary"
+              size="sm"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 mr-1" />
               <span>새 인수인계 작성</span>
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
@@ -244,16 +237,24 @@ export const FeedbacksAndHandoverView: React.FC = () => {
 
                     <div className="space-y-1.5">
                       {note.checklist_items.map((item) => (
-                        <label
+                        <Button
                           key={item.id}
-                          className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 hover:bg-slate-100/80 cursor-pointer text-xs"
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleToggleChecklist(note.id, item.id)}
+                          className="w-full justify-start gap-2 p-2 rounded-lg bg-slate-50 hover:bg-slate-100/80 text-xs font-normal"
                         >
-                          <input
-                            type="checkbox"
-                            checked={item.checked}
-                            onChange={() => handleToggleChecklist(note.id, item.id)}
-                            className="rounded border-slate-300 text-slate-800 focus:ring-slate-900"
-                          />
+                          <span
+                            aria-hidden="true"
+                            className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
+                              item.checked
+                                ? 'bg-slate-800 border-slate-800 text-white'
+                                : 'border-slate-300 bg-white'
+                            }`}
+                          >
+                            {item.checked ? '✓' : ''}
+                          </span>
                           <span
                             className={
                               item.checked ? 'line-through text-slate-400' : 'text-slate-700'
@@ -261,7 +262,7 @@ export const FeedbacksAndHandoverView: React.FC = () => {
                           >
                             {item.label}
                           </span>
-                        </label>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -272,14 +273,15 @@ export const FeedbacksAndHandoverView: React.FC = () => {
                       작성자 ID: {note.writer_staff_id}
                     </span>
                     {!isConfirmed && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleConfirmHandover(note.id)}
-                        className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 hover:bg-slate-800"
                       >
-                        <FileSignature className="w-3.5 h-3.5" />
+                        <FileSignature className="w-3.5 h-3.5 mr-1" />
                         <span>다음 근무자 확인 서약</span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -359,13 +361,14 @@ export const FeedbacksAndHandoverView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">현장 특이사항 및 안전사고 일지</h2>
-            <button
+            <Button
               type="button"
-              className="px-3 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-xs hover:bg-rose-700"
+              variant="danger"
+              size="sm"
             >
-              <ShieldAlert className="w-3.5 h-3.5" />
+              <ShieldAlert className="w-3.5 h-3.5 mr-1" />
               <span>특이사항 기록</span>
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-3">

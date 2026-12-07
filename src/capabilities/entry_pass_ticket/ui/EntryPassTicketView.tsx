@@ -6,7 +6,7 @@ import {
   type EntryPassTicket,
   type TicketType,
 } from '../domain/entryPassTicketEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 
 export const EntryPassTicketView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tickets' | 'issue'>('tickets');
@@ -93,13 +93,14 @@ export const EntryPassTicketView: React.FC = () => {
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1E3A8A' }}>
               🎟️ [{previewTicket.customerName}] 모바일 W3C SVG 전자 입장권
             </h3>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setPreviewTicket(null)}
-              style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '16px' }}
             >
               ✕
-            </button>
+            </Button>
           </div>
           <div
             style={{ maxWidth: '400px', margin: '0 auto' }}
@@ -109,129 +110,93 @@ export const EntryPassTicketView: React.FC = () => {
       )}
 
       {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px' }}>
-        <button
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px', paddingBottom: '8px' }}>
+        <Button
           type="button"
+          size="sm"
+          variant={activeTab === 'tickets' ? 'primary' : 'ghost'}
           onClick={() => setActiveTab('tickets')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'tickets' ? 600 : 400,
-            borderBottom: activeTab === 'tickets' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'tickets' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           발권된 티켓 ({tickets.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          size="sm"
+          variant={activeTab === 'issue' ? 'primary' : 'ghost'}
           onClick={() => setActiveTab('issue')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'issue' ? 600 : 400,
-            borderBottom: activeTab === 'issue' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'issue' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           + 새 입장권 발권
-        </button>
+        </Button>
       </div>
 
       {activeTab === 'tickets' ? (
         <div>
-          {isLoading ? (
-            <PageListSkeleton rows={4} message="티켓 목록 로딩" />
-          ) : tickets.length === 0 ? (
-            <div
-              style={{
-                padding: '48px',
-                textAlign: 'center',
-                backgroundColor: '#F9FAFB',
-                borderRadius: '8px',
-                color: '#6B7280',
-              }}
-            >
-              오늘 발권된 일일 입장권이 없습니다.
-            </div>
-          ) : (
-            <div style={{ overflowX: 'auto', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid #E5E7EB' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
-                  <tr>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>티켓 번호</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>방문 고객</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>종류</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>유효일</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>상태</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>액션</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tickets.map((t) => (
-                    <tr key={t.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                      <td style={{ padding: '12px 16px', fontFamily: 'monospace', fontWeight: 600, color: '#1E40AF' }}>
-                        {t.ticketNumber}
-                      </td>
-                      <td style={{ padding: '12px 16px', fontWeight: 500, color: '#111827' }}>
-                        {t.customerName}
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#4B5563' }}>
-                        {t.ticketType === 'adult' ? '성인권' :
-                         t.ticketType === 'child' ? '어린이권' :
-                         t.ticketType === 'allday' ? '종일권' : '일반권'}
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#4B5563' }}>{t.validDate}</td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: '9999px',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            backgroundColor:
-                              t.status === 'issued' ? '#DEF7EC' :
-                              t.status === 'checked_in' ? '#E1EFFE' :
-                              t.status === 'checked_out' ? '#F3F4F6' : '#FEE2E2',
-                            color:
-                              t.status === 'issued' ? '#03543F' :
-                              t.status === 'checked_in' ? '#1E429F' :
-                              t.status === 'checked_out' ? '#4B5563' : '#991B1B',
-                          }}
-                        >
-                          {t.status === 'issued' ? '입장 대기' :
-                           t.status === 'checked_in' ? '입장 완료' :
-                           t.status === 'checked_out' ? '퇴장 완료' : t.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <button
-                          type="button"
-                          onClick={() => setPreviewTicket(t)}
-                          style={{
-                            padding: '6px 10px',
-                            backgroundColor: '#EFF6FF',
-                            color: '#1D4ED8',
-                            border: '1px solid #BFDBFE',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          🎟️ SVG 티켓
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <StandardDataTable
+            data={tickets}
+            keyExtractor={(t) => t.id}
+            isLoading={Boolean(isLoading)}
+            emptyTitle="오늘 발권된 일일 입장권이 없습니다."
+            columns={[
+              {
+                key: 'ticketNumber',
+                header: '티켓 번호',
+                render: (t) => <span className="font-mono font-semibold text-blue-800">{t.ticketNumber}</span>,
+              },
+              {
+                key: 'customerName',
+                header: '방문 고객',
+                render: (t) => <span className="font-medium text-slate-900">{t.customerName}</span>,
+              },
+              {
+                key: 'ticketType',
+                header: '종류',
+                render: (t) => (
+                  <span className="text-slate-600">
+                    {t.ticketType === 'adult' ? '성인권' :
+                     t.ticketType === 'child' ? '어린이권' :
+                     t.ticketType === 'allday' ? '종일권' : '일반권'}
+                  </span>
+                ),
+              },
+              {
+                key: 'validDate',
+                header: '유효일',
+                render: (t) => <span className="text-slate-600">{t.validDate}</span>,
+              },
+              {
+                key: 'status',
+                header: '상태',
+                render: (t) => (
+                  <StatusBadge
+                    status={
+                      t.status === 'issued' ? 'success' :
+                      t.status === 'checked_in' ? 'info' :
+                      t.status === 'checked_out' ? 'neutral' : 'danger'
+                    }
+                    size="sm"
+                  >
+                    {t.status === 'issued' ? '입장 대기' :
+                     t.status === 'checked_in' ? '입장 완료' :
+                     t.status === 'checked_out' ? '퇴장 완료' : t.status}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '액션',
+                render: (t) => (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPreviewTicket(t)}
+                  >
+                    🎟️ SVG 티켓
+                  </Button>
+                ),
+              },
+            ]}
+          />
         </div>
       ) : (
         <form
@@ -252,19 +217,13 @@ export const EntryPassTicketView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               방문 고객 성함
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="예: 강하늘"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -272,18 +231,12 @@ export const EntryPassTicketView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               연락처 (선택)
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="예: 010-9876-5432"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -294,7 +247,7 @@ export const EntryPassTicketView: React.FC = () => {
               </label>
               <select
                 value={ticketType}
-                onChange={(e) => setTicketType(e.target.value as any)}
+                onChange={(e) => setTicketType(e.target.value as TicketType)}
                 style={{
                   width: '100%',
                   padding: '8px 12px',
@@ -314,40 +267,26 @@ export const EntryPassTicketView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 결제 금액 (원)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 value={price}
                 onChange={(e) => setPrice(Number(e.target.value))}
                 min={0}
                 step={1000}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={isCreating}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              borderRadius: '6px',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="w-full"
           >
             {isCreating ? '발권 처리 중...' : '0원 모바일 QR 티켓 발권'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

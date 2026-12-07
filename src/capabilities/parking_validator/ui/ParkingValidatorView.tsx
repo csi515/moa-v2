@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
@@ -160,34 +161,22 @@ export const ParkingValidatorView: React.FC = () => {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setShowBatchModal(true)}
-            style={{
-              backgroundColor: '#f1f5f9',
-              color: '#334155',
-              padding: '10px 16px',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-            }}
           >
             + 주차권 입고 등록
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowRegisterModal(true)}
-            style={{
-              backgroundColor: '#0284c7',
-              color: '#fff',
-              padding: '10px 18px',
-              borderRadius: '8px',
-              border: 'none',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-            }}
           >
             + 신규 차량 주차 등록
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -219,116 +208,92 @@ export const ParkingValidatorView: React.FC = () => {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: selectedReg ? '1fr 380px' : '1fr', gap: '24px' }}>
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              <tr>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>차량 번호</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>방문자</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>방문 목적</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>할인 시간</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>상태</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {registrations.length === 0 ? (
-                <tr>
-                  <td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-                    등록된 차량 내역이 없습니다.
-                  </td>
-                </tr>
-              ) : (
-                registrations.map((reg) => (
-                  <tr
-                    key={reg.id}
-                    onClick={() => setSelectedReg(reg)}
-                    style={{
-                      borderBottom: '1px solid #f1f5f9',
-                      cursor: 'pointer',
-                      background: selectedReg?.id === reg.id ? '#f0f9ff' : 'transparent',
-                    }}
-                  >
-                    <td style={{ padding: '12px 16px', fontSize: '15px', fontWeight: 'bold' }}>
-                      {reg.vehicleNumber}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '13px' }}>
-                      {reg.visitorName} ({reg.visitorRole})
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>
-                      {reg.purpose}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '13px', fontWeight: 'bold', color: '#0284c7' }}>
-                      {reg.freeMinutes}분 무료 ({reg.ticketsUsed}장)
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <span
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '12px',
-                          fontSize: '11px',
-                          fontWeight: 'bold',
-                          color: reg.status === 'active' ? '#166534' : '#64748b',
-                          background: reg.status === 'active' ? '#dcfce7' : '#f1f5f9',
-                        }}
+        <div>
+          <StandardDataTable
+            data={registrations}
+            keyExtractor={(reg) => reg.id}
+            emptyTitle="등록된 차량 내역이 없습니다."
+            onRowClick={(reg) => setSelectedReg(reg)}
+            columns={[
+              {
+                key: 'vehicleNumber',
+                header: '차량 번호',
+                render: (reg) => <span className="font-bold text-slate-900">{reg.vehicleNumber}</span>,
+              },
+              {
+                key: 'visitorName',
+                header: '방문자',
+                render: (reg) => (
+                  <span className="text-slate-700">
+                    {reg.visitorName} ({reg.visitorRole})
+                  </span>
+                ),
+              },
+              {
+                key: 'purpose',
+                header: '방문 목적',
+                render: (reg) => <span className="text-slate-600">{reg.purpose}</span>,
+              },
+              {
+                key: 'freeMinutes',
+                header: '할인 시간',
+                render: (reg) => (
+                  <span className="font-bold text-sky-600">
+                    {reg.freeMinutes}분 무료 ({reg.ticketsUsed}장)
+                  </span>
+                ),
+              },
+              {
+                key: 'status',
+                header: '상태',
+                render: (reg) => (
+                  <StatusBadge status={reg.status === 'active' ? 'success' : 'neutral'} size="sm">
+                    {reg.status === 'active' ? '주차 중' : '출차 완료'}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '관리',
+                render: (reg) => (
+                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopyNotice(reg)}
+                    >
+                      {copySuccess ? '복사됨!' : '안내문 복사'}
+                    </Button>
+                    {reg.status === 'active' && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleExitStatus(reg.id)}
                       >
-                        {reg.status === 'active' ? '주차 중' : '출차 완료'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCopyNotice(reg);
-                        }}
-                        style={{
-                          background: '#f1f5f9',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: '6px',
-                          padding: '4px 8px',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                          marginRight: '6px',
-                        }}
-                      >
-                        {copySuccess ? '복사됨!' : '안내문 복사'}
-                      </button>
-                      {reg.status === 'active' && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleExitStatus(reg.id);
-                          }}
-                          style={{
-                            background: '#fff',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: '6px',
-                            padding: '4px 8px',
-                            fontSize: '12px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          출차 처리
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                        출차 처리
+                      </Button>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
 
         {selectedReg && (
           <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>전자 주차 확인증</h2>
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setSelectedReg(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}
               >
                 ✕
-              </button>
+              </Button>
             </div>
 
             <div
@@ -336,166 +301,164 @@ export const ParkingValidatorView: React.FC = () => {
               dangerouslySetInnerHTML={{ __html: renderParkingPassSvg(selectedReg, selectedReg.freeMinutes) }}
             />
 
-            <button
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
               onClick={() => handleCopyNotice(selectedReg)}
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '8px',
-                border: 'none',
-                background: '#0284c7',
-                color: '#fff',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-              }}
+              className="w-full"
             >
               {copySuccess ? '안내 문구 복사 완료!' : '📢 카카오톡/문자 주차 안내 복사'}
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {/* 차량 등록 모달 */}
-      {showRegisterModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', width: '420px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px' }}>🅿️ 방문 고객 주차 등록</h2>
-            <form onSubmit={handleRegisterSubmit}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>차량 번호 (뒤 4자리 또는 전체) *</label>
-                <input
-                  type="text"
-                  value={vehicleNumber}
-                  onChange={(e) => setVehicleNumber(e.target.value)}
-                  placeholder="예: 12가 3456 또는 3456"
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>방문자 이름 *</label>
-                  <input
-                    type="text"
-                    value={visitorName}
-                    onChange={(e) => setVisitorName(e.target.value)}
-                    placeholder="예: 홍길동"
-                    required
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>구분</label>
-                  <select
-                    value={visitorRole}
-                    onChange={(e) => setVisitorRole(e.target.value)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  >
-                    <option value="학부모">학부모</option>
-                    <option value="고객">고객/회원</option>
-                    <option value="회원">회원</option>
-                    <option value="방문객">방문객/상담</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>무료 주차 시간</label>
-                <select
-                  value={freeMinutes}
-                  onChange={(e) => setFreeMinutes(Number(e.target.value))}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                >
-                  <option value={30}>30분 무료</option>
-                  <option value={60}>60분 (1시간) 무료</option>
-                  <option value={120}>120분 (2시간) 무료</option>
-                  <option value={180}>180분 (3시간) 무료</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowRegisterModal(false)}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#0284c7', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  {isSubmitting ? '등록 중...' : '주차 할인 적용'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showRegisterModal}
+        onClose={() => setShowRegisterModal(false)}
+        title="🅿️ 방문 고객 주차 등록"
+        maxWidth="sm"
+      >
+        <form onSubmit={handleRegisterSubmit} className="space-y-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">차량 번호 (뒤 4자리 또는 전체) *</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={vehicleNumber}
+              onChange={(e) => setVehicleNumber(e.target.value)}
+              placeholder="예: 12가 3456 또는 3456"
+              required
+            />
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">방문자 이름 *</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={visitorName}
+                onChange={(e) => setVisitorName(e.target.value)}
+                placeholder="예: 홍길동"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">구분</label>
+              <select
+                value={visitorRole}
+                onChange={(e) => setVisitorRole(e.target.value)}
+                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
+              >
+                <option value="학부모">학부모</option>
+                <option value="고객">고객/회원</option>
+                <option value="회원">회원</option>
+                <option value="방문객">방문객/상담</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">무료 주차 시간</label>
+            <select
+              value={freeMinutes}
+              onChange={(e) => setFreeMinutes(Number(e.target.value))}
+              className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
+            >
+              <option value={30}>30분 무료</option>
+              <option value={60}>60분 (1시간) 무료</option>
+              <option value={120}>120분 (2시간) 무료</option>
+              <option value={180}>180분 (3시간) 무료</option>
+            </select>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowRegisterModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? '등록 중...' : '주차 할인 적용'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 주차권 입고 등록 모달 */}
-      {showBatchModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', width: '420px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px' }}>📦 상가 관리소 주차권 입고 등록</h2>
-            <form onSubmit={handleBatchSubmit}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>구매 명칭 *</label>
-                <input
-                  type="text"
-                  value={batchName}
-                  onChange={(e) => setBatchName(e.target.value)}
-                  placeholder="예: 2026년 10월분 1시간권"
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>구매 수량 (장) *</label>
-                  <input
-                    type="number"
-                    value={purchasedQty}
-                    onChange={(e) => setPurchasedQty(Number(e.target.value))}
-                    min={1}
-                    required
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>장당 단가 (원)</label>
-                  <input
-                    type="number"
-                    value={unitCost}
-                    onChange={(e) => setUnitCost(Number(e.target.value))}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowBatchModal(false)}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#0284c7', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  {isSubmitting ? '입고 중...' : '입고 등록'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showBatchModal}
+        onClose={() => setShowBatchModal(false)}
+        title="📦 상가 관리소 주차권 입고 등록"
+        maxWidth="sm"
+      >
+        <form onSubmit={handleBatchSubmit} className="space-y-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">구매 명칭 *</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={batchName}
+              onChange={(e) => setBatchName(e.target.value)}
+              placeholder="예: 2026년 10월분 1시간권"
+              required
+            />
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">구매 수량 (장) *</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                value={purchasedQty}
+                onChange={(e) => setPurchasedQty(Number(e.target.value))}
+                min={1}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">장당 단가 (원)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                value={unitCost}
+                onChange={(e) => setUnitCost(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowBatchModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? '입고 중...' : '입고 등록'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

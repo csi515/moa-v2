@@ -15,7 +15,7 @@ import {
   remainingVolunteerSlots,
 } from '../domain/volunteerActivityEngine';
 import { useVolunteerManageAccess } from './VolunteerAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button } from '@/shared/components/ui';
 
 export const VolunteerListView: React.FC = () => {
   const { currentOrganization, selectedMembership } = useOrganization();
@@ -158,19 +158,21 @@ export const VolunteerListView: React.FC = () => {
               </p>
               <div className="flex flex-wrap gap-2">
                 {joined ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="md"
                     disabled={busyId === act.id || act.status === 'cancelled'}
-                    className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:opacity-50"
                     onClick={() => void handleCancel(act.id)}
                   >
                     {busyId === act.id ? '처리 중…' : '참여 취소'}
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="md"
                     disabled={!canJoin || !memberId || busyId === act.id}
-                    className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
                     onClick={() => void handleJoin(act.id)}
                   >
                     {!canJoin
@@ -178,7 +180,7 @@ export const VolunteerListView: React.FC = () => {
                       : busyId === act.id
                         ? '신청 중…'
                         : '참여하기'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </li>

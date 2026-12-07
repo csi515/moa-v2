@@ -10,7 +10,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { EmptyStateHero } from '@/shared/components/ui/EmptyStateHero';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   fetchLockers,
@@ -226,13 +226,15 @@ export const LockerManagementView: React.FC<LockerManagementViewProps> = ({
           <p className="mt-1 text-xs text-slate-500">{description}</p>
         </div>
 
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex min-h-[44px] h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white shadow-md shadow-indigo-100 transition hover:bg-slate-800 active:scale-95"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 mr-1" />
           + 사물함 추가
-        </button>
+        </Button>
       </div>
 
       {/* Status Legend & Section Filter */}
@@ -377,222 +379,206 @@ export const LockerManagementView: React.FC<LockerManagementViewProps> = ({
       )}
 
       {/* 회원 배정 모달 */}
-      {assignTargetLocker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="text-base font-bold text-slate-900">
-                사물함 #{assignTargetLocker.locker_number} 회원 배정
-              </h3>
-              <button
-                onClick={() => setAssignTargetLocker(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
+      <Modal
+        isOpen={Boolean(assignTargetLocker)}
+        onClose={() => setAssignTargetLocker(null)}
+        title={assignTargetLocker ? `사물함 #${assignTargetLocker.locker_number} 회원 배정` : '회원 배정'}
+        maxWidth="md"
+      >
+        <form onSubmit={handleAssignSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700">회원 이름 *</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="예: 홍길동"
+              className="mt-1"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700">휴대폰 번호</label>
+            <Input
+              type="tel"
+              inputSize="sm"
+              inputMode="tel"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              placeholder="010-0000-0000"
+              className="mt-1"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700">이용 기간 (일)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                min="1"
+                value={assignDurationDays}
+                onChange={(e) => setAssignDurationDays(Number(e.target.value))}
+                className="mt-1"
+              />
             </div>
 
-            <form onSubmit={handleAssignSubmit} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700">회원 이름 *</label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="예: 홍길동"
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">휴대폰 번호</label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="010-0000-0000"
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">이용 기간 (일)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={assignDurationDays}
-                    onChange={(e) => setAssignDurationDays(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">보증금 (원)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setAssignTargetLocker(null)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isAssigning}
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-900 px-5 text-xs font-bold text-white shadow-md shadow-indigo-100 hover:bg-slate-800 disabled:opacity-50"
-                >
-                  {isAssigning ? '배정 중...' : '배정 완료'}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-bold text-slate-700">보증금 (원)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                min="0"
+                step="1000"
+                value={depositAmount}
+                onChange={(e) => setDepositAmount(Number(e.target.value))}
+                className="mt-1"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setAssignTargetLocker(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isAssigning}
+            >
+              {isAssigning ? '배정 중...' : '배정 완료'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 점유 관리 모달 (연장/반납) */}
-      {manageTargetLocker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  사물함 #{manageTargetLocker.locker_number} 관리
-                </h3>
-                <p className="text-xs text-slate-500">
-                  배정 회원: {manageTargetLocker.assigned_customer_name || '회원'} (~{manageTargetLocker.expires_at})
-                </p>
-              </div>
-              <button
-                onClick={() => setManageTargetLocker(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
+      <Modal
+        isOpen={Boolean(manageTargetLocker)}
+        onClose={() => setManageTargetLocker(null)}
+        title={manageTargetLocker ? `사물함 #${manageTargetLocker.locker_number} 관리` : '사물함 관리'}
+        description={
+          manageTargetLocker
+            ? `배정 회원: ${manageTargetLocker.assigned_customer_name || '회원'} (~${manageTargetLocker.expires_at})`
+            : undefined
+        }
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          {/* 기간 연장 */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
+              <Calendar className="h-4 w-4 text-slate-800" />
+              기간 연장
             </div>
-
-            <div className="mt-5 space-y-4">
-              {/* 기간 연장 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
-                <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
-                  <Calendar className="h-4 w-4 text-slate-800" />
-                  기간 연장
-                </div>
-                <div className="mt-3 flex items-center gap-2">
-                  <select
-                    value={extendDays}
-                    onChange={(e) => setExtendDays(Number(e.target.value))}
-                    className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-900"
-                  >
-                    <option value={7}>7일 연장</option>
-                    <option value={15}>15일 연장</option>
-                    <option value={30}>30일 연장</option>
-                    <option value={60}>60일 연장</option>
-                    <option value={90}>90일 연장</option>
-                  </select>
-                  <button
-                    onClick={handleExtend}
-                    disabled={isManaging}
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
-                  >
-                    연장 적용
-                  </button>
-                </div>
-              </div>
-
-              {/* 반납 처리 */}
-              <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-4">
-                <div className="flex items-center gap-2 font-bold text-rose-900 text-xs">
-                  <RotateCcw className="h-4 w-4 text-rose-600" />
-                  사물함 반납 및 비우기
-                </div>
-                <p className="mt-1 text-[11px] text-rose-700">
-                  보증금 정산 완료 후 사물함을 즉시 비어있는 상태로 전환합니다.
-                </p>
-                <button
-                  onClick={handleRelease}
-                  disabled={isManaging}
-                  className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-xl bg-rose-600 px-4 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50"
-                >
-                  반납 확인 및 비우기
-                </button>
-              </div>
+            <div className="mt-3 flex items-center gap-2">
+              <select
+                value={extendDays}
+                onChange={(e) => setExtendDays(Number(e.target.value))}
+                className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-900"
+              >
+                <option value={7}>7일 연장</option>
+                <option value={15}>15일 연장</option>
+                <option value={30}>30일 연장</option>
+                <option value={60}>60일 연장</option>
+                <option value={90}>90일 연장</option>
+              </select>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={handleExtend}
+                disabled={isManaging}
+              >
+                연장 적용
+              </Button>
             </div>
           </div>
+
+          {/* 반납 처리 */}
+          <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-4">
+            <div className="flex items-center gap-2 font-bold text-rose-900 text-xs">
+              <RotateCcw className="h-4 w-4 text-rose-600" />
+              사물함 반납 및 비우기
+            </div>
+            <p className="mt-1 text-[11px] text-rose-700">
+              보증금 정산 완료 후 사물함을 즉시 비어있는 상태로 전환합니다.
+            </p>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleRelease}
+              disabled={isManaging}
+              className="mt-3 w-full"
+            >
+              반납 확인 및 비우기
+            </Button>
+          </div>
         </div>
-      )}
+      </Modal>
 
       {/* 신규 사물함 등록 모달 */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="text-base font-bold text-slate-900">새 사물함 등록</h3>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddLocker} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700">사물함 번호 *</label>
-                <input
-                  type="text"
-                  required
-                  value={newLockerNumber}
-                  onChange={(e) => setNewLockerNumber(e.target.value)}
-                  placeholder="예: 105, A-1"
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">구역(Section)</label>
-                <input
-                  type="text"
-                  value={newSection}
-                  onChange={(e) => setNewSection(e.target.value)}
-                  placeholder="예: 공용, 남성, 여성, VIP"
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isAdding}
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-900 px-5 text-xs font-bold text-white shadow-md shadow-indigo-100 hover:bg-slate-800 disabled:opacity-50"
-                >
-                  {isAdding ? '등록 중...' : '등록 완료'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="새 사물함 등록"
+        maxWidth="sm"
+      >
+        <form onSubmit={handleAddLocker} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700">사물함 번호 *</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newLockerNumber}
+              onChange={(e) => setNewLockerNumber(e.target.value)}
+              placeholder="예: 105, A-1"
+              className="mt-1"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700">구역(Section)</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={newSection}
+              onChange={(e) => setNewSection(e.target.value)}
+              placeholder="예: 공용, 남성, 여성, VIP"
+              className="mt-1"
+            />
+          </div>
+
+          <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsAddModalOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isAdding}
+            >
+              {isAdding ? '등록 중...' : '등록 완료'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

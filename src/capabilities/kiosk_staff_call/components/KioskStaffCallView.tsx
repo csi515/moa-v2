@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Button } from '@/shared/components/ui';
 import {
   BellRing,
   VolumeX,
@@ -101,29 +102,23 @@ export function KioskStaffCallView() {
         </div>
 
         <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={viewMode === 'board' ? 'primary' : 'ghost'}
             onClick={() => setViewMode('board')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              viewMode === 'board'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             카운터 벨보드 화면
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={viewMode === 'pad' ? 'primary' : 'ghost'}
             onClick={() => setViewMode('pad')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-              viewMode === 'pad'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
-            <Tablet className="w-3.5 h-3.5" />
+            <Tablet className="w-3.5 h-3.5 mr-1" />
             좌석/룸 고객 터치패드
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -236,22 +231,24 @@ export function KioskStaffCallView() {
 
                 <div className="flex items-center gap-2">
                   {req.status === 'pending' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleStatusChange(req.id, 'in_progress')}
-                      className="px-3.5 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold hover:bg-amber-600 shadow-xs"
                     >
                       접수 이동
-                    </button>
+                    </Button>
                   )}
                   {req.status !== 'resolved' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleStatusChange(req.id, 'resolved')}
-                      className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1"
                     >
-                      <Check className="w-3.5 h-3.5" /> 완료 처리
-                    </button>
+                      <Check className="w-3.5 h-3.5 mr-1" /> 완료 처리
+                    </Button>
                   )}
                 </div>
               </div>
@@ -292,81 +289,91 @@ export function KioskStaffCallView() {
 
           {/* 원터치 요청 버튼 그리드 */}
           <div className="grid grid-cols-2 gap-3.5">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => handleSendCall('temperature', '에어컨/난방 온도를 조절해 주세요')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-slate-900 hover:bg-slate-50/40 text-left transition-all space-y-2 group shadow-2xs"
+              className="h-auto p-4 rounded-2xl text-left justify-start flex-col items-start gap-2"
             >
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Thermometer className="w-5 h-5" />
               </div>
               <div>
                 <strong className="block text-sm font-extrabold text-slate-800">온도 조절 요청</strong>
-                <span className="text-[11px] text-slate-500">실내 냉난방 온도 조절</span>
+                <span className="text-[11px] font-normal text-slate-500">실내 냉난방 온도 조절</span>
               </div>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => handleSendCall('water_dishes', '추가 물/식기/냅킨을 가져다 주세요')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-slate-900 hover:bg-slate-50/40 text-left transition-all space-y-2 group shadow-2xs"
+              className="h-auto p-4 rounded-2xl text-left justify-start flex-col items-start gap-2"
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
               <div>
                 <strong className="block text-sm font-extrabold text-slate-800">물 / 비품 추가</strong>
-                <span className="text-[11px] text-slate-500">식기, 냅킨, 물품 요청</span>
+                <span className="text-[11px] font-normal text-slate-500">식기, 냅킨, 물품 요청</span>
               </div>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => handleSendCall('equipment_issue', '기기/센서가 작동하지 않습니다')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-slate-900 hover:bg-slate-50/40 text-left transition-all space-y-2 group shadow-2xs"
+              className="h-auto p-4 rounded-2xl text-left justify-start flex-col items-start gap-2"
             >
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Wrench className="w-5 h-5" />
               </div>
               <div>
                 <strong className="block text-sm font-extrabold text-slate-800">장비 / 기기 오류</strong>
-                <span className="text-[11px] text-slate-500">스크린 센서/PC 점검</span>
+                <span className="text-[11px] font-normal text-slate-500">스크린 센서/PC 점검</span>
               </div>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => handleSendCall('cleaning', '좌석/룸 청소 및 정리가 필요합니다')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-slate-900 hover:bg-slate-50/40 text-left transition-all space-y-2 group shadow-2xs"
+              className="h-auto p-4 rounded-2xl text-left justify-start flex-col items-start gap-2"
             >
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
                 <strong className="block text-sm font-extrabold text-slate-800">청소 / 정리 요청</strong>
-                <span className="text-[11px] text-slate-500">테이블/바닥 청소</span>
+                <span className="text-[11px] font-normal text-slate-500">테이블/바닥 청소</span>
               </div>
-            </button>
+            </Button>
           </div>
 
           {/* 스터디카페 무음 소음 민원 전용 버튼 */}
           <div className="pt-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               onClick={() => handleSendCall('silent_report', '주변 소음/정숙 유지 민원 접수')}
-              className="w-full p-4 rounded-2xl border-2 border-violet-200 bg-violet-50/50 hover:bg-violet-100/50 text-left transition-all flex items-center justify-between"
+              className="w-full h-auto p-4 rounded-2xl border-2 border-violet-200 bg-violet-50/50 hover:bg-violet-100/50 justify-between"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 text-left">
                 <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center">
                   <VolumeX className="w-5 h-5" />
                 </div>
                 <div>
                   <strong className="block text-sm font-extrabold text-violet-950">정숙 구역 무음 소음 신고</strong>
-                  <span className="text-[11px] text-violet-600">소리 없이 직원 화면으로만 조용히 전달됩니다.</span>
+                  <span className="text-[11px] font-normal text-violet-600">소리 없이 직원 화면으로만 조용히 전달됩니다.</span>
                 </div>
               </div>
               <span className="text-xs font-bold text-violet-700 px-3 py-1 bg-white rounded-xl shadow-2xs">신고하기</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}

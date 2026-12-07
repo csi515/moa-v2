@@ -19,6 +19,7 @@ import {
   Archive,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import {
   calculateExpiryDate,
@@ -280,13 +281,15 @@ export const LostFoundManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 transition"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-4 h-4 mr-1" />
             습득물 등록
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -369,300 +372,268 @@ export const LostFoundManagementView: React.FC = () => {
 
         {/* 검색 인풋 */}
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input
+          <Input
             type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="품목명, 습득장소, 관리코드 검색..."
-            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
         </div>
       </div>
 
       {/* 분실물 리스트 테이블 */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        {filteredItems.length === 0 ? (
-          <div className="text-center py-16 text-slate-400">
-            <PackageSearch className="w-12 h-12 mx-auto mb-2 opacity-30" />
-            <p className="text-sm font-medium">해당 조건의 분실물이 없습니다.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 uppercase bg-slate-50">
-                  <th className="py-3 px-4">관리코드 / 품목</th>
-                  <th className="py-3 px-4">카테고리</th>
-                  <th className="py-3 px-4">습득 장소 & 일시</th>
-                  <th className="py-3 px-4">보관 위치</th>
-                  <th className="py-3 px-4">보관 기한 (D-Day)</th>
-                  <th className="py-3 px-4">상태</th>
-                  <th className="py-3 px-4 text-center">관리 액션</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredItems.map((item) => {
-                  const effectiveStatus = evaluateLostItemEffectiveStatus(item, todayStr);
-                  const expiryDate = calculateExpiryDate(item.foundAt, item.retentionDays);
-                  const daysRemaining = calculateDaysRemaining(expiryDate, todayStr);
-
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-50 transition">
-                      {/* 관리코드 및 품목명 */}
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-900">{item.title}</div>
-                        <div className="text-xs text-slate-400 font-mono mt-0.5">
-                          {item.itemCode}
-                        </div>
-                        {item.notes && (
-                          <div className="text-xs text-slate-500 mt-1 italic">
-                            특징: {item.notes}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* 카테고리 */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="inline-block px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">
-                          {CATEGORY_LABELS[item.category]}
-                        </span>
-                      </td>
-
-                      {/* 습득 장소 & 일시 */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 text-slate-800">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{item.foundLocation}</span>
-                        </div>
-                        <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          <span>{item.foundAt} 습득</span>
-                        </div>
-                      </td>
-
-                      {/* 보관 위치 */}
-                      <td className="py-3.5 px-4 whitespace-nowrap text-slate-700">
-                        {item.storageLocation}
-                      </td>
-
-                      {/* 보관 기한 D-Day */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {effectiveStatus === 'CLAIMED' ? (
-                          <span className="text-xs text-slate-400">수령 완료</span>
-                        ) : effectiveStatus === 'DISPOSED' || effectiveStatus === 'DONATED' ? (
-                          <span className="text-xs text-slate-400">처리 종결</span>
-                        ) : daysRemaining <= 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-700">
-                            <AlertTriangle className="w-3 h-3" />
-                            만료됨 (D+{Math.abs(daysRemaining)})
-                          </span>
-                        ) : daysRemaining <= 7 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">
-                            <Clock className="w-3 h-3" />
-                            D-{daysRemaining} (임박)
-                          </span>
-                        ) : (
-                          <span className="inline-block px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">
-                            D-{daysRemaining} ({expiryDate} 만료)
-                          </span>
-                        )}
-                      </td>
-
-                      {/* 상태 배지 */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {effectiveStatus === 'STORED' && (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            보관 중
-                          </span>
-                        )}
-                        {effectiveStatus === 'EXPIRED' && (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            보관 만료
-                          </span>
-                        )}
-                        {effectiveStatus === 'CLAIMED' && (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                            본인 수령
-                          </span>
-                        )}
-                        {effectiveStatus === 'DISPOSED' && (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200 text-slate-700">
-                            폐기 완료
-                          </span>
-                        )}
-                        {effectiveStatus === 'DONATED' && (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                            기부 완료
-                          </span>
-                        )}
-                      </td>
-
-                      {/* 액션 버튼 */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        {effectiveStatus === 'STORED' || effectiveStatus === 'EXPIRED' ? (
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              onClick={() => {
-                                setClaimingItem(item);
-                                setClaimantName('');
-                                setClaimantPhone('');
-                              }}
-                              className="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs font-medium hover:bg-emerald-700 transition"
-                            >
-                              수령 확인
-                            </button>
-                            {effectiveStatus === 'EXPIRED' && (
-                              <button
-                                onClick={() => handleDisposeItem(item, 'disposed')}
-                                className="px-2 py-1 border border-red-300 text-red-600 rounded text-xs hover:bg-red-50 transition"
-                                title="규정 폐기"
-                              >
-                                폐기
-                              </button>
-                            )}
-                          </div>
-                        ) : effectiveStatus === 'CLAIMED' && item.claimant ? (
-                          <div className="text-xs text-slate-500">
-                            {item.claimant.name} ({item.claimant.phone.slice(-4)})
-                          </div>
-                        ) : (
-                          <span className="text-xs text-slate-400">-</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <StandardDataTable
+        data={filteredItems}
+        keyExtractor={(item) => item.id}
+        emptyTitle="해당 조건의 분실물이 없습니다."
+        columns={[
+          {
+            key: 'title',
+            header: '관리코드 / 품목',
+            render: (item) => (
+              <div>
+                <div className="font-semibold text-slate-900">{item.title}</div>
+                <div className="text-xs text-slate-400 font-mono mt-0.5">{item.itemCode}</div>
+                {item.notes && (
+                  <div className="text-xs text-slate-500 mt-1 italic">특징: {item.notes}</div>
+                )}
+              </div>
+            ),
+          },
+          {
+            key: 'category',
+            header: '카테고리',
+            render: (item) => (
+              <StatusBadge status="neutral" size="sm">
+                {CATEGORY_LABELS[item.category]}
+              </StatusBadge>
+            ),
+          },
+          {
+            key: 'foundLocation',
+            header: '습득 장소 & 일시',
+            render: (item) => (
+              <div className="whitespace-nowrap">
+                <div className="flex items-center gap-1.5 text-slate-800">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{item.foundLocation}</span>
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  <span>{item.foundAt} 습득</span>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: 'storageLocation',
+            header: '보관 위치',
+            render: (item) => <span className="whitespace-nowrap text-slate-700">{item.storageLocation}</span>,
+          },
+          {
+            key: 'dDay',
+            header: '보관 기한 (D-Day)',
+            render: (item) => {
+              const effectiveStatus = evaluateLostItemEffectiveStatus(item, todayStr);
+              const expiryDate = calculateExpiryDate(item.foundAt, item.retentionDays);
+              const daysRemaining = calculateDaysRemaining(expiryDate, todayStr);
+              if (effectiveStatus === 'CLAIMED') {
+                return <span className="text-xs text-slate-400">수령 완료</span>;
+              }
+              if (effectiveStatus === 'DISPOSED' || effectiveStatus === 'DONATED') {
+                return <span className="text-xs text-slate-400">처리 종결</span>;
+              }
+              if (daysRemaining <= 0) {
+                return (
+                  <StatusBadge status="danger" size="sm">
+                    만료됨 (D+{Math.abs(daysRemaining)})
+                  </StatusBadge>
+                );
+              }
+              if (daysRemaining <= 7) {
+                return (
+                  <StatusBadge status="warning" size="sm">
+                    D-{daysRemaining} (임박)
+                  </StatusBadge>
+                );
+              }
+              return (
+                <StatusBadge status="info" size="sm">
+                  D-{daysRemaining} ({expiryDate} 만료)
+                </StatusBadge>
+              );
+            },
+          },
+          {
+            key: 'status',
+            header: '상태',
+            render: (item) => {
+              const effectiveStatus = evaluateLostItemEffectiveStatus(item, todayStr);
+              if (effectiveStatus === 'STORED') return <StatusBadge status="info" size="sm">보관 중</StatusBadge>;
+              if (effectiveStatus === 'EXPIRED') return <StatusBadge status="danger" size="sm">보관 만료</StatusBadge>;
+              if (effectiveStatus === 'CLAIMED') return <StatusBadge status="success" size="sm">본인 수령</StatusBadge>;
+              if (effectiveStatus === 'DISPOSED') return <StatusBadge status="neutral" size="sm">폐기 완료</StatusBadge>;
+              return <StatusBadge status="neutral" size="sm">기부 완료</StatusBadge>;
+            },
+          },
+          {
+            key: 'actions',
+            header: '관리 액션',
+            align: 'center',
+            render: (item) => {
+              const effectiveStatus = evaluateLostItemEffectiveStatus(item, todayStr);
+              if (effectiveStatus === 'STORED' || effectiveStatus === 'EXPIRED') {
+                return (
+                  <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setClaimingItem(item);
+                        setClaimantName('');
+                        setClaimantPhone('');
+                      }}
+                    >
+                      수령 확인
+                    </Button>
+                    {effectiveStatus === 'EXPIRED' && (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => handleDisposeItem(item, 'disposed')}
+                        title="규정 폐기"
+                      >
+                        폐기
+                      </Button>
+                    )}
+                  </div>
+                );
+              }
+              if (effectiveStatus === 'CLAIMED' && item.claimant) {
+                return (
+                  <div className="text-xs text-slate-500">
+                    {item.claimant.name} ({item.claimant.phone.slice(-4)})
+                  </div>
+                );
+              }
+              return <span className="text-xs text-slate-400">-</span>;
+            },
+          },
+        ]}
+      />
 
       {/* 신규 습득물 등록 모달 */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-bold text-slate-900">신규 분실물·습득물 등록</h3>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600"
+      <Modal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        title="신규 분실물·습득물 등록"
+        maxWidth="md"
+      >
+        <form onSubmit={handleAddItem} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">품목명</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="예: 애플워치 시리즈 8, 나이키 운동화 등"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">카테고리</label>
+              <select
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value as LostItemCategory)}
+                className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
-                ✕
-              </button>
+                <option value="electronics">전자기기</option>
+                <option value="clothing">의류/신발</option>
+                <option value="card_wallet">지갑/카드</option>
+                <option value="accessory">귀금속/잡화</option>
+                <option value="sports_equipment">운동용품</option>
+                <option value="other">기타</option>
+              </select>
             </div>
 
-            <form onSubmit={handleAddItem} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">품목명</label>
-                <input
-                  type="text"
-                  required
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="예: 애플워치 시리즈 8, 나이키 운동화 등"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">카테고리</label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as LostItemCategory)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  >
-                    <option value="electronics">전자기기</option>
-                    <option value="clothing">의류/신발</option>
-                    <option value="card_wallet">지갑/카드</option>
-                    <option value="accessory">귀금속/잡화</option>
-                    <option value="sports_equipment">운동용품</option>
-                    <option value="other">기타</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    보관 장소
-                  </label>
-                  <input
-                    type="text"
-                    value={newStorageLocation}
-                    onChange={(e) => setNewStorageLocation(e.target.value)}
-                    placeholder="예: 안내데스크 1번 금고"
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">습득 장소</label>
-                <input
-                  type="text"
-                  required
-                  value={newFoundLocation}
-                  onChange={(e) => setNewFoundLocation(e.target.value)}
-                  placeholder="예: 남자 락커룸 42번 앞, 샤워실 선반, 타석 5번 등"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  특이사항 및 외관 특징
-                </label>
-                <textarea
-                  rows={2}
-                  value={newNotes}
-                  onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="색상, 흠집, 케이스 착용 여부 등 식별 특징"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-
-              <div className="bg-amber-50 p-3 rounded-lg text-xs text-amber-800 flex items-start gap-2">
-                <Clock className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span>
-                  등록 즉시 법적 기본 보관 기한 30일이 카운트다운되며, 만료 7일 전 안내 알림이 활성화됩니다.
-                </span>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700"
-                >
-                  등록 완료
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">보관 장소</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={newStorageLocation}
+                onChange={(e) => setNewStorageLocation(e.target.value)}
+                placeholder="예: 안내데스크 1번 금고"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">습득 장소</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newFoundLocation}
+              onChange={(e) => setNewFoundLocation(e.target.value)}
+              placeholder="예: 남자 락커룸 42번 앞, 샤워실 선반, 타석 5번 등"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">특이사항 및 외관 특징</label>
+            <textarea
+              rows={2}
+              value={newNotes}
+              onChange={(e) => setNewNotes(e.target.value)}
+              placeholder="색상, 흠집, 케이스 착용 여부 등 식별 특징"
+              className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div className="bg-amber-50 p-3 rounded-lg text-xs text-amber-800 flex items-start gap-2">
+            <Clock className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <span>
+              등록 즉시 법적 기본 보관 기한 30일이 카운트다운되며, 만료 7일 전 안내 알림이 활성화됩니다.
+            </span>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAddModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+            >
+              등록 완료
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 본인 수령 확인 모달 */}
-      {claimingItem && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-bold text-slate-900">본인 수령 및 인계 처리</h3>
-              <button
-                onClick={() => setClaimingItem(null)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(claimingItem)}
+        onClose={() => setClaimingItem(null)}
+        title="본인 수령 및 인계 처리"
+        maxWidth="md"
+      >
+        {claimingItem && (
+          <div className="space-y-4">
             <div className="bg-slate-50 p-3 rounded-lg text-sm">
               <div className="font-semibold text-slate-900">{claimingItem.title}</div>
               <div className="text-xs text-slate-500 mt-1">
@@ -672,35 +643,31 @@ export const LostFoundManagementView: React.FC = () => {
 
             <form onSubmit={handleClaimSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  수령인 성함
-                </label>
-                <input
+                <label className="block text-xs font-medium text-slate-700 mb-1">수령인 성함</label>
+                <Input
                   type="text"
+                  inputSize="sm"
                   required
                   value={claimantName}
                   onChange={(e) => setClaimantName(e.target.value)}
                   placeholder="예: 홍길동"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">연락처</label>
-                <input
+                <Input
                   type="tel"
+                  inputSize="sm"
                   required
                   value={claimantPhone}
                   onChange={(e) => setClaimantPhone(e.target.value)}
                   placeholder="010-0000-0000"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  본인 확인 방법
-                </label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">본인 확인 방법</label>
                 <select
                   value={verificationMethod}
                   onChange={(e) =>
@@ -715,37 +682,37 @@ export const LostFoundManagementView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  인계 비고 (선택)
-                </label>
-                <input
+                <label className="block text-xs font-medium text-slate-700 mb-1">인계 비고 (선택)</label>
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={claimantNote}
                   onChange={(e) => setClaimantNote(e.target.value)}
                   placeholder="예: 락커 카드키 지참 확인"
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setClaimingItem(null)}
-                  className="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-50"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
+                  variant="primary"
+                  size="sm"
                 >
                   인계 확인 완료
-                </button>
+                </Button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

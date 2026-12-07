@@ -8,7 +8,7 @@ import {
   type EvaluatorRole,
   type ChangeOrderEvaluation,
 } from '../domain/changeManagementEngine';
-import { StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
+import { StatusBadge, type StatusBadgeTone, Button, Input, Modal } from '@/shared/components/ui';
 
 export interface ChangeOrderRecord {
   id: string;
@@ -292,18 +292,19 @@ export const ChangeManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg shadow-sm transition-colors"
           >
             + 신규 ECN 기안
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* 4M 카테고리 탭 필터 */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         {[
           { id: 'all', label: '전체 보기' },
           { id: 'man', label: '작업자 (Man)' },
@@ -312,17 +313,15 @@ export const ChangeManagementView: React.FC = () => {
           { id: 'method', label: '작업방법 (Method)' },
           { id: 'spec', label: '제품 규격 (Spec)' },
         ].map((tab) => (
-          <button
+          <Button
             key={tab.id}
+            type="button"
+            size="sm"
+            variant={selectedCategory === tab.id ? 'primary' : 'ghost'}
             onClick={() => setSelectedCategory(tab.id)}
-            className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              selectedCategory === tab.id
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-            }`}
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -441,13 +440,14 @@ export const ChangeManagementView: React.FC = () => {
                   <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     부서별 사전 영향도 평가 ({currentEvaluations.length}건)
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowEvaluationModal(true)}
-                    className="text-xs text-blue-600 hover:text-blue-700 font-medium"
                   >
                     + 평가 의견 등록
-                  </button>
+                  </Button>
                 </div>
 
                 {currentEvaluations.length === 0 ? (
@@ -518,14 +518,15 @@ export const ChangeManagementView: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                     {/* Phase 1 전자결재 상신 버튼 */}
                     {selectedOrder.status !== 'applied' && !selectedOrder.approval_request_id && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={handleLinkApprovalWorkflow}
                         disabled={isSubmittingApproval}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
                       >
                         {isSubmittingApproval ? '상신 중...' : '전자결재 승인선 상신 (Approval Workflow)'}
-                      </button>
+                      </Button>
                     )}
 
                     {selectedOrder.approval_request_id && (
@@ -536,26 +537,28 @@ export const ChangeManagementView: React.FC = () => {
 
                     {/* 승인 완료 처리 (단독 승인) */}
                     {readiness.canApprove && selectedOrder.status !== 'approved' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={handleDirectApprove}
                         disabled={isUpdatingOrder}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors"
                       >
                         최종 합의 승인 (Approve)
-                      </button>
+                      </Button>
                     )}
 
                     {/* 현장 최종 적용 처리 */}
                     {readiness.canApply && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={handleApplyChangeOrder}
                         disabled={isUpdatingOrder}
-                        className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition-colors"
                       >
                         현장 최종 적용 완료 (Apply ECN)
-                      </button>
+                      </Button>
                     )}
 
                     {selectedOrder.status === 'applied' && (
@@ -576,226 +579,222 @@ export const ChangeManagementView: React.FC = () => {
       </div>
 
       {/* 신규 ECN 모달 */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              신규 4M 변경 통지서(ECN) 기안
-            </h3>
-            <form onSubmit={handleCreateOrder} className="space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold mb-1">변경 제목</label>
-                <input
-                  type="text"
-                  required
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="예: CNC 가공 툴 교체 및 절삭유 스펙 변경"
-                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">4M 카테고리</label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as FourMCategory)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  >
-                    <option value="man">작업자 (Man)</option>
-                    <option value="machine">설비 (Machine)</option>
-                    <option value="material">원자재 (Material)</option>
-                    <option value="method">작업방법 (Method)</option>
-                    <option value="spec">제품 규격 (Spec)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">위험 수준</label>
-                  <select
-                    value={newRisk}
-                    onChange={(e) => setNewRisk(e.target.value as RiskLevel)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  >
-                    <option value="low">낮음 (Low)</option>
-                    <option value="medium">중간 (Medium)</option>
-                    <option value="high">높음 (High)</option>
-                    <option value="critical">치명적 (Critical)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold mb-1">변경 사유</label>
-                <textarea
-                  required
-                  rows={2}
-                  value={newReason}
-                  onChange={(e) => setNewReason(e.target.value)}
-                  placeholder="원가 절감, 품질 개선, 부품 단종 등 변경 사유 입력"
-                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">변경 전 (Before)</label>
-                  <textarea
-                    rows={2}
-                    value={newBefore}
-                    onChange={(e) => setNewBefore(e.target.value)}
-                    placeholder="기존 부품 번호, 기존 절삭유 모델 등"
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">변경 후 (After)</label>
-                  <textarea
-                    rows={2}
-                    value={newAfter}
-                    onChange={(e) => setNewAfter(e.target.value)}
-                    placeholder="신규 부품 사양, 개선된 가공 속도 등"
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">적용 예정일</label>
-                  <input
-                    type="date"
-                    value={newEffectiveDate}
-                    onChange={(e) => setNewEffectiveDate(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">기안자명</label>
-                  <input
-                    type="text"
-                    value={newRequesterName}
-                    onChange={(e) => setNewRequesterName(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-600 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isCreatingOrder}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow"
-                >
-                  {isCreatingOrder ? '등록 중...' : 'ECN 등록'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="신규 4M 변경 통지서(ECN) 기안"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreateOrder} className="space-y-3 text-xs">
+          <div>
+            <label className="block font-semibold mb-1">변경 제목</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="예: CNC 가공 툴 교체 및 절삭유 스펙 변경"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold mb-1">4M 카테고리</label>
+              <select
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value as FourMCategory)}
+                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+              >
+                <option value="man">작업자 (Man)</option>
+                <option value="machine">설비 (Machine)</option>
+                <option value="material">원자재 (Material)</option>
+                <option value="method">작업방법 (Method)</option>
+                <option value="spec">제품 규격 (Spec)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">위험 수준</label>
+              <select
+                value={newRisk}
+                onChange={(e) => setNewRisk(e.target.value as RiskLevel)}
+                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+              >
+                <option value="low">낮음 (Low)</option>
+                <option value="medium">중간 (Medium)</option>
+                <option value="high">높음 (High)</option>
+                <option value="critical">치명적 (Critical)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold mb-1">변경 사유</label>
+            <textarea
+              required
+              rows={2}
+              value={newReason}
+              onChange={(e) => setNewReason(e.target.value)}
+              placeholder="원가 절감, 품질 개선, 부품 단종 등 변경 사유 입력"
+              className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold mb-1">변경 전 (Before)</label>
+              <textarea
+                rows={2}
+                value={newBefore}
+                onChange={(e) => setNewBefore(e.target.value)}
+                placeholder="기존 부품 번호, 기존 절삭유 모델 등"
+                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">변경 후 (After)</label>
+              <textarea
+                rows={2}
+                value={newAfter}
+                onChange={(e) => setNewAfter(e.target.value)}
+                placeholder="신규 부품 사양, 개선된 가공 속도 등"
+                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold mb-1">적용 예정일</label>
+              <Input
+                type="date"
+                inputSize="sm"
+                value={newEffectiveDate}
+                onChange={(e) => setNewEffectiveDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">기안자명</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={newRequesterName}
+                onChange={(e) => setNewRequesterName(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowCreateModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isCreatingOrder}
+            >
+              {isCreatingOrder ? '등록 중...' : 'ECN 등록'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 부서 영향도 평가 모달 */}
-      {showEvaluationModal && selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              부서별 영향도 평가 및 승인 의견
-            </h3>
-            <p className="text-xs text-slate-500">
-              대상: {selectedOrder.change_number} - {selectedOrder.title}
-            </p>
-            <form onSubmit={handleCreateEvaluation} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">평가 부서/역할</label>
-                  <select
-                    value={evalRole}
-                    onChange={(e) => setEvalRole(e.target.value as EvaluatorRole)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  >
-                    <option value="quality">품질관리 (Quality)</option>
-                    <option value="production">생산운영 (Production)</option>
-                    <option value="safety">안전환경 (Safety)</option>
-                    <option value="engineering">설계/기술 (Engineering)</option>
-                    <option value="procurement">구매자재 (Procurement)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">검토자명</label>
-                  <input
-                    type="text"
-                    required
-                    value={evalName}
-                    onChange={(e) => setEvalName(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold mb-1">영향도 평가 및 검토 소견</label>
-                <textarea
-                  required
-                  rows={3}
-                  value={evalImpact}
-                  onChange={(e) => setEvalImpact(e.target.value)}
-                  placeholder="품질 신뢰성, 공정 공수, 안전 위해성, 재고 폐기 영향 등 상세 기록"
-                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold mb-1">판정 결과</label>
-                <div className="flex items-center gap-4 pt-1">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="evalApproval"
-                      checked={evalIsApproved}
-                      onChange={() => setEvalIsApproved(true)}
-                    />
-                    <span className="text-emerald-700 font-semibold">적합 / 승인 동의</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="evalApproval"
-                      checked={!evalIsApproved}
-                      onChange={() => setEvalIsApproved(false)}
-                    />
-                    <span className="text-rose-700 font-semibold">부적합 / 반려</span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowEvaluationModal(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-600 hover:bg-slate-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isCreatingEvaluation}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow"
-                >
-                  {isCreatingEvaluation ? '저장 중...' : '평가 저장'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showEvaluationModal && Boolean(selectedOrder)}
+        onClose={() => setShowEvaluationModal(false)}
+        title="부서별 영향도 평가 및 승인 의견"
+        description={selectedOrder ? `대상: ${selectedOrder.change_number} - ${selectedOrder.title}` : undefined}
+        maxWidth="md"
+      >
+        <form onSubmit={handleCreateEvaluation} className="space-y-3 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold mb-1">평가 부서/역할</label>
+              <select
+                value={evalRole}
+                onChange={(e) => setEvalRole(e.target.value as EvaluatorRole)}
+                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+              >
+                <option value="quality">품질관리 (Quality)</option>
+                <option value="production">생산운영 (Production)</option>
+                <option value="safety">안전환경 (Safety)</option>
+                <option value="engineering">설계/기술 (Engineering)</option>
+                <option value="procurement">구매자재 (Procurement)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">검토자명</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                required
+                value={evalName}
+                onChange={(e) => setEvalName(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block font-semibold mb-1">영향도 평가 및 검토 소견</label>
+            <textarea
+              required
+              rows={3}
+              value={evalImpact}
+              onChange={(e) => setEvalImpact(e.target.value)}
+              placeholder="품질 신뢰성, 공정 공수, 안전 위해성, 재고 폐기 영향 등 상세 기록"
+              className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold mb-1">판정 결과</label>
+            <div className="flex items-center gap-3 pt-1">
+              <Button
+                type="button"
+                size="sm"
+                variant={evalIsApproved ? 'primary' : 'outline'}
+                onClick={() => setEvalIsApproved(true)}
+              >
+                적합 / 승인 동의
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={!evalIsApproved ? 'danger' : 'outline'}
+                onClick={() => setEvalIsApproved(false)}
+              >
+                부적합 / 반려
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEvaluationModal(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isCreatingEvaluation}
+            >
+              {isCreatingEvaluation ? '저장 중...' : '평가 저장'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { todayIsoLocal } from '@/shared/utils/localDate';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import {
   BookOpen,
   ShieldCheck,
@@ -362,14 +363,15 @@ export const WorkplacePolicyManagementView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setActiveModal('create')}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-all"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 mr-1" />
             <span>새 사규 등록</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -428,29 +430,27 @@ export const WorkplacePolicyManagementView: React.FC = () => {
             { id: 'compensation', label: '수당·보상' },
             { id: 'general', label: '공통' },
           ].map((cat) => (
-            <button
+            <Button
               key={cat.id}
               type="button"
+              size="sm"
+              variant={selectedCategory === cat.id ? 'primary' : 'outline'}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedCategory === cat.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+              className="whitespace-nowrap"
             >
               {cat.label}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="relative sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
+          <Input
             type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
             placeholder="사규 명칭 또는 본문 검색..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
         </div>
       </div>
@@ -487,15 +487,16 @@ export const WorkplacePolicyManagementView: React.FC = () => {
                     <h3 className="text-base font-bold text-slate-900">{pol.title}</h3>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     title="사규 개정 (새 버전 등록 시 기존 직원 재서약 요구)"
                     onClick={() => handleRevisePolicy(pol)}
-                    className="text-xs text-slate-500 hover:text-slate-800 font-semibold flex items-center gap-1 p-1"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-3.5 h-3.5 mr-1" />
                     <span>개정(v{pol.version + 1})</span>
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto">
@@ -512,17 +513,18 @@ export const WorkplacePolicyManagementView: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setSelectedPolicy(pol);
                       setActiveModal('sign');
                     }}
-                    className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition-all flex items-center gap-1"
                   >
-                    <FileSignature className="w-3.5 h-3.5" />
+                    <FileSignature className="w-3.5 h-3.5 mr-1" />
                     <span>전자 서약하기</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -531,113 +533,96 @@ export const WorkplacePolicyManagementView: React.FC = () => {
       </div>
 
       {/* 새 사규 등록 모달 */}
-      {activeModal === 'create' && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-in fade-in">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">새 매장 사규·내규 등록</h3>
-              <button
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreatePolicy} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">사규 명칭</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="예: 고객 서비스 복무 수칙"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
-                <select
-                  value={formCategory}
-                  onChange={(e) => setFormCategory(e.target.value as PolicyCategory)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 font-semibold"
-                >
-                  <option value="service_code">복무 및 서비스 수칙</option>
-                  <option value="safety_rule">매장 안전 및 비상 대피</option>
-                  <option value="dormitory_rule">휴게실 및 공용 시설 내규</option>
-                  <option value="compensation">인센티브 및 수당 규정</option>
-                  <option value="general">일반 매장 공통 규정</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">내규 본문</label>
-                <textarea
-                  required
-                  rows={5}
-                  placeholder="조항별 구체적인 수칙 내용을 입력하세요..."
-                  value={formContent}
-                  onChange={(e) => setFormContent(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="mandatoryCheck"
-                  checked={formIsMandatory}
-                  onChange={(e) => setFormIsMandatory(e.target.checked)}
-                  className="w-4 h-4 rounded text-slate-800 border-slate-300"
-                />
-                <label htmlFor="mandatoryCheck" className="text-xs font-semibold text-slate-700 cursor-pointer">
-                  직원 필수 서약 항목으로 지정 (미서약 시 알림 및 시스템 제한)
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveModal(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-xs"
-                >
-                  등록하기
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={activeModal === 'create'}
+        onClose={() => setActiveModal(null)}
+        title="새 매장 사규·내규 등록"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreatePolicy} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">사규 명칭</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              placeholder="예: 고객 서비스 복무 수칙"
+              value={formTitle}
+              onChange={(e) => setFormTitle(e.target.value)}
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
+            <select
+              value={formCategory}
+              onChange={(e) => setFormCategory(e.target.value as PolicyCategory)}
+              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 font-semibold"
+            >
+              <option value="service_code">복무 및 서비스 수칙</option>
+              <option value="safety_rule">매장 안전 및 비상 대피</option>
+              <option value="dormitory_rule">휴게실 및 공용 시설 내규</option>
+              <option value="compensation">인센티브 및 수당 규정</option>
+              <option value="general">일반 매장 공통 규정</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">내규 본문</label>
+            <textarea
+              required
+              rows={5}
+              placeholder="조항별 구체적인 수칙 내용을 입력하세요..."
+              value={formContent}
+              onChange={(e) => setFormContent(e.target.value)}
+              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={formIsMandatory ? 'primary' : 'outline'}
+              onClick={() => setFormIsMandatory((prev) => !prev)}
+            >
+              {formIsMandatory ? '✓ 필수 서약 지정됨' : '필수 서약 항목으로 지정'}
+            </Button>
+            <span className="text-xs text-slate-500">
+              (미서약 시 알림 및 시스템 제한)
+            </span>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setActiveModal(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+            >
+              등록하기
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* 모바일 캔버스 터치 서명 모달 */}
-      {activeModal === 'sign' && selectedPolicy && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-in fade-in">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <span className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">
-                  모바일 전자 서약
-                </span>
-                <h3 className="text-base font-bold text-slate-900">{selectedPolicy.title} (v{selectedPolicy.version})</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={activeModal === 'sign' && Boolean(selectedPolicy)}
+        onClose={() => setActiveModal(null)}
+        title={selectedPolicy ? `${selectedPolicy.title} (v${selectedPolicy.version})` : '모바일 전자 서약'}
+        description="모바일 전자 서약"
+        maxWidth="md"
+      >
+        {selectedPolicy && (
+          <div className="space-y-4">
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 max-h-36 overflow-y-auto whitespace-pre-line leading-relaxed">
               {selectedPolicy.content}
             </div>
@@ -650,14 +635,15 @@ export const WorkplacePolicyManagementView: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
                 <span>자필 서명 (손가락 또는 터치펜)</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={clearCanvas}
-                  className="text-slate-400 hover:text-slate-600 text-[11px] flex items-center gap-1"
                 >
-                  <RotateCcw className="w-3 h-3" />
+                  <RotateCcw className="w-3 h-3 mr-1" />
                   <span>지우기</span>
-                </button>
+                </Button>
               </div>
 
               <div className="border border-slate-300 rounded-2xl overflow-hidden bg-slate-50/50 relative touch-none">
@@ -683,25 +669,27 @@ export const WorkplacePolicyManagementView: React.FC = () => {
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveModal(null)}
-                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
               >
                 닫기
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 disabled={!hasSignature}
                 onClick={handleSignSubmit}
-                className="px-5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 active:bg-slate-950 disabled:opacity-50 text-white rounded-xl shadow-xs transition-all"
               >
                 서약 완료
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

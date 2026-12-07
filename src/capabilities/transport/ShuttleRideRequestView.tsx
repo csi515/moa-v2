@@ -5,7 +5,7 @@ import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { transportStorage } from '@/capabilities/transport/infrastructure/transportStorage';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
-import { FormField, FORM_CONTROL_CLASS, FilterTabs, FilterBar, SearchField } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, FilterTabs, FilterBar, SearchField, Button, Input } from '@/shared/components/ui';
 import { PageHeader, EmptyState, Modal } from '@/shared/components';
 import { useModuleLabels } from '@/core/labels';
 import { Calendar } from 'lucide-react';
@@ -192,15 +192,16 @@ export const ShuttleRideRequestView: FC = () => {
         title="차량 운행"
         description="학부모 차량 운행 신청을 확인하고 운행을 확정·완료합니다"
         actions={
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             onClick={openCreate}
             disabled={students.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white text-xs font-bold"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 mr-1" />
             운행 등록
-          </button>
+          </Button>
         }
       />
 
@@ -208,11 +209,10 @@ export const ShuttleRideRequestView: FC = () => {
         <FilterBar className="border-0 shadow-none rounded-none border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-slate-400" />
-            <input
+            <Input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="px-3 py-2 min-h-[44px] text-sm font-bold border border-slate-200 rounded-xl"
             />
           </div>
           <FilterTabs
@@ -242,14 +242,15 @@ export const ShuttleRideRequestView: FC = () => {
             description="학부모가 앱에서 신청하거나, 여기서 직접 등록할 수 있습니다."
             action={
               students.length > 0 ? (
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="md"
                   onClick={openCreate}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 mr-1" />
                   운행 등록
-                </button>
+                </Button>
               ) : undefined
             }
             className="border-0 shadow-none rounded-none"
@@ -286,40 +287,45 @@ export const ShuttleRideRequestView: FC = () => {
                 )}
                 <div className="flex flex-wrap gap-2">
                   {item.status === 'requested' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="md"
                       onClick={() => confirmRide(item)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle2 className="w-4 h-4 mr-1" />
                       운행 확정
-                    </button>
+                    </Button>
                   )}
                   {(item.status === 'requested' || item.status === 'confirmed') && (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="md"
                       onClick={() => completeRide(item)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle2 className="w-4 h-4 mr-1" />
                       운행 완료
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="md"
                     onClick={() => openEdit(item)}
-                    className="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-orange-700 hover:bg-orange-50"
                   >
                     수정
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="md"
                     onClick={() => handleDelete(item)}
-                    className="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50"
+                    className="text-rose-600 hover:bg-rose-50"
                     aria-label="차량 운행 신청 삭제"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -365,36 +371,32 @@ export const ShuttleRideRequestView: FC = () => {
             </select>
           </FormField>
           <FormField label="주소 이름" required>
-            <input
+            <Input
               required
               value={form.addressLabel}
               onChange={(e) => setForm({ ...form, addressLabel: e.target.value })}
-              className={FORM_CONTROL_CLASS}
               placeholder="예: 집"
             />
           </FormField>
           <FormField label="승하차 주소" required>
-            <input
+            <Input
               required
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className={FORM_CONTROL_CLASS}
               placeholder="도로명 주소"
             />
           </FormField>
           <FormField label="상세 주소">
-            <input
+            <Input
               value={form.addressDetail}
               onChange={(e) => setForm({ ...form, addressDetail: e.target.value })}
-              className={FORM_CONTROL_CLASS}
               placeholder="동·호수 등"
             />
           </FormField>
           <FormField label="신청 보호자">
-            <input
+            <Input
               value={form.guardianName}
               onChange={(e) => setForm({ ...form, guardianName: e.target.value })}
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
           <FormField label="메모">
@@ -410,20 +412,22 @@ export const ShuttleRideRequestView: FC = () => {
             선택한 날짜: {selectedDate} · {SHUTTLE_DIRECTION_LABEL[form.direction]}
           </p>
           <div className="flex justify-end gap-2 pt-2">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="md"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold"
+              variant="primary"
+              size="md"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 mr-1" />
               저장
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

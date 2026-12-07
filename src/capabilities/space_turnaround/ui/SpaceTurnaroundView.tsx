@@ -1,5 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button } from '@/shared/components/ui';
 import React from 'react';
 import { useList, useUpdate } from '@refinedev/core';
 import {
@@ -121,26 +121,37 @@ export const SpaceTurnaroundView: React.FC = () => {
                   <ul className="space-y-1 text-xs text-slate-700">
                     {room.checklist.map((item) => (
                       <li key={item.id}>
-                        <label className="inline-flex min-h-11 items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(item.done)}
-                            onChange={() => {
-                              const next = room.checklist.map((entry) =>
-                                entry.id === item.id ? { ...entry, done: !entry.done } : entry,
-                              );
-                              updateTurnaround(
-                                {
-                                  resource: 'space_turnarounds',
-                                  id: room.id,
-                                  values: { checklist: next, updated_at: new Date().toISOString() },
-                                },
-                                { onSuccess: () => refetch() },
-                              );
-                            }}
-                          />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="justify-start gap-2 font-normal"
+                          onClick={() => {
+                            const next = room.checklist.map((entry) =>
+                              entry.id === item.id ? { ...entry, done: !entry.done } : entry,
+                            );
+                            updateTurnaround(
+                              {
+                                resource: 'space_turnarounds',
+                                id: room.id,
+                                values: { checklist: next, updated_at: new Date().toISOString() },
+                              },
+                              { onSuccess: () => refetch() },
+                            );
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
+                              item.done
+                                ? 'bg-slate-800 border-slate-800 text-white'
+                                : 'border-slate-300 bg-white'
+                            }`}
+                          >
+                            {item.done ? '✓' : ''}
+                          </span>
                           {item.item}
-                        </label>
+                        </Button>
                       </li>
                     ))}
                   </ul>
@@ -148,36 +159,44 @@ export const SpaceTurnaroundView: React.FC = () => {
 
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                   {room.status === 'in_service' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleAction(room, 'checkout')}
-                      className="px-3 py-1.5 bg-amber-500 text-white rounded-lg text-xs font-semibold hover:bg-amber-600"
                     >
                       고객 퇴실 ➔ 정비 전환
-                    </button>
+                    </Button>
                   )}
                   {room.status === 'cleaning_needed' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAction(room, 'start_cleaning')}
-                      className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800"
                     >
                       청소·환기 시작
-                    </button>
+                    </Button>
                   )}
                   {room.status === 'cleaning_in_progress' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAction(room, 'complete_cleaning')}
-                      className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700"
                     >
                       정비 완료 ➔ 입실 대기
-                    </button>
+                    </Button>
                   )}
                   {room.status === 'ready_for_next' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAction(room, 'checkin_next')}
-                      className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800"
                     >
                       다음 고객 체크인
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

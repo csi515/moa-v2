@@ -85,14 +85,7 @@ export const LEGACY_MODAL_BASELINE = new Set([]);
  * role=dialog 유무와 무관하게 인라인 오버레이를 신규로 금지한다.
  * 점진 이주 시 파일 경로를 이 Set에서 제거한다.
  */
-export const LEGACY_OVERLAY_BASELINE = new Set([
-  "src/capabilities/change_management/ui/ChangeManagementView.tsx",
-  "src/capabilities/locker/ui/LockerManagementView.tsx",
-  "src/capabilities/lost_found/components/LostFoundManagementView.tsx",
-  "src/capabilities/research_project/ui/ResearchProjectManagementView.tsx",
-  "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx",
-  "src/capabilities/workplace_policy/ui/WorkplacePolicyManagementView.tsx",
-]);
+export const LEGACY_OVERLAY_BASELINE = new Set([]);
 
 /**
  * 허용된 테이블 기반 컴포넌트
@@ -107,16 +100,7 @@ export const ALLOWED_TABLE_FILES = new Set([
 /**
  * 기존 레거시 테이블 파일 베이스라인 (Phase 2~3에서 StandardDataTable로 점진 전환 예정)
  */
-export const LEGACY_TABLE_BASELINE = new Set([
-  "src/capabilities/achievement_quest_badge/ui/AchievementQuestBadgeView.tsx",
-  "src/capabilities/digital_guestbook/ui/DigitalGuestbookView.tsx",
-  "src/capabilities/emergency_alert_broadcast/ui/EmergencyAlertBroadcastView.tsx",
-  "src/capabilities/entry_pass_ticket/ui/EntryPassTicketView.tsx",
-  "src/capabilities/hygiene_haccp_log/components/HygieneHaccpLogView.tsx",
-  "src/capabilities/lost_found/components/LostFoundManagementView.tsx",
-  "src/capabilities/nps_survey_collector/ui/NpsSurveyCollectorView.tsx",
-  "src/capabilities/parking_validator/ui/ParkingValidatorView.tsx",
-]);
+export const LEGACY_TABLE_BASELINE = new Set([]);
 
 
 
@@ -163,11 +147,11 @@ export const LEGACY_LISTPAGE_BASELINE = new Set([]);
  */
 export const UI_LEGACY_BASELINE_CAPS = Object.freeze({
   LEGACY_MODAL_BASELINE: 0,
-  LEGACY_OVERLAY_BASELINE: 6,
-  LEGACY_TABLE_BASELINE: 8,
-  LEGACY_RAW_BUTTON_BASELINE: 21,
-  LEGACY_RAW_INPUT_BASELINE: 18,
-  LEGACY_STATUS_CHIP_BASELINE: 2,
+  LEGACY_OVERLAY_BASELINE: 0,
+  LEGACY_TABLE_BASELINE: 0,
+  LEGACY_RAW_BUTTON_BASELINE: 0,
+  LEGACY_RAW_INPUT_BASELINE: 0,
+  LEGACY_STATUS_CHIP_BASELINE: 0,
   LEGACY_TEXT_LOADING_BASELINE: 0,
   LEGACY_RAW_MONEY_BASELINE: 0,
   LEGACY_RAW_TOAST_ERROR_BASELINE: 0,
@@ -186,10 +170,7 @@ export const LEGACY_RAW_TOAST_ERROR_BASELINE = new Set([
 export const LEGACY_TEXT_LOADING_BASELINE = new Set([
 ]);
 
-export const LEGACY_STATUS_CHIP_BASELINE = new Set([
-  "src/capabilities/hygiene_haccp_log/components/HygieneHaccpLogView.tsx",
-  "src/capabilities/lost_found/components/LostFoundManagementView.tsx",
-]);
+export const LEGACY_STATUS_CHIP_BASELINE = new Set([]);
 
 function hasRawVisibleInput(source) {
   // 소문자 native <input>만 — React <Input> 컴포넌트와 구분
@@ -285,49 +266,8 @@ export function assertLegacyBaselineCaps() {
 
 
 
-export const LEGACY_RAW_BUTTON_BASELINE = new Set([
-  "src/capabilities/achievement_quest_badge/ui/AchievementQuestBadgeView.tsx",
-  "src/capabilities/change_management/ui/ChangeManagementView.tsx",
-  "src/capabilities/digital_guestbook/ui/DigitalGuestbookView.tsx",
-  "src/capabilities/emergency_alert_broadcast/ui/EmergencyAlertBroadcastView.tsx",
-  "src/capabilities/entry_pass_ticket/ui/EntryPassTicketView.tsx",
-  "src/capabilities/feedbacks/ui/FeedbacksAndHandoverView.tsx",
-  "src/capabilities/kiosk_staff_call/components/KioskStaffCallView.tsx",
-  "src/capabilities/locker/ui/LockerManagementView.tsx",
-  "src/capabilities/lost_found/components/LostFoundManagementView.tsx",
-  "src/capabilities/nps_survey_collector/ui/NpsSurveyCollectorView.tsx",
-  "src/capabilities/parking_validator/ui/ParkingValidatorView.tsx",
-  "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx",
-  "src/capabilities/research_project/ui/ResearchProjectManagementView.tsx",
-  "src/capabilities/seat_room/ui/SeatRoomManagementView.tsx",
-  "src/capabilities/space_turnaround/ui/SpaceTurnaroundView.tsx",
-  "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx",
-  "src/capabilities/transport/ShuttleRideRequestView.tsx",
-  "src/capabilities/volunteer_activity/ui/VolunteerListView.tsx",
-  "src/capabilities/volunteer_activity/ui/VolunteerManagePage.tsx",
-  "src/capabilities/waitlist_turn_queue/components/WaitlistTurnQueueView.tsx",
-  "src/capabilities/workplace_policy/ui/WorkplacePolicyManagementView.tsx",
-]);
-export const LEGACY_RAW_INPUT_BASELINE = new Set([
-  "src/capabilities/achievement_quest_badge/ui/AchievementQuestBadgeView.tsx",
-  "src/capabilities/change_management/ui/ChangeManagementView.tsx",
-  "src/capabilities/digital_guestbook/ui/DigitalGuestbookView.tsx",
-  "src/capabilities/emergency_alert_broadcast/ui/EmergencyAlertBroadcastView.tsx",
-  "src/capabilities/entry_pass_ticket/ui/EntryPassTicketView.tsx",
-  "src/capabilities/hygiene_haccp_log/components/HygieneHaccpLogView.tsx",
-  "src/capabilities/locker/ui/LockerManagementView.tsx",
-  "src/capabilities/lost_found/components/LostFoundManagementView.tsx",
-  "src/capabilities/nps_survey_collector/ui/NpsSurveyCollectorView.tsx",
-  "src/capabilities/parking_validator/ui/ParkingValidatorView.tsx",
-  "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx",
-  "src/capabilities/research_project/ui/ResearchProjectManagementView.tsx",
-  "src/capabilities/seat_room/ui/SeatRoomManagementView.tsx",
-  "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx",
-  "src/capabilities/transport/ShuttleRideRequestView.tsx",
-  "src/capabilities/volunteer_activity/ui/VolunteerManagePage.tsx",
-  "src/capabilities/waitlist_turn_queue/components/WaitlistTurnQueueView.tsx",
-  "src/capabilities/workplace_policy/ui/WorkplacePolicyManagementView.tsx",
-]);
+export const LEGACY_RAW_BUTTON_BASELINE = new Set([]);
+export const LEGACY_RAW_INPUT_BASELINE = new Set([]);
 
 export function scanUiConsistencyViolations() {
   const violations = [];

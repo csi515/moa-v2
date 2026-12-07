@@ -3,7 +3,7 @@ import { useOpsTable } from '@/hooks/useOpsTable';
 import { readOpsRuntimeSettings } from '@/core/capabilities/opsRuntimeSettings';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
 
 type SeatRoomRow = {
   id: string;
@@ -63,23 +63,25 @@ export const SeatRoomManagementView: React.FC<SeatRoomManagementViewProps> = ({
           });
         }}
       >
-        <input
-          className="min-h-11 min-w-[200px] flex-1 rounded-lg border px-3 text-sm"
-          placeholder={`${resolvedRoomLabel} 이름`}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <input
-          className="min-h-11 w-24 rounded-lg border px-3 text-sm"
-          type="number"
-          min={1}
-          value={capacity}
-          onChange={(event) => setCapacity(event.target.value)}
-          aria-label="정원"
-        />
-        <button type="submit" className="min-h-11 min-w-[70px] rounded-lg bg-slate-900 px-4 text-sm text-white">
+        <div className="min-w-[200px] flex-1">
+          <Input
+            placeholder={`${resolvedRoomLabel} 이름`}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <div className="w-24">
+          <Input
+            type="number"
+            min={1}
+            value={capacity}
+            onChange={(event) => setCapacity(event.target.value)}
+            aria-label="정원"
+          />
+        </div>
+        <Button type="submit" variant="primary" size="md">
           추가
-        </button>
+        </Button>
       </form>
       <ul className="space-y-2">
         {rows.map((row) => (

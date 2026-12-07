@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Button, Input } from '@/shared/components/ui';
 import {
   Users,
   Clock,
@@ -117,41 +118,32 @@ export function WaitlistTurnQueueView() {
         </div>
 
         <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={viewMode === 'counter' ? 'primary' : 'ghost'}
             onClick={() => { setViewMode('counter'); setIssuedTicket(null); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              viewMode === 'counter'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             카운터 호출 관리
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={viewMode === 'kiosk' ? 'primary' : 'ghost'}
             onClick={() => { setViewMode('kiosk'); setIssuedTicket(null); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-              viewMode === 'kiosk'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
-            <PlusCircle className="w-3.5 h-3.5" />
+            <PlusCircle className="w-3.5 h-3.5 mr-1" />
             입구 태블릿 발권
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant={viewMode === 'did' ? 'primary' : 'ghost'}
             onClick={() => { setViewMode('did'); setIssuedTicket(null); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-              viewMode === 'did'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
-            <Tv className="w-3.5 h-3.5" />
+            <Tv className="w-3.5 h-3.5 mr-1" />
             매장 TV 전광판
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -271,32 +263,35 @@ export function WaitlistTurnQueueView() {
 
                   <div className="flex items-center gap-2">
                     {entry.status === 'waiting' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => handleCall(entry.id)}
-                        className="px-3.5 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 shadow-xs flex items-center gap-1.5"
                       >
-                        <Volume2 className="w-3.5 h-3.5" /> 입장 호출
-                      </button>
+                        <Volume2 className="w-3.5 h-3.5 mr-1" /> 입장 호출
+                      </Button>
                     )}
                     {entry.status === 'called' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleSeat(entry.id)}
-                        className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1.5"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 착석 완료
-                      </button>
+                        <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> 착석 완료
+                      </Button>
                     )}
                     {entry.status !== 'seated' && entry.status !== 'cancelled' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleCancel(entry.id, 'cancelled')}
-                        className="px-2.5 py-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl text-xs"
                         title="취소"
                       >
                         <XCircle className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -325,13 +320,15 @@ export function WaitlistTurnQueueView() {
               <p className="text-xs text-slate-500">
                 매장 안쪽 모니터에 번호가 표시되면 카운터로 입장해 주세요.
               </p>
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
                 onClick={() => setIssuedTicket(null)}
-                className="w-full py-3 bg-slate-900 text-white rounded-2xl text-xs font-bold hover:bg-slate-800 shadow-xs mt-4"
+                className="w-full mt-4"
               >
                 처음 화면으로 돌아가기
-              </button>
+              </Button>
             </div>
           ) : (
             <form onSubmit={handleRegisterKiosk} className="space-y-5">
@@ -344,32 +341,30 @@ export function WaitlistTurnQueueView() {
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">방문 인원수</label>
                 <div className="flex items-center gap-2">
                   {[1, 2, 3, 4, 5, 6].map((num) => (
-                    <button
+                    <Button
                       key={num}
                       type="button"
+                      size="sm"
+                      variant={kioskParty === num ? 'primary' : 'outline'}
                       onClick={() => setKioskParty(num)}
-                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                        kioskParty === num
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
+                      className="flex-1"
                     >
                       {num}명
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">휴대폰 뒷자리 (4자리)</label>
-                <input
+                <Input
                   type="text"
                   maxLength={4}
                   required
                   placeholder="예: 1234"
                   value={kioskPhone}
                   onChange={(e) => setKioskPhone(e.target.value)}
-                  className="w-full text-center text-xl font-bold tracking-widest px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-slate-900"
+                  className="text-center text-xl font-bold tracking-widest"
                 />
               </div>
 
@@ -377,41 +372,38 @@ export function WaitlistTurnQueueView() {
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">선호 좌석</label>
                 <div className="grid grid-cols-4 gap-2">
                   {(['any', 'table', 'bar', 'room'] as const).map((pref) => (
-                    <button
+                    <Button
                       key={pref}
                       type="button"
+                      size="sm"
+                      variant={kioskPref === pref ? 'primary' : 'outline'}
                       onClick={() => setKioskPref(pref)}
-                      className={`py-2 rounded-xl text-xs font-semibold border ${
-                        kioskPref === pref
-                          ? 'bg-slate-50 border-slate-900 text-slate-700 font-bold'
-                          : 'border-slate-200 text-slate-600'
-                      }`}
                     >
                       {pref === 'any' ? '상관없음' : pref === 'table' ? '테이블' : pref === 'bar' ? '바' : '룸'}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="infantCheck"
-                  checked={kioskInfant}
-                  onChange={(e) => setKioskInfant(e.target.checked)}
-                  className="w-4 h-4 rounded text-slate-800"
-                />
-                <label htmlFor="infantCheck" className="text-xs text-slate-700 font-medium">
-                  유아 의자 / 유아 동반이 필요합니다.
-                </label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={kioskInfant ? 'primary' : 'outline'}
+                  onClick={() => setKioskInfant((prev) => !prev)}
+                >
+                  {kioskInfant ? '✓ 유아 의자 / 유아 동반 필요' : '유아 의자 / 유아 동반'}
+                </Button>
               </div>
 
-              <button
+              <Button
                 type="submit"
-                className="w-full py-3.5 bg-slate-900 text-white rounded-2xl text-sm font-black hover:bg-slate-800 shadow-md transition-all mt-4"
+                variant="primary"
+                size="lg"
+                className="w-full mt-4"
               >
                 대기 번호표 발권하기
-              </button>
+              </Button>
             </form>
           )}
         </div>
