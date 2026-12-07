@@ -7,6 +7,7 @@ import {
   type ExpenseCategory,
 } from '../domain/pettyCashEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatCurrency } from '@/utils/formatters';
 import {
   PageHeader,
   StandardListView,
@@ -89,7 +90,7 @@ export const PettyCashListPage: React.FC = () => {
       },
       {
         onSuccess: () => {
-          showToast(`소액 지출 품의(${amount.toLocaleString()}원)가 등록되었습니다.`, 'success');
+          showToast(`소액 지출 품의(${formatCurrency(amount)})가 등록되었습니다.`, 'success');
           setIsModalOpen(false);
           setExpenseTitle('');
           setMerchantName('');

@@ -7,6 +7,7 @@ import {
   type WithholdingTaxRecord,
 } from '../domain/taxWithholdingEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatCurrency } from '@/utils/formatters';
 import {
   PageHeader,
   StandardListView,
@@ -67,7 +68,7 @@ export const TaxWithholdingListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast(
-            `[${freelancerName}] 3.3% 원천징수 등록 (실지급: ${preview.netPay.toLocaleString()}원)`,
+            `[${freelancerName}] 3.3% 원천징수 등록 (실지급: ${formatCurrency(preview.netPay)})`,
             'success'
           );
           setIsModalOpen(false);

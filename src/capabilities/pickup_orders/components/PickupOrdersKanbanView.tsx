@@ -16,6 +16,8 @@ import {
   type PickupOrder,
   type PickupStage,
 } from '../domain/pickupOrdersEngine';
+import { Button } from '@/shared/components/ui/Button';
+import { formatCurrency } from '@/utils/formatters';
 
 const DUMMY_ORDERS: PickupOrder[] = [
   {
@@ -204,8 +206,8 @@ export const PickupOrdersKanbanView: React.FC = () => {
                           <span className="text-xs font-mono font-medium text-slate-500">
                             {order.orderNumber}
                           </span>
-                          <span className="text-xs font-bold text-slate-900">
-                            {order.totalAmount.toLocaleString()}원
+                          <span className="text-xs font-bold text-slate-900 tabular-nums">
+                            {formatCurrency(order.totalAmount)}
                           </span>
                         </div>
 
@@ -242,13 +244,16 @@ export const PickupOrdersKanbanView: React.FC = () => {
                         )}
 
                         {config.nextStage && (
-                          <button
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="sm"
                             onClick={() => handleAdvance(order)}
-                            className="w-full mt-2 py-1.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium flex items-center justify-center gap-1 transition-colors"
+                            className="w-full mt-2"
                           >
                             <span>{config.nextLabel}</span>
                             <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     );

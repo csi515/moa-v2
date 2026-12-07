@@ -15,6 +15,8 @@ import {
   Boxes,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, StandardDataTable } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   calculateMenuCost,
   calculateBatchConsumption,
@@ -240,13 +242,15 @@ export const RecipeBomManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
             onClick={() => showToast('신규 레시피 등록 모달이 열립니다.', 'info')}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition"
           >
             <PlusCircle className="w-4 h-4" />
             레시피 등록
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -284,26 +288,32 @@ export const RecipeBomManagementView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 좌측: 메뉴 목록 */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="메뉴명 검색..."
-              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
+          <Input
+            type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="메뉴명 검색..."
+          />
 
           <div className="space-y-1.5 max-h-[500px] overflow-y-auto">
             {filteredRecipes.map((r) => {
               const cost = calculateMenuCost(r);
               const isSelected = r.id === selectedRecipe.id;
               return (
-                <button
+                <div
                   key={r.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedRecipeId(r.id)}
-                  className={`w-full text-left p-3 rounded-lg border transition ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedRecipeId(r.id);
+                    }
+                  }}
+                  className={`w-full text-left p-3 rounded-lg border transition cursor-pointer ${
                     isSelected
                       ? 'border-emerald-500 bg-emerald-50/60 shadow-xs'
                       : 'border-slate-100 hover:bg-slate-50'
@@ -314,12 +324,12 @@ export const RecipeBomManagementView: React.FC = () => {
                     <span className="text-xs text-slate-400 font-mono">{r.menuCode}</span>
                   </div>
                   <div className="flex items-center justify-between mt-1 text-xs">
-                    <span className="text-slate-500">{r.sellingPrice.toLocaleString()}원</span>
+                    <span className="text-slate-500">{formatCurrency(r.sellingPrice)}</span>
                     <span className="font-semibold text-emerald-700">
                       마진 {cost.marginRatioPercent}%
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -338,14 +348,14 @@ export const RecipeBomManagementView: React.FC = () => {
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <div className="text-xs text-slate-400">판매 가격</div>
-                  <div className="text-lg font-bold text-slate-900">
-                    {selectedRecipe.sellingPrice.toLocaleString()}원
+                  <div className="text-lg font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(selectedRecipe.sellingPrice)}
                   </div>
                 </div>
                 <div className="text-right border-l pl-3">
                   <div className="text-xs text-slate-400">투입 원가 (원가율)</div>
-                  <div className="text-lg font-bold text-emerald-600">
-                    {selectedCost.totalCostPrice.toLocaleString()}원 ({selectedCost.costRatioPercent}%)
+                  <div className="text-lg font-bold text-emerald-600 tabular-nums">
+                    {formatCurrency(selectedCost.totalCostPrice)} ({selectedCost.costRatioPercent}%)
                   </div>
                 </div>
               </div>
@@ -357,60 +367,73 @@ export const RecipeBomManagementView: React.FC = () => {
                 <Layers className="w-4 h-4 text-emerald-600" />
                 <span>구성 원자재 레시피 (BOM)</span>
               </h3>
-              <div className="overflow-x-auto border rounded-lg">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 uppercase border-b">
-                    <tr>
-                      <th className="py-2 px-3">원재료명</th>
-                      <th className="py-2 px-3 text-right">1회 투입량</th>
-                      <th className="py-2 px-3 text-right">단위 원가</th>
-                      <th className="py-2 px-3 text-right">원가 기여액</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {selectedRecipe.ingredients.map((ing) => {
+              <StandardDataTable
+                data={selectedRecipe.ingredients}
+                keyExtractor={(ing) => ing.inventoryItemId}
+                columns={[
+                  {
+                    key: 'ingredientName',
+                    header: '원재료명',
+                    render: (ing) => <span className="font-medium text-slate-900">{ing.ingredientName}</span>,
+                  },
+                  {
+                    key: 'requiredQuantity',
+                    header: '1회 투입량',
+                    align: 'right',
+                    render: (ing) => (
+                      <span className="text-slate-700">
+                        {ing.requiredQuantity} {ing.unit}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'costPerUnit',
+                    header: '단위 원가',
+                    align: 'right',
+                    render: (ing) => {
+                      const currentUnitPrice =
+                        updatedPrices[ing.inventoryItemId] !== undefined
+                          ? updatedPrices[ing.inventoryItemId]
+                          : ing.costPerUnit;
+                      const isPriceChanged = updatedPrices[ing.inventoryItemId] !== undefined;
+                      return (
+                        <div className="inline-flex items-center gap-1">
+                          <Input
+                            type="number"
+                            inputSize="sm"
+                            step="0.1"
+                            value={currentUnitPrice}
+                            onChange={(e) =>
+                              handlePriceChange(ing.inventoryItemId, Number(e.target.value) || 0)
+                            }
+                            className={`w-20 text-right font-mono text-xs ${
+                              isPriceChanged ? 'border-amber-400 bg-amber-50 text-amber-900 font-bold' : ''
+                            }`}
+                          />
+                          <span>원/{ing.unit}</span>
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    key: 'ingCost',
+                    header: '원가 기여액',
+                    align: 'right',
+                    render: (ing) => {
                       const currentUnitPrice =
                         updatedPrices[ing.inventoryItemId] !== undefined
                           ? updatedPrices[ing.inventoryItemId]
                           : ing.costPerUnit;
                       const ingCost = Math.round(ing.requiredQuantity * currentUnitPrice);
-                      const isPriceChanged = updatedPrices[ing.inventoryItemId] !== undefined;
-
                       return (
-                        <tr key={ing.inventoryItemId} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-medium text-slate-900">
-                            {ing.ingredientName}
-                          </td>
-                          <td className="py-2.5 px-3 text-right text-slate-700">
-                            {ing.requiredQuantity} {ing.unit}
-                          </td>
-                          <td className="py-2.5 px-3 text-right text-slate-500">
-                            <div className="inline-flex items-center gap-1">
-                              <input
-                                type="number"
-                                step="0.1"
-                                value={currentUnitPrice}
-                                onChange={(e) =>
-                                  handlePriceChange(ing.inventoryItemId, Number(e.target.value) || 0)
-                                }
-                                className={`w-18 px-1.5 py-0.5 text-right font-mono text-xs border rounded ${
-                                  isPriceChanged
-                                    ? 'border-amber-400 bg-amber-50 text-amber-900 font-bold'
-                                    : 'border-slate-200'
-                                }`}
-                              />
-                              <span>원/{ing.unit}</span>
-                            </div>
-                          </td>
-                          <td className="py-2.5 px-3 text-right font-semibold text-slate-900">
-                            {ingCost.toLocaleString()}원
-                          </td>
-                        </tr>
+                        <span className="font-semibold text-slate-900 tabular-nums">
+                          {formatCurrency(ingCost)}
+                        </span>
                       );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                    },
+                  },
+                ]}
+              />
             </div>
 
             {/* 원자재 매입단가 변동 시뮬레이터 & 권장 판매가 제안 카드 */}
@@ -422,23 +445,26 @@ export const RecipeBomManagementView: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-amber-700">목표 마진율:</span>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     min="30"
                     max="95"
                     value={targetMarginRatio}
                     onChange={(e) => setTargetMarginRatio(Number(e.target.value) || 75)}
-                    className="w-12 px-1 py-0.5 text-xs text-center border border-amber-300 rounded bg-white font-bold"
+                    className="w-16 text-center font-bold"
                   />
                   <span className="text-[11px] text-amber-700">%</span>
                   {Object.keys(updatedPrices).length > 0 && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={handleResetPrices}
                       className="ml-2 text-[10px] text-amber-800 underline hover:text-amber-950"
                     >
                       단가 초기화
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -446,13 +472,13 @@ export const RecipeBomManagementView: React.FC = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="bg-white/90 p-2.5 rounded-lg border border-amber-100">
                   <div className="text-[10px] text-slate-500">예상 제조원가</div>
-                  <div className="text-sm font-black text-slate-900">
-                    {priceSimulation.updatedCostPrice.toLocaleString()}원
+                  <div className="text-sm font-black text-slate-900 tabular-nums">
+                    {formatCurrency(priceSimulation.updatedCostPrice)}
                   </div>
                   <div className="text-[10px] text-amber-700 font-semibold mt-0.5">
                     {priceSimulation.deltaCost >= 0
-                      ? `+${priceSimulation.deltaCost.toLocaleString()}원 인상`
-                      : `${priceSimulation.deltaCost.toLocaleString()}원 절감`}
+                      ? `+${formatCurrency(priceSimulation.deltaCost)} 인상`
+                      : `${formatCurrency(priceSimulation.deltaCost)} 절감`}
                   </div>
                 </div>
 
@@ -472,11 +498,11 @@ export const RecipeBomManagementView: React.FC = () => {
                     목표 마진율({targetMarginRatio}%) 달성 권장 판매가
                   </div>
                   <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-base font-black text-amber-900">
-                      {priceSimulation.suggestedSellingPrice.toLocaleString()}원
+                    <span className="text-base font-black text-amber-900 tabular-nums">
+                      {formatCurrency(priceSimulation.suggestedSellingPrice)}
                     </span>
                     <span className="text-[10px] text-slate-500">
-                      (현재가 대비 +{(priceSimulation.suggestedSellingPrice - selectedRecipe.sellingPrice).toLocaleString()}원 조정 필요)
+                      (현재가 대비 +{formatCurrency(priceSimulation.suggestedSellingPrice - selectedRecipe.sellingPrice)} 조정 필요)
                     </span>
                   </div>
                 </div>
@@ -493,23 +519,25 @@ export const RecipeBomManagementView: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-slate-500">주문량:</span>
-                    <input
+                    <Input
                       type="number"
+                      inputSize="sm"
                       min={1}
                       max={500}
                       value={simulatedQuantity}
                       onChange={(e) => setSimulatedQuantity(Number(e.target.value) || 1)}
-                      className="w-16 px-2 py-1 text-xs border rounded bg-white font-bold text-center"
+                      className="w-16 font-bold text-center"
                     />
                     <span className="text-xs text-slate-500">잔</span>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={handleExecuteDeduction}
-                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition"
                   >
                     BOM 즉시 재고 차감
-                  </button>
+                  </Button>
                 </div>
               </div>
 

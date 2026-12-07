@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
+import { Button, Input, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import { useTenantStorage } from '@/shared/storage';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 import {
@@ -248,22 +250,24 @@ export const DigitalContractManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handlePrintContract}
-            className="flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-colors shadow-xs"
           >
             <Printer className="w-4 h-4" />
             <span>표준 계약서 인쇄 (@media print)</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowSignModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
           >
             <PlusCircle className="w-4 h-4" />
             <span>신규 계약서 작성</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -298,13 +302,15 @@ export const DigitalContractManagementView: React.FC = () => {
                   >
                     {t.notificationType}
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => showToast(`[${t.customerName}] 갱신 안내 기록이 저장되었습니다 (외부 문자 미발송).`, 'info')}
-                    className="ml-1 text-blue-600 hover:underline font-semibold text-[10px]"
+                    className="ml-1 text-blue-600 hover:underline font-semibold text-[10px] px-1"
                   >
                     안내 기록 (외부 미발송)
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -328,8 +334,8 @@ export const DigitalContractManagementView: React.FC = () => {
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <span className="text-xs text-blue-600 font-medium">총 체결 계약액</span>
-          <p className="text-2xl font-bold text-blue-700 mt-1">
-            {summary.totalContractValue.toLocaleString()}원
+          <p className="text-2xl font-bold text-blue-700 mt-1 tabular-nums">
+            {formatCurrency(summary.totalContractValue)}
           </p>
         </div>
       </div>
@@ -339,13 +345,14 @@ export const DigitalContractManagementView: React.FC = () => {
         {/* 좌측 목록 */}
         <div className="lg:col-span-5 space-y-3">
           <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <Search className="w-4 h-4 text-slate-400 ml-1" />
-            <input
+            <Input
               type="text"
+              inputSize="sm"
+              leftIcon={<Search className="w-4 h-4 text-slate-400" />}
               placeholder="고객명, 계약번호 검색"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="text-xs w-full focus:outline-none"
+              className="flex-1"
             />
             <select
               value={statusFilter}
@@ -396,8 +403,8 @@ export const DigitalContractManagementView: React.FC = () => {
                   <h4 className="font-bold text-slate-900 text-sm mt-1">{c.title}</h4>
                   <div className="flex items-center justify-between text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100">
                     <span>{c.customerName}</span>
-                    <span className="font-bold text-slate-900">
-                      {c.totalContractAmount.toLocaleString()}원
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {formatCurrency(c.totalContractAmount)}
                     </span>
                   </div>
                 </div>
@@ -422,34 +429,37 @@ export const DigitalContractManagementView: React.FC = () => {
                 {/* 상태 전이 액션 버튼들 */}
                 <div className="flex items-center gap-1.5">
                   {selectedContract.status === 'DRAFT' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleTransition(selectedContract, 'PENDING_SIGN')}
-                      className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-xs font-bold inline-flex items-center gap-1"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>서명 요청</span>
-                    </button>
+                    </Button>
                   )}
                   {selectedContract.status === 'PENDING_SIGN' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleTransition(selectedContract, 'SIGNED')}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold inline-flex items-center gap-1 shadow-xs"
                     >
                       <PenTool className="w-3.5 h-3.5" />
                       <span>전자 서명 체결</span>
-                    </button>
+                    </Button>
                   )}
                   {(selectedContract.status === 'SIGNED' || selectedContract.status === 'ACTIVE') && (
-                    <button
+                    <Button
                       type="button"
+                      variant="danger"
+                      size="sm"
                       onClick={() => handleTransition(selectedContract, 'TERMINATED')}
-                      className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold inline-flex items-center gap-1"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       <span>중도 해지</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -487,26 +497,26 @@ export const DigitalContractManagementView: React.FC = () => {
                   </span>
 
                   <div className="flex items-center gap-3">
-                    <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={isServiceStartedToggle}
-                        onChange={(e) => setIsServiceStartedToggle(e.target.checked)}
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span>서비스 개시 후</span>
-                    </label>
+                    <Button
+                      type="button"
+                      variant={isServiceStartedToggle ? 'primary' : 'outline'}
+                      size="sm"
+                      onClick={() => setIsServiceStartedToggle((prev) => !prev)}
+                    >
+                      {isServiceStartedToggle ? '✓ ' : ''}서비스 개시 후
+                    </Button>
 
                     {isServiceStartedToggle && (
                       <div className="flex items-center gap-1">
                         <span className="text-xs text-slate-500">소진량:</span>
-                        <input
+                        <Input
                           type="number"
+                          inputSize="sm"
                           min={0}
                           max={selectedContract.totalSessionsOrDays}
                           value={simulatedUsedUnits}
                           onChange={(e) => setSimulatedUsedUnits(Number(e.target.value) || 0)}
-                          className="w-16 px-2 py-0.5 text-xs border rounded bg-white text-center font-bold font-mono"
+                          className="w-16 text-center font-bold font-mono"
                         />
                         <span className="text-xs text-slate-500">회/일</span>
                       </div>
@@ -518,20 +528,20 @@ export const DigitalContractManagementView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
                     <div className="bg-white p-3 rounded-xl border border-slate-200">
                       <span className="text-slate-400 block">이용 대가 (일할 차감)</span>
-                      <span className="font-bold text-slate-900 text-sm mt-0.5 block font-mono">
-                        -{kftcRefund.usedAmount.toLocaleString()}원
+                      <span className="font-bold text-slate-900 text-sm mt-0.5 block font-mono tabular-nums">
+                        -{formatCurrency(kftcRefund.usedAmount)}
                       </span>
                     </div>
                     <div className="bg-white p-3 rounded-xl border border-slate-200">
                       <span className="text-slate-400 block">공정위 위약금 (총액의 10%)</span>
-                      <span className="font-bold text-rose-600 text-sm mt-0.5 block font-mono">
-                        -{kftcRefund.penaltyAmount.toLocaleString()}원
+                      <span className="font-bold text-rose-600 text-sm mt-0.5 block font-mono tabular-nums">
+                        -{formatCurrency(kftcRefund.penaltyAmount)}
                       </span>
                     </div>
                     <div className="bg-emerald-50/80 p-3 rounded-xl border border-emerald-300">
                       <span className="text-emerald-800 block font-semibold">최종 환불 잔액</span>
-                      <span className="font-extrabold text-emerald-700 text-base mt-0.5 block font-mono">
-                        {kftcRefund.refundableAmount.toLocaleString()}원
+                      <span className="font-extrabold text-emerald-700 text-base mt-0.5 block font-mono tabular-nums">
+                        {formatCurrency(kftcRefund.refundableAmount)}
                       </span>
                     </div>
                   </div>
@@ -643,111 +653,108 @@ const NewContractModal: React.FC<NewContractModalProps> = ({ onClose, onCreated 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">신규 전자계약서 작성</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="신규 전자계약서 작성"
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">계약서 템플릿</label>
+          <select
+            value={templateType}
+            onChange={(e) => setTemplateType(e.target.value as ContractTemplateType)}
+            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="personal_training">1:1 PT 및 레슨 이용계약서</option>
+            <option value="membership_pass">시설 정기 회원권 계약서</option>
+            <option value="academy_tuition">수강/이용 등록원서</option>
+            <option value="instructor_consignment">강사 강의 위탁계약서</option>
+            <option value="staff_employment">표준 근로계약서</option>
+          </select>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">계약서 템플릿</label>
-            <select
-              value={templateType}
-              onChange={(e) => setTemplateType(e.target.value as ContractTemplateType)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="personal_training">1:1 PT 및 레슨 이용계약서</option>
-              <option value="membership_pass">시설 정기 회원권 계약서</option>
-              <option value="academy_tuition">수강/이용 등록원서</option>
-              <option value="instructor_consignment">강사 강의 위탁계약서</option>
-              <option value="staff_employment">표준 근로계약서</option>
-            </select>
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">계약명</label>
+          <Input
+            type="text"
+            inputSize="sm"
+            required
+            placeholder="예: VIP 퍼스널 트레이닝 30회"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </div>
 
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">계약명</label>
-            <input
+            <label className="block text-xs font-semibold text-slate-700 mb-1">계약자명</label>
+            <Input
               type="text"
+              inputSize="sm"
               required
-              placeholder="예: VIP 퍼스널 트레이닝 30회"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
             />
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">계약자명</label>
-              <input
-                type="text"
-                required
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">연락처</label>
-              <input
-                type="text"
-                required
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">계약 총액 (원)</label>
-              <input
-                type="number"
-                required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">총 등록 회차/일수</label>
-              <input
-                type="number"
-                required
-                value={totalSessions}
-                onChange={(e) => setTotalSessions(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
-              />
-            </div>
-          </div>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">계약 만료일</label>
-            <input
-              type="date"
+            <label className="block text-xs font-semibold text-slate-700 mb-1">연락처</label>
+            <Input
+              type="text"
+              inputSize="sm"
               required
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
             />
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-            >
-              초안 작성 완료
-            </button>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">계약 총액 (원)</label>
+            <Input
+              type="number"
+              inputSize="sm"
+              required
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="font-mono"
+            />
           </div>
-        </form>
-      </div>
-    </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">총 등록 회차/일수</label>
+            <Input
+              type="number"
+              inputSize="sm"
+              required
+              value={totalSessions}
+              onChange={(e) => setTotalSessions(e.target.value)}
+              className="font-mono"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">계약 만료일</label>
+          <Input
+            type="date"
+            inputSize="sm"
+            required
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="submit" variant="primary" size="sm">
+            초안 작성 완료
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };

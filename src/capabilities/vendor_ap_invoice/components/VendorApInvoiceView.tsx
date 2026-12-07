@@ -2,6 +2,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import { formatNumberWithCommas } from '@/utils/formatters';
 import React, { useState } from 'react';
 import {
@@ -319,78 +320,113 @@ export const VendorApInvoiceView: React.FC = () => {
           />
         ) : (
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                  <tr>
-                    <th className="px-4 py-3">전표번호 / 매입일</th>
-                    <th className="px-4 py-3">공급처명</th>
-                    <th className="px-4 py-3">품목 요약</th>
-                    <th className="px-4 py-3 text-right">공급가액</th>
-                    <th className="px-4 py-3 text-right">부가세</th>
-                    <th className="px-4 py-3 text-right">총 매입액</th>
-                    <th className="px-4 py-3">결제 기한</th>
-                    <th className="px-4 py-3 text-center">상태 / 결제</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-4 py-3.5">
-                        <div className="font-bold text-slate-900">{inv.id}</div>
-                        <div className="text-xs text-slate-500 tabular-nums">{inv.invoiceDate}</div>
-                      </td>
-                      <td className="px-4 py-3.5 font-semibold text-slate-900">
-                        {inv.vendorName}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-600">
-                        {inv.items[0]?.name || '자재'}
-                        {inv.items.length > 1 ? ` 외 ${inv.items.length - 1}건` : ''}
-                      </td>
-                      <td className="px-4 py-3.5 text-right text-slate-700 tabular-nums font-mono">
-                        {formatNumberWithCommas(inv.totalSupplyAmount)}원
-                      </td>
-                      <td className="px-4 py-3.5 text-right text-slate-500 tabular-nums font-mono">
-                        {formatNumberWithCommas(inv.totalTaxAmount)}원
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-bold text-slate-900 tabular-nums font-mono">
-                        {formatNumberWithCommas(inv.totalAmount)}원
-                      </td>
-                      <td className={`px-4 py-3.5 tabular-nums ${new Date(inv.dueDate) < new Date('2026-10-15') && inv.remainingAmount > 0 ? 'text-red-600 font-semibold' : 'text-slate-600'}`}>
-                        {inv.dueDate}
-                      </td>
-                      <td className="px-4 py-3.5 text-center">
-                        {inv.paymentStatus === 'paid' ? (
-                          <span className="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-semibold">
-                            완납 완료
-                          </span>
-                        ) : (
-                          <div className="flex flex-col items-center gap-1.5">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums font-mono ${
-                              inv.paymentStatus === 'partially_paid'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}>
-                              {inv.paymentStatus === 'partially_paid' ? '부분지급' : '미지급'} (잔액 {formatNumberWithCommas(inv.remainingAmount)}원)
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              onClick={() => {
-                                setPayingInvoice(inv);
-                                setPayAmount(inv.remainingAmount);
-                              }}
-                            >
-                              대금 결제
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={invoices}
+              keyExtractor={(inv) => inv.id}
+              columns={[
+                {
+                  key: 'id',
+                  header: '전표번호 / 매입일',
+                  render: (inv) => (
+                    <div>
+                      <div className="font-bold text-slate-900">{inv.id}</div>
+                      <div className="text-xs text-slate-500 tabular-nums">{inv.invoiceDate}</div>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'vendorName',
+                  header: '공급처명',
+                  render: (inv) => <span className="font-semibold text-slate-900">{inv.vendorName}</span>,
+                },
+                {
+                  key: 'items',
+                  header: '품목 요약',
+                  render: (inv) => (
+                    <span className="text-slate-600">
+                      {inv.items[0]?.name || '자재'}
+                      {inv.items.length > 1 ? ` 외 ${inv.items.length - 1}건` : ''}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'totalSupplyAmount',
+                  header: '공급가액',
+                  align: 'right',
+                  render: (inv) => (
+                    <span className="text-slate-700 tabular-nums font-mono">
+                      {formatNumberWithCommas(inv.totalSupplyAmount)}원
+                    </span>
+                  ),
+                },
+                {
+                  key: 'totalTaxAmount',
+                  header: '부가세',
+                  align: 'right',
+                  render: (inv) => (
+                    <span className="text-slate-500 tabular-nums font-mono">
+                      {formatNumberWithCommas(inv.totalTaxAmount)}원
+                    </span>
+                  ),
+                },
+                {
+                  key: 'totalAmount',
+                  header: '총 매입액',
+                  align: 'right',
+                  render: (inv) => (
+                    <span className="font-bold text-slate-900 tabular-nums font-mono">
+                      {formatNumberWithCommas(inv.totalAmount)}원
+                    </span>
+                  ),
+                },
+                {
+                  key: 'dueDate',
+                  header: '결제 기한',
+                  render: (inv) => (
+                    <span
+                      className={`tabular-nums ${
+                        new Date(inv.dueDate) < new Date('2026-10-15') && inv.remainingAmount > 0
+                          ? 'text-red-600 font-semibold'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      {inv.dueDate}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'status',
+                  header: '상태 / 결제',
+                  align: 'center',
+                  render: (inv) =>
+                    inv.paymentStatus === 'paid' ? (
+                      <StatusBadge status="success" size="sm">
+                        완납 완료
+                      </StatusBadge>
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <StatusBadge
+                          status={inv.paymentStatus === 'partially_paid' ? 'warning' : 'danger'}
+                          size="sm"
+                        >
+                          {inv.paymentStatus === 'partially_paid' ? '부분지급' : '미지급'} (잔액{' '}
+                          {formatNumberWithCommas(inv.remainingAmount)}원)
+                        </StatusBadge>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => {
+                            setPayingInvoice(inv);
+                            setPayAmount(inv.remainingAmount);
+                          }}
+                        >
+                          대금 결제
+                        </Button>
+                      </div>
+                    ),
+                },
+              ]}
+            />
           </div>
         )
       )}
@@ -534,12 +570,13 @@ export const VendorApInvoiceView: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 지급 금액 입력 (원)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 value={payAmount}
                 max={payingInvoice.remainingAmount}
                 onChange={(e) => setPayAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="font-mono tabular-nums"
               />
             </div>
 
@@ -589,69 +626,71 @@ export const VendorApInvoiceView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">매입 일자</label>
-                <input
+                <Input
                   type="date"
+                  inputSize="sm"
                   value={invoiceDate}
                   onChange={(e) => setInvoiceDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">외상 결제 예정일</label>
-                <input
+                <Input
                   type="date"
+                  inputSize="sm"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">품목명</label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="예: 원두 1kg, 펌제, 엔진오일"
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">입고 수량</label>
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   value={itemQuantity}
                   min={1}
                   onChange={(e) => setItemQuantity(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="font-mono tabular-nums"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">단가 (원)</label>
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   value={itemUnitPrice}
                   min={0}
                   onChange={(e) => setItemUnitPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="font-mono tabular-nums"
                 />
               </div>
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isTaxExempt}
-                  onChange={(e) => setIsTaxExempt(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-blue-500"
-                />
-                면세 품목 (농수산물 등 부가세 0원 처리)
-              </label>
+              <Button
+                type="button"
+                variant={isTaxExempt ? 'primary' : 'outline'}
+                size="sm"
+                onClick={() => setIsTaxExempt((prev) => !prev)}
+                className="justify-start"
+              >
+                {isTaxExempt ? '✓ ' : ''}면세 품목 (농수산물 등 부가세 0원 처리)
+              </Button>
             </div>
 
             <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">

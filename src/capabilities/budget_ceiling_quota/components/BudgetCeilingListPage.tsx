@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
 import { Wallet, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatCurrency } from '@/utils/formatters';
 import {
   PageHeader,
   StandardListView,
@@ -213,7 +214,7 @@ export const BudgetCeilingListPage: React.FC = () => {
             <option value="">항목 선택...</option>
             {items.map((i) => (
               <option key={i.id} value={i.categoryName}>
-                {i.categoryName} (잔여: {(i.monthlyLimit - i.currentSpent).toLocaleString()}원)
+                {i.categoryName} (잔여: {formatCurrency(i.monthlyLimit - i.currentSpent)})
               </option>
             ))}
           </select>

@@ -9,6 +9,7 @@ import {
   type UtilityType,
 } from '../domain/utilityMeterEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatCurrency } from '@/utils/formatters';
 import {
   PageHeader,
   StandardListView,
@@ -76,7 +77,7 @@ export const UtilityMeterListPage: React.FC = () => {
       {
         onSuccess: () => {
           showToast(
-            `[${zoneName}] ${billedMonth}월 검침 기록 저장 완료 (${billedCost.toLocaleString()}원)`,
+            `[${zoneName}] ${billedMonth}월 검침 기록 저장 완료 (${formatCurrency(billedCost)})`,
             'success'
           );
           setIsModalOpen(false);

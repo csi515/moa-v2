@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   createTableOrderTicket,
   advanceTicketStatus,
@@ -161,20 +163,24 @@ export function KitchenDisplaySystemView() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => setIsQrModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all border border-slate-700"
           >
             <QrCode className="w-4 h-4 text-orange-400" />
             <span>테이블 QR 발급</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
             onClick={handleCreateTestOrder}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow-xs transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>테스트 주문 접수</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -272,8 +278,8 @@ export function KitchenDisplaySystemView() {
                             </p>
                           )}
                         </div>
-                        <span className="text-xs font-medium text-slate-400">
-                          {(item.quantity * item.unitPrice).toLocaleString()}원
+                        <span className="text-xs font-medium text-slate-400 tabular-nums">
+                          {formatCurrency(item.quantity * item.unitPrice)}
                         </span>
                       </div>
                     ))}
@@ -290,36 +296,48 @@ export function KitchenDisplaySystemView() {
                 {/* 하단 터치 액션 버튼 */}
                 <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2">
                   {ticket.status === 'SUBMITTED' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAdvanceStatus(ticket, 'RECEIVED')}
-                      className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                      className="w-full"
                     >
                       주문 접수
-                    </button>
+                    </Button>
                   )}
                   {ticket.status === 'RECEIVED' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAdvanceStatus(ticket, 'COOKING')}
-                      className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                      className="w-full"
                     >
                       조리 시작
-                    </button>
+                    </Button>
                   )}
                   {ticket.status === 'COOKING' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAdvanceStatus(ticket, 'READY')}
-                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                      className="w-full"
                     >
                       조리 완료 (서빙 호출)
-                    </button>
+                    </Button>
                   )}
                   {ticket.status === 'READY' && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAdvanceStatus(ticket, 'SERVED')}
-                      className="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                      className="w-full"
                     >
                       서빙 완료
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -329,65 +347,57 @@ export function KitchenDisplaySystemView() {
       )}
 
       {/* 테이블 QR 코드 발급 모달 */}
-      {isQrModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <QrCode className="w-5 h-5 text-orange-600" />
-                <h3 className="font-bold text-slate-900 text-base">테이블 QR 모바일 주문</h3>
-              </div>
-              <button
-                onClick={() => setIsQrModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Modal
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        title="테이블 QR 모바일 주문"
+        maxWidth="md"
+        footer={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            onClick={() => {
+              showToast(`${selectedTableForQr} QR 인쇄 명령이 전송되었습니다.`, 'success');
+              setIsQrModalOpen(false);
+            }}
+            className="w-full"
+          >
+            QR 스티커 인쇄하기
+          </Button>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-3">
+            <label className="text-xs font-bold text-slate-700">발급할 테이블 선택</label>
+            <select
+              value={selectedTableForQr}
+              onChange={(e) => setSelectedTableForQr(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                <option key={num} value={`테이블 ${num}`}>
+                  테이블 {num}번
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <div className="space-y-3">
-              <label className="text-xs font-bold text-slate-700">발급할 테이블 선택</label>
-              <select
-                value={selectedTableForQr}
-                onChange={(e) => setSelectedTableForQr(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                  <option key={num} value={`테이블 ${num}`}>
-                    테이블 {num}번
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">
-              <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
-                <div className="w-full h-full bg-slate-900 rounded-lg flex items-center justify-center text-white text-xs font-mono font-bold">
-                  [QR CODE: {selectedTableForQr}]
-                </div>
-              </div>
-              <div>
-                <p className="font-bold text-slate-900 text-sm">{selectedTableForQr} 전용 QR</p>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  고객이 스마트폰 카메라로 스캔 시 바로 메뉴 주문 페이지로 연결됩니다.
-                </p>
+          <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">
+            <div className="w-36 h-36 mx-auto bg-white p-2 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
+              <div className="w-full h-full bg-slate-900 rounded-lg flex items-center justify-center text-white text-xs font-mono font-bold">
+                [QR CODE: {selectedTableForQr}]
               </div>
             </div>
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                onClick={() => {
-                  showToast(`${selectedTableForQr} QR 인쇄 명령이 전송되었습니다.`, 'success');
-                  setIsQrModalOpen(false);
-                }}
-                className="w-full py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                QR 스티커 인쇄하기
-              </button>
+            <div>
+              <p className="font-bold text-slate-900 text-sm">{selectedTableForQr} 전용 QR</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                고객이 스마트폰 카메라로 스캔 시 바로 메뉴 주문 페이지로 연결됩니다.
+              </p>
             </div>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

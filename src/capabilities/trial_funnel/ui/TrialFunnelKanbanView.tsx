@@ -1,5 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
 import React, { useState } from 'react';
 import { useList, useUpdate, useCreate } from '@refinedev/core';
 import {
@@ -130,12 +130,14 @@ export const TrialFunnelKanbanView: React.FC = () => {
             신규 문의 유입부터 1회 무료 체험 및 정규 수강권 등록까지 고객 전환 여정을 한눈에 관리합니다.
           </p>
         </div>
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
           onClick={() => setIsNewModalOpen(true)}
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium text-sm shadow-sm transition"
         >
           + 신규 상담 리드 등록
-        </button>
+        </Button>
       </div>
 
       {/* 핵심 지표 4대 카드 */}
@@ -194,8 +196,10 @@ export const TrialFunnelKanbanView: React.FC = () => {
 
                       {/* 단계 이동 드롭다운 및 CRM 연계 바로가기 */}
                       <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => {
                             createConsultation({
                               resource: 'consultations',
@@ -203,11 +207,11 @@ export const TrialFunnelKanbanView: React.FC = () => {
                             });
                             showToast(`[${lead.customer_name}] 고객의 상담 일지가 CRM에 자동 등록되었습니다.`, 'success');
                           }}
-                          className="text-[10px] text-slate-800 hover:text-slate-900 font-semibold"
+                          className="text-[10px] px-1.5"
                           title="상담 CRM에 즉시 연계 기록"
                         >
                           💬 CRM연계
-                        </button>
+                        </Button>
                         <select
                           value={lead.status}
                           onChange={(e) => handleStatusChange(lead.id, e.target.value as TrialLeadStatus)}
@@ -230,77 +234,79 @@ export const TrialFunnelKanbanView: React.FC = () => {
       </div>
 
       {/* 신규 리드 모달 */}
-      {isNewModalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">신규 체험·상담 고객 등록</h3>
-            <form onSubmit={handleCreateLead} className="space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">고객명</label>
-                <input
-                  type="text"
-                  required
-                  value={newCustomerName}
-                  onChange={(e) => setNewCustomerName(e.target.value)}
-                  placeholder="예: 김민지"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">연락처</label>
-                <input
-                  type="text"
-                  required
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="010-0000-0000"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">유입 경로</label>
-                <select
-                  value={newSource}
-                  onChange={(e) => setNewSource(e.target.value as any)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                >
-                  <option value="instagram">인스타그램 / SNS</option>
-                  <option value="naver">네이버 플레이스 / 검색</option>
-                  <option value="referral">지인 / 친구 추천</option>
-                  <option value="walk_in">방문 / 현장 문의</option>
-                  <option value="other">기타</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">희망 과목 / 프로그램</label>
-                <input
-                  type="text"
-                  value={newTargetProgram}
-                  onChange={(e) => setNewTargetProgram(e.target.value)}
-                  placeholder="예: 초급 피아노 바이엘"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsNewModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 text-sm font-medium"
-                >
-                  등록 완료
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isNewModalOpen}
+        onClose={() => setIsNewModalOpen(false)}
+        title="신규 체험·상담 고객 등록"
+        maxWidth="md"
+      >
+        <form onSubmit={handleCreateLead} className="space-y-3 text-sm">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">고객명</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newCustomerName}
+              onChange={(e) => setNewCustomerName(e.target.value)}
+              placeholder="예: 김민지"
+            />
           </div>
-        </div>
-      )}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">연락처</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+              placeholder="010-0000-0000"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">유입 경로</label>
+            <select
+              value={newSource}
+              onChange={(e) => setNewSource(e.target.value as 'instagram' | 'naver' | 'referral' | 'walk_in' | 'other')}
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+            >
+              <option value="instagram">인스타그램 / SNS</option>
+              <option value="naver">네이버 플레이스 / 검색</option>
+              <option value="referral">지인 / 친구 추천</option>
+              <option value="walk_in">방문 / 현장 문의</option>
+              <option value="other">기타</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">희망 과목 / 프로그램</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={newTargetProgram}
+              onChange={(e) => setNewTargetProgram(e.target.value)}
+              placeholder="예: 초급 피아노 바이엘"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => setIsNewModalOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+            >
+              등록 완료
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

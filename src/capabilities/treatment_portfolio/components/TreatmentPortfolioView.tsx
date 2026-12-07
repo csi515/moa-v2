@@ -16,6 +16,8 @@ import {
   Palette,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   calculateStyleQuotation,
   filterPortfolio,
@@ -129,7 +131,7 @@ export const TreatmentPortfolioView: React.FC = () => {
 
   const handleApplyQuotation = () => {
     showToast(
-      `[${selectedStyle.title}] 견적 확정: 총 ${quotation.finalEstimatedPrice.toLocaleString()}원 (예상 ${quotation.totalEstimatedMinutes}분)`,
+      `[${selectedStyle.title}] 견적 확정: 총 ${formatCurrency(quotation.finalEstimatedPrice)} (예상 ${quotation.totalEstimatedMinutes}분)`,
       'success'
     );
   };
@@ -163,28 +165,26 @@ export const TreatmentPortfolioView: React.FC = () => {
             { id: 'nail_art', label: '네일 아트' },
             { id: 'skin_care', label: '스킨 케어' },
           ].map((cat) => (
-            <button
+            <Button
               key={cat.id}
+              type="button"
+              variant={selectedCategory === cat.id ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                selectedCategory === cat.id
-                  ? 'bg-pink-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
             >
               {cat.label}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input
+          <Input
             type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="스타일명, 디자이너 검색..."
-            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-pink-500"
           />
         </div>
       </div>
@@ -222,8 +222,8 @@ export const TreatmentPortfolioView: React.FC = () => {
 
                 <div className="pt-3 border-t mt-3 flex items-center justify-between">
                   <span className="text-xs text-slate-400">기본 시술가</span>
-                  <span className="text-sm font-bold text-slate-900">
-                    {item.basePrice.toLocaleString()}원
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(item.basePrice)}
                   </span>
                 </div>
               </div>
@@ -238,8 +238,8 @@ export const TreatmentPortfolioView: React.FC = () => {
             <h2 className="text-lg font-bold text-slate-900 mt-0.5">{selectedStyle.title}</h2>
             <div className="flex items-center justify-between text-xs text-slate-500 mt-2">
               <span>기본 시술가</span>
-              <span className="font-semibold text-slate-900">
-                {selectedStyle.basePrice.toLocaleString()}원
+              <span className="font-semibold text-slate-900 tabular-nums">
+                {formatCurrency(selectedStyle.basePrice)}
               </span>
             </div>
           </div>
@@ -258,30 +258,42 @@ export const TreatmentPortfolioView: React.FC = () => {
                 {selectedStyle.upsellOptions.map((opt) => {
                   const isChecked = selectedOptionIds.includes(opt.id);
                   return (
-                    <label
+                    <div
                       key={opt.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => toggleOption(opt.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggleOption(opt.id);
+                        }
+                      }}
                       className={`flex items-start gap-2.5 p-3 rounded-lg border text-xs cursor-pointer transition ${
                         isChecked
                           ? 'border-pink-500 bg-pink-50/50'
                           : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleOption(opt.id)}
-                        className="mt-0.5 text-pink-600 rounded"
-                      />
+                      <span
+                        className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                          isChecked
+                            ? 'bg-pink-600 border-pink-600 text-white'
+                            : 'bg-white border-slate-300 text-transparent'
+                        }`}
+                      >
+                        ✓
+                      </span>
                       <div className="flex-1">
                         <div className="font-medium text-slate-900">{opt.name}</div>
                         <div className="text-[11px] text-slate-400 mt-0.5">
                           +{opt.additionalMinutes}분 소요
                         </div>
                       </div>
-                      <span className="font-bold text-pink-600">
-                        +{opt.price.toLocaleString()}원
+                      <span className="font-bold text-pink-600 tabular-nums">
+                        +{formatCurrency(opt.price)}
                       </span>
-                    </label>
+                    </div>
                   );
                 })}
               </div>
@@ -292,8 +304,8 @@ export const TreatmentPortfolioView: React.FC = () => {
           <div className="pt-3 border-t space-y-2">
             <div className="flex justify-between text-xs text-slate-500">
               <span>추가 옵션 합계</span>
-              <span className="font-semibold text-pink-600">
-                +{quotation.totalUpsellAmount.toLocaleString()}원
+              <span className="font-semibold text-pink-600 tabular-nums">
+                +{formatCurrency(quotation.totalUpsellAmount)}
               </span>
             </div>
             <div className="flex justify-between text-xs text-slate-500">
@@ -304,18 +316,21 @@ export const TreatmentPortfolioView: React.FC = () => {
             </div>
             <div className="pt-2 border-t flex items-center justify-between">
               <span className="text-sm font-bold text-slate-900">최종 상담 견적액</span>
-              <span className="text-xl font-black text-pink-600">
-                {quotation.finalEstimatedPrice.toLocaleString()}원
+              <span className="text-xl font-black text-pink-600 tabular-nums">
+                {formatCurrency(quotation.finalEstimatedPrice)}
               </span>
             </div>
           </div>
 
-          <button
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
             onClick={handleApplyQuotation}
-            className="w-full py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-lg text-xs font-bold transition shadow-xs"
+            className="w-full"
           >
             시술 예약 및 결제 견적 확정
-          </button>
+          </Button>
         </div>
       </div>
     </div>

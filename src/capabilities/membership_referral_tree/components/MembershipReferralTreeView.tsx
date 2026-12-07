@@ -1,7 +1,10 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { formatNumberWithCommas } from '@/utils/formatters';
+import { Input } from '@/shared/components/ui/Input';
+import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+import { formatCurrency, formatNumberWithCommas } from '@/utils/formatters';
 import React, { useState } from 'react';
 import {
   FamilyGroup,
@@ -303,7 +306,7 @@ export const MembershipReferralTreeView: React.FC = () => {
                         <strong className="text-slate-900">{m.name}</strong> ({m.enrolledCoursesCount}개 강좌)
                       </div>
                       <div className="font-semibold text-slate-900 tabular-nums font-mono">
-                        {m.monthlyTuition.toLocaleString()} 원/월
+                        {formatCurrency(m.monthlyTuition)}/월
                       </div>
                     </div>
                   ))}
@@ -311,19 +314,21 @@ export const MembershipReferralTreeView: React.FC = () => {
 
                 {/* 신규 형제/자매 추가 폼 */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     placeholder="신규 형제/자매 이름"
                     value={newChildName}
                     onChange={e => setNewChildName(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                    className="flex-1"
                   />
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     placeholder="수강료"
                     value={newChildTuition}
                     onChange={e => setNewChildTuition(Number(e.target.value))}
-                    className="w-full sm:w-28 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                    className="w-full sm:w-28 font-mono tabular-nums"
                   />
                   <Button
                     variant="primary"
@@ -345,12 +350,13 @@ export const MembershipReferralTreeView: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex gap-2 items-center">
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     step={10000}
                     value={creditInput}
                     onChange={e => setCreditInput(Number(e.target.value))}
-                    className="w-32 px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs sm:text-sm font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    className="w-32 font-mono tabular-nums"
                   />
                   <Button
                     variant="success"
@@ -410,52 +416,61 @@ export const MembershipReferralTreeView: React.FC = () => {
           <h3 className="text-base font-bold text-slate-900 mb-4">
             🎁 지인 추천 리워드 승인 내역
           </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
-                <tr>
-                  <th className="px-3.5 py-3">등록 일자</th>
-                  <th className="px-3.5 py-3">추천인 (기존 회원)</th>
-                  <th className="px-3.5 py-3">피추천인 (신규 회원)</th>
-                  <th className="px-3.5 py-3">리워드 혜택</th>
-                  <th className="px-3.5 py-3">지급 상태</th>
-                  <th className="px-3.5 py-3">조치</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {referrals.map(ref => (
-                  <tr key={ref.referralId} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-3.5 py-3.5 text-slate-500 tabular-nums">{ref.registeredDate}</td>
-                    <td className="px-3.5 py-3.5 font-semibold text-slate-900">{ref.referrerName}</td>
-                    <td className="px-3.5 py-3.5 text-slate-700">{ref.refereeName}</td>
-                    <td className="px-3.5 py-3.5 text-emerald-600 font-semibold tabular-nums font-mono">
-                      {formatNumberWithCommas(ref.rewardValue)} 크레딧
-                    </td>
-                    <td className="px-3.5 py-3.5">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                        ref.status === 'rewarded' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {ref.status === 'rewarded' ? '지급 완료' : '승인 대기'}
-                      </span>
-                    </td>
-                    <td className="px-3.5 py-3.5">
-                      {ref.status === 'pending' ? (
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => handleReward(ref)}
-                        >
-                          보너스 즉시 지급
-                        </Button>
-                      ) : (
-                        <span className="text-slate-400 text-xs">처리 완료</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StandardDataTable
+            data={referrals}
+            keyExtractor={(ref) => ref.referralId}
+            columns={[
+              {
+                key: 'registeredDate',
+                header: '등록 일자',
+                render: (ref) => <span className="text-slate-500 tabular-nums">{ref.registeredDate}</span>,
+              },
+              {
+                key: 'referrerName',
+                header: '추천인 (기존 회원)',
+                render: (ref) => <span className="font-semibold text-slate-900">{ref.referrerName}</span>,
+              },
+              {
+                key: 'refereeName',
+                header: '피추천인 (신규 회원)',
+                render: (ref) => <span className="text-slate-700">{ref.refereeName}</span>,
+              },
+              {
+                key: 'rewardValue',
+                header: '리워드 혜택',
+                render: (ref) => (
+                  <span className="text-emerald-600 font-semibold tabular-nums font-mono">
+                    {formatNumberWithCommas(ref.rewardValue)} 크레딧
+                  </span>
+                ),
+              },
+              {
+                key: 'status',
+                header: '지급 상태',
+                render: (ref) => (
+                  <StatusBadge status={ref.status === 'rewarded' ? 'success' : 'warning'} size="sm">
+                    {ref.status === 'rewarded' ? '지급 완료' : '승인 대기'}
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '조치',
+                render: (ref) =>
+                  ref.status === 'pending' ? (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleReward(ref)}
+                    >
+                      보너스 즉시 지급
+                    </Button>
+                  ) : (
+                    <span className="text-slate-400 text-xs">처리 완료</span>
+                  ),
+              },
+            ]}
+          />
         </div>
       )}
     </div>

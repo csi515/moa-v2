@@ -14,7 +14,8 @@ import {
   Filter,
 } from 'lucide-react';
 import { EmptyStateHero } from '@/shared/components/ui/EmptyStateHero';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -126,123 +127,124 @@ function IssuePassModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <h3 className="text-base font-bold text-slate-900 truncate">신규 {passTerm} 발급</h3>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={`신규 ${passTerm} 발급`}
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {starterTemplates.length > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+            <label className="block text-[11px] font-bold text-slate-900 mb-1.5">
+              💡 업종 추천 템플릿 원클릭 적용
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {starterTemplates.map((tpl, i) => (
+                <Button
+                  key={i}
+                  type="button"
+                  variant={passName === tpl.name ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => applyTemplate(tpl)}
+                >
+                  {tpl.badge ? `[${tpl.badge}] ` : ''}{tpl.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div>
+          <label className="block text-xs font-bold text-slate-700">{customerTerm} 이름 *</label>
+          <Input
+            type="text"
+            inputSize="md"
+            required
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            data-testid="input-pass-customer-name"
+            placeholder="예: 홍길동"
+            className="mt-1.5 min-h-[44px]"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {starterTemplates.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
-              <label className="block text-[11px] font-bold text-slate-900 mb-1.5">
-                💡 업종 추천 템플릿 원클릭 적용
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {starterTemplates.map((tpl, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => applyTemplate(tpl)}
-                    className={cn(
-                      'rounded-lg px-2.5 py-1 text-xs font-semibold transition-all',
-                      passName === tpl.name
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-800'
-                    )}
-                  >
-                    {tpl.badge ? `[${tpl.badge}] ` : ''}{tpl.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        <div>
+          <label className="block text-xs font-bold text-slate-700">휴대폰 번호</label>
+          <Input
+            type="tel"
+            inputSize="md"
+            inputMode="tel"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            data-testid="input-pass-customer-phone"
+            placeholder="010-0000-0000"
+            className="mt-1.5 min-h-[44px]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700">{passTerm} 명칭 *</label>
+          <Input
+            type="text"
+            inputSize="md"
+            required
+            value={passName}
+            onChange={(e) => setPassName(e.target.value)}
+            data-testid="input-pass-name"
+            placeholder="예: 10회권, 1개월 자유권"
+            className="mt-1.5 min-h-[44px]"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700">{customerTerm} 이름 *</label>
-            <input
-              type="text"
-              required
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              data-testid="input-pass-customer-name" placeholder="예: 홍길동"
-              className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20 transition-all"
+            <label className="block text-xs font-bold text-slate-700">제공 횟수</label>
+            <Input
+              type="number"
+              inputSize="md"
+              min="1"
+              value={totalCount}
+              onChange={(e) => setTotalCount(Number(e.target.value))}
+              className="mt-1.5 min-h-[44px]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">휴대폰 번호</label>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-              data-testid="input-pass-customer-phone" placeholder="010-0000-0000"
-              className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20 transition-all"
+            <label className="block text-xs font-bold text-slate-700">유효기간 (일)</label>
+            <Input
+              type="number"
+              inputSize="md"
+              min="1"
+              value={validityDays}
+              onChange={(e) => setValidityDays(Number(e.target.value))}
+              className="mt-1.5 min-h-[44px]"
             />
           </div>
+        </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700">{passTerm} 명칭 *</label>
-            <input
-              type="text"
-              required
-              value={passName}
-              onChange={(e) => setPassName(e.target.value)}
-              data-testid="input-pass-name" placeholder={`예: 10회권, 1개월 자유권`}
-              className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20 transition-all"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700">제공 횟수</label>
-              <input
-                type="number"
-                min="1"
-                value={totalCount}
-                onChange={(e) => setTotalCount(Number(e.target.value))}
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20 transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700">유효기간 (일)</label>
-              <input
-                type="number"
-                min="1"
-                value={validityDays}
-                onChange={(e) => setValidityDays(Number(e.target.value))}
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20 transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors shadow-2xs"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              data-testid="btn-submit-issue-pass"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-bold text-white shadow-xs hover:bg-slate-800 disabled:opacity-50 min-w-[90px] transition-all"
-            >
-              {isSubmitting ? '발급 중...' : '발급 완료'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            className="min-h-[44px]"
+          >
+            취소
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={isSubmitting}
+            data-testid="btn-submit-issue-pass"
+            className="min-h-[44px] min-w-[90px]"
+          >
+            {isSubmitting ? '발급 중...' : '발급 완료'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -440,91 +442,84 @@ export const PassesManagementView: React.FC = () => {
           </p>
         </div>
 
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
           onClick={() => setIsIssueModalOpen(true)}
           data-testid="btn-open-issue-pass-modal"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-md shadow-indigo-100 transition hover:bg-slate-800 active:scale-95 min-w-[120px]"
+          className="h-11 min-w-[120px]"
         >
           <Plus className="h-4 w-4 shrink-0" />
           + {passTerm} 발급
-        </button>
+        </Button>
       </div>
 
       {/* Search & Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
+          <Input
             type="text"
+            inputSize="md"
+            leftIcon={<Search className="h-4 w-4 text-slate-400" />}
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={`${customerTerm}명, ${passTerm}, 뒷번호 검색`}
-            className="h-10 w-full rounded-xl border border-slate-200 pl-10 pr-4 text-xs text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
           />
         </div>
 
         {/* Filter Quick Buttons */}
         <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
-          <button
+          <Button
             type="button"
+            variant={statusFilter === 'ALL' ? 'primary' : 'secondary'}
+            size="sm"
             data-testid="filter-btn-all"
             onClick={() => handleStatusChange('ALL')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition shrink-0 ${
-              statusFilter === 'ALL'
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
+            className="shrink-0"
           >
             전체
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={statusFilter === 'ACTIVE' ? 'primary' : 'secondary'}
+            size="sm"
             data-testid="filter-btn-active"
             onClick={() => handleStatusChange('ACTIVE')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition shrink-0 ${
-              statusFilter === 'ACTIVE'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-            }`}
+            className="shrink-0"
           >
             이용중
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={statusFilter === 'EXHAUSTED' ? 'primary' : 'secondary'}
+            size="sm"
             data-testid="filter-btn-exhausted"
             onClick={() => handleStatusChange('EXHAUSTED')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition shrink-0 ${
-              statusFilter === 'EXHAUSTED'
-                ? 'bg-slate-700 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
+            className="shrink-0"
           >
             소진
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={statusFilter === 'EXPIRED' ? 'primary' : 'secondary'}
+            size="sm"
             data-testid="filter-btn-expired"
             onClick={() => handleStatusChange('EXPIRED')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition shrink-0 ${
-              statusFilter === 'EXPIRED'
-                ? 'bg-rose-600 text-white'
-                : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
-            }`}
+            className="shrink-0"
           >
             만료
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={statusFilter === 'PAUSED' ? 'primary' : 'secondary'}
+            size="sm"
             data-testid="filter-btn-paused"
             onClick={() => handleStatusChange('PAUSED')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition shrink-0 ${
-              statusFilter === 'PAUSED'
-                ? 'bg-amber-600 text-white'
-                : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-            }`}
+            className="shrink-0"
           >
             정지
-          </button>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -565,14 +560,22 @@ export const PassesManagementView: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {starterTemplates.map((tpl, idx) => (
-                    <button
+                    <div
                       key={idx}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         setSelectedStarterTemplate(tpl);
                         setIsIssueModalOpen(true);
                       }}
-                      className="group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 text-left shadow-2xs hover:border-slate-400 hover:shadow-sm transition-all"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedStarterTemplate(tpl);
+                          setIsIssueModalOpen(true);
+                        }
+                      }}
+                      className="group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 text-left shadow-2xs hover:border-slate-400 hover:shadow-sm transition-all cursor-pointer"
                     >
                       <div className="flex items-center justify-between">
                         <span className="rounded-md bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-700">
@@ -580,7 +583,7 @@ export const PassesManagementView: React.FC = () => {
                         </span>
                         {tpl.recommendedPrice ? (
                           <span className="text-xs font-bold text-slate-900">
-                            {tpl.recommendedPrice.toLocaleString()}원
+                            {formatCurrency(tpl.recommendedPrice)}
                           </span>
                         ) : null}
                       </div>
@@ -598,7 +601,7 @@ export const PassesManagementView: React.FC = () => {
                         <span>이 템플릿으로 발급하기</span>
                         <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                       </div>
-                    </button>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -674,15 +677,18 @@ export const PassesManagementView: React.FC = () => {
                       </div>
                     </div>
 
-                    <button
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="md"
                       onClick={() => handleDeductPass(pass)}
                       disabled={!canDeduct || isDeducting}
                       aria-label={`${pass.customer_name || customerTerm} 입장 처리 (-1회)`}
-                      className="inline-flex h-12 min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-5 text-xs font-bold text-white shadow-md shadow-indigo-100 transition hover:bg-slate-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none min-w-[90px]"
+                      className="h-12 min-h-[48px] px-5 min-w-[90px]"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       {isDeducting ? '처리 중...' : '입장 -1'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );

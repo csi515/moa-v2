@@ -105,7 +105,7 @@ export const PurchaseOrderDocumentView: React.FC<PurchaseOrderDocumentViewProps>
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6">
           {/* 발주서 타이틀 & 번호 */}
           <div className="flex flex-col md:flex-row md:items-start justify-between border-b-2 border-slate-900 pb-5 gap-4">
             <div>

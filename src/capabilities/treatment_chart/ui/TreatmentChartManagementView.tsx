@@ -14,6 +14,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 import {
   normalizeTreatmentEntry,
@@ -118,26 +120,27 @@ export const TreatmentChartManagementView: React.FC = () => {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>신규 시술 차트 기록</span>
-        </button>
+        </Button>
       </div>
 
       {/* 검색 & 통계 바 */}
       <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
+          <Input
             type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="고객명, 시술 카테고리, 약재 배합 검색"
-            className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-500"
           />
         </div>
         <div className="text-xs text-slate-400 font-semibold">
@@ -235,7 +238,7 @@ export const TreatmentChartManagementView: React.FC = () => {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-slate-400 text-[11px]">결제 금액</span>
-                  <span className="font-bold text-slate-900">{entry.price.toLocaleString()}원</span>
+                  <span className="font-bold text-slate-900 tabular-nums">{formatCurrency(entry.price)}</span>
                 </div>
               </div>
             </div>
@@ -296,112 +299,107 @@ const NewTreatmentModal: React.FC<NewModalProps> = ({ onClose, onCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-100">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Palette className="w-5 h-5 text-pink-600" />
-            <h3 className="text-base font-extrabold text-slate-900">신규 시술 차트 기록</h3>
-          </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">고객명</label>
-              <input
-                type="text"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="예: 김서연"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">담당 시술자</label>
-              <input
-                type="text"
-                value={practitionerName}
-                onChange={(e) => setPractitionerName(e.target.value)}
-                placeholder="예: 민지 디자이너"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
-              />
-            </div>
-          </div>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="신규 시술 차트 기록"
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 카테고리</label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500"
-            >
-              <option value="헤어 염색 & 케어">헤어 염색 & 케어</option>
-              <option value="헤어 펌 & 커트">헤어 펌 & 커트</option>
-              <option value="젤네일 아트">젤네일 아트</option>
-              <option value="피부 재생 케어">피부 재생 케어</option>
-              <option value="속눈썹 & 왁싱">속눈썹 & 왁싱</option>
-              <option value="타투 & 반영구">타투 & 반영구</option>
-              <option value="반려동물 위생 미용">반려동물 위생 미용</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">약재 배합 / 레시피 메모</label>
-            <textarea
-              rows={3}
-              value={formulaNotes}
-              onChange={(e) => setFormulaNotes(e.target.value)}
-              placeholder="예: 밀본 올디브 7-45 + 산화제 6% (1:1), 앰플 5ml 혼합"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">고객명</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="예: 김서연"
               required
             />
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">컬러 번호 (쉼표 구분)</label>
-              <input
-                type="text"
-                value={colorCodes}
-                onChange={(e) => setColorCodes(e.target.value)}
-                placeholder="#991b1b, 7-45"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 금액</label>
-              <input
-                type="number"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="130000"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">담당 시술자</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={practitionerName}
+              onChange={(e) => setPractitionerName(e.target.value)}
+              placeholder="예: 민지 디자이너"
+            />
           </div>
+        </div>
 
-          <div className="flex justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white shadow-xs transition-colors"
-            >
-              차트 저장
-            </button>
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 카테고리</label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500"
+          >
+            <option value="헤어 염색 & 케어">헤어 염색 & 케어</option>
+            <option value="헤어 펌 & 커트">헤어 펌 & 커트</option>
+            <option value="젤네일 아트">젤네일 아트</option>
+            <option value="피부 재생 케어">피부 재생 케어</option>
+            <option value="속눈썹 & 왁싱">속눈썹 & 왁싱</option>
+            <option value="타투 & 반영구">타투 & 반영구</option>
+            <option value="반려동물 위생 미용">반려동물 위생 미용</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">약재 배합 / 레시피 메모</label>
+          <textarea
+            rows={3}
+            value={formulaNotes}
+            onChange={(e) => setFormulaNotes(e.target.value)}
+            placeholder="예: 밀본 올디브 7-45 + 산화제 6% (1:1), 앰플 5ml 혼합"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
+            required
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">컬러 번호 (쉼표 구분)</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={colorCodes}
+              onChange={(e) => setColorCodes(e.target.value)}
+              placeholder="#991b1b, 7-45"
+            />
           </div>
-        </form>
-      </div>
-    </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 금액</label>
+            <Input
+              type="number"
+              inputSize="sm"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="130000"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2.5 pt-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="md"
+            onClick={onClose}
+          >
+            취소
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+          >
+            차트 저장
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };

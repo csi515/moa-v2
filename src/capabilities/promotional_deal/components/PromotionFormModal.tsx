@@ -6,6 +6,7 @@ import { X, Tag, Calendar, AlertCircle } from 'lucide-react';
 import { validatePromoDraft, type PromoTargetType } from '../domain/promoEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useAsyncLock } from '@/shared/hooks';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface PromotionFormModalProps {
   isOpen: boolean;
@@ -96,211 +97,186 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
   useEscapeKey(onClose);
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200 cursor-pointer">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] cursor-default">
-        {/* 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-500 rounded-lg">
-              <Tag className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">
-                새 [기간 한정 특가] 등록
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                사업주가 원하는 기간 동안 특별 할인 가격과 한정 수량을 설정합니다.
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="새 [기간 한정 특가] 등록"
+      description="사업주가 원하는 기간 동안 특별 할인 가격과 한정 수량을 설정합니다."
+      maxWidth="xl"
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {formError && (
+          <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-xl flex items-center gap-2.5 text-sm text-red-600 dark:text-red-400">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{formError}</span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg transition-colors cursor-pointer"
-            aria-label="닫기"
-            title="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        )}
+
+        {/* 이벤트 제목 */}
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            이벤트 제목 <span className="text-red-500">*</span>
+          </label>
+          <Input
+            type="text"
+            inputSize="sm"
+            required
+            placeholder="예: [이벤트 할인] 봄맞이 기구 필라테스 3개월권 30% 특가"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </div>
 
-        {/* 폼 본문 */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
-          {formError && (
-            <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-xl flex items-center gap-2.5 text-sm text-red-600 dark:text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{formError}</span>
-            </div>
-          )}
-
-          {/* 이벤트 제목 */}
+        {/* 대상 구분 및 품목 코드/명 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              이벤트 제목 <span className="text-red-500">*</span>
+              할인 대상 유형 <span className="text-red-500">*</span>
             </label>
-            <input
+            <select
+              value={targetType}
+              onChange={(e) => setTargetType(e.target.value as PromoTargetType)}
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
+            >
+              <option value="PASS">수강권 / 회원권 (PASS)</option>
+              <option value="RETAIL">소매 상품 / 장비 (RETAIL)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              대상 품목명 또는 ID <span className="text-red-500">*</span>
+            </label>
+            <Input
               type="text"
+              inputSize="sm"
               required
-              placeholder="예: [이벤트 할인] 봄맞이 기구 필라테스 3개월권 30% 특가"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
+              placeholder="예: 3개월 프리미엄 정기권"
+              value={targetId}
+              onChange={(e) => setTargetId(e.target.value)}
             />
           </div>
+        </div>
 
-          {/* 대상 구분 및 품목 코드/명 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                할인 대상 유형 <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={targetType}
-                onChange={(e) => setTargetType(e.target.value as PromoTargetType)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-              >
-                <option value="PASS">수강권 / 회원권 (PASS)</option>
-                <option value="RETAIL">소매 상품 / 장비 (RETAIL)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                대상 품목명 또는 ID <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="예: 3개월 프리미엄 정기권"
-                value={targetId}
-                onChange={(e) => setTargetId(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-              />
-            </div>
-          </div>
-
-          {/* 정상 가격 및 특별 할인가 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                정상 가격 (정가) <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-2 text-xs font-medium text-slate-400">₩</span>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="300000"
-                  value={originalPrice}
-                  onChange={(e) =>
-                    setOriginalPrice(e.target.value === '' ? '' : Number(e.target.value))
-                  }
-                  className="w-full pl-8 pr-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  특별 할인가 (특가) <span className="text-red-500">*</span>
-                </label>
-                {calculatedDiscountRate > 0 && (
-                  <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full">
-                    -{calculatedDiscountRate}% 할인
-                  </span>
-                )}
-              </div>
-              <div className="relative">
-                <span className="absolute left-3.5 top-2 text-xs font-medium text-slate-400">₩</span>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="210000"
-                  value={specialPrice}
-                  onChange={(e) =>
-                    setSpecialPrice(e.target.value === '' ? '' : Number(e.target.value))
-                  }
-                  className="w-full pl-8 pr-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 진행 기간 (시작 일시 ~ 종료 일시) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-slate-700" />
-                  특가 시작 일시 <span className="text-red-500">*</span>
-                </span>
-              </label>
-              <input
-                type="datetime-local"
-                required
-                value={startAt}
-                onChange={(e) => setStartAt(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-slate-700" />
-                  특가 종료 일시 <span className="text-red-500">*</span>
-                </span>
-              </label>
-              <input
-                type="datetime-local"
-                required
-                value={endAt}
-                onChange={(e) => setEndAt(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
-              />
-            </div>
-          </div>
-
-          {/* 한정 판매 수량 (선택 사항) */}
+        {/* 정상 가격 및 특별 할인가 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-800">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              한정 판매 수량 (선택)
+              정상 가격 (정가) <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="number"
-              min="1"
-              placeholder="미입력 시 기간 내 무제한 판매"
-              value={limitedQuantity}
+              inputSize="sm"
+              leftIcon={<span className="text-xs font-medium text-slate-400">₩</span>}
+              min="0"
+              required
+              placeholder="300000"
+              value={originalPrice}
               onChange={(e) =>
-                setLimitedQuantity(e.target.value === '' ? '' : Number(e.target.value))
+                setOriginalPrice(e.target.value === '' ? '' : Number(e.target.value))
               }
-              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              * 설정한 수량이 모두 소진되면 기간 내라도 자동으로 정가 판매로 복귀합니다.
-            </p>
           </div>
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                특별 할인가 (특가) <span className="text-red-500">*</span>
+              </label>
+              {calculatedDiscountRate > 0 && (
+                <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full">
+                  -{calculatedDiscountRate}% 할인
+                </span>
+              )}
+            </div>
+            <Input
+              type="number"
+              inputSize="sm"
+              leftIcon={<span className="text-xs font-medium text-slate-400">₩</span>}
+              min="0"
+              required
+              placeholder="210000"
+              value={specialPrice}
+              onChange={(e) =>
+                setSpecialPrice(e.target.value === '' ? '' : Number(e.target.value))
+              }
+            />
+          </div>
+        </div>
 
-          {/* 버튼 영역 */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting || isLocked}
-              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors disabled:opacity-50"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || isLocked}
-              className="px-5 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 active:bg-slate-950 rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting || isLocked ? '등록 중...' : '[기간 한정 특가] 등록하기'}
-            </button>
+        {/* 진행 기간 (시작 일시 ~ 종료 일시) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-700" />
+                특가 시작 일시 <span className="text-red-500">*</span>
+              </span>
+            </label>
+            <Input
+              type="datetime-local"
+              inputSize="sm"
+              required
+              value={startAt}
+              onChange={(e) => setStartAt(e.target.value)}
+            />
           </div>
-        </form>
-      </div>
-    </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-700" />
+                특가 종료 일시 <span className="text-red-500">*</span>
+              </span>
+            </label>
+            <Input
+              type="datetime-local"
+              inputSize="sm"
+              required
+              value={endAt}
+              onChange={(e) => setEndAt(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* 한정 판매 수량 (선택 사항) */}
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            한정 판매 수량 (선택)
+          </label>
+          <Input
+            type="number"
+            inputSize="sm"
+            min="1"
+            placeholder="미입력 시 기간 내 무제한 판매"
+            value={limitedQuantity}
+            onChange={(e) =>
+              setLimitedQuantity(e.target.value === '' ? '' : Number(e.target.value))
+            }
+          />
+          <p className="mt-1 text-[11px] text-slate-500">
+            * 설정한 수량이 모두 소진되면 기간 내라도 자동으로 정가 판매로 복귀합니다.
+          </p>
+        </div>
+
+        {/* 버튼 영역 */}
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <Button
+            type="button"
+            variant="ghost"
+            size="md"
+            onClick={onClose}
+            disabled={isSubmitting || isLocked}
+          >
+            취소
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={isSubmitting || isLocked}
+          >
+            {isSubmitting || isLocked ? '등록 중...' : '[기간 한정 특가] 등록하기'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };

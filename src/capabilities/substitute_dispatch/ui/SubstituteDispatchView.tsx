@@ -5,7 +5,8 @@ import {
   assembleSubstituteBroadcastMessage,
   type SubstituteRequest,
 } from '../domain/substituteDispatchEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 export const SubstituteDispatchView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'requests' | 'create'>('requests');
@@ -102,37 +103,23 @@ export const SubstituteDispatchView: React.FC = () => {
       )}
 
       {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px' }}>
-        <button
+      <div className="flex gap-2 border-b border-slate-200 mb-5 pb-2">
+        <Button
           type="button"
+          variant={activeTab === 'requests' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('requests')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'requests' ? 600 : 400,
-            borderBottom: activeTab === 'requests' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'requests' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           대강 공고 목록 ({requests.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={activeTab === 'create' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('create')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'create' ? 600 : 400,
-            borderBottom: activeTab === 'create' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'create' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           + 긴급 대강 요청 등록
-        </button>
+        </Button>
       </div>
 
       {activeTab === 'requests' ? (
@@ -168,32 +155,20 @@ export const SubstituteDispatchView: React.FC = () => {
                     <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#111827' }}>
                       {req.className}
                     </span>
-                    <span
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        backgroundColor:
-                          req.status === 'open' ? '#FEF3C7' :
-                          req.status === 'applied' ? '#DBEAFE' :
-                          req.status === 'approved' ? '#D1FAE5' : '#F3F4F6',
-                        color:
-                          req.status === 'open' ? '#92400E' :
-                          req.status === 'applied' ? '#1E40AF' :
-                          req.status === 'approved' ? '#065F46' : '#4B5563',
-                      }}
+                    <StatusBadge
+                      status={req.status === 'open' ? 'warning' : req.status === 'applied' ? 'info' : req.status === 'approved' ? 'success' : 'neutral'}
+                      size="sm"
                     >
                       {req.status === 'open' ? '모집 중' :
                        req.status === 'applied' ? '지원 접수' :
                        req.status === 'approved' ? '승인 완료' : req.status}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   <div style={{ marginTop: '12px', fontSize: '13px', color: '#4B5563', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div>📅 일시: {req.targetDate} ({req.startTime} ~ {req.endTime})</div>
                     <div>👨‍🏫 요청: {req.requesterName} 선생님</div>
-                    <div>💰 강사료: {Number(req.offeredFee).toLocaleString()}원</div>
+                    <div>💰 강사료: {formatCurrency(Number(req.offeredFee))}</div>
                     {req.assignedName && (
                       <div style={{ color: '#047857', fontWeight: 600 }}>
                         배정 강사: {req.assignedName} 선생님
@@ -202,23 +177,15 @@ export const SubstituteDispatchView: React.FC = () => {
                   </div>
 
                   <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #F3F4F6' }}>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleCopyNotice(req)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        backgroundColor: '#F3F4F6',
-                        color: '#1F2937',
-                        border: '1px solid #D1D5DB',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                      }}
+                      className="w-full"
                     >
                       📢 단톡방 공지문 복사
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -244,19 +211,13 @@ export const SubstituteDispatchView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               요청 강사 성함
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={requesterName}
               onChange={(e) => setRequesterName(e.target.value)}
               placeholder="예: 이지은"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -264,19 +225,13 @@ export const SubstituteDispatchView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               대상 수업/클래스명
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={className}
               onChange={(e) => setClassName(e.target.value)}
               placeholder="예: 초등 바이엘 3반, 저녁 매트 필라테스"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -285,56 +240,38 @@ export const SubstituteDispatchView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 수업 일자
               </label>
-              <input
+              <Input
                 type="date"
+                inputSize="sm"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
                 required
-                style={{
-                  width: '100%',
-                  padding: '8px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 시작 시각
               </label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 placeholder="15:00"
                 required
-                style={{
-                  width: '100%',
-                  padding: '8px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 종료 시각
               </label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 placeholder="15:50"
                 required
-                style={{
-                  width: '100%',
-                  padding: '8px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
           </div>
@@ -366,40 +303,26 @@ export const SubstituteDispatchView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 제안 대강료 (원)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 value={offeredFee}
                 onChange={(e) => setOfferedFee(Number(e.target.value))}
                 min={0}
                 step={5000}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={isCreating}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              borderRadius: '6px',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="w-full"
           >
             {isCreating ? '등록 처리 중...' : '대강 공고 즉시 등록'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

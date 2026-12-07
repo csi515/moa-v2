@@ -16,6 +16,8 @@ import {
   evaluateCancellationRefund,
   summarizeDepositEscrowMetrics,
 } from '../domain/depositEscrowEngine';
+import { Button, Input, Modal, StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 export function DepositEscrowManagementView() {
   const [records, setRecords] = useState<DepositEscrowRecord[]>([
@@ -146,32 +148,32 @@ export function DepositEscrowManagementView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">예치 중인 보증금</div>
-          <div className="text-2xl font-black text-slate-800 mt-1">
-            ₩{metrics.totalActiveHeldDeposit.toLocaleString()}
+          <div className="text-2xl font-black text-slate-800 mt-1 tabular-nums">
+            {formatCurrency(metrics.totalActiveHeldDeposit)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">체크인 대기 상태</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">정산 차감 누적액</div>
-          <div className="text-2xl font-black text-emerald-600 mt-1">
-            ₩{metrics.totalSettledDeductions.toLocaleString()}
+          <div className="text-2xl font-black text-emerald-600 mt-1 tabular-nums">
+            {formatCurrency(metrics.totalSettledDeductions)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">결제 시 자동 상환</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">노쇼 위약금 전입액</div>
-          <div className="text-2xl font-black text-rose-600 mt-1">
-            ₩{metrics.totalForfeitedPenaltyIncome.toLocaleString()}
+          <div className="text-2xl font-black text-rose-600 mt-1 tabular-nums">
+            {formatCurrency(metrics.totalForfeitedPenaltyIncome)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">당일 불참 몰수 수입</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">사전 취소 환불액</div>
-          <div className="text-2xl font-black text-slate-700 mt-1">
-            ₩{metrics.totalRefundedDeposit.toLocaleString()}
+          <div className="text-2xl font-black text-slate-700 mt-1 tabular-nums">
+            {formatCurrency(metrics.totalRefundedDeposit)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">24시간 전 정상 취소</div>
         </div>
@@ -212,18 +214,17 @@ export function DepositEscrowManagementView() {
                     <div className="flex items-center gap-2">
                       <span className="font-extrabold text-slate-800 text-sm">{rec.customerName}</span>
                       <span className="text-xs text-slate-400 font-mono">({rec.bookingId})</span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      <StatusBadge
+                        status={
                           rec.status === 'checked_in'
-                            ? 'bg-amber-100 text-amber-700'
+                            ? 'warning'
                             : rec.status === 'deducted_settled'
-                            ? 'bg-emerald-100 text-emerald-700'
+                            ? 'success'
                             : rec.status === 'forfeited_noshow'
-                            ? 'bg-rose-100 text-rose-700'
-                            : rec.status === 'refunded'
-                            ? 'bg-slate-100 text-slate-500'
-                            : 'bg-slate-50 text-slate-700'
-                        }`}
+                            ? 'danger'
+                            : 'neutral'
+                        }
+                        size="sm"
                       >
                         {rec.status === 'checked_in'
                           ? '방문/체크인'
@@ -234,15 +235,15 @@ export function DepositEscrowManagementView() {
                           : rec.status === 'refunded'
                           ? '환불 완료'
                           : '보증금 예치 중'}
-                      </span>
+                      </StatusBadge>
                     </div>
 
                     <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span>서비스: <strong>{rec.serviceName}</strong></span>
                       <span>예약일시: <strong>{dateStr}</strong></span>
-                      <span>예치 보증금: <strong className="text-slate-800">₩{rec.depositAmount.toLocaleString()}</strong></span>
+                      <span>예치 보증금: <strong className="text-slate-800">{formatCurrency(rec.depositAmount)}</strong></span>
                       {rec.finalPaidAmount !== undefined && (
-                        <span>차감 후 실결제: <strong className="text-emerald-600">₩{rec.finalPaidAmount.toLocaleString()}</strong></span>
+                        <span>차감 후 실결제: <strong className="text-emerald-600">{formatCurrency(rec.finalPaidAmount)}</strong></span>
                       )}
                     </div>
                   </div>
@@ -251,43 +252,47 @@ export function DepositEscrowManagementView() {
                 {/* 액션 버튼 */}
                 <div className="flex items-center gap-2">
                   {rec.status === 'held' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleCheckIn(rec.id)}
-                      className="px-3 py-2 bg-slate-50 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition-colors"
                     >
                       체크인 확인
-                    </button>
+                    </Button>
                   )}
 
                   {(rec.status === 'held' || rec.status === 'checked_in') && (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleOpenSettle(rec)}
-                      className="px-3.5 py-2 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors"
                     >
                       <CreditCard className="w-3.5 h-3.5" /> 차감 정산
-                    </button>
+                    </Button>
                   )}
 
                   {rec.status === 'held' && (
                     <>
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => handleForfeitNoShow(rec.id)}
-                        className="px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors"
                         title="노쇼 몰수"
                       >
                         노쇼 처리
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleRefund(rec.id)}
-                        className="px-2.5 py-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl text-xs"
                         title="취소 환불"
                       >
                         환불
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -298,23 +303,36 @@ export function DepositEscrowManagementView() {
       </div>
 
       {/* 정산 결산 모달 */}
-      {settlingRecord && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-800 text-base flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-emerald-600" />
-                현장 결제 시 보증금 자동 차감
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSettlingRecord(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(settlingRecord)}
+        onClose={() => setSettlingRecord(null)}
+        title="현장 결제 시 보증금 자동 차감"
+        maxWidth="md"
+        footer={
+          <div className="flex items-center gap-2 w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setSettlingRecord(null)}
+              className="flex-1"
+            >
+              닫기
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={handleConfirmSettle}
+              className="flex-1"
+            >
+              차감 결제 완료 처리
+            </Button>
+          </div>
+        }
+      >
+        {settlingRecord && (
+          <div className="space-y-4">
             <div className="space-y-3 bg-slate-50 p-4 rounded-2xl text-xs">
               <div className="flex justify-between text-slate-500">
                 <span>예약 고객</span>
@@ -327,18 +345,19 @@ export function DepositEscrowManagementView() {
               <div className="flex justify-between text-slate-500">
                 <span>기납부 보증금</span>
                 <strong className="text-slate-800 font-bold">
-                  - ₩{settlingRecord.depositAmount.toLocaleString()}
+                  - {formatCurrency(settlingRecord.depositAmount)}
                 </strong>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">총 서비스/대관 금액 (원)</label>
-              <input
+              <Input
                 type="number"
+                inputSize="md"
                 value={actualTotalFee}
                 onChange={(e) => setActualTotalFee(Number(e.target.value))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:border-slate-900"
+                className="font-bold text-slate-800"
               />
             </div>
 
@@ -352,37 +371,20 @@ export function DepositEscrowManagementView() {
                 <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>최종 청구액 산식</span>
-                    <span>₩{calc.totalServiceFee.toLocaleString()} - ₩{calc.depositAmount.toLocaleString()}</span>
+                    <span>{formatCurrency(calc.totalServiceFee)} - {formatCurrency(calc.depositAmount)}</span>
                   </div>
                   <div className="flex items-center justify-between pt-1 border-t border-emerald-200/60">
                     <span className="text-xs font-bold text-emerald-800">현장 실납부 금액</span>
-                    <span className="text-xl font-black text-emerald-600">
-                      ₩{calc.netPayableAmount.toLocaleString()}
+                    <span className="text-xl font-black text-emerald-600 tabular-nums">
+                      {formatCurrency(calc.netPayableAmount)}
                     </span>
                   </div>
                 </div>
               );
             })()}
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setSettlingRecord(null)}
-                className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200"
-              >
-                닫기
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmSettle}
-                className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-md"
-              >
-                차감 결제 완료 처리
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }
