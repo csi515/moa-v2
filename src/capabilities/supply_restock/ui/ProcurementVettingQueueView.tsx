@@ -19,6 +19,8 @@ import {
   type StockInventoryItem,
 } from '../domain/procurementPipelineEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface ProcurementVettingQueueViewProps {
   requisitions: PurchaseRequisition[];
@@ -117,62 +119,71 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-            <button
+          <div className="flex bg-slate-800 p-1 rounded-xl text-xs font-semibold gap-1">
+            <Button
               type="button"
+              variant={selectedFilter === 'submitted' ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setSelectedFilter('submitted')}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={
                 selectedFilter === 'submitted'
-                  ? 'bg-amber-500 text-slate-950 font-bold'
+                  ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+              }
             >
               검수 대기 ({requisitions.filter((p) => p.status === 'submitted').length})
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={selectedFilter === 'vetted_approved' ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setSelectedFilter('vetted_approved')}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={
                 selectedFilter === 'vetted_approved'
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
+                  ? 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+              }
             >
               검수 승인 ({requisitions.filter((p) => p.status === 'vetted_approved').length})
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={selectedFilter === 'rejected' ? 'danger' : 'ghost'}
+              size="sm"
               onClick={() => setSelectedFilter('rejected')}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={
                 selectedFilter === 'rejected'
-                  ? 'bg-rose-500 text-white font-bold'
+                  ? 'font-bold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+              }
             >
               반려 ({requisitions.filter((p) => p.status === 'rejected').length})
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={selectedFilter === 'all' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setSelectedFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={
                 selectedFilter === 'all'
                   ? 'bg-slate-700 text-white font-bold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+              }
             >
               전체 ({requisitions.length})
-            </button>
+            </Button>
           </div>
 
           {selectedForContractIds.length > 0 && (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={handleStartContractPackage}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-xs transition"
+              leftIcon={<FileCheck2 className="w-4 h-4" />}
             >
-              <FileCheck2 className="w-4 h-4" />
               선택 건 계약 묶음 진행 ({selectedForContractIds.length}건)
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -223,21 +234,21 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
                           {pr.department} · {pr.requesterName}
                         </span>
                         {isSubmitted && (
-                          <span className="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-md">
+                          <StatusBadge status="warning" size="sm">
                             검수 대기중
-                          </span>
+                          </StatusBadge>
                         )}
                         {isApproved && (
-                          <span className="px-2 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-800 rounded-md flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                          <StatusBadge status="success" size="sm">
+                            <CheckCircle2 className="w-3 h-3 inline mr-1" />
                             타당성 승인 완료
-                          </span>
+                          </StatusBadge>
                         )}
                         {isRejected && (
-                          <span className="px-2 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-800 rounded-md flex items-center gap-1">
-                            <XCircle className="w-3 h-3" />
+                          <StatusBadge status="danger" size="sm">
+                            <XCircle className="w-3 h-3 inline mr-1" />
                             검수 반려됨
-                          </span>
+                          </StatusBadge>
                         )}
                       </div>
                     </div>
@@ -245,8 +256,8 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
 
                   <div className="text-right">
                     <span className="text-[11px] text-slate-400">총 추정 소요 예산:</span>{' '}
-                    <strong className="text-sm font-black text-slate-900">
-                      {pr.totalEstimatedAmount.toLocaleString()}원
+                    <strong className="text-sm font-black text-slate-900 tabular-nums">
+                      {formatCurrency(pr.totalEstimatedAmount)}
                     </strong>
                   </div>
                 </div>
@@ -271,86 +282,115 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
                 )}
 
                 {/* 요청 품목 및 사내 재고 중복 확인 대사표 */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                        <th className="py-2 px-3">품목번호(SKU)</th>
-                        <th className="py-2 px-3">품목명 / 규격</th>
-                        <th className="py-2 px-3 text-right">요청수량</th>
-                        <th className="py-2 px-3 text-right">추정단가</th>
-                        <th className="py-2 px-3 text-right">소계</th>
-                        <th className="py-2 px-3">사내 창고 가용 재고 중복 확인 (시스템 자동)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {pr.items.map((item, idx) => {
-                        const check = stockChecks[idx];
+                <StandardDataTable
+                  data={pr.items.map((item, idx) => ({ ...item, _stockCheck: stockChecks[idx] }))}
+                  keyExtractor={(item) => item.id}
+                  density="compact"
+                  columns={[
+                    {
+                      key: 'sku',
+                      header: '품목번호(SKU)',
+                      render: (item) => (
+                        <span className="font-mono text-[11px] text-slate-600">{item.sku || '-'}</span>
+                      ),
+                    },
+                    {
+                      key: 'itemName',
+                      header: '품목명 / 규격',
+                      render: (item) => (
+                        <div className="font-semibold text-slate-900">
+                          {item.itemName}
+                          {item.specification && (
+                            <span className="block text-[11px] font-normal text-slate-400">
+                              {item.specification}
+                            </span>
+                          )}
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'quantity',
+                      header: '요청수량',
+                      align: 'right',
+                      render: (item) => (
+                        <span>
+                          {item.quantity} {item.unit}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'estimatedUnitPrice',
+                      header: '추정단가',
+                      align: 'right',
+                      render: (item) => (
+                        <span className="font-medium tabular-nums">
+                          {formatCurrency(item.estimatedUnitPrice)}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'estimatedSubtotal',
+                      header: '소계',
+                      align: 'right',
+                      render: (item) => (
+                        <span className="font-bold text-slate-800 tabular-nums">
+                          {formatCurrency(item.estimatedSubtotal)}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'stockCheck',
+                      header: '사내 창고 가용 재고 중복 확인 (시스템 자동)',
+                      render: (item) => {
+                        const check = item._stockCheck;
+                        if (check.hasEnoughStock) {
+                          return (
+                            <StatusBadge status="warning" size="sm">
+                              <AlertTriangle className="w-3.5 h-3.5 inline mr-1" />
+                              창고 내 대체 재고 충분 ({check.inStockQuantity}개 보유)
+                            </StatusBadge>
+                          );
+                        }
+                        if (check.hasPartialStock) {
+                          return (
+                            <StatusBadge status="neutral" size="sm">
+                              일부 재고 보유 ({check.inStockQuantity}개 보유)
+                            </StatusBadge>
+                          );
+                        }
                         return (
-                          <tr key={item.id} className="hover:bg-slate-50/50">
-                            <td className="py-2 px-3 font-mono text-[11px] text-slate-600">
-                              {item.sku || '-'}
-                            </td>
-                            <td className="py-2 px-3 font-semibold text-slate-900">
-                              {item.itemName}
-                              {item.specification && (
-                                <span className="block text-[11px] font-normal text-slate-400">
-                                  {item.specification}
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-2 px-3 text-right">
-                              {item.quantity} {item.unit}
-                            </td>
-                            <td className="py-2 px-3 text-right font-medium">
-                              {item.estimatedUnitPrice.toLocaleString()}원
-                            </td>
-                            <td className="py-2 px-3 text-right font-bold text-slate-800">
-                              {item.estimatedSubtotal.toLocaleString()}원
-                            </td>
-                            <td className="py-2 px-3">
-                              {/* ★ 사내 재고 중복 확인 배지 */}
-                              {check.hasEnoughStock ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 text-amber-900 font-bold text-[11px] rounded-lg border border-amber-300">
-                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                                  창고 내 대체 재고 충분 ({check.inStockQuantity}개 보유)
-                                </span>
-                              ) : check.hasPartialStock ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-50 text-slate-800 text-[11px] rounded-lg border border-slate-200">
-                                  일부 재고 보유 ({check.inStockQuantity}개 보유)
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-600 text-[11px] rounded-md">
-                                  창고 재고 없음 (신규 구매 타당)
-                                </span>
-                              )}
-                            </td>
-                          </tr>
+                          <StatusBadge status="neutral" size="sm">
+                            창고 재고 없음 (신규 구매 타당)
+                          </StatusBadge>
                         );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                      },
+                    },
+                  ]}
+                />
 
                 {/* 하단 검수 액션 버튼 */}
                 {isSubmitted && (
                   <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleOpenRejectModal(pr)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+                      leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                      className="text-rose-700 border-rose-200 hover:bg-rose-50"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
                       반려 (부적합)
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleApprove(pr)}
-                      className="inline-flex items-center gap-1 px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                      leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                      className="bg-emerald-600 hover:bg-emerald-700"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
                       구매 승인 (적합)
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -360,44 +400,46 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
       </div>
 
       {/* 반려 사유 입력 모달 */}
-      {rejectingPr && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
-            <div className="flex items-center gap-2 text-rose-600">
-              <XCircle className="w-5 h-5" />
-              <h3 className="font-bold text-sm text-slate-900">
-                구매 요청 반려 사유 입력 ({rejectingPr.prNumber})
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500">
-              신청 부서에 전달될 반려 사유를 구체적으로 서술하세요.
-            </p>
-            <textarea
-              rows={3}
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-              placeholder="예: 사내 창고에 가용 재고가 충분하여 신규 구매 반려함 / 예산 초과"
-              className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-500"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRejectingPr(null)}
-                className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReject}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl"
-              >
-                반려 처리
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(rejectingPr)}
+        onClose={() => setRejectingPr(null)}
+        title={rejectingPr ? `구매 요청 반려 사유 입력 (${rejectingPr.prNumber})` : ''}
+        intent="form"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setRejectingPr(null)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleConfirmReject}
+            >
+              반려 처리
+            </Button>
           </div>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-slate-500">
+            신청 부서에 전달될 반려 사유를 구체적으로 서술하세요.
+          </p>
+          <textarea
+            rows={3}
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+            placeholder="예: 사내 창고에 가용 재고가 충분하여 신규 구매 반려함 / 예산 초과"
+            className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-500"
+          />
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

@@ -19,6 +19,7 @@ import {
   type CommuteRoute,
   type StaffRideRequest,
 } from '../domain/shuttleCommuteEngine';
+import { Button } from '@/shared/components/ui';
 
 export type CommuteTabMode = 'schedule_manager' | 'driver_dashboard' | 'student_shuttle';
 
@@ -63,45 +64,39 @@ export function VehicleShuttleCommuteView() {
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 최상단 모드 탭 네비게이션 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl w-full sm:w-auto">
-          <button
+        <div className="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl w-full sm:w-auto gap-1">
+          <Button
             type="button"
+            variant={activeTab === 'schedule_manager' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('schedule_manager')}
-            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-              activeTab === 'schedule_manager'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
+            leftIcon={<Calendar className="w-4 h-4" />}
+            className="flex-1 sm:flex-initial"
           >
-            <Calendar className="w-4 h-4" />
-            <span>임직원 셔틀 스케줄러</span>
-          </button>
+            임직원 셔틀 스케줄러
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant={activeTab === 'driver_dashboard' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('driver_dashboard')}
-            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-              activeTab === 'driver_dashboard'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
+            leftIcon={<Smartphone className="w-4 h-4" />}
+            className="flex-1 sm:flex-initial"
           >
-            <Smartphone className="w-4 h-4" />
-            <span>기사용 모바일 운행표</span>
-          </button>
+            기사용 모바일 운행표
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant={activeTab === 'student_shuttle' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => setActiveTab('student_shuttle')}
-            className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-              activeTab === 'student_shuttle'
-                ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
+            leftIcon={<ShieldCheck className="w-4 h-4" />}
+            className="flex-1 sm:flex-initial"
           >
-            <ShieldCheck className="w-4 h-4" />
-            <span>안심 통학·통근 셔틀</span>
-          </button>
+            안심 통학·통근 셔틀
+          </Button>
         </div>
 
         <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 px-3">

@@ -19,7 +19,7 @@ import {
   upsertMyRequestLines,
 } from '../officeSupplyRequestService';
 import { useOfficeSupplyManageAccess } from './OfficeSupplyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, PageListSkeleton } from '@/shared/components/ui';
 
 export const OfficeSupplyMyView: React.FC = () => {
   const { currentOrganization, selectedMembership } = useOrganization();
@@ -127,23 +127,27 @@ export const OfficeSupplyMyView: React.FC = () => {
       </header>
 
       <div className="flex items-center gap-2">
-        <button
+        <Button
           type="button"
-          className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
           onClick={() => setYearMonth((ym) => shiftYearMonth(ym, -1))}
         >
           이전 달
-        </button>
+        </Button>
         <span className="min-w-[7rem] text-center text-base font-semibold text-slate-900">
           {yearMonth}
         </span>
-        <button
+        <Button
           type="button"
-          className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
           onClick={() => setYearMonth((ym) => shiftYearMonth(ym, 1))}
         >
           다음 달
-        </button>
+        </Button>
       </div>
 
       {!campaign ? (
@@ -209,12 +213,12 @@ export const OfficeSupplyMyView: React.FC = () => {
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <span className="sr-only">{item.name} 수량</span>
-                <input
+                <Input
                   type="number"
                   min={0}
-                  step="1"
+                  step={1}
                   disabled={!writable}
-                  className="h-11 w-24 rounded-lg border border-slate-200 px-2 text-right disabled:bg-slate-50"
+                  className="h-11 w-24 text-right"
                   value={qtyByItem[item.id] ?? 0}
                   onChange={(e) => {
                     const v = Number(e.target.value);
@@ -238,14 +242,16 @@ export const OfficeSupplyMyView: React.FC = () => {
             {estimatedTotal.toLocaleString('ko-KR')}원
           </span>
         </p>
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           disabled={!writable || saving || !campaign}
           onClick={() => void handleSave()}
-          className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+          className="min-h-11"
         >
           {saving ? '저장 중…' : writable ? '신청 저장' : '마감됨'}
-        </button>
+        </Button>
       </div>
     </div>
   );

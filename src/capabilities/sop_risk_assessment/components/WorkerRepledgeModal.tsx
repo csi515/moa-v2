@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui';
 import { completeRepledge } from '../services/riskAssessmentApprovalService';
 
 type PendingRepledge = {
@@ -91,14 +92,16 @@ export const WorkerRepledgeModal: React.FC<Props> = ({ pending, processName, onC
       maxWidth="md"
       intent="form"
       footer={
-        <button
+        <Button
           type="button"
-          className="h-12 w-full rounded-xl bg-slate-900 font-bold text-white"
+          variant="primary"
+          size="md"
+          className="h-12 w-full"
           onClick={() => void submit()}
           disabled={busy}
         >
           {busy ? '저장 중…' : '확인 및 서약 완료'}
-        </button>
+        </Button>
       }
     >
       <div>

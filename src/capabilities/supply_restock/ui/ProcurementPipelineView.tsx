@@ -17,6 +17,7 @@ import { PurchaseRequisitionFormModal } from './PurchaseRequisitionFormModal';
 import { ProcurementVettingQueueView } from './ProcurementVettingQueueView';
 import { PurchaseContractPackageModal } from './PurchaseContractPackageModal';
 import { PurchaseOrderDocumentView } from './PurchaseOrderDocumentView';
+import { Button } from '@/shared/components/ui';
 import {
   issueContractPurchaseOrder,
   syncPurchaseOrderToInventoryReceipt,
@@ -231,24 +232,26 @@ export const ProcurementPipelineView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           {purchaseOrders.length > 0 && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => setActivePoDocument(purchaseOrders[0])}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+              leftIcon={<Printer className="w-3.5 h-3.5" />}
             >
-              <Printer className="w-3.5 h-3.5" />
               최근 발행 발주서 보기 ({purchaseOrders[0].poNumber})
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setIsPrModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition"
+            leftIcon={<Plus className="w-4 h-4 text-amber-400" />}
           >
-            <Plus className="w-4 h-4 text-amber-400" />
             신규 구매 요청(PR) 기안
-          </button>
+          </Button>
         </div>
       </div>
 

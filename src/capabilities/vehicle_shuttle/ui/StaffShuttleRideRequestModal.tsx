@@ -19,6 +19,7 @@ import {
 } from '../domain/shuttleCommuteEngine';
 import { submitStaffRideRequest } from '../services/shuttleCommuteService';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 interface StaffShuttleRideRequestModalProps {
   isOpen: boolean;
@@ -113,34 +114,37 @@ export function StaffShuttleRideRequestModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* 헤더 */}
-        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <Bus className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                출퇴근 셔틀버스 탑승 신청
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                원하는 노선과 정류장을 선택하여 편리하게 출퇴근하세요
-              </p>
-            </div>
-          </div>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="출퇴근 셔틀버스 탑승 신청"
+      description="원하는 노선과 정류장을 선택하여 편리하게 출퇴근하세요"
+      intent="form"
+      maxWidth="lg"
+      footer={
+        <div className="flex items-center justify-end gap-2.5 w-full">
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
-            <X className="w-5 h-5" />
-          </button>
+            취소
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            disabled={isSubmitting || !selectedStopId}
+            onClick={handleSubmit}
+            leftIcon={<Sparkles className="w-4 h-4" />}
+          >
+            {isSubmitting ? '신청 처리 중...' : '탑승 신청 확정'}
+          </Button>
         </div>
-
-        {/* 폼 본문 */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
             <div className="p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl flex items-center gap-2 text-rose-700 dark:text-rose-300 text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -158,46 +162,40 @@ export function StaffShuttleRideRequestModal({
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   성명
                 </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={staffName}
-                    onChange={(e) => setStaffName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  leftIcon={<User className="w-4 h-4" />}
+                  value={staffName}
+                  onChange={(e) => setStaffName(e.target.value)}
+                  required
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   소속 부서
                 </label>
-                <div className="relative">
-                  <Building className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={departmentName}
-                    onChange={(e) => setDepartmentName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  leftIcon={<Building className="w-4 h-4" />}
+                  value={departmentName}
+                  onChange={(e) => setDepartmentName(e.target.value)}
+                />
               </div>
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 비상 연락처 (기사님 통화용)
               </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  type="text"
-                  value={staffPhone}
-                  onChange={(e) => setStaffPhone(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
+              <Input
+                type="text"
+                inputSize="sm"
+                leftIcon={<Phone className="w-4 h-4" />}
+                value={staffPhone}
+                onChange={(e) => setStaffPhone(e.target.value)}
+                required
+              />
             </div>
           </div>
 
@@ -212,11 +210,18 @@ export function StaffShuttleRideRequestModal({
                 const isCommuteIn = route.direction === 'commute_in';
 
                 return (
-                  <button
+                  <div
                     key={route.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleRouteSelect(route.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all relative ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleRouteSelect(route.id);
+                      }
+                    }}
+                    className={`p-3.5 rounded-xl border text-left transition-all relative cursor-pointer ${
                       isSelected
                         ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-900/20 dark:border-blue-500 ring-2 ring-blue-500/20'
                         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
@@ -243,7 +248,7 @@ export function StaffShuttleRideRequestModal({
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {route.vehicleName} · {route.driverName}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -259,11 +264,18 @@ export function StaffShuttleRideRequestModal({
                 const isSelected = stop.id === selectedStopId;
 
                 return (
-                  <button
+                  <div
                     key={stop.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedStopId(stop.id)}
-                    className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedStopId(stop.id);
+                      }
+                    }}
+                    className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-900/20 dark:border-blue-500'
                         : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 bg-white dark:bg-slate-900'
@@ -294,7 +306,7 @@ export function StaffShuttleRideRequestModal({
                         선택됨
                       </span>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -306,30 +318,30 @@ export function StaffShuttleRideRequestModal({
               (3) 탑승 주기
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <button
+              <Button
                 type="button"
+                variant={rideType === 'regular' ? 'secondary' : 'outline'}
+                size="sm"
                 onClick={() => setRideType('regular')}
-                className={`p-3 rounded-xl border text-center transition-all ${
-                  rideType === 'regular'
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-500'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                className={`h-auto p-3 flex-col ${
+                  rideType === 'regular' ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold' : ''
                 }`}
               >
                 <div className="text-sm">매일 정기 탑승</div>
                 <div className="text-[11px] opacity-75 mt-0.5">평일 매일 고정 탑승</div>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={rideType === 'single' ? 'secondary' : 'outline'}
+                size="sm"
                 onClick={() => setRideType('single')}
-                className={`p-3 rounded-xl border text-center transition-all ${
-                  rideType === 'single'
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-500'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                className={`h-auto p-3 flex-col ${
+                  rideType === 'single' ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold' : ''
                 }`}
               >
                 <div className="text-sm">특정 일자 1회 탑승</div>
                 <div className="text-[11px] opacity-75 mt-0.5">지정일 단 1회 이용</div>
-              </button>
+              </Button>
             </div>
 
             {rideType === 'single' && (
@@ -337,41 +349,18 @@ export function StaffShuttleRideRequestModal({
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   탑승 희망 일자
                 </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="date"
-                    value={rideDate}
-                    onChange={(e) => setRideDate(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
+                <Input
+                  type="date"
+                  inputSize="sm"
+                  leftIcon={<Calendar className="w-4 h-4" />}
+                  value={rideDate}
+                  onChange={(e) => setRideDate(e.target.value)}
+                  required
+                />
               </div>
             )}
           </div>
-        </form>
-
-        {/* 풋터 */}
-        <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white transition-colors"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting || !selectedStopId}
-            onClick={handleSubmit}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1.5"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>{isSubmitting ? '신청 처리 중...' : '탑승 신청 확정'}</span>
-          </button>
-        </div>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }

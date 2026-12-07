@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import {
   evaluateInspectionSamples,
   type InspectionStandard,
@@ -147,24 +148,24 @@ export const QualityInspectionManagementView: React.FC = () => {
   const getStageBadge = (stage: InspectionProcessStage) => {
     switch (stage) {
       case 'inbound':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">수입 검사</span>;
+        return <StatusBadge status="warning" size="sm">수입 검사</StatusBadge>;
       case 'in_process':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">공정 검사</span>;
+        return <StatusBadge status="info" size="sm">공정 검사</StatusBadge>;
       case 'final':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700">최종 검사</span>;
+        return <StatusBadge status="neutral" size="sm">최종 검사</StatusBadge>;
       case 'outgoing':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">출하 검사</span>;
+        return <StatusBadge status="success" size="sm">출하 검사</StatusBadge>;
     }
   };
 
   const getJudgmentBadge = (judgment: QualityJudgment) => {
     switch (judgment) {
       case 'pass':
-        return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">합격 (Pass)</span>;
+        return <StatusBadge status="success" size="sm" pill>합격 (Pass)</StatusBadge>;
       case 'fail':
-        return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">불합격 (Fail)</span>;
+        return <StatusBadge status="danger" size="sm" pill>불합격 (Fail)</StatusBadge>;
       case 'conditional_pass':
-        return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">조건부 합격</span>;
+        return <StatusBadge status="warning" size="sm" pill>조건부 합격</StatusBadge>;
     }
   };
 
@@ -185,53 +186,50 @@ export const QualityInspectionManagementView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
-            <button
+            <Button
               type="button"
+              variant={activeTab === 'records' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('records')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'records'
-                  ? 'bg-white text-teal-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
             >
               검사 실적 대장
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={activeTab === 'standards' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('standards')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'standards'
-                  ? 'bg-white text-teal-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
             >
               검사 규격 기준표
-            </button>
+            </Button>
           </div>
 
           {activeTab === 'records' ? (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={() => {
                 if (standards.length > 0 && !selectedStdId) {
                   setSelectedStdId(standards[0].id);
                 }
                 setIsRecordModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              leftIcon={<Plus className="w-3.5 h-3.5" />}
+              className="bg-teal-600 hover:bg-teal-700"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>검사 결과 등록</span>
-            </button>
+              검사 결과 등록
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={() => setIsStdModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              leftIcon={<Plus className="w-3.5 h-3.5" />}
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>신규 규격 등록</span>
-            </button>
+              신규 규격 등록
+            </Button>
           )}
         </div>
       </div>
@@ -243,50 +241,64 @@ export const QualityInspectionManagementView: React.FC = () => {
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xs font-bold text-slate-800">로트별 품질 검사 이력 ({records.length}건)</h2>
             </div>
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
-                  <th className="p-3">로트 번호</th>
-                  <th className="p-3">검사 일시</th>
-                  <th className="p-3">샘플 수</th>
-                  <th className="p-3">평균 실측치</th>
-                  <th className="p-3">불량 수</th>
-                  <th className="p-3">검사원</th>
-                  <th className="p-3 text-right">최종 판정</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {records.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="p-8 text-center text-slate-400">
-                      등록된 품질 검사 결과가 없습니다. '검사 결과 등록'을 눌러 첫 측정을 기록하세요.
-                    </td>
-                  </tr>
-                ) : (
-                  records.map((rec: any) => (
-                    <tr key={rec.id} className="hover:bg-slate-50/50">
-                      <td className="p-3 font-mono font-bold text-slate-900">{rec.lot_number}</td>
-                      <td className="p-3 text-slate-500 font-mono">
-                        {rec.inspected_at ? new Date(rec.inspected_at).toLocaleString('ko-KR') : '-'}
-                      </td>
-                      <td className="p-3 text-slate-700">
-                        {Array.isArray(rec.sample_values) ? rec.sample_values.length : 0}개
-                      </td>
-                      <td className="p-3 font-extrabold text-slate-900">{rec.mean_value}</td>
-                      <td className="p-3">
-                        {rec.defect_count > 0 ? (
-                          <span className="font-bold text-rose-600">{rec.defect_count}건 불량</span>
-                        ) : (
-                          <span className="text-slate-400">0건</span>
-                        )}
-                      </td>
-                      <td className="p-3 text-slate-600">{rec.inspector_name}</td>
-                      <td className="p-3 text-right">{getJudgmentBadge(rec.judgment)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+            <StandardDataTable
+              data={records}
+              keyExtractor={(rec: any) => rec.id}
+              density="compact"
+              emptyTitle="등록된 품질 검사 결과가 없습니다."
+              emptyDescription="'검사 결과 등록'을 눌러 첫 측정을 기록하세요."
+              columns={[
+                {
+                  key: 'lot_number',
+                  header: '로트 번호',
+                  render: (rec: any) => <span className="font-mono font-bold text-slate-900">{rec.lot_number}</span>,
+                },
+                {
+                  key: 'inspected_at',
+                  header: '검사 일시',
+                  render: (rec: any) => (
+                    <span className="text-slate-500 font-mono">
+                      {rec.inspected_at ? new Date(rec.inspected_at).toLocaleString('ko-KR') : '-'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'sample_count',
+                  header: '샘플 수',
+                  render: (rec: any) => (
+                    <span className="text-slate-700">
+                      {Array.isArray(rec.sample_values) ? rec.sample_values.length : 0}개
+                    </span>
+                  ),
+                },
+                {
+                  key: 'mean_value',
+                  header: '평균 실측치',
+                  render: (rec: any) => <span className="font-extrabold text-slate-900">{rec.mean_value}</span>,
+                },
+                {
+                  key: 'defect_count',
+                  header: '불량 수',
+                  render: (rec: any) =>
+                    rec.defect_count > 0 ? (
+                      <span className="font-bold text-rose-600">{rec.defect_count}건 불량</span>
+                    ) : (
+                      <span className="text-slate-400">0건</span>
+                    ),
+                },
+                {
+                  key: 'inspector_name',
+                  header: '검사원',
+                  render: (rec: any) => <span className="text-slate-600">{rec.inspector_name}</span>,
+                },
+                {
+                  key: 'judgment',
+                  header: '최종 판정',
+                  align: 'right',
+                  render: (rec: any) => getJudgmentBadge(rec.judgment),
+                },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -298,58 +310,75 @@ export const QualityInspectionManagementView: React.FC = () => {
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xs font-bold text-slate-800">품목별 품질 검사 규격표 ({standards.length}개)</h2>
             </div>
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
-                  <th className="p-3">대상 품목</th>
-                  <th className="p-3">공정 단계</th>
-                  <th className="p-3">검사 항목</th>
-                  <th className="p-3">목표치 (Target)</th>
-                  <th className="p-3">허용 공차 (Min ~ Max)</th>
-                  <th className="p-3">샘플 크기</th>
-                  <th className="p-3 text-right">상태</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {standards.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="p-8 text-center text-slate-400">
-                      등록된 품질 검사 규격이 없습니다.
-                    </td>
-                  </tr>
-                ) : (
-                  standards.map((std: any) => (
-                    <tr key={std.id} className="hover:bg-slate-50/50">
-                      <td className="p-3 font-bold text-slate-900">{std.item_name}</td>
-                      <td className="p-3">{getStageBadge(std.process_stage)}</td>
-                      <td className="p-3 font-semibold text-slate-800">{std.inspection_item}</td>
-                      <td className="p-3 text-slate-700">
-                        {std.target_value !== null ? `${std.target_value} ${std.unit}` : '-'}
-                      </td>
-                      <td className="p-3 font-mono font-bold text-slate-700">
-                        {std.min_threshold ?? '-'} ~ {std.max_threshold ?? '-'} {std.unit}
-                      </td>
-                      <td className="p-3 text-slate-500">{std.sample_size}개</td>
-                      <td className="p-3 text-right">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
-                          운영 중
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+            <StandardDataTable
+              data={standards}
+              keyExtractor={(std: any) => std.id}
+              density="compact"
+              emptyTitle="등록된 품질 검사 규격이 없습니다."
+              columns={[
+                {
+                  key: 'item_name',
+                  header: '대상 품목',
+                  render: (std: any) => <span className="font-bold text-slate-900">{std.item_name}</span>,
+                },
+                {
+                  key: 'process_stage',
+                  header: '공정 단계',
+                  render: (std: any) => getStageBadge(std.process_stage),
+                },
+                {
+                  key: 'inspection_item',
+                  header: '검사 항목',
+                  render: (std: any) => <span className="font-semibold text-slate-800">{std.inspection_item}</span>,
+                },
+                {
+                  key: 'target_value',
+                  header: '목표치 (Target)',
+                  render: (std: any) => (
+                    <span className="text-slate-700">
+                      {std.target_value !== null ? `${std.target_value} ${std.unit}` : '-'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'tolerance',
+                  header: '허용 공차 (Min ~ Max)',
+                  render: (std: any) => (
+                    <span className="font-mono font-bold text-slate-700">
+                      {std.min_threshold ?? '-'} ~ {std.max_threshold ?? '-'} {std.unit}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'sample_size',
+                  header: '샘플 크기',
+                  render: (std: any) => <span className="text-slate-500">{std.sample_size}개</span>,
+                },
+                {
+                  key: 'status',
+                  header: '상태',
+                  align: 'right',
+                  render: () => (
+                    <StatusBadge status="success" size="sm" pill>
+                      운영 중
+                    </StatusBadge>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
       )}
 
       {/* 신규 검사 실적 등록 모달 */}
-      {isRecordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">품질 검사 실측치 등록</h3>
-            <form onSubmit={handleRecordSubmit} className="space-y-3.5">
+      <Modal
+        isOpen={isRecordModalOpen}
+        onClose={() => setIsRecordModalOpen(false)}
+        title="품질 검사 실측치 등록"
+        intent="form"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleRecordSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">검사 규격 선택 *</label>
                 <select
@@ -368,12 +397,13 @@ export const QualityInspectionManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">검사 로트 번호 (Lot Number) *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={lotNumber}
                   onChange={(e) => setLotNumber(e.target.value)}
                   placeholder="예: LOT-20261017-01"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"
+                  className="font-mono font-bold"
                   required
                 />
               </div>
@@ -382,12 +412,13 @@ export const QualityInspectionManagementView: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   샘플 측정값 (쉼표로 구분하여 입력) *
                 </label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={sampleValuesStr}
                   onChange={(e) => setSampleValuesStr(e.target.value)}
                   placeholder="예: 8.01, 7.99, 8.02, 8.00, 7.98"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                  className="font-mono"
                   required
                 />
               </div>
@@ -409,60 +440,64 @@ export const QualityInspectionManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">검사원 성명</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={inspectorName}
                   onChange={(e) => setInspectorName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setIsRecordModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs shadow-xs"
+                  variant="primary"
+                  size="sm"
+                  className="bg-teal-600 hover:bg-teal-700"
                 >
                   판정 및 저장
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
       {/* 신규 규격 등록 모달 */}
-      {isStdModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">신규 품질 검사 규격표 등록</h3>
-            <form onSubmit={handleStdSubmit} className="space-y-3.5">
+      <Modal
+        isOpen={isStdModalOpen}
+        onClose={() => setIsStdModalOpen(false)}
+        title="신규 품질 검사 규격표 등록"
+        intent="form"
+        maxWidth="md"
+      >
+        <form onSubmit={handleStdSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">품목명 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="예: 정밀 기어축 / 에스프레소 원두"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">검사 항목 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={inspectionItem}
                   onChange={(e) => setInspectionItem(e.target.value)}
                   placeholder="예: 외경 치수 / 수분율 / 산도"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   required
                 />
               </div>
@@ -483,12 +518,12 @@ export const QualityInspectionManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">측정 단위</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
                     placeholder="mm, %, g 등"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -496,55 +531,55 @@ export const QualityInspectionManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">목표치</label>
-                  <input
+                  <Input
                     type="number"
-                    step="0.01"
+                    inputSize="sm"
+                    step={0.01}
                     value={targetValue}
                     onChange={(e) => setTargetValue(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">하한치 (Min)</label>
-                  <input
+                  <Input
                     type="number"
-                    step="0.01"
+                    inputSize="sm"
+                    step={0.01}
                     value={minThreshold}
                     onChange={(e) => setMinThreshold(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">상한치 (Max)</label>
-                  <input
+                  <Input
                     type="number"
-                    step="0.01"
+                    inputSize="sm"
+                    step={0.01}
                     value={maxThreshold}
                     onChange={(e) => setMaxThreshold(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                   />
                 </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setIsStdModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-black text-white font-bold rounded-xl text-xs shadow-xs"
+                  variant="primary"
+                  size="sm"
                 >
                   규격 저장
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

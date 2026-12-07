@@ -5,6 +5,7 @@ import { listRoleMembers } from '@/core/organizations/services/dynamicRoleServic
 import { ShuttleManageGate } from './ShuttleAccessGate';
 import { aggregateStopHeadcounts, type ShuttleRegistration, type ShuttleStop } from '../domain/shuttleRosterEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
+import { Button, StandardDataTable } from '@/shared/components/ui';
 import './shuttlePrint.css';
 
 type RouteRow = {
@@ -138,20 +139,24 @@ export const ShuttleRosterPage: React.FC = () => {
             <p className="text-sm text-slate-500">승·하차 시각 및 정류장별 인원 집계</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
-              className="min-h-11 rounded-xl border px-4 text-sm"
+              variant="outline"
+              size="md"
+              className="min-h-11"
               onClick={() => exportCsv()}
             >
               명단 CSV 다운로드
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+              variant="primary"
+              size="md"
+              className="min-h-11"
               onClick={() => window.print()}
             >
               기사용 명부 인쇄
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -182,37 +187,26 @@ export const ShuttleRosterPage: React.FC = () => {
           <h2 className="text-center text-base font-bold">
             {selectedRoute?.name ?? '노선'} · 승하차 명부
           </h2>
-          <table className="shuttle-roster-print-table">
-            <thead>
-              <tr>
-                <th>순번</th>
-                <th>정류장명</th>
-                <th>승차시각</th>
-                <th>하차시각</th>
-                <th>승차</th>
-                <th>하차</th>
-                <th>차내잔여</th>
-                <th>승하차 위치 안내</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.map((row) => {
-                const stop = stops.find((s) => s.id === row.stopId);
-                return (
-                  <tr key={row.stopId}>
-                    <td>{row.stopOrder}</td>
-                    <td>{row.stopName}</td>
-                    <td>{clockLabel(row.pickupTime)}</td>
-                    <td>{clockLabel(row.dropoffTime)}</td>
-                    <td>{row.pickupCount}</td>
-                    <td>{row.dropoffCount}</td>
-                    <td>{row.onboardAfter}</td>
-                    <td>{stop?.pickup_location_detail ?? ''}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <StandardDataTable
+            data={summary}
+            keyExtractor={(row) => row.stopId}
+            density="compact"
+            className="shuttle-roster-print-table"
+            columns={[
+              { key: 'stopOrder', header: '순번', render: (row) => row.stopOrder },
+              { key: 'stopName', header: '정류장명', render: (row) => row.stopName },
+              { key: 'pickupTime', header: '승차시각', render: (row) => clockLabel(row.pickupTime) },
+              { key: 'dropoffTime', header: '하차시각', render: (row) => clockLabel(row.dropoffTime) },
+              { key: 'pickupCount', header: '승차', render: (row) => row.pickupCount },
+              { key: 'dropoffCount', header: '하차', render: (row) => row.dropoffCount },
+              { key: 'onboardAfter', header: '차내잔여', render: (row) => row.onboardAfter },
+              {
+                key: 'detail',
+                header: '승하차 위치 안내',
+                render: (row) => stops.find((s) => s.id === row.stopId)?.pickup_location_detail ?? '',
+              },
+            ]}
+          />
 
           {summary.map((row) => {
             const riders = rosterByStop(row.stopId);

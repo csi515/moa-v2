@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 import { validateRejectReason } from '../domain/approvalEngine';
 
 type Mode = 'approve' | 'reject' | null;
@@ -156,20 +157,19 @@ export const ApprovalActionModal: React.FC<Props> = ({
       intent="form"
       footer={
         <div className="flex w-full gap-2">
-          <button type="button" className="h-12 flex-1 rounded-xl border border-slate-300 font-bold" onClick={onClose} disabled={busy}>
+          <Button type="button" variant="outline" size="md" className="h-12 flex-1" onClick={onClose} disabled={busy}>
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={[
-              'h-12 flex-1 rounded-xl font-bold text-white',
-              mode === 'approve' ? 'bg-emerald-700' : 'bg-rose-700',
-            ].join(' ')}
+            variant={mode === 'approve' ? 'primary' : 'danger'}
+            size="md"
+            className={`h-12 flex-1 ${mode === 'approve' ? 'bg-emerald-700 hover:bg-emerald-800' : ''}`}
             onClick={() => void (mode === 'approve' ? handleApprove() : handleReject())}
             disabled={busy}
           >
             {busy ? '처리 중…' : mode === 'approve' ? (stepOrder === 2 ? '검토 승인 / 상신' : '최종 승인') : '반려'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -197,8 +197,8 @@ export const ApprovalActionModal: React.FC<Props> = ({
                     ))}
                   </select>
                 ) : (
-                  <input
-                    className="mt-1 h-12 w-full rounded-lg border border-slate-300 px-3"
+                  <Input
+                    className="mt-1 h-12"
                     value={nextAssigneeId}
                     onChange={(event) => setNextAssigneeId(event.target.value)}
                     placeholder="승인자 사용자 UUID"
@@ -208,8 +208,8 @@ export const ApprovalActionModal: React.FC<Props> = ({
             ) : null}
             <label className="block text-sm">
               <span className="font-semibold text-slate-700">의견(선택)</span>
-              <input
-                className="mt-1 h-12 w-full rounded-lg border border-slate-300 px-3"
+              <Input
+                className="mt-1 h-12"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
@@ -222,9 +222,9 @@ export const ApprovalActionModal: React.FC<Props> = ({
                 height={140}
                 className="w-full touch-none rounded-xl border border-slate-300 bg-slate-50"
               />
-              <button type="button" className="mt-2 h-12 px-4 text-sm font-semibold text-slate-600" onClick={clearCanvas}>
+              <Button type="button" variant="ghost" size="sm" className="mt-2 h-12" onClick={clearCanvas}>
                 서명 지우기
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

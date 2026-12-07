@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Input } from '@/shared/components/ui';
 
 type Props = {
   value: string[];
@@ -22,8 +23,9 @@ export const SopStepPpeField: React.FC<Props> = ({ value, disabled, onCommit }) 
   }, [joined]);
 
   return (
-    <input
-      className="h-11 w-full rounded-lg border border-slate-300 px-2 text-xs"
+    <Input
+      inputSize="sm"
+      className="h-11"
       disabled={disabled}
       aria-label="필수 보호구"
       value={disabled ? joined : text}

@@ -23,6 +23,7 @@ import {
   type CommuteBoardingStatus,
 } from '../domain/shuttleCommuteEngine';
 import { recordBoardingStatus } from '../services/shuttleCommuteService';
+import { Button } from '@/shared/components/ui';
 import { showToast } from '@/shared/feedback/uiFeedback';
 
 interface DriverCommuteDashboardViewProps {
@@ -221,17 +222,15 @@ export function DriverCommuteDashboardView({
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <button
+                    <Button
                       type="button"
+                      variant={isBoarded ? 'primary' : 'secondary'}
+                      size="icon-sm"
                       onClick={() => handleToggleBoarding(staff.requestId, staff.staffName)}
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                        isBoarded
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-slate-700'
-                      }`}
+                      className={`w-10 h-10 rounded-xl ${isBoarded ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''}`}
                     >
                       {isBoarded ? <Check className="w-5 h-5 stroke-[3]" /> : <Circle className="w-5 h-5" />}
-                    </button>
+                    </Button>
 
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -271,11 +270,13 @@ export function DriverCommuteDashboardView({
 
       {/* 3. 하단 네비게이션 및 액션 바 */}
       <div className="space-y-2">
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="lg"
           onClick={handleNextStop}
           disabled={isLastStop}
-          className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-700 text-white text-base font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
+          className="w-full py-4 rounded-2xl text-base"
         >
           {isLastStop ? (
             <span className="flex items-center gap-1.5 text-emerald-300">
@@ -283,31 +284,33 @@ export function DriverCommuteDashboardView({
               종점 도착 (운행 완료)
             </span>
           ) : (
-            <>
+            <span className="flex items-center gap-2">
               <span>다음 정류장으로 출발</span>
               <ArrowRight className="w-5 h-5" />
-            </>
+            </span>
           )}
-        </button>
+        </Button>
 
         <div className="flex items-center justify-between px-2 text-xs text-slate-500">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handlePrevStop}
             disabled={isFirstStop}
-            className="hover:text-slate-700 disabled:opacity-30 p-1 flex items-center gap-1"
           >
-            <span>← 이전 정류장</span>
-          </button>
+            ← 이전 정류장
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleResetTrip}
-            className="hover:text-slate-700 p-1 flex items-center gap-1 text-slate-400 hover:text-slate-600"
+            leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>운행 처음부터 다시 시작</span>
-          </button>
+            운행 처음부터 다시 시작
+          </Button>
         </div>
       </div>
 

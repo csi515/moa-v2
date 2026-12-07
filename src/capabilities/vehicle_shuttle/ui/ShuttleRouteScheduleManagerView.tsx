@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   Users,
 } from 'lucide-react';
+import { Button, Input, StatusBadge } from '@/shared/components/ui';
 import {
   reorderCommuteStops,
   mapStaffToCommuteStops,
@@ -150,9 +151,9 @@ export function ShuttleRouteScheduleManagerView({
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               임직원 셔틀 정차 순서 및 탑승 스케줄러
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+            <StatusBadge status="info" size="sm" pill>
               관리자 모드
-            </span>
+            </StatusBadge>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             출퇴근 셔틀 노선의 정류장 정차 순서를 드래그/버튼으로 스케줄링하고 정류장별 탑승 명단을 관제합니다.
@@ -160,51 +161,46 @@ export function ShuttleRouteScheduleManagerView({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setIsRequestModalOpen(true)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-xs hover:shadow-md transition-all flex items-center gap-1.5"
+            leftIcon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-4 h-4" />
-            <span>신규 탑승 신청 등록</span>
-          </button>
+            신규 탑승 신청 등록
+          </Button>
         </div>
       </div>
 
       {/* 2. 출근 / 퇴근 노선 탭 및 노선 선택기 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         {/* 방향 탭 */}
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-          <button
+        <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1">
+          <Button
             type="button"
+            variant={selectedDirection === 'commute_in' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => {
               setSelectedDirection('commute_in');
               const firstIn = routes.find((r) => r.direction === 'commute_in');
               if (firstIn) setSelectedRouteId(firstIn.id);
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-              selectedDirection === 'commute_in'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
           >
             출근 노선 (Commute In)
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={selectedDirection === 'commute_out' ? 'secondary' : 'ghost'}
+            size="sm"
             onClick={() => {
               setSelectedDirection('commute_out');
               const firstOut = routes.find((r) => r.direction === 'commute_out');
               if (firstOut) setSelectedRouteId(firstOut.id);
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-              selectedDirection === 'commute_out'
-                ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
           >
             퇴근 노선 (Commute Out)
-          </button>
+          </Button>
         </div>
 
         {/* 노선 버튼 그룹 */}
@@ -212,18 +208,20 @@ export function ShuttleRouteScheduleManagerView({
           {directionRoutes.map((route) => {
             const isSelected = route.id === currentRoute?.id;
             return (
-              <button
+              <Button
                 key={route.id}
                 type="button"
+                variant={isSelected ? 'secondary' : 'outline'}
+                size="sm"
                 onClick={() => setSelectedRouteId(route.id)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                className={
                   isSelected
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:border-blue-500 dark:text-blue-300'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
-                }`}
+                    ? 'border-blue-600 bg-blue-50 text-blue-700'
+                    : ''
+                }
               >
                 {route.routeName}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -241,9 +239,9 @@ export function ShuttleRouteScheduleManagerView({
                 <span className="text-base font-bold text-slate-900 dark:text-white">
                   {currentRoute.routeName}
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-semibold">
+                <StatusBadge status="info" size="sm">
                   {currentRoute.vehicleName}
-                </span>
+                </StatusBadge>
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-3">
                 <span className="flex items-center gap-1">
@@ -283,14 +281,16 @@ export function ShuttleRouteScheduleManagerView({
             </span>
           </h2>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setIsAddingStop(!isAddingStop)}
-            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
+            className="text-blue-600 hover:underline"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>새 정류장 추가</span>
-          </button>
+            새 정류장 추가
+          </Button>
         </div>
 
         {/* 새 정류장 추가 폼 */}
@@ -300,38 +300,40 @@ export function ShuttleRouteScheduleManagerView({
             className="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3 animate-in fade-in"
           >
             <div className="flex-1 min-w-[200px]">
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="정류장 명칭 (예: 모란역 4번 출구 앞)"
                 value={newStopName}
                 onChange={(e) => setNewStopName(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                 required
               />
             </div>
             <div className="w-40">
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 placeholder="출발 후 소요분"
                 value={newStopMinutes}
                 onChange={(e) => setNewStopMinutes(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                 required
               />
             </div>
-            <button
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold"
+              variant="primary"
+              size="sm"
             >
               추가 저장
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setIsAddingStop(false)}
-              className="px-3 py-2 text-slate-500 text-sm"
             >
               취소
-            </button>
+            </Button>
           </form>
         )}
 
@@ -363,15 +365,15 @@ export function ShuttleRouteScheduleManagerView({
 
                         {/* 무정차 통과 가능 뱃지 */}
                         {isEmpty ? (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800 flex items-center gap-1">
-                            <AlertTriangle className="w-3 h-3" />
+                          <StatusBadge status="warning" size="sm" pill>
+                            <AlertTriangle className="w-3 h-3 inline mr-1" />
                             탑승자 없음 (무정차 통과 가능)
-                          </span>
+                          </StatusBadge>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800 flex items-center gap-1">
-                            <UserCheck className="w-3 h-3" />
+                          <StatusBadge status="success" size="sm" pill>
+                            <UserCheck className="w-3 h-3 inline mr-1" />
                             탑승 예정 {stop.assignedStaff?.length}명
-                          </span>
+                          </StatusBadge>
                         )}
                       </div>
 
@@ -383,32 +385,36 @@ export function ShuttleRouteScheduleManagerView({
 
                   {/* 순서 변경 및 삭제 액션 버튼 */}
                   <div className="flex items-center gap-1 self-end sm:self-center">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       disabled={isFirst}
                       onClick={() => handleMoveUp(index)}
-                      className="p-1.5 text-slate-500 hover:text-slate-800 disabled:opacity-30 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="위로 이동"
                     >
                       <ArrowUp className="w-4 h-4" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       disabled={isLast}
                       onClick={() => handleMoveDown(index)}
-                      className="p-1.5 text-slate-500 hover:text-slate-800 disabled:opacity-30 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="아래로 이동"
                     >
                       <ArrowDown className="w-4 h-4" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => handleDeleteStop(stop.id)}
-                      className="p-1.5 text-rose-500 hover:text-rose-700 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors ml-1"
+                      className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 ml-1"
                       title="정류장 삭제"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

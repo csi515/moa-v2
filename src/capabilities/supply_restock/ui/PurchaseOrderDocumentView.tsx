@@ -17,6 +17,8 @@ import {
   type ContractPurchaseOrder,
 } from '../domain/procurementPipelineEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Modal, StandardDataTable } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface PurchaseOrderDocumentViewProps {
   po: ContractPurchaseOrder;
@@ -43,10 +45,10 @@ export const PurchaseOrderDocumentView: React.FC<PurchaseOrderDocumentViewProps>
       `---------------------------------------`,
       ...po.items.map(
         (item, idx) =>
-          `${idx + 1}. ${item.itemName} (${item.sku || '-'}) : ${item.quantity}${item.unit} x ${item.unitPrice.toLocaleString()}원 = ${item.subtotal.toLocaleString()}원`
+          `${idx + 1}. ${item.itemName} (${item.sku || '-'}) : ${item.quantity}${item.unit} x ${formatCurrency(item.unitPrice)} = ${formatCurrency(item.subtotal)}`
       ),
       `---------------------------------------`,
-      `총 발주금액: ${po.totalAmount.toLocaleString()}원 (VAT 포함)`,
+      `총 발주금액: ${formatCurrency(po.totalAmount)} (VAT 포함)`,
       `결재승인: ${po.approverSignatures.map((a) => `${a.role} ${a.name}`).join(', ')}`,
       `구매사유 및 계약근거: ${po.contractRationaleSummary}`,
     ];
@@ -64,51 +66,46 @@ export const PurchaseOrderDocumentView: React.FC<PurchaseOrderDocumentViewProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 my-8">
-        {/* 상단 툴바 */}
-        <div className="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between print:hidden">
-          <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-amber-400" />
-            <h2 className="text-sm font-bold text-white">공식 발주서 (Purchase Order) 및 감사 증빙</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyText}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              전문 복사
-            </button>
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              인쇄 / PDF 저장
-            </button>
-            <button
-              type="button"
-              onClick={handleSyncInventory}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg transition shadow-xs"
-            >
-              <Package className="w-3.5 h-3.5" />
-              재고(Inventory) '입고 대기' 연동
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-1.5 text-xs text-slate-400 hover:text-white transition"
-            >
-              닫기
-            </button>
-          </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="공식 발주서 (Purchase Order) 및 감사 증빙"
+      intent="view"
+      maxWidth="4xl"
+      headerActions={
+        <div className="flex items-center gap-2 print:hidden">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={handleCopyText}
+            leftIcon={<Copy className="w-3.5 h-3.5" />}
+          >
+            전문 복사
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={handlePrint}
+            leftIcon={<Printer className="w-3.5 h-3.5" />}
+          >
+            인쇄 / PDF 저장
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={handleSyncInventory}
+            leftIcon={<Package className="w-3.5 h-3.5" />}
+            className="bg-amber-500 hover:bg-amber-600 text-slate-950"
+          >
+            재고(Inventory) '입고 대기' 연동
+          </Button>
         </div>
-
-        {/* 발주서 본문 (A4 비율 문서 스타일) */}
-        <div className="p-8 md:p-12 space-y-6 bg-white text-slate-900 print:p-0">
+      }
+    >
+      <div className="space-y-6">
           {/* 발주서 타이틀 & 번호 */}
           <div className="flex flex-col md:flex-row md:items-start justify-between border-b-2 border-slate-900 pb-5 gap-4">
             <div>
@@ -166,53 +163,70 @@ export const PurchaseOrderDocumentView: React.FC<PurchaseOrderDocumentViewProps>
 
           {/* 품목 명세 테이블 */}
           <div className="border border-slate-200 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                <tr>
-                  <th className="py-2.5 px-3 text-center w-12">No</th>
-                  <th className="py-2.5 px-3">품목번호 (SKU)</th>
-                  <th className="py-2.5 px-3">품목명 / 규격사양</th>
-                  <th className="py-2.5 px-3 text-right">수량</th>
-                  <th className="py-2.5 px-3 text-right">단가 (원)</th>
-                  <th className="py-2.5 px-3 text-right">공급가액 (원)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {po.items.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50">
-                    <td className="py-2.5 px-3 text-center text-slate-400 font-mono">{idx + 1}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-600">{item.sku || '-'}</td>
-                    <td className="py-2.5 px-3 font-bold text-slate-900">
+            <StandardDataTable
+              data={po.items.map((item, idx) => ({ ...item, _no: idx + 1 }))}
+              keyExtractor={(item) => `${item._no}-${item.itemName}`}
+              density="compact"
+              columns={[
+                {
+                  key: 'no',
+                  header: 'No',
+                  align: 'center',
+                  render: (item) => <span className="text-slate-400 font-mono">{item._no}</span>,
+                },
+                {
+                  key: 'sku',
+                  header: '품목번호 (SKU)',
+                  render: (item) => <span className="font-mono text-slate-600">{item.sku || '-'}</span>,
+                },
+                {
+                  key: 'itemName',
+                  header: '품목명 / 규격사양',
+                  render: (item) => (
+                    <div className="font-bold text-slate-900">
                       {item.itemName}
                       {item.specification && (
                         <span className="block text-[11px] font-normal text-slate-400">
                           {item.specification}
                         </span>
                       )}
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
+                    </div>
+                  ),
+                },
+                {
+                  key: 'quantity',
+                  header: '수량',
+                  align: 'right',
+                  render: (item) => (
+                    <span>
                       {item.quantity} {item.unit}
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      {item.unitPrice.toLocaleString()}원
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-slate-900">
-                      {item.subtotal.toLocaleString()}원
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="bg-slate-50 border-t-2 border-slate-300 font-bold">
-                <tr>
-                  <td colSpan={4} className="py-3 px-4 text-slate-600 text-right">
-                    총 발주 금액 (VAT 포함):
-                  </td>
-                  <td colSpan={2} className="py-3 px-4 text-right text-base text-slate-950 font-black">
-                    {po.totalAmount.toLocaleString()}원
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+                    </span>
+                  ),
+                },
+                {
+                  key: 'unitPrice',
+                  header: '단가 (원)',
+                  align: 'right',
+                  render: (item) => <span className="tabular-nums">{formatCurrency(item.unitPrice)}</span>,
+                },
+                {
+                  key: 'subtotal',
+                  header: '공급가액 (원)',
+                  align: 'right',
+                  render: (item) => (
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {formatCurrency(item.subtotal)}
+                    </span>
+                  ),
+                },
+              ]}
+            />
+            <div className="bg-slate-50 border-t-2 border-slate-300 font-bold py-3 px-4 flex items-center justify-end gap-4">
+              <span className="text-slate-600 text-xs">총 발주 금액 (VAT 포함):</span>
+              <span className="text-base text-slate-950 font-black tabular-nums">
+                {formatCurrency(po.totalAmount)}
+              </span>
+            </div>
           </div>
 
           {/* ★ 불변 감사 증빙 보존 박스 (ISO 9001 공급자 선정 증빙) */}
@@ -252,8 +266,7 @@ export const PurchaseOrderDocumentView: React.FC<PurchaseOrderDocumentViewProps>
               ))}
             </div>
           </div>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

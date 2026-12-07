@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Eye, History, Plus, Printer, Send } from 'lucide-react';
+import { Button } from '@/shared/components/ui';
 import { DocumentApprovalStepper } from './DocumentApprovalStepper';
 import { SopHistoryModal, SopNewDocumentModal, SopReviseModal } from './SopDocumentModals';
 import { SopPendingApprovalStrip } from './SopPendingApprovalStrip';
@@ -105,10 +106,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             ))}
           </select>
           {canCreate ? (
-          <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700" onClick={() => setShowNew(true)}>
-            <Plus className="h-3.5 w-3.5" />
+          <Button type="button" variant="outline" size="sm" className="h-11 border-dashed bg-slate-50" onClick={() => setShowNew(true)} leftIcon={<Plus className="h-3.5 w-3.5" />}>
             신규 공정 표준 등록
-          </button>
+          </Button>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -132,19 +132,16 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
               ))}
             </select>
           </label>
-          <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold" onClick={() => setShowHistory(true)}>
-            <Eye className="h-3.5 w-3.5" />
+          <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setShowHistory(true)} leftIcon={<Eye className="h-3.5 w-3.5" />}>
             제·개정 이력 카드
-          </button>
-          <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold" onClick={() => window.print()}>
-            <Printer className="h-3.5 w-3.5" />
+          </Button>
+          <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => window.print()} leftIcon={<Printer className="h-3.5 w-3.5" />}>
             현장 인쇄/PDF
-          </button>
+          </Button>
           {doc && (doc.status === 'APPROVED' || doc.status === 'LOCKED') && live ? (
-            <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white" onClick={() => setShowRevise(true)}>
-              <Send className="h-3.5 w-3.5" />
+            <Button type="button" variant="primary" size="sm" className="h-11" onClick={() => setShowRevise(true)} leftIcon={<Send className="h-3.5 w-3.5" />}>
               개정 기안
-            </button>
+            </Button>
           ) : null}
         </div>
       </header>
@@ -154,9 +151,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
       {!live ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-900 print:hidden">
           과거 승인본을 읽기 전용으로 보고 있습니다.
-          <button type="button" className="ml-3 h-11 rounded-lg bg-amber-600 px-3 text-white" onClick={() => workspace.setViewVersion('live')}>
+          <Button type="button" variant="primary" size="sm" className="ml-3 h-11 bg-amber-600 hover:bg-amber-700" onClick={() => workspace.setViewVersion('live')}>
             현재 문서로
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -211,12 +208,12 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                     </option>
                   ))}
                 </select>
-                <button type="button" className="h-12 rounded-xl border border-slate-300 px-4 text-sm font-bold" onClick={() => void workspace.save()} disabled={workspace.busy}>
+                <Button type="button" variant="outline" size="md" className="h-12" onClick={() => void workspace.save()} disabled={workspace.busy}>
                   초안 저장
-                </button>
-                <button type="button" className="h-12 rounded-xl bg-rose-700 px-4 text-sm font-bold text-white" onClick={() => void workspace.submit()} disabled={workspace.busy}>
+                </Button>
+                <Button type="button" variant="danger" size="md" className="h-12" onClick={() => void workspace.submit()} disabled={workspace.busy}>
                   {workspace.body.rejectionHistory.length > 0 ? '다시 검토 요청' : '검토 요청'}
-                </button>
+                </Button>
               </div>
             ) : null}
           </section>
@@ -225,9 +222,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 print:hidden">
               <h2 className="text-sm font-black text-slate-800">작업 단계 · 위험성평가</h2>
               {workspace.editable ? (
-                <button type="button" className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white" onClick={workspace.addStep}>
+                <Button type="button" variant="primary" size="sm" className="h-11" onClick={workspace.addStep}>
                   단계 추가
-                </button>
+                </Button>
               ) : null}
             </div>
             <SopStepMatrixTable

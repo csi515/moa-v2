@@ -10,7 +10,7 @@ import {
   type CatalogItemRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, PageListSkeleton } from '@/shared/components/ui';
 
 const CatalogInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -106,8 +106,8 @@ const CatalogInner: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block text-sm sm:col-span-1">
             <span className="text-slate-600">품명</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+            <Input
+              className="mt-1 h-11"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -115,30 +115,32 @@ const CatalogInner: React.FC = () => {
           </label>
           <label className="block text-sm">
             <span className="text-slate-600">단위</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+            <Input
+              className="mt-1 h-11"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
             />
           </label>
           <label className="block text-sm">
             <span className="text-slate-600">추정 단가(원)</span>
-            <input
+            <Input
               type="number"
               min={0}
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+              className="mt-1 h-11"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
           </label>
         </div>
-        <button
+        <Button
           type="submit"
+          variant="primary"
+          size="md"
           disabled={saving}
-          className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:bg-slate-300"
+          className="min-h-11"
         >
           {saving ? '추가 중…' : '추가'}
-        </button>
+        </Button>
       </form>
 
       {loading ? (
@@ -157,13 +159,15 @@ const CatalogInner: React.FC = () => {
                     {item.unit} · {item.estimatedUnitPrice.toLocaleString('ko-KR')}원
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm text-slate-700"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11"
                   onClick={() => void toggleActive(row)}
                 >
                   {item.isActive ? '비활성' : '활성'}
-                </button>
+                </Button>
               </li>
             );
           })}

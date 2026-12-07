@@ -19,7 +19,7 @@ import {
   type CampaignRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, PageListSkeleton, StandardDataTable } from '@/shared/components/ui';
 
 function toLocalDatetimeValue(iso: string): string {
   const d = new Date(iso);
@@ -198,8 +198,8 @@ const ManageInner: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block text-sm">
             <span className="text-slate-600">대상 월 (YYYY-MM)</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+            <Input
+              className="mt-1 h-11"
               value={yearMonth}
               onChange={(e) => {
                 setYearMonth(e.target.value);
@@ -213,9 +213,9 @@ const ManageInner: React.FC = () => {
           </label>
           <label className="block text-sm sm:col-span-2">
             <span className="text-slate-600">신청 마감일시</span>
-            <input
+            <Input
               type="datetime-local"
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+              className="mt-1 h-11"
               value={deadlineLocal}
               onChange={(e) => setDeadlineLocal(e.target.value)}
               required
@@ -224,18 +224,15 @@ const ManageInner: React.FC = () => {
         </div>
         <label className="block text-sm">
           <span className="text-slate-600">안내 메모 (선택)</span>
-          <input
-            className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+          <Input
+            className="mt-1 h-11"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
-        >
+        <Button type="submit" variant="primary" size="md" className="min-h-11">
           저장
-        </button>
+        </Button>
       </form>
 
       <section className="space-y-3">
@@ -251,11 +248,11 @@ const ManageInner: React.FC = () => {
               const open = isCampaignWritable(domain);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <button
+                  <Button
                     type="button"
-                    className={`min-h-11 flex-1 rounded-lg px-2 text-left text-sm ${
-                      selectedId === c.id ? 'bg-slate-100 font-semibold' : ''
-                    }`}
+                    variant={selectedId === c.id ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="min-h-11 flex-1 justify-start text-left"
                     onClick={() => {
                       setSelectedId(c.id);
                       setYearMonth(c.year_month);
@@ -271,25 +268,29 @@ const ManageInner: React.FC = () => {
                         timeStyle: 'short',
                       })}
                     </span>
-                  </button>
+                  </Button>
                   {domainSelected?.id === c.id ? (
                     <div className="flex gap-2">
                       {open ? (
-                        <button
+                        <Button
                           type="button"
-                          className="min-h-11 rounded-lg border border-rose-200 px-3 text-sm text-rose-700"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-11 border-rose-200 text-rose-700 hover:bg-rose-50"
                           onClick={() => void handleClose()}
                         >
                           지금 마감
-                        </button>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
                           type="button"
-                          className="min-h-11 rounded-lg border border-emerald-200 px-3 text-sm text-emerald-800"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-11 border-emerald-200 text-emerald-800 hover:bg-emerald-50"
                           onClick={() => void handleReopen()}
                         >
                           재오픈
-                        </button>
+                        </Button>
                       )}
                     </div>
                   ) : null}
@@ -303,14 +304,16 @@ const ManageInner: React.FC = () => {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-800">부서별 취합</h2>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             disabled={!aggregate}
             onClick={() => void handleCopyCsv()}
-            className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm text-slate-700 disabled:opacity-40"
+            className="min-h-11"
           >
             CSV 복사
-          </button>
+          </Button>
         </div>
         {aggLoading ? (
           <PageListSkeleton rows={5} message="부서별 취합 로딩" />
@@ -321,34 +324,37 @@ const ManageInner: React.FC = () => {
         ) : (
           <>
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">부서</th>
-                    <th className="px-3 py-2 font-medium">품목</th>
-                    <th className="px-3 py-2 font-medium">수량</th>
-                    <th className="px-3 py-2 font-medium">추정합계</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {aggregate.byDepartment.map((row) => (
-                    <tr
-                      key={`${row.departmentId ?? 'none'}-${row.catalogItemId}`}
-                      className="border-b border-slate-50"
-                    >
-                      <td className="px-3 py-2">{row.departmentName}</td>
-                      <td className="px-3 py-2">
-                        {row.itemName}{' '}
-                        <span className="text-slate-400">({row.unit})</span>
-                      </td>
-                      <td className="px-3 py-2">{row.totalQuantity}</td>
-                      <td className="px-3 py-2">
-                        {row.estimatedTotal.toLocaleString('ko-KR')}원
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <StandardDataTable
+                data={aggregate.byDepartment}
+                keyExtractor={(row) => `${row.departmentId ?? 'none'}-${row.catalogItemId}`}
+                density="compact"
+                columns={[
+                  {
+                    key: 'departmentName',
+                    header: '부서',
+                    render: (row) => row.departmentName,
+                  },
+                  {
+                    key: 'itemName',
+                    header: '품목',
+                    render: (row) => (
+                      <>
+                        {row.itemName} <span className="text-slate-400">({row.unit})</span>
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'totalQuantity',
+                    header: '수량',
+                    render: (row) => row.totalQuantity,
+                  },
+                  {
+                    key: 'estimatedTotal',
+                    header: '추정합계',
+                    render: (row) => `${row.estimatedTotal.toLocaleString('ko-KR')}원`,
+                  },
+                ]}
+              />
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
               <p className="font-semibold text-slate-800">품목 합계</p>

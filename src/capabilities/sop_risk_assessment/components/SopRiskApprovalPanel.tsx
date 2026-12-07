@@ -17,6 +17,7 @@ import {
 } from '../services/riskAssessmentApprovalService';
 import { shouldShowOccasionalReviewBadge, type ApprovalStepState } from '../domain/approvalEngine';
 import { readDocumentBody, validateDraftForSubmit, type OrgMemberOption } from '../domain/sopStepDocument';
+import { Button, Input } from '@/shared/components/ui';
 
 type Identity = { id?: string };
 
@@ -105,13 +106,15 @@ export const SopRiskApprovalPanel: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold text-slate-900">문서 결재선 · 개정 이력</h3>
         {selected && selected.current_version > 1 ? (
-          <button
+          <Button
             type="button"
-            className="h-12 rounded-xl border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-900"
+            variant="outline"
+            size="sm"
+            className="h-12 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
             onClick={() => setHistoryOpen(true)}
           >
             v1.{selected.current_version - 1} ⚠️ {selected.current_version - 1}회 개정됨
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -125,19 +128,21 @@ export const SopRiskApprovalPanel: React.FC = () => {
         <ul className="space-y-2">
           {docs.map((doc) => (
             <li key={doc.id}>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 className={[
-                  'h-12 w-full rounded-lg border px-3 text-left text-sm font-semibold',
+                  'h-12 w-full justify-start text-left flex-col items-start py-2',
                   selectedId === doc.id ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-white',
                 ].join(' ')}
                 onClick={() => setSelectedId(doc.id)}
               >
-                {doc.title}
+                <span>{doc.title}</span>
                 <span className="mt-0.5 block text-xs font-normal text-slate-500">
                   {doc.status} · v{doc.current_version}
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
           {docs.length === 0 ? (
@@ -195,9 +200,11 @@ export const SopRiskApprovalPanel: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <button
+                  <Button
                     type="button"
-                    className="h-12 rounded-xl bg-rose-700 px-4 font-bold text-white"
+                    variant="danger"
+                    size="md"
+                    className="h-12"
                     onClick={() => {
                       const current = selected;
                       const body = {
@@ -226,21 +233,23 @@ export const SopRiskApprovalPanel: React.FC = () => {
                     }}
                   >
                     {readDocumentBody(selected.snapshot_payload).rejectionHistory.length > 0 ? '다시 검토 요청' : '검토 요청'}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
 
               {(selected.status === 'APPROVED' || selected.status === 'LOCKED') ? (
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                  <input
-                    className="h-12 flex-1 rounded-lg border border-slate-300 px-3 text-sm"
+                  <Input
+                    className="h-12 flex-1"
                     placeholder="개정 사유 (필수)"
                     value={revisionReason}
                     onChange={(e) => setRevisionReason(e.target.value)}
                   />
-                  <button
+                  <Button
                     type="button"
-                    className="h-12 rounded-xl bg-slate-900 px-4 font-bold text-white"
+                    variant="primary"
+                    size="md"
+                    className="h-12"
                     onClick={() => {
                       void reviseAssessment({
                         assessmentId: selected.id,
@@ -258,7 +267,7 @@ export const SopRiskApprovalPanel: React.FC = () => {
                     }}
                   >
                     개정 발의
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </>

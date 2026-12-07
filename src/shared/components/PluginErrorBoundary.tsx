@@ -1,6 +1,7 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { reportRuntimeError } from '@/shared/errors/runtimeErrorReporter';
 import { isStaleChunkError, reloadOnceForStaleAssets } from '@/shared/pwa/reloadOnStaleChunk';
 
 export interface PluginErrorBoundaryProps {
@@ -26,6 +27,12 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Sta
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(`[PluginErrorBoundary] Error in plugin ${this.props.pluginName}:`, error, errorInfo);
+    reportRuntimeError({
+      source: 'plugin_error_boundary',
+      error,
+      pluginName: this.props.pluginName,
+      componentStack: errorInfo.componentStack,
+    });
     if (isStaleChunkError(error)) {
       reloadOnceForStaleAssets();
     }

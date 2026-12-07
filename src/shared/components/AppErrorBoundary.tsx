@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { reportRuntimeError } from '@/shared/errors/runtimeErrorReporter';
 import { isStaleChunkError, reloadOnceForStaleAssets } from '@/shared/pwa/reloadOnStaleChunk';
 import { reloadAppWithoutCache } from '@/shared/pwa/reloadAppWithoutCache';
 
@@ -36,6 +37,11 @@ export class AppErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('App work screen error:', error, info.componentStack);
+    reportRuntimeError({
+      source: 'app_error_boundary',
+      error,
+      componentStack: info.componentStack,
+    });
     if (isStaleChunkError(error)) {
       reloadOnceForStaleAssets();
     }

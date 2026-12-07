@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { insertOpsRow, listOpsRows } from '@/core/organizations/services/opsPersistenceService';
 import {
@@ -137,14 +138,16 @@ export const SafetyConsentManagementView: React.FC = () => {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+          leftIcon={<Plus className="w-4 h-4" />}
+          className="bg-amber-600 hover:bg-amber-700"
         >
-          <Plus className="w-4 h-4" />
-          <span>신규 전자 서약 작성</span>
-        </button>
+          신규 전자 서약 작성
+        </Button>
       </div>
 
       {/* 요약 지표 */}
@@ -170,14 +173,15 @@ export const SafetyConsentManagementView: React.FC = () => {
       {/* 검색 및 목록 */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+          <div className="flex-1 max-w-sm">
+            <Input
               type="text"
+              inputSize="sm"
+              leftIcon={<Search className="w-4 h-4" />}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="서명자 성명, 연락처, 증명 해시 검색"
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              onClear={searchTerm ? () => setSearchTerm('') : undefined}
             />
           </div>
         </div>
@@ -191,52 +195,69 @@ export const SafetyConsentManagementView: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                <tr>
-                  <th className="px-5 py-3.5">서명 일시</th>
-                  <th className="px-5 py-3.5">서명자</th>
-                  <th className="px-5 py-3.5">연락처</th>
-                  <th className="px-5 py-3.5">서약서 양식</th>
-                  <th className="px-5 py-3.5">무결성 증명 해시</th>
-                  <th className="px-5 py-3.5 text-right">상세</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-5 py-4 font-medium text-slate-900 whitespace-nowrap">
-                      {new Date(r.signedAt).toLocaleDateString('ko-KR')}{' '}
-                      <span className="text-slate-400 text-[11px]">
-                        {new Date(r.signedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 font-bold text-slate-800">{r.signerName}</td>
-                    <td className="px-5 py-4 text-slate-600 font-mono">{r.signerPhone}</td>
-                    <td className="px-5 py-4">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold">
-                        {r.templateId} (v{r.templateVersion})
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 font-mono text-[11px] text-slate-500 max-w-[140px] truncate">
-                      {r.signatureProofHash}
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewRecord(r)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>확인</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StandardDataTable
+            data={filteredRecords}
+            keyExtractor={(r) => r.id}
+            density="compact"
+            columns={[
+              {
+                key: 'signedAt',
+                header: '서명 일시',
+                render: (r) => (
+                  <span className="font-medium text-slate-900 whitespace-nowrap">
+                    {new Date(r.signedAt).toLocaleDateString('ko-KR')}{' '}
+                    <span className="text-slate-400 text-[11px]">
+                      {new Date(r.signedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </span>
+                ),
+              },
+              {
+                key: 'signerName',
+                header: '서명자',
+                render: (r) => <span className="font-bold text-slate-800">{r.signerName}</span>,
+              },
+              {
+                key: 'signerPhone',
+                header: '연락처',
+                render: (r) => <span className="text-slate-600 font-mono">{r.signerPhone}</span>,
+              },
+              {
+                key: 'templateId',
+                header: '서약서 양식',
+                render: (r) => (
+                  <StatusBadge status="warning" size="sm">
+                    {r.templateId} (v{r.templateVersion})
+                  </StatusBadge>
+                ),
+              },
+              {
+                key: 'signatureProofHash',
+                header: '무결성 증명 해시',
+                render: (r) => (
+                  <span className="font-mono text-[11px] text-slate-500 max-w-[140px] truncate block">
+                    {r.signatureProofHash}
+                  </span>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '상세',
+                align: 'right',
+                render: (r) => (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setPreviewRecord(r)}
+                    leftIcon={<Eye className="w-3.5 h-3.5" />}
+                  >
+                    확인
+                  </Button>
+                ),
+              },
+            ]}
+          />
         )}
       </div>
 
@@ -254,60 +275,52 @@ export const SafetyConsentManagementView: React.FC = () => {
       )}
 
       {/* 감사 증명 상세 미리보기 모달 */}
-      {previewRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-base font-extrabold text-slate-900">서약서 감사 증명서</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewRecord(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      <Modal
+        isOpen={Boolean(previewRecord)}
+        onClose={() => setPreviewRecord(null)}
+        title="서약서 감사 증명서"
+        intent="view"
+        maxWidth="lg"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => setPreviewRecord(null)}
+            >
+              닫기
+            </Button>
+          </div>
+        }
+      >
+        {previewRecord && (
+          <div className="bg-slate-50 rounded-2xl p-4 space-y-3 font-mono text-xs text-slate-700">
+            <div className="flex justify-between">
+              <span className="text-slate-400">서명자:</span>
+              <span className="font-bold text-slate-900">{previewRecord.signerName} ({previewRecord.signerPhone})</span>
             </div>
-
-            <div className="bg-slate-50 rounded-2xl p-4 space-y-3 font-mono text-xs text-slate-700">
-              <div className="flex justify-between">
-                <span className="text-slate-400">서명자:</span>
-                <span className="font-bold text-slate-900">{previewRecord.signerName} ({previewRecord.signerPhone})</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">서명 일시:</span>
-                <span>{new Date(previewRecord.signedAt).toLocaleString('ko-KR')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">양식/버전:</span>
-                <span>{previewRecord.templateId} (ver {previewRecord.templateVersion})</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">동의 조항:</span>
-                <span className="text-emerald-700 font-bold">{previewRecord.agreedClauseIds.length}개 조항 전체 동의</span>
-              </div>
-              <div className="flex flex-col gap-1 pt-2 border-t border-slate-200">
-                <span className="text-slate-400">불변 서명 해시:</span>
-                <span className="break-all font-mono text-[10px] text-amber-700 bg-white p-2 rounded-lg border border-slate-200">
-                  {previewRecord.signatureProofHash}
-                </span>
-              </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">서명 일시:</span>
+              <span>{new Date(previewRecord.signedAt).toLocaleString('ko-KR')}</span>
             </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setPreviewRecord(null)}
-                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800"
-              >
-                닫기
-              </button>
+            <div className="flex justify-between">
+              <span className="text-slate-400">양식/버전:</span>
+              <span>{previewRecord.templateId} (ver {previewRecord.templateVersion})</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">동의 조항:</span>
+              <span className="text-emerald-700 font-bold">{previewRecord.agreedClauseIds.length}개 조항 전체 동의</span>
+            </div>
+            <div className="flex flex-col gap-1 pt-2 border-t border-slate-200">
+              <span className="text-slate-400">불변 서명 해시:</span>
+              <span className="break-all font-mono text-[10px] text-amber-700 bg-white p-2 rounded-lg border border-slate-200">
+                {previewRecord.signatureProofHash}
+              </span>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };
@@ -470,19 +483,14 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-xl max-w-xl w-full p-6 my-8 space-y-6 shadow-2xl border border-slate-100">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-amber-600" />
-            <h3 className="text-base font-extrabold text-slate-900">신규 전자 서약 및 동의서 작성</h3>
-          </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="신규 전자 서약 및 동의서 작성"
+      intent="form"
+      maxWidth="xl"
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
           {/* 템플릿 선택 */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">서약서 양식</label>
@@ -503,23 +511,23 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">서명자 성명</label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
                 placeholder="홍길동"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 required
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">연락처</label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={signerPhone}
                 onChange={(e) => setSignerPhone(e.target.value)}
                 placeholder="010-1234-5678"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 required
               />
             </div>
@@ -558,14 +566,15 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-slate-700">자필 정자 서명</label>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={clearCanvas}
-                className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 font-semibold"
+                leftIcon={<RotateCcw className="w-3 h-3" />}
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>다시 쓰기</span>
-              </button>
+                다시 쓰기
+              </Button>
             </div>
             <div className="border border-slate-300 rounded-2xl overflow-hidden bg-slate-50/50">
               <canvas
@@ -589,22 +598,19 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
 
           {/* 하단 버튼 */}
           <div className="flex justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors"
+              variant="primary"
+              size="sm"
+              className="bg-amber-600 hover:bg-amber-700"
             >
               서약서 서명 완료 및 보관
-            </button>
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 };

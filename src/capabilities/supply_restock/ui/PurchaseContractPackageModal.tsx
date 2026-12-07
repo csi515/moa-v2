@@ -20,6 +20,8 @@ import {
   type PurchaseRequisition,
   type ContractPackage,
 } from '../domain/procurementPipelineEngine';
+import { Button, Input, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 
 interface PurchaseContractPackageModalProps {
   isOpen: boolean;
@@ -146,31 +148,15 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 my-8">
-        {/* 헤더 */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-slate-900/20 text-slate-500 rounded-xl">
-              <FileSpreadsheet className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">다품목 묶음 계약 및 방식 결정</h2>
-              <p className="text-xs text-slate-400">
-                3단계: 검수 통과 품목 일괄 묶음 및 경쟁 입찰 vs 수의계약 사유서 결정
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="다품목 묶음 계약 및 방식 결정"
+      description="3단계: 검수 통과 품목 일괄 묶음 및 경쟁 입찰 vs 수의계약 사유서 결정"
+      intent="form"
+      maxWidth="4xl"
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -184,11 +170,11 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 계약 패키지 명칭 <span className="text-rose-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 value={packageTitle}
                 onChange={(e) => setPackageTitle(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-slate-900 font-medium"
               />
             </div>
 
@@ -202,8 +188,8 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
               </div>
               <div>
                 <span className="text-xs text-slate-500">통합 추정 예산:</span>{' '}
-                <strong className="text-sm font-black text-slate-900">
-                  {totalBudget.toLocaleString()}원
+                <strong className="text-sm font-black text-slate-900 tabular-nums">
+                  {formatCurrency(totalBudget)}
                 </strong>
               </div>
             </div>
@@ -282,14 +268,15 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                     단가 및 납기일을 대조하여 최종 낙찰 업체를 지정합니다.
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={handleAddQuote}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold transition"
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
                 >
-                  <Plus className="w-3.5 h-3.5" />
                   업체 추가
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -304,54 +291,53 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
                       <div className="md:col-span-1 text-center">
-                        <button
+                        <Button
                           type="button"
+                          variant={q.isSelectedWinner ? 'primary' : 'secondary'}
+                          size="icon-sm"
                           onClick={() => handleSelectWinner(idx)}
-                          className={`p-1.5 rounded-lg text-xs font-bold transition ${
-                            q.isSelectedWinner
-                              ? 'bg-slate-900 text-white'
-                              : 'bg-slate-100 text-slate-400 hover:text-slate-800'
-                          }`}
                           title="낙찰 업체로 지정"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                        </button>
+                        </Button>
                       </div>
 
                       <div className="md:col-span-3">
                         <label className="block text-[10px] text-slate-400">공급사 상호</label>
-                        <input
+                        <Input
                           type="text"
+                          inputSize="sm"
                           value={q.vendorName}
                           onChange={(e) => handleQuoteChange(idx, 'vendorName', e.target.value)}
                           placeholder="공급업체명"
-                          className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md font-semibold"
                         />
                       </div>
 
                       <div className="md:col-span-3">
                         <label className="block text-[10px] text-slate-400">총 견적 금액(원)</label>
-                        <input
+                        <Input
                           type="number"
+                          inputSize="sm"
                           value={q.totalQuotedAmount}
                           onChange={(e) =>
                             handleQuoteChange(idx, 'totalQuotedAmount', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md text-right font-bold"
+                          className="text-right font-bold"
                         />
                       </div>
 
                       <div className="md:col-span-2">
                         <label className="block text-[10px] text-slate-400">납기 리드타임</label>
                         <div className="flex items-center gap-1">
-                          <input
+                          <Input
                             type="number"
-                            min="1"
+                            inputSize="sm"
+                            min={1}
                             value={q.leadTimeDays}
                             onChange={(e) =>
                               handleQuoteChange(idx, 'leadTimeDays', Number(e.target.value))
                             }
-                            className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md text-center"
+                            className="text-center"
                           />
                           <span className="text-[11px] text-slate-500">일</span>
                         </div>
@@ -363,25 +349,28 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                             최종 낙찰
                           </span>
                         ) : (
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => handleSelectWinner(idx)}
-                            className="text-[11px] text-slate-800 hover:underline"
                           >
                             선택
-                          </button>
+                          </Button>
                         )}
                       </div>
 
                       <div className="md:col-span-1 text-right">
                         {quotes.length > 2 && (
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
+                            size="icon-sm"
                             onClick={() => handleRemoveQuote(idx)}
-                            className="text-slate-300 hover:text-rose-500 transition p-1"
+                            className="text-slate-400 hover:text-rose-500"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -406,12 +395,12 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     수의계약 대상 업체 <span className="text-rose-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={soleSourceVendor}
                     onChange={(e) => setSoleSourceVendor(e.target.value)}
                     placeholder="단독 체결 공급업체명"
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:outline-hidden focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
 
@@ -450,38 +439,37 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   첨부 증빙 서류명 (독점공급확인서, 제조사공문 등)
                 </label>
-                <div className="relative">
-                  <Paperclip className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
+                    leftIcon={<Paperclip className="w-4 h-4" />}
                     value={supportingDocumentName}
                     onChange={(e) => setSupportingDocumentName(e.target.value)}
                     placeholder="예: 독점공급확인서_한국정밀.pdf"
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white"
                   />
-                </div>
               </div>
             </div>
           )}
 
           {/* 하단 액션 */}
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition"
+              variant="primary"
+              size="sm"
             >
               계약 패키지 기안 확정
-            </button>
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 };

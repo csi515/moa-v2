@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
+import { Button, Input } from '@/shared/components/ui';
 
 type Props = {
   actions: string[];
@@ -18,8 +19,8 @@ export const SopProhibitedList: React.FC<Props> = ({ actions, editable, onChange
         {actions.map((action, index) => (
           <li key={`${index}-${action}`} className="flex items-center gap-2 rounded-xl border border-red-200 bg-white/80 p-2">
             {editable ? (
-              <input
-                className="h-11 min-w-0 flex-1 rounded-lg border border-red-200 px-2 text-sm"
+              <Input
+                className="h-11 min-w-0 flex-1 border-red-200"
                 aria-label={`금지 행위 ${index + 1}`}
                 value={action}
                 onChange={(event) =>
@@ -30,25 +31,29 @@ export const SopProhibitedList: React.FC<Props> = ({ actions, editable, onChange
               <span className="text-sm font-bold text-red-800">{action}</span>
             )}
             {editable ? (
-              <button
+              <Button
                 type="button"
-                className="h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-red-700"
+                variant="ghost"
+                size="sm"
+                className="h-11 shrink-0 text-red-700 hover:bg-red-100"
                 onClick={() => onChange(actions.filter((_, itemIndex) => itemIndex !== index))}
               >
                 삭제
-              </button>
+              </Button>
             ) : null}
           </li>
         ))}
       </ul>
       {editable ? (
-        <button
+        <Button
           type="button"
-          className="mt-3 h-11 rounded-xl bg-red-700 px-4 text-sm font-bold text-white"
+          variant="danger"
+          size="md"
+          className="mt-3 h-11"
           onClick={() => onChange([...actions, ''])}
         >
           금지 행위 추가
-        </button>
+        </Button>
       ) : null}
     </section>
   );

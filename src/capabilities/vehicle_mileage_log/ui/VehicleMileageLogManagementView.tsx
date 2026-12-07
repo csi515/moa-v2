@@ -19,6 +19,8 @@ import { useActiveUser } from '@/shared/session/useActiveUser';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { generateNtsMileageCsv, downloadCsvFile } from '../domain/vehicleMileageLogExport';
+import { Button, Input, Modal, StandardDataTable } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   calculateTripDistance,
   validateMileageLogEntry,
@@ -246,32 +248,35 @@ export const VehicleMileageLogManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleExportNtsCsv}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+            leftIcon={<Download className="h-4 w-4 text-slate-800" />}
             title="국세청 별지 제29호의2 서식 5년 보존용 CSV 내보내기"
           >
-            <Download className="h-4 w-4 text-slate-800" />
-            <span>국세청 서식 엑셀/CSV</span>
-          </button>
-          <button
+            국세청 서식 엑셀/CSV
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+            leftIcon={<Printer className="h-4 w-4 text-slate-600" />}
             title="감사 증빙용 인쇄 / PDF 저장"
           >
-            <Printer className="h-4 w-4 text-slate-600" />
-            <span>법적 인쇄/PDF</span>
-          </button>
-          <button
+            법적 인쇄/PDF
+          </Button>
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-slate-800 transition active:scale-95"
+            leftIcon={<Plus className="h-4 w-4" />}
           >
-            <Plus className="h-4 w-4" />
-            <span>운행일지 작성</span>
-          </button>
+            운행일지 작성
+          </Button>
         </div>
       </div>
 
@@ -304,8 +309,8 @@ export const VehicleMileageLogManagementView: React.FC = () => {
             <span>총 유류비 지출</span>
             <Fuel className="w-4 h-4 text-amber-600" />
           </div>
-          <p className="mt-3 text-2xl font-black text-slate-900">
-            {totalFleetFuel.toLocaleString()} <span className="text-sm font-semibold text-slate-500">원</span>
+          <p className="mt-3 text-2xl font-black text-slate-900 tabular-nums">
+            {formatCurrency(totalFleetFuel)}
           </p>
           <p className="mt-1 text-xs text-slate-400">영수증 첨부 및 경비 정산 연계</p>
         </div>
@@ -320,91 +325,100 @@ export const VehicleMileageLogManagementView: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 text-slate-500 border-b border-slate-100 uppercase tracking-wider font-semibold">
-              <tr>
-                <th className="py-3 px-4">운행일자</th>
-                <th className="py-3 px-4">차량번호</th>
-                <th className="py-3 px-4">운전자</th>
-                <th className="py-3 px-4">출발지 / 목적지</th>
-                <th className="py-3 px-4 text-right">계기판 (출발 → 도착)</th>
-                <th className="py-3 px-4 text-right">주행거리</th>
-                <th className="py-3 px-4 text-center">구분</th>
-                <th className="py-3 px-4 text-right">유류비/통행료</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {logs.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/60 transition">
-                  <td className="py-3.5 px-4 font-bold text-slate-900">
-                    {row.drivingDate}
-                  </td>
-                  <td className="py-3.5 px-4 font-medium text-slate-700">
-                    {row.vehiclePlateNumber}
-                  </td>
-                  <td className="py-3.5 px-4 text-slate-700">
-                    {row.driverName}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-semibold text-slate-800">{row.destination}</div>
-                    <div className="text-[11px] text-slate-400">출발: {row.departurePlace}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-mono text-slate-600">
-                    {row.startOdometerKm.toLocaleString()} → {row.endOdometerKm.toLocaleString()} km
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-slate-700">
-                    +{row.distanceKm} km
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                        row.tripPurpose === 'business'
-                          ? 'bg-slate-50 text-slate-700 border border-slate-200'
-                          : row.tripPurpose === 'commute'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-150'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {row.tripPurpose === 'business'
-                        ? '일반업무'
-                        : row.tripPurpose === 'commute'
-                        ? '출퇴근'
-                        : '기타'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-mono text-slate-600">
-                    {row.fuelCost || row.tollFee ? (
-                      <span>
-                        {((row.fuelCost || 0) + (row.tollFee || 0)).toLocaleString()}원
-                      </span>
-                    ) : (
-                      <span className="text-slate-300">-</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StandardDataTable
+          data={logs}
+          keyExtractor={(row) => row.id}
+          density="compact"
+          columns={[
+            {
+              key: 'drivingDate',
+              header: '운행일자',
+              render: (row) => <span className="font-bold text-slate-900">{row.drivingDate}</span>,
+            },
+            {
+              key: 'vehiclePlateNumber',
+              header: '차량번호',
+              render: (row) => <span className="font-medium text-slate-700">{row.vehiclePlateNumber}</span>,
+            },
+            {
+              key: 'driverName',
+              header: '운전자',
+              render: (row) => <span className="text-slate-700">{row.driverName}</span>,
+            },
+            {
+              key: 'route',
+              header: '출발지 / 목적지',
+              render: (row) => (
+                <div>
+                  <div className="font-semibold text-slate-800">{row.destination}</div>
+                  <div className="text-[11px] text-slate-400">출발: {row.departurePlace}</div>
+                </div>
+              ),
+            },
+            {
+              key: 'odometer',
+              header: '계기판 (출발 → 도착)',
+              align: 'right',
+              render: (row) => (
+                <span className="font-mono text-slate-600">
+                  {row.startOdometerKm.toLocaleString()} → {row.endOdometerKm.toLocaleString()} km
+                </span>
+              ),
+            },
+            {
+              key: 'distanceKm',
+              header: '주행거리',
+              align: 'right',
+              render: (row) => <span className="font-bold text-slate-700">+{row.distanceKm} km</span>,
+            },
+            {
+              key: 'tripPurpose',
+              header: '구분',
+              align: 'center',
+              render: (row) => (
+                <span
+                  className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                    row.tripPurpose === 'business'
+                      ? 'bg-slate-50 text-slate-700 border border-slate-200'
+                      : row.tripPurpose === 'commute'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-150'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {row.tripPurpose === 'business'
+                    ? '일반업무'
+                    : row.tripPurpose === 'commute'
+                    ? '출퇴근'
+                    : '기타'}
+                </span>
+              ),
+            },
+            {
+              key: 'cost',
+              header: '유류비/통행료',
+              align: 'right',
+              render: (row) =>
+                row.fuelCost || row.tollFee ? (
+                  <span className="font-mono text-slate-600 tabular-nums">
+                    {formatCurrency((row.fuelCost || 0) + (row.tollFee || 0))}
+                  </span>
+                ) : (
+                  <span className="text-slate-300">-</span>
+                ),
+            },
+          ]}
+        />
       </div>
 
       {/* 작성 모달 */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">운행기록부 신규 등록</h3>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                닫기
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="운행기록부 신규 등록"
+        intent="form"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">차량 선택</label>
                 <select
@@ -420,11 +434,11 @@ export const VehicleMileageLogManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">운행 일자</label>
-                  <input
+                  <Input
                     type="date"
+                    inputSize="sm"
                     value={drivingDate}
                     onChange={(e) => setDrivingDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
@@ -445,22 +459,22 @@ export const VehicleMileageLogManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">출발지</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={departurePlace}
                     onChange={(e) => setDeparturePlace(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">목적지 (상세)</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     placeholder="예: 화성 협력사 공장"
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
@@ -469,21 +483,23 @@ export const VehicleMileageLogManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200/80">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">출발 계기판 (km)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={startKm}
                     onChange={(e) => setStartKm(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-800 font-mono"
+                    className="font-mono"
                     required
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">도착 계기판 (km)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={endKm}
                     onChange={(e) => setEndKm(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-800 font-mono"
+                    className="font-mono"
                     required
                   />
                 </div>
@@ -495,45 +511,47 @@ export const VehicleMileageLogManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">주유비 (원, 선택)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={fuelCost || ''}
                     placeholder="0"
                     onChange={(e) => setFuelCost(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 font-mono"
+                    className="font-mono"
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">통행료 (원, 선택)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={tollFee || ''}
                     placeholder="0"
                     onChange={(e) => setTollFee(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 font-mono"
+                    className="font-mono"
                   />
                 </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 font-bold text-slate-600 hover:bg-slate-50"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="rounded-xl bg-slate-900 px-5 py-2 font-bold text-white hover:bg-slate-800"
+                  variant="primary"
+                  size="sm"
                 >
                   기록 저장
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

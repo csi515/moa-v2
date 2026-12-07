@@ -4,6 +4,7 @@ import { useCreate, useList, useUpdate } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { normalizeDriverPhoneForTel } from '../domain/shuttleRosterEngine';
+import { Button } from '@/shared/components/ui';
 
 type RouteRow = {
   id: string;
@@ -291,14 +292,16 @@ export const ShuttleRegisterView: React.FC = () => {
           </label>
         </div>
 
-        <button
+        <Button
           type="button"
-          className="mt-6 min-h-11 w-full rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:opacity-50"
+          variant="primary"
+          size="md"
+          className="mt-6 min-h-11 w-full"
           disabled={saving || !orgId || !memberId}
           onClick={() => save()}
         >
           설정 저장하기
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useList, useCreate, useUpdate, useGetIdentity } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   detectRestockNeeded,
   groupRestockItemsByVendor,
@@ -188,7 +190,7 @@ export const SupplyRestockView: React.FC = () => {
     try {
       await createApprovalWithChosenLine({
         organizationId: orgId,
-        title: `[구매 승인 요청] ${approvalPr.title} (${Number(approvalPr.total_estimated_amount).toLocaleString()}원)`,
+        title: `[구매 승인 요청] ${approvalPr.title} (${formatCurrency(Number(approvalPr.total_estimated_amount))})`,
         content: {
           pr_number: approvalPr.pr_number,
           amount: approvalPr.total_estimated_amount,
@@ -265,49 +267,46 @@ export const SupplyRestockView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
-            <button
+            <Button
               type="button"
+              variant={activeTab === 'restock_po' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('restock_po')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'restock_po'
-                  ? 'bg-white text-amber-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
             >
-              안전재고 & 발주서
-            </button>
-            <button
+              안전재고 &amp; 발주서
+            </Button>
+            <Button
               type="button"
+              variant={activeTab === 'pr_quotes' ? 'secondary' : 'ghost'}
+              size="sm"
               onClick={() => setActiveTab('pr_quotes')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'pr_quotes'
-                  ? 'bg-white text-slate-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
             >
-              간이 PR & 결재 상신
-            </button>
+              간이 PR &amp; 결재 상신
+            </Button>
           </div>
 
           {activeTab === 'restock_po' && (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              leftIcon={<Plus className="w-3.5 h-3.5" />}
+              className="bg-amber-600 hover:bg-amber-700"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>품목 등록</span>
-            </button>
+              품목 등록
+            </Button>
           )}
           {activeTab === 'pr_quotes' && (
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={() => setIsPrModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              leftIcon={<Plus className="w-3.5 h-3.5" />}
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>신규 PR 기안</span>
-            </button>
+              신규 PR 기안
+            </Button>
           )}
         </div>
       </div>
@@ -355,8 +354,8 @@ export const SupplyRestockView: React.FC = () => {
                             <Building2 className="w-3.5 h-3.5 text-amber-600" />
                             {vendor}
                           </span>
-                          <span className="text-xs font-extrabold text-amber-600">
-                            {subtotal.toLocaleString()}원
+                          <span className="text-xs font-extrabold text-amber-600 tabular-nums">
+                            {formatCurrency(subtotal)}
                           </span>
                         </div>
                         <ul className="divide-y divide-slate-50 text-xs py-2">
@@ -372,14 +371,16 @@ export const SupplyRestockView: React.FC = () => {
                           ))}
                         </ul>
                       </div>
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleGeneratePo(vendor, groupItems)}
-                        className="mt-3 w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1 shadow-xs"
+                        leftIcon={<Share2 className="w-3.5 h-3.5" />}
+                        className="mt-3 w-full bg-amber-600 hover:bg-amber-700"
                       >
-                        <Share2 className="w-3.5 h-3.5" />
-                        <span>발주서 생성 및 전송</span>
-                      </button>
+                        발주서 생성 및 전송
+                      </Button>
                     </div>
                   );
                 })}
@@ -392,57 +393,64 @@ export const SupplyRestockView: React.FC = () => {
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xs font-bold text-slate-800">전체 소모품 품목 ({items.length}개)</h2>
             </div>
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
-                  <th className="p-3">품목명</th>
-                  <th className="p-3">현재 재고</th>
-                  <th className="p-3">안전재고 기준</th>
-                  <th className="p-3">발주 권장량</th>
-                  <th className="p-3">공급처</th>
-                  <th className="p-3 text-right">상태</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="p-8 text-center text-slate-400">
-                      등록된 소모품 품목이 없습니다.
-                    </td>
-                  </tr>
-                ) : (
-                  items.map((item) => {
+            <StandardDataTable
+              data={items}
+              keyExtractor={(item) => item.id}
+              density="compact"
+              emptyTitle="등록된 소모품 품목이 없습니다."
+              columns={[
+                {
+                  key: 'itemName',
+                  header: '품목명',
+                  render: (item) => <span className="font-bold text-slate-900">{item.itemName}</span>,
+                },
+                {
+                  key: 'currentQuantity',
+                  header: '현재 재고',
+                  render: (item) => (
+                    <span className="font-bold text-slate-800">
+                      {item.currentQuantity} {item.unit}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'safetyThreshold',
+                  header: '안전재고 기준',
+                  render: (item) => (
+                    <span className="text-slate-500">
+                      {item.safetyThreshold} {item.unit}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'optimalOrderQuantity',
+                  header: '발주 권장량',
+                  render: (item) => (
+                    <span className="text-slate-700">
+                      {item.optimalOrderQuantity} {item.unit}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'vendorName',
+                  header: '공급처',
+                  render: (item) => <span className="text-slate-600">{item.vendorName}</span>,
+                },
+                {
+                  key: 'status',
+                  header: '상태',
+                  align: 'right',
+                  render: (item) => {
                     const isLow = item.currentQuantity <= item.safetyThreshold;
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50/50">
-                        <td className="p-3 font-bold text-slate-900">{item.itemName}</td>
-                        <td className="p-3 font-bold text-slate-800">
-                          {item.currentQuantity} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-500">
-                          {item.safetyThreshold} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-700">
-                          {item.optimalOrderQuantity} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-600">{item.vendorName}</td>
-                        <td className="p-3 text-right">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              isLow
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : 'bg-emerald-50 text-emerald-700'
-                            }`}
-                          >
-                            {isLow ? '발주 필요' : '안정적'}
-                          </span>
-                        </td>
-                      </tr>
+                      <StatusBadge status={isLow ? 'danger' : 'success'} size="sm" pill>
+                        {isLow ? '발주 필요' : '안정적'}
+                      </StatusBadge>
                     );
-                  })
-                )}
-              </tbody>
-            </table>
+                  },
+                },
+              ]}
+            />
           </div>
         </div>
       )}
@@ -493,21 +501,22 @@ export const SupplyRestockView: React.FC = () => {
                           </div>
                           <p className="text-xs text-slate-500 mt-1">
                             기안자: {pr.requester_name} · 예상 총액:{' '}
-                            <span className="font-bold text-slate-800">
-                              {Number(pr.total_estimated_amount).toLocaleString()}원
+                            <span className="font-bold text-slate-800 tabular-nums">
+                              {formatCurrency(Number(pr.total_estimated_amount))}
                             </span>
                           </p>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant="primary"
+                            size="sm"
                             onClick={() => handleLinkToApproval(pr)}
-                            className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs"
+                            leftIcon={<FileCheck className="w-3.5 h-3.5" />}
                           >
-                            <FileCheck className="w-3.5 h-3.5" />
-                            <span>전자결재 상신</span>
-                          </button>
+                            전자결재 상신
+                          </Button>
                         </div>
                       </div>
 
@@ -519,7 +528,7 @@ export const SupplyRestockView: React.FC = () => {
                           </span>
                           {optimalQuote && (
                             <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                              최적 추천: {optimalQuote.vendorName} ({optimalQuote.quotedAmount.toLocaleString()}원)
+                              최적 추천: {optimalQuote.vendorName} ({formatCurrency(optimalQuote.quotedAmount)})
                             </span>
                           )}
                         </div>
@@ -547,7 +556,7 @@ export const SupplyRestockView: React.FC = () => {
                                     )}
                                   </div>
                                   <div className="text-[11px] text-slate-600 mt-1">
-                                    견적액: <span className="font-extrabold">{q.quotedAmount.toLocaleString()}원</span>
+                                    견적액: <span className="font-extrabold tabular-nums">{formatCurrency(q.quotedAmount)}</span>
                                   </div>
                                   <div className="text-[10px] text-slate-400">
                                     납기: {q.leadTimeDays}일 소요
@@ -555,13 +564,15 @@ export const SupplyRestockView: React.FC = () => {
                                 </div>
 
                                 {!q.isSelected && (
-                                  <button
+                                  <Button
                                     type="button"
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => handleSelectQuote(pr.id, q.id)}
-                                    className="mt-2 py-1 px-2 bg-slate-100 hover:bg-emerald-600 hover:text-white rounded text-[10px] font-bold transition-colors"
+                                    className="mt-2 hover:bg-emerald-600 hover:text-white"
                                   >
                                     이 견적 채택
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
                             ))}
@@ -578,61 +589,70 @@ export const SupplyRestockView: React.FC = () => {
       )}
 
       {/* 발주서 미리보기 모달 */}
-      {activePo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">간이 발주서 (PO) 조립 완료</h3>
-            <textarea
-              readOnly
-              value={activePo.orderSummaryText}
-              className="w-full h-56 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono resize-none leading-relaxed"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
+      <Modal
+        isOpen={Boolean(activePo)}
+        onClose={() => setActivePo(null)}
+        title="간이 발주서 (PO) 조립 완료"
+        intent="view"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2 w-full">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setActivePo(null)}>
+              닫기
+            </Button>
+            {activePo && (
+              <Button
                 type="button"
-                onClick={() => setActivePo(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-500"
-              >
-                닫기
-              </button>
-              <button
-                type="button"
+                variant="primary"
+                size="sm"
                 onClick={() => handleShareOrCopy(activePo.orderSummaryText)}
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center gap-1 shadow-xs"
+                leftIcon={<Share2 className="w-3.5 h-3.5" />}
+                className="bg-amber-600 hover:bg-amber-700"
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>문자/카카오톡 복사 전송</span>
-              </button>
-            </div>
+                문자/카카오톡 복사 전송
+              </Button>
+            )}
           </div>
-        </div>
-      )}
+        }
+      >
+        {activePo && (
+          <textarea
+            readOnly
+            value={activePo.orderSummaryText}
+            className="w-full h-56 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono resize-none leading-relaxed"
+          />
+        )}
+      </Modal>
 
       {/* 신규 PR 모달 */}
-      {isPrModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">신규 구매 요청서 (PR) 기안</h3>
-            <form onSubmit={handleCreatePr} className="space-y-3.5">
+      <Modal
+        isOpen={isPrModalOpen}
+        onClose={() => setIsPrModalOpen(false)}
+        title="신규 구매 요청서 (PR) 기안"
+        intent="form"
+        maxWidth="md"
+      >
+        <form onSubmit={handleCreatePr} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">구매 요청 제목 *</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   value={prTitle}
                   onChange={(e) => setPrTitle(e.target.value)}
                   placeholder="예: 2분기 사무용품 및 세정제 정기 구매 건"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">예상 구매 총액 (원)</label>
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   value={prAmount}
                   onChange={(e) => setPrAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"
+                  className="font-bold"
                   required
                 />
               </div>
@@ -648,31 +668,59 @@ export const SupplyRestockView: React.FC = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setIsPrModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-xs"
+                  variant="primary"
+                  size="sm"
                 >
                   요청서 등록
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
 
-      {approvalPr ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center">
-          <div className="w-full rounded-t-2xl bg-white p-5 sm:max-w-md sm:rounded-2xl">
-            <h3 className="text-base font-bold text-slate-900">구매 결재 상신</h3>
-            <p className="mt-1 text-xs text-slate-500">{approvalPr.pr_number} · {approvalPr.title}</p>
-            <div className="mt-4 space-y-3">
+      <Modal
+        isOpen={Boolean(approvalPr)}
+        onClose={() => setApprovalPr(null)}
+        title="구매 결재 상신"
+        description={approvalPr ? `${approvalPr.pr_number} · ${approvalPr.title}` : undefined}
+        intent="form"
+        maxWidth="md"
+        footer={
+          <div className="flex gap-2 w-full">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="h-12 flex-1"
+              onClick={() => setApprovalPr(null)}
+              disabled={approvalBusy}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              className="h-12 flex-1"
+              onClick={() => void confirmPurchaseApproval()}
+              disabled={approvalBusy}
+            >
+              상신
+            </Button>
+          </div>
+        }
+      >
+        {approvalPr && (
+          <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700">
                 검토자
                 <select
@@ -705,28 +753,9 @@ export const SupplyRestockView: React.FC = () => {
                   ))}
                 </select>
               </label>
-            </div>
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl border border-slate-200 text-sm font-semibold"
-                onClick={() => setApprovalPr(null)}
-                disabled={approvalBusy}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl bg-slate-900 text-sm font-bold text-white disabled:opacity-50"
-                onClick={() => void confirmPurchaseApproval()}
-                disabled={approvalBusy}
-              >
-                상신
-              </button>
-            </div>
           </div>
-        </div>
-      ) : null}
+        )}
+      </Modal>
     </div>
   );
 };

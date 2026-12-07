@@ -20,6 +20,7 @@ import {
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { generatePtwAuditCsv, downloadCsvFile } from '../domain/safetyWorkPermitExport';
 import {
@@ -338,32 +339,35 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleExportPtwCsv}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+            leftIcon={<Download className="h-4 w-4 text-rose-600" />}
             title="산업안전보건법 3년 보존용 감사 대장 CSV 내보내기"
           >
-            <Download className="h-4 w-4 text-rose-600" />
-            <span>산안법 3년 감사대장</span>
-          </button>
-          <button
+            산안법 3년 감사대장
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+            leftIcon={<Printer className="h-4 w-4 text-slate-600" />}
             title="감사 증빙용 인쇄 / PDF 저장"
           >
-            <Printer className="h-4 w-4 text-slate-600" />
-            <span>법적 인쇄/PDF</span>
-          </button>
-          <button
+            법적 인쇄/PDF
+          </Button>
+          <Button
             type="button"
+            variant="danger"
+            size="sm"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-rose-700 transition active:scale-95"
+            leftIcon={<Plus className="h-4 w-4" />}
           >
-            <Plus className="h-4 w-4" />
-            <span>작업허가서 신청</span>
-          </button>
+            작업허가서 신청
+          </Button>
         </div>
       </div>
 
@@ -523,22 +527,25 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
 
                   <div className="flex items-center gap-1.5">
                     {permit.status === 'requested' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleApprove(permit)}
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-2xs transition"
+                        className="bg-emerald-600 hover:bg-emerald-700"
                       >
                         안전 승인
-                      </button>
+                      </Button>
                     )}
                     {permit.status === 'approved' && (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleClosePermit(permit)}
-                        className="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 shadow-2xs transition"
                       >
                         작업 종료/현장 복구
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -549,21 +556,14 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
       </div>
 
       {/* 신규 허가서 신청 모달 */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">안전작업허가서 신규 신청</h3>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                닫기
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="안전작업허가서 신규 신청"
+        intent="form"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">위험작업 유형 선택</label>
                 <select
@@ -581,12 +581,12 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">작업 제목</label>
-                <input
+                <Input
                   type="text"
+                  inputSize="sm"
                   placeholder="예: 제1공장 냉각탑 밸브 용접"
                   value={workTitle}
                   onChange={(e) => setWorkTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                   required
                 />
               </div>
@@ -594,23 +594,23 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">작업 장소</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     placeholder="예: 보일러실 지하 1층"
                     value={workLocation}
                     onChange={(e) => setWorkLocation(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">투입 인원 (명)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     min={1}
                     value={workerCount}
                     onChange={(e) => setWorkerCount(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
@@ -619,21 +619,21 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">작업 시작 일시</label>
-                  <input
+                  <Input
                     type="datetime-local"
+                    inputSize="sm"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">작업 종료 일시 (최대 8시간)</label>
-                  <input
+                  <Input
                     type="datetime-local"
+                    inputSize="sm"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
                     required
                   />
                 </div>
@@ -683,24 +683,24 @@ export const SafetyWorkPermitManagementView: React.FC = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 font-bold text-slate-600 hover:bg-slate-50"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="rounded-xl bg-rose-600 px-5 py-2 font-bold text-white hover:bg-rose-700"
+                  variant="danger"
+                  size="sm"
                 >
                   허가 신청
-                </button>
+                </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 };

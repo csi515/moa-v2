@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useOpsTable } from '@/hooks/useOpsTable';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import {
   WorkStandardSOP,
   HazardRiskItem,
@@ -402,52 +403,60 @@ export const SopRiskAssessmentView: React.FC = () => {
               ➕ 유해·위험요인 발굴 및 5×5 평가 등록
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-2.5">
-              <input
-                type="text"
-                placeholder="대상 공정/작업명"
-                value={newProcess}
-                onChange={e => setNewProcess(e.target.value)}
-                className="col-span-1 md:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-red-500"
-              />
-              <input
-                type="text"
-                placeholder="유해·위험요인 (상황 및 재해 유형)"
-                value={newDesc}
-                onChange={e => setNewDesc(e.target.value)}
-                className="col-span-1 md:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-red-500"
-              />
+              <div className="col-span-1 md:col-span-4">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="대상 공정/작업명"
+                  value={newProcess}
+                  onChange={e => setNewProcess(e.target.value)}
+                />
+              </div>
+              <div className="col-span-1 md:col-span-4">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="유해·위험요인 (상황 및 재해 유형)"
+                  value={newDesc}
+                  onChange={e => setNewDesc(e.target.value)}
+                />
+              </div>
               <div className="col-span-1 md:col-span-2">
                 <label className="text-[11px] font-medium text-slate-500 block mb-0.5">빈도 (1~5)</label>
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   min={1}
                   max={5}
                   value={newFreq}
                   onChange={e => setNewFreq(Number(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-center font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-red-500"
+                  className="text-center font-mono tabular-nums"
                 />
               </div>
               <div className="col-span-1 md:col-span-2">
                 <label className="text-[11px] font-medium text-slate-500 block mb-0.5">강도 (1~5)</label>
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   min={1}
                   max={5}
                   value={newSev}
                   onChange={e => setNewSev(Number(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-center font-mono tabular-nums focus:outline-hidden focus:ring-2 focus:ring-red-500"
+                  className="text-center font-mono tabular-nums"
                 />
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <input
-                type="text"
-                placeholder="위험 감소 대책 (공학적 방호장치 / 작업절차 개선 / 보호구)"
-                value={newControl}
-                onChange={e => setNewControl(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-red-500"
-              />
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="위험 감소 대책 (공학적 방호장치 / 작업절차 개선 / 보호구)"
+                  value={newControl}
+                  onChange={e => setNewControl(e.target.value)}
+                />
+              </div>
               <Button
                 variant="destructive"
                 size="md"
@@ -466,55 +475,69 @@ export const SopRiskAssessmentView: React.FC = () => {
               description="상단의 발굴 폼을 통해 공정별 유해·위험요인을 등록하고 위험도를 평가하세요."
             />
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full text-left text-xs sm:text-sm bg-white">
-                <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide">
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold select-none">
-                    <th className="px-3 py-2.5">공정명</th>
-                    <th className="px-3 py-2.5">유해·위험요인</th>
-                    <th className="px-3 py-2.5">빈도×강도</th>
-                    <th className="px-3 py-2.5">위험 점수</th>
-                    <th className="px-3 py-2.5">위험 등급</th>
-                    <th className="px-3 py-2.5">개선 대책</th>
-                    <th className="px-3 py-2.5">상태</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {hazards.map(h => (
-                    <tr key={h.hazardId} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-3 py-3 font-semibold text-slate-900">{h.processName}</td>
-                      <td className="px-3 py-3 text-slate-700">{h.hazardDescription}</td>
-                      <td className="px-3 py-3 text-slate-500 tabular-nums font-mono">{h.currentFrequency} × {h.currentSeverity}</td>
-                      <td className={`px-3 py-3 font-bold tabular-nums font-mono ${h.currentRiskScore >= 15 ? 'text-red-600' : 'text-slate-900'}`}>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <StandardDataTable
+                data={hazards}
+                keyExtractor={(h) => h.hazardId}
+                density="compact"
+                columns={[
+                  {
+                    key: 'processName',
+                    header: '공정명',
+                    render: (h) => <span className="font-semibold text-slate-900">{h.processName}</span>,
+                  },
+                  {
+                    key: 'hazardDescription',
+                    header: '유해·위험요인',
+                    render: (h) => <span className="text-slate-700">{h.hazardDescription}</span>,
+                  },
+                  {
+                    key: 'freqSev',
+                    header: '빈도×강도',
+                    render: (h) => (
+                      <span className="text-slate-500 tabular-nums font-mono">
+                        {h.currentFrequency} × {h.currentSeverity}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'currentRiskScore',
+                    header: '위험 점수',
+                    render: (h) => (
+                      <span className={`font-bold tabular-nums font-mono ${h.currentRiskScore >= 15 ? 'text-red-600' : 'text-slate-900'}`}>
                         {h.currentRiskScore} 점
-                      </td>
-                      <td className="px-3 py-3">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums ${
-                            h.currentRiskLevel === 'critical'
-                              ? 'bg-red-100 text-red-800'
-                              : h.currentRiskLevel === 'high'
-                              ? 'bg-orange-100 text-orange-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {h.currentRiskLevel.toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-slate-600">{h.controlMeasure}</td>
-                      <td className="px-3 py-3">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                            h.isImplemented ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
-                          }`}
-                        >
-                          {h.isImplemented ? '조치 완료' : '미조치 (진행중)'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'currentRiskLevel',
+                    header: '위험 등급',
+                    render: (h) => (
+                      <StatusBadge
+                        status={h.currentRiskLevel === 'critical' ? 'danger' : 'warning'}
+                        size="sm"
+                        pill
+                      >
+                        {h.currentRiskLevel.toUpperCase()}
+                      </StatusBadge>
+                    ),
+                  },
+                  {
+                    key: 'controlMeasure',
+                    header: '개선 대책',
+                    render: (h) => <span className="text-slate-600">{h.controlMeasure}</span>,
+                  },
+                  {
+                    key: 'isImplemented',
+                    header: '상태',
+                    render: (h) => (
+                      <StatusBadge status={h.isImplemented ? 'success' : 'danger'} size="sm" pill>
+                        {h.isImplemented ? '조치 완료' : '미조치 (진행중)'}
+                      </StatusBadge>
+                    ),
+                  },
+                ]}
+              />
             </div>
           )}
         </div>

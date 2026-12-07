@@ -19,6 +19,7 @@ import {
   type HazardClass,
 } from '../domain/hazardousSubstanceEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 const INITIAL_REAGENTS: ChemicalReagent[] = [
   {
@@ -145,20 +146,25 @@ export const HazardousSubstanceManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setCheckOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+            leftIcon={<ShieldAlert className="h-4 w-4 text-rose-500" />}
           >
-            <ShieldAlert className="h-4 w-4 text-rose-500" /> 혼합보관 호환성 검사
-          </button>
-          <button
+            혼합보관 호환성 검사
+          </Button>
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700 shadow-sm"
+            leftIcon={<Plus className="h-4 w-4" />}
+            className="bg-amber-600 hover:bg-amber-700"
           >
-            <Plus className="h-4 w-4" /> 시약 등록
-          </button>
+            시약 등록
+          </Button>
         </div>
       </div>
 
@@ -166,16 +172,15 @@ export const HazardousSubstanceManagementView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 좌측: 시약 목록 */}
         <div className="lg:col-span-1 space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="시약명, CAS 번호, 보관장소 검색..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs"
-            />
-          </div>
+          <Input
+            type="text"
+            inputSize="sm"
+            leftIcon={<Search className="h-4 w-4" />}
+            placeholder="시약명, CAS 번호, 보관장소 검색..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onClear={searchTerm ? () => setSearchTerm('') : undefined}
+          />
 
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {filteredReagents.map((r) => {
@@ -183,11 +188,18 @@ export const HazardousSubstanceManagementView: React.FC = () => {
               const isSelected = selectedReagent?.id === r.id;
 
               return (
-                <button
+                <div
                   key={r.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedReagent(r)}
-                  className={`w-full text-left rounded-xl p-3 border transition-all ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedReagent(r);
+                    }
+                  }}
+                  className={`w-full text-left rounded-xl p-3 border transition-all cursor-pointer ${
                     isSelected
                       ? 'border-amber-500 bg-amber-50/40 shadow-sm'
                       : 'border-slate-200 bg-white hover:border-slate-300'
@@ -215,7 +227,7 @@ export const HazardousSubstanceManagementView: React.FC = () => {
                       {r.currentStock.toLocaleString()} {r.unit}
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -304,17 +316,27 @@ export const HazardousSubstanceManagementView: React.FC = () => {
       </div>
 
       {/* 혼합보관 호환성 검사기 모달 */}
-      {checkOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl space-y-4">
-            <div className="flex items-center gap-2 text-lg font-bold text-slate-900">
-              <ShieldAlert className="h-5 w-5 text-rose-600" />
-              혼합보관 호환성 매트릭스 검사기
-            </div>
-            <p className="text-xs text-slate-500">
-              두 시약을 동일 캐비닛에 보관할 수 있는지 화학적 반응성(산·염기, 산화제·가연물)을 판정합니다.
-            </p>
-
+      <Modal
+        isOpen={checkOpen}
+        onClose={() => setCheckOpen(false)}
+        title="혼합보관 호환성 매트릭스 검사기"
+        description="두 시약을 동일 캐비닛에 보관할 수 있는지 화학적 반응성(산·염기, 산화제·가연물)을 판정합니다."
+        intent="view"
+        maxWidth="lg"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setCheckOpen(false)}
+            >
+              닫기
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">시약 1</label>
@@ -368,39 +390,52 @@ export const HazardousSubstanceManagementView: React.FC = () => {
                 {compResult.hazardReason || '상호 반응 위험이 없어 동일 시약장 보관이 허용됩니다.'}
               </div>
             )}
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => setCheckOpen(false)}
-                className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-medium text-white hover:bg-slate-700"
-              >
-                닫기
-              </button>
-            </div>
-          </div>
         </div>
-      )}
+      </Modal>
 
       {/* 신규 시약 등록 모달 */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">신규 화학 시약 등록</h2>
+      <Modal
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="신규 화학 시약 등록"
+        intent="form"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setCreateOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleCreateReagent}
+              className="bg-amber-600 hover:bg-amber-700"
+            >
+              등록
+            </Button>
+          </div>
+        }
+      >
             <div className="space-y-2">
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="시약 명칭 (예: 질산 68%, 에탄올)"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
               />
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="CAS 등록번호 (예: 67-64-1)"
                 value={newCas}
                 onChange={(e) => setNewCas(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
               />
               <select
                 value={newHazard}
@@ -413,20 +448,20 @@ export const HazardousSubstanceManagementView: React.FC = () => {
                   </option>
                 ))}
               </select>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="보관 시약장 명칭 (예: 내화시약장 A-02)"
                 value={newCabinet}
                 onChange={(e) => setNewCabinet(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
-                <input
+                <Input
                   type="number"
+                  inputSize="sm"
                   placeholder="초기 재고량"
                   value={newStock}
                   onChange={(e) => setNewStock(Number(e.target.value))}
-                  className="rounded-lg border border-slate-200 p-2 text-xs"
                 />
                 <select
                   value={newUnit}
@@ -440,25 +475,7 @@ export const HazardousSubstanceManagementView: React.FC = () => {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setCreateOpen(false)}
-                className="rounded-lg px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleCreateReagent}
-                className="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
-              >
-                등록
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

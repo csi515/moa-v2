@@ -3,6 +3,7 @@ import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { ShuttleManageGate } from './ShuttleAccessGate';
+import { Button, Input, Modal, StandardDataTable } from '@/shared/components/ui';
 import {
   validateRouteForm,
   validateStopsSequence,
@@ -301,13 +302,15 @@ export const ShuttleRoutesPage: React.FC = () => {
             <h1 className="text-xl font-bold">셔틀 노선·정류장 관리</h1>
             <p className="text-sm text-slate-500">승·하차 시각을 포함한 노선 마스터 편집</p>
           </div>
-          <button
+          <Button
             type="button"
-            className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+            variant="primary"
+            size="md"
+            className="min-h-11"
             onClick={openCreateRoute}
           >
             + 새 노선 만들기
-          </button>
+          </Button>
         </header>
 
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
@@ -316,14 +319,14 @@ export const ShuttleRoutesPage: React.FC = () => {
             <ul className="space-y-1">
               {routes.map((route) => (
                 <li key={route.id}>
-                  <button
+                  <Button
                     type="button"
-                    className={`min-h-11 w-full rounded-lg px-3 text-left text-sm ${
-                      selectedRouteId === route.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-50'
-                    }`}
+                    variant={selectedRouteId === route.id ? 'primary' : 'ghost'}
+                    size="sm"
+                    className="min-h-11 w-full justify-start text-left flex-col items-start h-auto py-2"
                     onClick={() => setSelectedRouteId(route.id)}
                   >
-                    {route.name}
+                    <span>{route.name}</span>
                     <span className="block text-xs opacity-80">
                       {route.direction === 'TO_WORK' ? '출근' : '퇴근'} · {route.departure_time.slice(0, 5)}
                     </span>
@@ -333,7 +336,7 @@ export const ShuttleRoutesPage: React.FC = () => {
                         {route.driver_phone ? ` · ${route.driver_phone}` : ''}
                       </span>
                     ) : null}
-                  </button>
+                  </Button>
                 </li>
               ))}
               {routes.length === 0 ? (
@@ -346,16 +349,18 @@ export const ShuttleRoutesPage: React.FC = () => {
             {selectedRoute ? (
               <>
                 <div className="mb-4 flex flex-wrap gap-2">
-                  <button type="button" className="min-h-11 rounded-lg border px-3 text-sm" onClick={() => openEditRoute(selectedRoute)}>
+                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => openEditRoute(selectedRoute)}>
                     노선 편집
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="min-h-11 rounded-lg border border-rose-300 px-3 text-sm text-rose-700"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11 border-rose-300 text-rose-700 hover:bg-rose-50"
                     onClick={() => setDeleteConfirm(selectedRoute)}
                   >
                     노선 삭제
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="mb-4 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
@@ -370,83 +375,96 @@ export const ShuttleRoutesPage: React.FC = () => {
 
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-bold">정류장 ({stopDrafts.length})</h2>
-                  <button type="button" className="min-h-11 rounded-lg border px-3 text-sm" onClick={addStopRow}>
+                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={addStopRow}>
                     + 정류장 추가
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-sm">
-                    <thead>
-                      <tr className="border-b text-left text-xs text-slate-500">
-                        <th className="p-2">순번</th>
-                        <th className="p-2">정류장명</th>
-                        <th className="p-2">승차</th>
-                        <th className="p-2">하차</th>
-                        <th className="p-2">위치 안내</th>
-                        <th className="p-2">승/하차</th>
-                        <th className="p-2">순서</th>
-                        <th className="p-2" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {stopDrafts.map((stop, index) => (
-                        <tr key={stop.id ?? `new-${index}`} className="border-b">
-                          <td className="p-2">{stop.stop_order}</td>
-                          <td className="p-2">
-                            <input
-                              className="min-h-10 w-full rounded border px-2"
-                              value={stop.stop_name}
-                              onChange={(e) => {
-                                const next = [...stopDrafts];
-                                next[index] = { ...stop, stop_name: e.target.value };
-                                setStopDrafts(next);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="time"
-                              className="min-h-10 rounded border px-2"
-                              value={stop.pickup_time ?? ''}
-                              onChange={(e) => {
-                                const next = [...stopDrafts];
-                                next[index] = { ...stop, pickup_time: e.target.value };
-                                setStopDrafts(next);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="time"
-                              className="min-h-10 rounded border px-2"
-                              value={stop.dropoff_time ?? ''}
-                              onChange={(e) => {
-                                const next = [...stopDrafts];
-                                next[index] = { ...stop, dropoff_time: e.target.value };
-                                setStopDrafts(next);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              className="min-h-10 w-full rounded border px-2"
-                              value={stop.pickup_location_detail ?? ''}
-                              onChange={(e) => {
-                                const next = [...stopDrafts];
-                                next[index] = { ...stop, pickup_location_detail: e.target.value };
-                                setStopDrafts(next);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
+                  <StandardDataTable
+                    data={stopDrafts.map((stop, index) => ({ ...stop, _idx: index }))}
+                    keyExtractor={(stop) => stop.id ?? `new-${stop._idx}`}
+                    density="compact"
+                    columns={[
+                      { key: 'stop_order', header: '순번', render: (stop) => stop.stop_order },
+                      {
+                        key: 'stop_name',
+                        header: '정류장명',
+                        render: (stop) => (
+                          <Input
+                            inputSize="sm"
+                            className="min-h-10"
+                            value={stop.stop_name}
+                            onChange={(e) => {
+                              const next = [...stopDrafts];
+                              next[stop._idx] = { ...stopDrafts[stop._idx], stop_name: e.target.value };
+                              setStopDrafts(next);
+                            }}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'pickup_time',
+                        header: '승차',
+                        render: (stop) => (
+                          <Input
+                            type="time"
+                            inputSize="sm"
+                            className="min-h-10"
+                            value={stop.pickup_time ?? ''}
+                            onChange={(e) => {
+                              const next = [...stopDrafts];
+                              next[stop._idx] = { ...stopDrafts[stop._idx], pickup_time: e.target.value };
+                              setStopDrafts(next);
+                            }}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'dropoff_time',
+                        header: '하차',
+                        render: (stop) => (
+                          <Input
+                            type="time"
+                            inputSize="sm"
+                            className="min-h-10"
+                            value={stop.dropoff_time ?? ''}
+                            onChange={(e) => {
+                              const next = [...stopDrafts];
+                              next[stop._idx] = { ...stopDrafts[stop._idx], dropoff_time: e.target.value };
+                              setStopDrafts(next);
+                            }}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'pickup_location_detail',
+                        header: '위치 안내',
+                        render: (stop) => (
+                          <Input
+                            inputSize="sm"
+                            className="min-h-10"
+                            value={stop.pickup_location_detail ?? ''}
+                            onChange={(e) => {
+                              const next = [...stopDrafts];
+                              next[stop._idx] = { ...stopDrafts[stop._idx], pickup_location_detail: e.target.value };
+                              setStopDrafts(next);
+                            }}
+                          />
+                        ),
+                      },
+                      {
+                        key: 'flags',
+                        header: '승/하차',
+                        render: (stop) => (
+                          <div>
                             <label className="flex items-center gap-1 text-xs">
                               <input
                                 type="checkbox"
                                 checked={stop.is_pickup ?? true}
                                 onChange={(e) => {
                                   const next = [...stopDrafts];
-                                  next[index] = { ...stop, is_pickup: e.target.checked };
+                                  next[stop._idx] = { ...stopDrafts[stop._idx], is_pickup: e.target.checked };
                                   setStopDrafts(next);
                                 }}
                               />
@@ -458,41 +476,53 @@ export const ShuttleRoutesPage: React.FC = () => {
                                 checked={stop.is_dropoff ?? true}
                                 onChange={(e) => {
                                   const next = [...stopDrafts];
-                                  next[index] = { ...stop, is_dropoff: e.target.checked };
+                                  next[stop._idx] = { ...stopDrafts[stop._idx], is_dropoff: e.target.checked };
                                   setStopDrafts(next);
                                 }}
                               />
                               하
                             </label>
-                          </td>
-                          <td className="p-2">
-                            <div className="flex gap-1">
-                              <button type="button" className="min-h-10 rounded border px-2" onClick={() => moveStop(index, -1)}>▲</button>
-                              <button type="button" className="min-h-10 rounded border px-2" onClick={() => moveStop(index, 1)}>▼</button>
-                            </div>
-                          </td>
-                          <td className="p-2">
-                            <button
-                              type="button"
-                              className="text-xs text-rose-600"
-                              onClick={() => setStopDrafts(stopDrafts.filter((_, i) => i !== index).map((row, i) => ({ ...row, stop_order: i + 1 })))}
-                            >
-                              삭제
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </div>
+                        ),
+                      },
+                      {
+                        key: 'order',
+                        header: '순서',
+                        render: (stop) => (
+                          <div className="flex gap-1">
+                            <Button type="button" variant="outline" size="sm" className="min-h-10 px-2" onClick={() => moveStop(stop._idx, -1)}>▲</Button>
+                            <Button type="button" variant="outline" size="sm" className="min-h-10 px-2" onClick={() => moveStop(stop._idx, 1)}>▼</Button>
+                          </div>
+                        ),
+                      },
+                      {
+                        key: 'delete',
+                        header: '',
+                        render: (stop) => (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs text-rose-600"
+                            onClick={() => setStopDrafts(stopDrafts.filter((_, i) => i !== stop._idx).map((row, i) => ({ ...row, stop_order: i + 1 })))}
+                          >
+                            삭제
+                          </Button>
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
 
-                <button
+                <Button
                   type="button"
-                  className="mt-4 min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white"
+                  variant="primary"
+                  size="md"
+                  className="mt-4 min-h-11 bg-emerald-600 hover:bg-emerald-700"
                   onClick={() => void persistStops()}
                 >
                   정류장 저장
-                </button>
+                </Button>
               </>
             ) : (
               <p className="text-sm text-slate-500">노선을 선택하거나 새로 만드세요.</p>
@@ -500,15 +530,24 @@ export const ShuttleRoutesPage: React.FC = () => {
           </section>
         </div>
 
-        {routeModalOpen ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-4 shadow-xl">
-              <h2 className="text-lg font-bold">{editingRoute ? '노선 편집' : '새 노선'}</h2>
-              <div className="mt-3 space-y-3 text-sm">
+        <Modal
+          isOpen={routeModalOpen}
+          onClose={() => setRouteModalOpen(false)}
+          title={editingRoute ? '노선 편집' : '새 노선'}
+          intent="form"
+          maxWidth="md"
+          footer={
+            <div className="flex justify-end gap-2 w-full">
+              <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => setRouteModalOpen(false)}>취소</Button>
+              <Button type="button" variant="primary" size="sm" className="min-h-11" onClick={saveRoute}>저장</Button>
+            </div>
+          }
+        >
+          <div className="space-y-3 text-sm">
                 <label className="block">
                   노선명
-                  <input
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                  <Input
+                    className="mt-1 min-h-11"
                     value={routeDraft.name}
                     onChange={(e) => setRouteDraft({ ...routeDraft, name: e.target.value })}
                   />
@@ -526,27 +565,27 @@ export const ShuttleRoutesPage: React.FC = () => {
                 </label>
                 <label className="block">
                   출발 시각
-                  <input
+                  <Input
                     type="time"
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                    className="mt-1 min-h-11"
                     value={routeDraft.departureTime}
                     onChange={(e) => setRouteDraft({ ...routeDraft, departureTime: e.target.value })}
                   />
                 </label>
                 <label className="block">
                   탑승 정원
-                  <input
+                  <Input
                     type="number"
                     min={1}
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                    className="mt-1 min-h-11"
                     value={routeDraft.capacity}
                     onChange={(e) => setRouteDraft({ ...routeDraft, capacity: Number(e.target.value) })}
                   />
                 </label>
                 <label className="block">
                   담당 기사
-                  <input
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                  <Input
+                    className="mt-1 min-h-11"
                     value={routeDraft.driverName}
                     onChange={(e) => setRouteDraft({ ...routeDraft, driverName: e.target.value })}
                     placeholder="예: 김기사"
@@ -555,9 +594,9 @@ export const ShuttleRoutesPage: React.FC = () => {
                 </label>
                 <label className="block">
                   기사 연락처
-                  <input
+                  <Input
                     type="tel"
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                    className="mt-1 min-h-11"
                     value={routeDraft.driverPhone}
                     onChange={(e) => setRouteDraft({ ...routeDraft, driverPhone: e.target.value })}
                     placeholder="예: 010-1234-5678"
@@ -572,31 +611,30 @@ export const ShuttleRoutesPage: React.FC = () => {
                   />
                   활성 노선
                 </label>
-              </div>
-              <div className="mt-4 flex justify-end gap-2">
-                <button type="button" className="min-h-11 px-4" onClick={() => setRouteModalOpen(false)}>취소</button>
-                <button type="button" className="min-h-11 rounded-lg bg-slate-900 px-4 text-white" onClick={saveRoute}>저장</button>
-              </div>
-            </div>
           </div>
-        ) : null}
+        </Modal>
 
-        {deleteConfirm ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-4">
-              <h2 className="text-lg font-bold text-rose-700">노선 삭제</h2>
-              <p className="mt-2 text-sm text-slate-600">
-                「{deleteConfirm.name}」을 삭제하면 연결된 정류장이 함께 삭제되고, 탑승 등록의 노선·정류장 참조는 해제됩니다.
-              </p>
-              <div className="mt-4 flex justify-end gap-2">
-                <button type="button" className="min-h-11 px-4" onClick={() => setDeleteConfirm(null)}>취소</button>
-                <button type="button" className="min-h-11 rounded-lg bg-rose-600 px-4 text-white" onClick={confirmDeleteRoute}>
-                  삭제
-                </button>
-              </div>
+        <Modal
+          isOpen={Boolean(deleteConfirm)}
+          onClose={() => setDeleteConfirm(null)}
+          title="노선 삭제"
+          intent="view"
+          maxWidth="md"
+          footer={
+            <div className="flex justify-end gap-2 w-full">
+              <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => setDeleteConfirm(null)}>취소</Button>
+              <Button type="button" variant="danger" size="sm" className="min-h-11" onClick={confirmDeleteRoute}>
+                삭제
+              </Button>
             </div>
-          </div>
-        ) : null}
+          }
+        >
+          {deleteConfirm && (
+            <p className="text-sm text-slate-600">
+              「{deleteConfirm.name}」을 삭제하면 연결된 정류장이 함께 삭제되고, 탑승 등록의 노선·정류장 참조는 해제됩니다.
+            </p>
+          )}
+        </Modal>
       </div>
     </ShuttleManageGate>
   );

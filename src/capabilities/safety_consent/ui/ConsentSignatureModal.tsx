@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { buildConsentSubmission, nextConsentStatus } from '../domain/safetyConsentEngine';
 
 const REQUIRED = ['개인정보', '안전수칙', '환불규정'] as const;
@@ -82,13 +83,15 @@ export function ConsentSignatureModal({ openOnMount = true }: Props) {
             className="w-full rounded-xl border border-slate-200 bg-slate-50 touch-none cursor-crosshair"
           />
         </div>
-        <button
+        <Button
           type="button"
-          className="min-h-[48px] w-full rounded-xl bg-slate-900 font-bold text-white hover:bg-black transition-colors cursor-pointer"
+          variant="primary"
+          size="md"
+          className="min-h-[48px] w-full"
           onClick={submit}
         >
           서명 제출
-        </button>
+        </Button>
       </div>
     </Modal>
   );

@@ -11,6 +11,8 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useOpsTable } from '@/hooks/useOpsTable';
+import { Button, Modal } from '@/shared/components/ui';
+import { formatCurrency } from '@/utils/formatters';
 import {
   EquipmentAsset,
   evaluateRepairVsReplaceDecision,
@@ -120,16 +122,16 @@ export function EquipmentLifecycleManagementView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">기구 총 취득 원가</div>
-          <div className="text-2xl font-black text-slate-800 mt-1">
-            ₩{(totalCost / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
+          <div className="text-2xl font-black text-slate-800 mt-1 tabular-nums">
+            {formatCurrency(totalCost)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">총 {assets.length}대 기구 자산</div>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500">누적 수리/유지보수비</div>
-          <div className="text-2xl font-black text-amber-600 mt-1">
-            ₩{(totalRepairs / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
+          <div className="text-2xl font-black text-amber-600 mt-1 tabular-nums">
+            {formatCurrency(totalRepairs)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">원가 대비 {Math.round((totalRepairs / totalCost) * 100)}% 소모</div>
         </div>
@@ -205,21 +207,26 @@ export function EquipmentLifecycleManagementView() {
 
                   <div className="flex items-center gap-2">
                     {asset.status === 'breakdown' || urgency === 'overdue' ? (
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleCompleteMaintenance(asset.id)}
-                        className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1.5"
+                        leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                        className="bg-emerald-600 hover:bg-emerald-700"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 점검/수리 완료
-                      </button>
+                        점검/수리 완료
+                      </Button>
                     ) : (
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => handleOpenReport(asset)}
-                        className="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                        leftIcon={<AlertTriangle className="w-3.5 h-3.5" />}
                       >
-                        <AlertTriangle className="w-3.5 h-3.5" /> 고장 즉각 신고
-                      </button>
+                        고장 즉각 신고
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -236,16 +243,16 @@ export function EquipmentLifecycleManagementView() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50/70 p-3.5 rounded-2xl text-xs border border-slate-100">
                   <div>
                     <span className="text-slate-400">취득원가 / 잔존장부가</span>
-                    <div className="font-extrabold text-slate-700 mt-0.5">
-                      ₩{asset.purchaseCost.toLocaleString()} <span className="text-slate-400">/</span>{' '}
-                      <span className="text-slate-800">₩{decision.currentBookValue.toLocaleString()}</span>
+                    <div className="font-extrabold text-slate-700 mt-0.5 tabular-nums">
+                      {formatCurrency(asset.purchaseCost)} <span className="text-slate-400">/</span>{' '}
+                      <span className="text-slate-800">{formatCurrency(decision.currentBookValue)}</span>
                     </div>
                   </div>
 
                   <div>
                     <span className="text-slate-400">누적 수리비용 (소모율)</span>
-                    <div className="font-extrabold text-slate-700 mt-0.5">
-                      ₩{asset.cumulativeRepairCost.toLocaleString()}{' '}
+                    <div className="font-extrabold text-slate-700 mt-0.5 tabular-nums">
+                      {formatCurrency(asset.cumulativeRepairCost)}{' '}
                       <span className={`text-[11px] font-bold ${decision.repairCostRatioPercent >= 50 ? 'text-rose-600' : 'text-slate-500'}`}>
                         ({decision.repairCostRatioPercent}%)
                       </span>
@@ -274,23 +281,37 @@ export function EquipmentLifecycleManagementView() {
       </div>
 
       {/* 고장 신고 모달 */}
-      {reportingAsset && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
-                기구 파손 및 고장 핫라인 신고
-              </h3>
-              <button
-                type="button"
-                onClick={() => setReportingAsset(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(reportingAsset)}
+        onClose={() => setReportingAsset(null)}
+        title="기구 파손 및 고장 핫라인 신고"
+        intent="form"
+        maxWidth="md"
+        footer={
+          <div className="flex items-center gap-2 w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setReportingAsset(null)}
+              className="flex-1"
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleConfirmReport}
+              className="flex-1"
+            >
+              고장 등록 (사용 중지)
+            </Button>
+          </div>
+        }
+      >
+        {reportingAsset && (
+          <div className="space-y-4">
             <div className="text-xs text-slate-600">
               신고 대상 기구: <strong className="text-slate-800">{reportingAsset.name}</strong>
             </div>
@@ -306,26 +327,9 @@ export function EquipmentLifecycleManagementView() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-slate-900"
               />
             </div>
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setReportingAsset(null)}
-                className="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReport}
-                className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 shadow-md"
-              >
-                고장 등록 (사용 중지)
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

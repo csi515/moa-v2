@@ -16,6 +16,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, StatusBadge } from '@/shared/components/ui';
 import {
   normalizeRouteStops,
   evaluateUpcomingArrivalNotice,
@@ -183,35 +184,27 @@ export function VehicleShuttleManagementView() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              type="button"
               data-testid="btn-dispatch-advance"
+              variant={isDriving ? 'danger' : 'primary'}
+              size="sm"
               onClick={handleToggleDriving}
-              className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
-                isDriving
-                  ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              }`}
+              leftIcon={isDriving ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              className={`min-h-11 ${isDriving ? '' : 'bg-emerald-600 hover:bg-emerald-700'}`}
             >
-              {isDriving ? (
-                <>
-                  <Square className="w-3.5 h-3.5" />
-                  <span>운행 종료</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5" />
-                  <span>운행 시작</span>
-                </>
-              )}
-            </button>
+              {isDriving ? '운행 종료' : '운행 시작'}
+            </Button>
             {isDriving && currentStopIndex < sortedStops.length - 1 && (
-              <button
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
                 onClick={handleNextStop}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition-all"
+                leftIcon={<Navigation className="w-3.5 h-3.5" />}
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>다음 정류장</span>
-              </button>
+                다음 정류장
+              </Button>
             )}
           </div>
         </div>
@@ -303,9 +296,9 @@ export function VehicleShuttleManagementView() {
                   </div>
 
                   {isCurrentStop && (
-                    <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
+                    <StatusBadge status="success" size="sm" pill>
                       현재 위치
-                    </span>
+                    </StatusBadge>
                   )}
                 </div>
 
@@ -333,27 +326,24 @@ export function VehicleShuttleManagementView() {
                           </div>
 
                           <div className="flex items-center gap-1.5">
-                            <button
+                            <Button
+                              type="button"
                               data-testid="btn-board-toggle"
+                              variant={currentStatus === 'BOARDED' ? 'primary' : 'secondary'}
+                              size="sm"
                               onClick={() => handleCheckBoarding(stdId, stop.id, currentStatus === 'BOARDED' ? 'ABSENT' : 'BOARDED')}
-                              className={`min-h-11 min-w-11 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                                currentStatus === 'BOARDED'
-                                  ? 'bg-emerald-600 text-white shadow-xs'
-                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                              }`}
+                              className={`min-h-11 min-w-11 ${currentStatus === 'BOARDED' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}`}
                             >
                               탑승
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              type="button"
+                              variant={currentStatus === 'ABSENT' ? 'danger' : 'secondary'}
+                              size="sm"
                               onClick={() => handleCheckBoarding(stdId, stop.id, 'ABSENT')}
-                              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                                currentStatus === 'ABSENT'
-                                  ? 'bg-rose-600 text-white shadow-xs'
-                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                              }`}
                             >
                               결석
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       );

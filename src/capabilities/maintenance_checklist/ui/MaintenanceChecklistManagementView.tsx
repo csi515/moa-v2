@@ -15,6 +15,7 @@ import {
   FileCheck2,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 import { useOpsTable } from '@/hooks/useOpsTable';
 import {
   calculateChecklistProgress,
@@ -147,23 +148,26 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-colors shadow-xs"
+            leftIcon={<Printer className="w-4 h-4 text-slate-600" />}
           >
-            <Printer className="w-4 h-4 text-slate-600" />
-            <span>HACCP/소방 법정 서식 인쇄</span>
-          </button>
+            HACCP/소방 법정 서식 인쇄
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setIsNewModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="bg-teal-600 hover:bg-teal-700"
           >
-            <Plus className="w-4 h-4" />
-            <span>점검 항목 추가</span>
-          </button>
+            점검 항목 추가
+          </Button>
         </div>
       </div>
 
@@ -242,14 +246,15 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
       {/* 점검 항목 리스트 */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+          <div className="flex-1 max-w-sm">
+            <Input
               type="text"
+              inputSize="sm"
+              leftIcon={<Search className="w-4 h-4" />}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="점검 항목명 검색"
-              className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              onClear={searchTerm ? () => setSearchTerm('') : undefined}
             />
           </div>
         </div>
@@ -263,17 +268,17 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
               }`}
             >
               <div className="flex items-start gap-3">
-                <button
+                <Button
                   type="button"
+                  variant={item.isCompleted ? 'primary' : 'outline'}
+                  size="icon-sm"
                   onClick={() => toggleComplete(item)}
-                  className={`mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center transition-colors ${
-                    item.isCompleted
-                      ? 'bg-teal-600 border-teal-600 text-white'
-                      : 'border-slate-300 hover:border-teal-500 bg-white'
+                  className={`mt-0.5 w-6 h-6 min-h-0 p-0 rounded-lg ${
+                    item.isCompleted ? 'bg-teal-600 border-teal-600 text-white' : ''
                   }`}
                 >
                   {item.isCompleted && <CheckCircle2 className="w-4 h-4" />}
-                </button>
+                </Button>
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -317,13 +322,14 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
                 return (
                   <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0">
                     <span className="text-[11px] text-slate-500 font-medium">측정값:</span>
-                    <input
+                    <Input
                       type="number"
-                      step="0.1"
+                      inputSize="sm"
+                      step={0.1}
                       value={item.numericValue ?? ''}
                       onChange={(e) => updateNumericValue(item, parseFloat(e.target.value) || 0)}
                       placeholder="수치"
-                      className="w-20 px-2.5 py-1 text-xs border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-teal-500"
+                      className="w-20 font-bold"
                     />
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -334,14 +340,15 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
                     </span>
 
                     {isFail && (
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         onClick={() => handleTriggerCapa(item)}
-                        className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] inline-flex items-center gap-1 shadow-xs"
+                        leftIcon={<Wrench className="w-3 h-3" />}
                       >
-                        <Wrench className="w-3 h-3" />
-                        <span>CAPA 티켓 발행</span>
-                      </button>
+                        CAPA 티켓 발행
+                      </Button>
                     )}
                   </div>
                 );
@@ -352,58 +359,52 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
       </div>
 
       {/* CAPA 티켓 확인 모달 */}
-      {selectedCapaTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-rose-100 text-rose-700 rounded-xl">
-                  <ShieldAlert className="w-5 h-5" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-mono font-bold text-rose-600">{selectedCapaTicket.ticketNumber}</span>
-                  <h3 className="text-base font-bold text-slate-900">시정조치(CAPA) 긴급 발행 티켓</h3>
-                </div>
-              </div>
-              <button type="button" onClick={() => setSelectedCapaTicket(null)} className="text-slate-400 hover:text-slate-600">✕</button>
+      <Modal
+        isOpen={Boolean(selectedCapaTicket)}
+        onClose={() => setSelectedCapaTicket(null)}
+        title="시정조치(CAPA) 긴급 발행 티켓"
+        description={selectedCapaTicket?.ticketNumber}
+        intent="view"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end w-full">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => setSelectedCapaTicket(null)}
+            >
+              확인 및 관제 등록 완료
+            </Button>
+          </div>
+        }
+      >
+        {selectedCapaTicket && (
+          <div className="space-y-2 text-xs">
+            <div className="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span className="text-slate-400 block font-medium">대상 점검 설비</span>
+              <span className="font-bold text-slate-900 block">{selectedCapaTicket.checklistItemTitle}</span>
+              <span className="text-rose-600 font-semibold block">{selectedCapaTicket.failureReason}</span>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl space-y-1">
-                <span className="text-slate-400 block font-medium">대상 점검 설비</span>
-                <span className="font-bold text-slate-900 block">{selectedCapaTicket.checklistItemTitle}</span>
-                <span className="text-rose-600 font-semibold block">{selectedCapaTicket.failureReason}</span>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-2.5 bg-slate-50 rounded-xl">
+                <span className="text-slate-400 block text-[11px]">우선순위</span>
+                <span className="font-bold text-rose-700">{selectedCapaTicket.priority}</span>
               </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 bg-slate-50 rounded-xl">
-                  <span className="text-slate-400 block text-[11px]">우선순위</span>
-                  <span className="font-bold text-rose-700">{selectedCapaTicket.priority}</span>
-                </div>
-                <div className="p-2.5 bg-slate-50 rounded-xl">
-                  <span className="text-slate-400 block text-[11px]">배정 조직</span>
-                  <span className="font-bold text-slate-800">{selectedCapaTicket.assignedTeam}</span>
-                </div>
-              </div>
-
-              <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-amber-900">
-                <span className="font-bold block mb-1">시정 계획 (CAPA Plan)</span>
-                <p className="text-[11px] leading-relaxed">{selectedCapaTicket.correctiveActionPlan}</p>
+              <div className="p-2.5 bg-slate-50 rounded-xl">
+                <span className="text-slate-400 block text-[11px]">배정 조직</span>
+                <span className="font-bold text-slate-800">{selectedCapaTicket.assignedTeam}</span>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => setSelectedCapaTicket(null)}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl"
-              >
-                확인 및 관제 등록 완료
-              </button>
+            <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-amber-900">
+              <span className="font-bold block mb-1">시정 계획 (CAPA Plan)</span>
+              <p className="text-[11px] leading-relaxed">{selectedCapaTicket.correctiveActionPlan}</p>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* 신규 항목 등록 모달 */}
       {isNewModalOpen && (
@@ -461,18 +462,22 @@ const NewChecklistItemModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-        <h3 className="text-base font-extrabold text-slate-900">신규 점검 항목 추가</h3>
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="신규 점검 항목 추가"
+      intent="form"
+      maxWidth="sm"
+    >
+      <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">점검 항목명</label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: 공기청정기 필터 먼지 상태 점검"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
               required
             />
           </div>
@@ -501,39 +506,43 @@ const NewChecklistItemModal: React.FC<{
             <div className="grid grid-cols-2 gap-2 pt-1">
               <div>
                 <label className="block text-[11px] text-slate-500 mb-1">최소 허용치</label>
-                <input
+                <Input
                   type="number"
-                  step="0.1"
+                  inputSize="sm"
+                  step={0.1}
                   value={minThreshold}
                   onChange={(e) => setMinThreshold(e.target.value)}
                   placeholder="예: 40.0"
-                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                 />
               </div>
               <div>
                 <label className="block text-[11px] text-slate-500 mb-1">최대 허용치</label>
-                <input
+                <Input
                   type="number"
-                  step="0.1"
+                  inputSize="sm"
+                  step={0.1}
                   value={maxThreshold}
                   onChange={(e) => setMaxThreshold(e.target.value)}
                   placeholder="예: 43.0"
-                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
                 />
               </div>
             </div>
           )}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-3 py-2 text-xs font-semibold text-slate-500">
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>
               취소
-            </button>
-            <button type="submit" className="px-4 py-2 bg-teal-600 text-white font-bold rounded-xl text-xs hover:bg-teal-700">
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              className="bg-teal-600 hover:bg-teal-700"
+            >
               항목 추가
-            </button>
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 };

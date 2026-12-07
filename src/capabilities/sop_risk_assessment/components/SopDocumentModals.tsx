@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button, Input } from '@/shared/components/ui';
 import { formatRevisionNo, generateSopDocNo, getNextSequenceNumber, PRESET_DEPARTMENTS } from '../domain/sopNumberingAndAuditEngine';
 import { readDocumentBody } from '../domain/sopStepDocument';
 import type { RevisionRow } from '../services/riskAssessmentApprovalService';
@@ -60,20 +61,20 @@ export const SopNewDocumentModal: React.FC<NewDocProps> = ({ open, existingDocNo
         </p>
         <label className="block text-xs font-bold text-slate-600">
           공정 / 작업 명칭
-          <input
+          <Input
             required
-            className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+            className="mt-1 h-11"
             value={processName}
             onChange={(event) => setProcessName(event.target.value)}
           />
         </label>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold" onClick={onClose}>
+          <Button type="button" variant="outline" size="sm" className="h-11" onClick={onClose}>
             취소
-          </button>
-          <button type="submit" className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
+          </Button>
+          <Button type="submit" variant="primary" size="sm" className="h-11">
             초안 만들기
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
@@ -130,12 +131,12 @@ export const SopReviseModal: React.FC<ReviseProps> = ({
           onChange={(event) => setReason(event.target.value)}
         />
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold" onClick={onClose}>
+          <Button type="button" variant="outline" size="sm" className="h-11" onClick={onClose}>
             취소
-          </button>
-          <button type="submit" className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
+          </Button>
+          <Button type="submit" variant="primary" size="sm" className="h-11">
             개정 초안 만들기
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
@@ -168,9 +169,9 @@ export const SopHistoryModal: React.FC<HistoryProps> = ({
       maxWidth="2xl"
       intent="view"
       footer={
-        <button type="button" className="h-11 w-full rounded-2xl border border-slate-200 text-sm font-bold" onClick={onClose}>
+        <Button type="button" variant="outline" size="md" className="h-11 w-full" onClick={onClose}>
           닫기
-        </button>
+        </Button>
       }
     >
       <div className="space-y-3">
@@ -187,16 +188,18 @@ export const SopHistoryModal: React.FC<HistoryProps> = ({
               </div>
               <p className="mt-2 text-sm font-bold text-slate-800">{revision.revision_reason}</p>
               <p className="mt-1 text-xs text-slate-500">작업 단계 {snapshot.steps.length}개</p>
-              <button
+              <Button
                 type="button"
-                className="mt-3 h-11 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white"
+                variant="primary"
+                size="sm"
+                className="mt-3 h-11"
                 onClick={() => {
                   onOpen(revision.version);
                   onClose();
                 }}
               >
                 해당 시점 열람
-              </button>
+              </Button>
             </article>
           );
         })}
