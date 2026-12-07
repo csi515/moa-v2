@@ -67,7 +67,7 @@ const RolesPage = lazy(() => import("./pages/settings/RolesPage").then((m) => ({
 const AcceptStaffInvitePage = lazy(() => import("./pages/invite/AcceptStaffInvitePage").then((m) => ({ default: m.AcceptStaffInvitePage })));
 const AcceptInviteLandingPage = lazy(() => import("./pages/invite/AcceptInviteLandingPage").then((m) => ({ default: m.AcceptInviteLandingPage })));
 const RecoveryPasswordPage = lazy(() => import("./pages/auth/RecoveryPasswordPage").then((m) => ({ default: m.RecoveryPasswordPage })));
-const QuickSetupPage = lazy(() => import("./pages/onboarding/QuickSetupPage").then((m) => ({ default: m.QuickSetupPage })));
+
 const OrganizationTreePage = lazy(() => import("./pages/organization/OrganizationTreePage").then((m) => ({ default: m.OrganizationTreePage })));
 const PassesListPage = lazy(() => import("./pages/passes/list").then((m) => ({ default: m.PassesListPage })));
 const LockersGridPage = lazy(() => import("./pages/lockers/grid").then((m) => ({ default: m.LockersGridPage })));
@@ -364,7 +364,7 @@ const RefineApp: React.FC = () => {
             <Route path="/passes" element={<PassesListPage />} />
             <Route path="/lockers" element={<LockersGridPage />} />
             <Route path="/settings/roles" element={<RolesPage />} />
-            <Route path="/onboarding/quick" element={<QuickSetupPage />} />
+            <Route path="/onboarding/quick" element={<Navigate to="/workspace" replace />} />
             {/* 사업장 미선택 시 게이트가 Selector 표시. org 확정 후 /workspace 로 보냄 */}
             <Route path="/onboarding/org" element={<Navigate to="/workspace" replace />} />
             <Route path="/workspace" element={<IndustryAppRouter />} />

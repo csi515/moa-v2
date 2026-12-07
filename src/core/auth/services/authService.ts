@@ -56,6 +56,7 @@ export async function signUp({
     email,
     password,
     options: {
+      emailRedirectTo: getAuthRedirectTo(),
       data: {
         full_name: fullName,
       },
@@ -154,6 +155,9 @@ export async function resendSignupConfirmation(email: string): Promise<void> {
   const { error } = await getCoreClient().auth.resend({
     type: 'signup',
     email: email.trim(),
+    options: {
+      emailRedirectTo: getAuthRedirectTo(),
+    },
   });
   if (error) throw error;
 }

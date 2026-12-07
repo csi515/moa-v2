@@ -36,9 +36,19 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
   const { t } = useTerminology(currentOrganization?.industry_type || industry);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
+  const customerWord = t('customer.singular', '고객');
+  const placeWord = t('place.singular', '사업장');
+
   if (isCorporatePreset) {
     return (
-      <div className="max-w-5xl mx-auto pt-2 sm:pt-4" data-testid="corporate-launcher-home">
+      <div className="max-w-5xl mx-auto space-y-6 pt-2 sm:pt-4" data-testid="corporate-launcher-home">
+        <GettingStartedQuestWidget
+          onNavigate={onNavigate}
+          organizationId={currentOrganization?.id}
+          industryType={currentOrganization?.industry_type || industry}
+          customerWord={customerWord}
+          placeWord={placeWord}
+        />
         <CompanyAppLauncherDashboard
           variant="home"
           enabledCapabilityIds={enabledCaps}
@@ -47,8 +57,6 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
     );
   }
 
-  const customerWord = t('customer.singular', '고객');
-  const placeWord = t('place.singular', '사업장');
   const industryLabel = getIndustryLabel(currentOrganization?.industry_type || industry);
 
   const allCustomers = StorageService.getStudents();
@@ -93,8 +101,8 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
         diagnosticInput={{
           totalCustomers: allCustomers.length,
           activeCustomers: activeCustomers.length,
-          expiringCustomersThisMonth: Math.round(allCustomers.length * 0.15) || 5,
-          reEnrolledCustomersThisMonth: Math.round(allCustomers.length * 0.12) || 4,
+          expiringCustomersThisMonth: allCustomers.length === 0 ? 0 : Math.round(allCustomers.length * 0.15),
+          reEnrolledCustomersThisMonth: allCustomers.length === 0 ? 0 : Math.round(allCustomers.length * 0.12),
           inactiveTwoWeeksCount: Math.max(0, allCustomers.length - activeCustomers.length),
         }}
         onNavigate={onNavigate}

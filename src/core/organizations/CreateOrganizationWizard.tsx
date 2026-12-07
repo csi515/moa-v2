@@ -148,11 +148,6 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
       setError(`${placeLabel} 이름을 입력해 주세요.`);
       return;
     }
-    const fullAddress = formatOrganizationAddress(addressParts);
-    if (!fullAddress) {
-      setError(`${placeLabel} 주소를 검색하거나 직접 입력해 주세요.`);
-      return;
-    }
     setError(null);
     await handleFinish();
   };
@@ -324,8 +319,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
             <OrganizationAddressFields
               value={addressParts}
               onChange={setAddressParts}
-              required
-              label={`${placeLabel} 주소`}
+              label={`${placeLabel} 주소 (선택 — 나중에 설정에서 입력 가능)`}
             />
 
             {error && (
