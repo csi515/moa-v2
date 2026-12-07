@@ -2,17 +2,14 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Mail,
-  Lock,
   ArrowRight,
   RefreshCw,
   MessageSquare,
   ShieldCheck,
   Globe,
-  Loader2,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import { isAppsInToss } from "@/core/auth/domain/platformDetector";
+import { AlertBanner, Button, Input, PasswordInput } from "@/shared/components/ui";
 
 /** SNS(OAuth) 로그인 — 아직 활성화할 수 없으므로 비활성화 유지 */
 const SNS_LOGIN_ENABLED = false;
@@ -73,7 +70,6 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
   const [internalGroup, setInternalGroup] = useState<LoginTargetGroup>('workplace');
   const [internalRole, setInternalRole] = useState<WorkplaceRole>('owner');
   const [internalRememberMe, setInternalRememberMe] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
 
   const targetGroup = externalGroup ?? internalGroup;
   const setTargetGroup = onLoginTargetGroupChange ?? setInternalGroup;
@@ -122,20 +118,22 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
         ) : (
           <div className="space-y-4">
             {errorMessage && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium animate-in fade-in">
+              <AlertBanner variant="error" className="animate-in fade-in">
                 {errorMessage}
-              </div>
+              </AlertBanner>
             )}
 
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="lg"
               onClick={onTossLogin}
               disabled={isLoading || isTossLoading}
-              className="w-full h-12 flex items-center justify-center space-x-2 rounded-xl bg-[#0064FF] hover:bg-[#0052D4] active:bg-[#0040A8] text-white text-sm font-semibold transition-all shadow-md shadow-blue-100 disabled:opacity-50"
+              className="w-full bg-[#0064FF] hover:bg-[#0052D4] active:bg-[#0040A8] shadow-md shadow-blue-100"
             >
               <span>토스 간편 로그인</span>
               <ArrowRight className="w-4 h-4 ml-1" />
-            </button>
+            </Button>
 
             <p className="text-center text-xs text-slate-400 leading-normal">
               토스 계정 인증만 제공됩니다.
@@ -193,22 +191,17 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
           >
             {isEn ? "Email" : "이메일"}
           </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <Mail className="w-4 h-4" />
-            </div>
-            <input
-              id="login-email"
-              data-testid="input-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-              className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
-            />
-          </div>
+          <Input
+            id="login-email"
+            data-testid="input-email"
+            type="email"
+            autoComplete="email"
+            required
+            leftIcon={<Mail className="w-4 h-4" />}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@example.com"
+          />
         </div>
 
         <div>
@@ -233,30 +226,17 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
               {isEn ? "Forgot password?" : "비밀번호 찾기"}
             </Link>
           </div>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <Lock className="w-4 h-4" />
-            </div>
-            <input
-              id="login-password"
-              data-testid="input-password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full min-h-11 pl-10 pr-12 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg"
-              aria-label={isEn ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "비밀번호 숨기기" : "비밀번호 보기")}
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
+          <PasswordInput
+            id="login-password"
+            data-testid="input-password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            toggleLabelShow={isEn ? "Show password" : "비밀번호 보기"}
+            toggleLabelHide={isEn ? "Hide password" : "비밀번호 숨기기"}
+          />
         </div>
 
         {/* 로그인 유지 체크박스 */}
@@ -278,26 +258,24 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
         </div>
 
         {errorMessage && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium animate-in fade-in">
+          <AlertBanner variant="error" className="animate-in fade-in">
             {errorMessage}
-          </div>
+          </AlertBanner>
         )}
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
+          size="md"
           data-testid="btn-email-submit"
           disabled={isLoading}
-          className="w-full mt-2 h-11 min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-md bg-slate-900 shadow-indigo-600/20 hover:bg-slate-800 disabled:opacity-50 transition-all active:scale-[0.99] cursor-pointer"
+          isLoading={isLoading}
+          className="w-full mt-2 shadow-md shadow-indigo-600/20"
         >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{isEn ? "Signing in..." : "로그인 중..."}</span>
-            </>
-          ) : (
-            <span>{isEn ? "Sign in" : "로그인"}</span>
-          )}
-        </button>
+          {isLoading
+            ? (isEn ? "Signing in..." : "로그인 중...")
+            : (isEn ? "Sign in" : "로그인")}
+        </Button>
       </form>
 
       {/* 5. 보조 링크 (초대 코드 등록) */}

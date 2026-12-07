@@ -1,6 +1,7 @@
 import React, { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import { Loader2, Mail, User } from 'lucide-react';
 import { LegalModal } from '@/core/legal';
+import { AlertBanner, Button, Input, PasswordInput } from '@/shared/components/ui';
 import type { AuthMode } from '../hooks/useAuthForm';
 
 interface AuthFormCardProps {
@@ -125,33 +126,29 @@ export function AuthFormCard({
               <label className="block text-xs font-semibold text-slate-700">이름 (실명)</label>
               <span className="text-[11px] text-slate-400">원장님, 직원, 수강생 이름</span>
             </div>
-            <div className="relative">
-              <User className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => onFullNameChange(e.target.value)}
-                data-testid="signup-name-input" placeholder="홍길동"
-                className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
-              />
-            </div>
+            <Input
+              type="text"
+              required
+              leftIcon={<User className="w-4 h-4" />}
+              value={fullName}
+              onChange={(e) => onFullNameChange(e.target.value)}
+              data-testid="signup-name-input"
+              placeholder="홍길동"
+            />
           </div>
         )}
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">이메일 계정</label>
-          <div className="relative">
-            <Mail className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => onEmailChange(e.target.value)}
-              data-testid="signup-email-input" placeholder="director@example.com"
-              className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
-            />
-          </div>
+          <Input
+            type="email"
+            required
+            leftIcon={<Mail className="w-4 h-4" />}
+            value={email}
+            onChange={(e) => onEmailChange(e.target.value)}
+            data-testid="signup-email-input"
+            placeholder="director@example.com"
+          />
         </div>
 
         {mode !== 'forgot' && (
@@ -170,27 +167,14 @@ export function AuthFormCard({
                 <span className="text-[11px] text-slate-400">영문·숫자 포함 6자 이상</span>
               )}
             </div>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => onPasswordChange(e.target.value)}
-                data-testid="signup-password-input"
-                placeholder={mode === 'signup' ? '6자 이상 입력' : '••••••••'}
-                minLength={6}
-                className="w-full min-h-11 pl-10 pr-12 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
-              />
-              <button
-                type="button"
-                onClick={onShowPasswordToggle}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
+            <PasswordInput
+              required
+              value={password}
+              onChange={(e) => onPasswordChange(e.target.value)}
+              data-testid="signup-password-input"
+              placeholder={mode === 'signup' ? '6자 이상 입력' : '••••••••'}
+              minLength={6}
+            />
           </div>
         )}
 
@@ -209,21 +193,18 @@ export function AuthFormCard({
         )}
 
         {error && (
-          <div
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700 font-medium"
+          <AlertBanner
+            variant="error"
             data-testid={mode === 'login' ? 'auth-login-error' : undefined}
           >
             {error}
-          </div>
+          </AlertBanner>
         )}
 
         {info && (
-          <div
-            className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-medium"
-            data-testid="auth-info-banner"
-          >
+          <AlertBanner variant="success" data-testid="auth-info-banner">
             {info}
-          </div>
+          </AlertBanner>
         )}
 
         {emailPending && onResendConfirmation && (
@@ -261,16 +242,19 @@ export function AuthFormCard({
         )}
 
         {!emailPending && (
-          <button
-            type="submit" data-testid="signup-submit-btn"
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            data-testid="signup-submit-btn"
             disabled={loading}
-            className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
+            isLoading={loading}
+            className="w-full"
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {mode === 'login' && '이메일로 로그인'}
             {mode === 'signup' && '이메일로 가입하기'}
             {mode === 'forgot' && '재설정 링크 보내기'}
-          </button>
+          </Button>
         )}
       </form>
 

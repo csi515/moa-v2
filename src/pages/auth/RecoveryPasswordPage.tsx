@@ -1,8 +1,9 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2, Lock } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { getCoreClient } from '@/lib/supabase';
 import { AuthLayout } from '@/core/auth/components/AuthLayout';
+import { AlertBanner, Button, PasswordInput } from '@/shared/components/ui';
 
 /**
  * 비밀번호 재설정 메일 링크 랜딩.
@@ -12,7 +13,6 @@ export const RecoveryPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [ready, setReady] = useState(false);
@@ -96,7 +96,7 @@ export const RecoveryPasswordPage: React.FC = () => {
         )}
 
         {!checking && !ready && !done && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
+          <AlertBanner variant="warning" className="p-4 space-y-3">
             <p>재설정 링크가 만료되었거나 유효하지 않습니다. 비밀번호 찾기를 다시 요청해 주세요.</p>
             <Link
               to="/signup?mode=forgot"
@@ -104,76 +104,55 @@ export const RecoveryPasswordPage: React.FC = () => {
             >
               비밀번호 찾기 다시하기
             </Link>
-          </div>
+          </AlertBanner>
         )}
 
         {done && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 font-semibold">
+          <AlertBanner variant="success" className="p-4 font-semibold">
             비밀번호가 변경되었습니다. 로그인 화면으로 이동합니다.
-          </div>
+          </AlertBanner>
         )}
 
         {!checking && ready && !done && (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-                data-testid="recovery-error"
-              >
+              <AlertBanner variant="error" data-testid="recovery-error">
                 {error}
-              </div>
+              </AlertBanner>
             )}
             <label className="block space-y-1.5">
               <span className="text-xs font-bold text-slate-700">새 비밀번호</span>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
-                  className="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-200 text-sm min-h-[44px]"
-                  data-testid="recovery-password"
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 min-w-[44px] min-h-[44px]"
-                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+              <PasswordInput
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                data-testid="recovery-password"
+                autoComplete="new-password"
+              />
             </label>
             <label className="block space-y-1.5">
               <span className="text-xs font-bold text-slate-700">비밀번호 확인</span>
-              <input
-                type={showPassword ? 'text' : 'password'}
+              <PasswordInput
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 required
                 minLength={6}
-                className="w-full px-3 py-3 rounded-xl border border-slate-200 text-sm min-h-[44px]"
                 data-testid="recovery-password-confirm"
                 autoComplete="new-password"
               />
             </label>
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="md"
               disabled={loading}
+              isLoading={loading}
               data-testid="recovery-submit"
-              className="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-bold min-h-[44px] disabled:opacity-50"
+              className="w-full"
             >
-              {loading ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" /> 저장 중...
-                </span>
-              ) : (
-                '비밀번호 변경'
-              )}
-            </button>
+              {loading ? '저장 중...' : '비밀번호 변경'}
+            </Button>
           </form>
         )}
 

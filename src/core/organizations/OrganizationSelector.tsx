@@ -19,6 +19,7 @@ import { getRoleLabel } from './services/organizationService';
 import { getIndustryLabel, type IndustryType } from '../industry/types';
 import { CreateOrganizationWizard } from './CreateOrganizationWizard';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+import { AlertBanner, Button } from '@/shared/components/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { switchErrorMessage } from './roleContextHelpers';
@@ -129,18 +130,19 @@ export const OrganizationSelector: React.FC = () => {
             {isNewUser ? '모아에 오신 것을 환영합니다!' : '사업장 및 포털 선택'}
           </h1>
           {organizationsStatus === 'error' ? (
-            <div className="mt-3 text-left rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3" data-testid="organization-gate-error">
-              <p className="text-sm font-bold text-rose-800">사업장 정보를 불러오지 못했습니다</p>
-              <p className="text-xs text-rose-700 mt-1">
-                {organizationsError || '잠시 후 다시 시도해 주세요.'}
-              </p>
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="mt-3 min-h-[44px] px-4 rounded-xl bg-rose-700 text-white text-sm font-bold"
-              >
-                다시 시도
-              </button>
+            <div className="mt-3 text-left" data-testid="organization-gate-error">
+              <AlertBanner variant="error" title="사업장 정보를 불러오지 못했습니다" className="p-4">
+                <p>{organizationsError || '잠시 후 다시 시도해 주세요.'}</p>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={handleRetry}
+                  className="mt-3"
+                >
+                  다시 시도
+                </Button>
+              </AlertBanner>
             </div>
           ) : (
             <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
@@ -150,9 +152,9 @@ export const OrganizationSelector: React.FC = () => {
             </p>
           )}
           {missingEmail && (
-            <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2.5 text-left leading-relaxed">
+            <AlertBanner variant="warning" className="mt-3 text-left leading-relaxed">
               이 계정에 이메일이 등록되지 않았습니다. 알림 및 계정 복구를 위해 설정에서 이메일을 연결해 주세요.
-            </p>
+            </AlertBanner>
           )}
         </div>
 
