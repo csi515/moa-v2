@@ -205,9 +205,9 @@ export function DietBodyLogManagementView() {
                     </option>
                   ))}
                 </select>
-                <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full">
+                <StatusBadge status="success" size="sm">
                   신장 {currentMember.heightCm}cm
-                </span>
+                </StatusBadge>
               </div>
               <p className="text-xs text-slate-500 mt-1">
                 목표: <span className="font-semibold text-slate-700">{currentMember.targetGoal}</span>
