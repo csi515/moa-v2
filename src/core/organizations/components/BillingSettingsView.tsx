@@ -6,6 +6,7 @@ import { StorageService } from '@/services/storage';
 import {
   FormField,
   FORM_CONTROL_CLASS,
+  Select,
   SettingsCard,
 } from '@/shared/components/ui';
 import {
@@ -326,7 +327,7 @@ export const BillingSettingsView: FC = () => {
           {(settings.defaultBillingMode || 'monthly') === 'monthly' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <FormField label="기본 정기 결제일">
-                <select
+                <Select
                   value={settings.defaultPaymentDay}
                   onChange={(e) =>
                     setSettings({
@@ -334,7 +335,7 @@ export const BillingSettingsView: FC = () => {
                       defaultPaymentDay: Number(e.target.value),
                     })
                   }
-                  className={`${FORM_CONTROL_CLASS} font-bold h-10`}
+                  className="font-bold"
                 >
                   <option value={1}>매월 1일</option>
                   <option value={5}>매월 5일</option>
@@ -342,7 +343,7 @@ export const BillingSettingsView: FC = () => {
                   <option value={15}>매월 15일</option>
                   <option value={20}>매월 20일</option>
                   <option value={25}>매월 25일</option>
-                </select>
+                </Select>
               </FormField>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 flex items-start gap-3">

@@ -18,6 +18,7 @@ import { customerJoinService } from './services/customerJoinService';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { getIndustryLabel } from '@/core/industry/types';
+import { AlertBanner, Textarea } from '@/shared/components/ui';
 
 type Step = 'search' | 'form' | 'pending';
 
@@ -247,21 +248,21 @@ export function CustomerSignUpFlow() {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         {actionError && (
-          <div
-            className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-100 text-sm text-rose-700"
+          <AlertBanner
+            variant="error"
             data-testid="customer-signup-error"
-            role="alert"
+            className="mb-4"
           >
             {actionError}
-          </div>
+          </AlertBanner>
         )}
         {preloading && (
           <p className="text-center text-sm text-slate-500 mb-4">사업장 정보 확인 중</p>
         )}
         {preloadError && (
-          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <AlertBanner variant="warning" className="mb-4 px-4 py-3">
             {preloadError}
-          </div>
+          </AlertBanner>
         )}
 
         {step === 'search' && (
@@ -419,11 +420,11 @@ export function CustomerSignUpFlow() {
                   <label className="block text-sm font-medium text-slate-700 mb-2">
                     간단한 소개 (선택)
                   </label>
-                  <textarea
+                  <Textarea
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     rows={4}
-                    className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
+                    className="resize-none"
                     placeholder="사업장에 전하고 싶은 말씀을 자유롭게 작성해주세요"
                   />
                 </div>

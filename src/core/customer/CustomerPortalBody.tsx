@@ -8,6 +8,7 @@ import { CustomerScheduleView } from './CustomerScheduleView';
 import { CustomerAttendanceView } from './CustomerAttendanceView';
 import { CustomerNoticesView } from './CustomerNoticesView';
 import { CustomerMyOrgsView } from './CustomerMyOrgsView';
+import { Select } from '@/shared/components/ui';
 import {
   getMyPassSummary,
   type StudentPortalEnrollment,
@@ -78,20 +79,22 @@ export const CustomerPortalBody: FC<Props> = ({
           <p className="text-[11px] font-bold text-slate-800">{orgName}</p>
           <h1 className="text-base font-black text-slate-900">{displayName}</h1>
           {enrollments.length > 1 && (
-            <select
-              value={enrollment.enrollmentId}
-              onChange={(e) => {
-                const next = enrollments.find((x) => x.enrollmentId === e.target.value);
-                if (next) onSelectEnrollment(next);
-              }}
-              className="mt-2 w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]"
-            >
-              {enrollments.map((e) => (
-                <option key={e.enrollmentId} value={e.enrollmentId}>
-                  {e.organizationName}
-                </option>
-              ))}
-            </select>
+            <div className="mt-2">
+              <Select
+                value={enrollment.enrollmentId}
+                onChange={(e) => {
+                  const next = enrollments.find((x) => x.enrollmentId === e.target.value);
+                  if (next) onSelectEnrollment(next);
+                }}
+                className="text-xs font-bold"
+              >
+                {enrollments.map((e) => (
+                  <option key={e.enrollmentId} value={e.enrollmentId}>
+                    {e.organizationName}
+                  </option>
+                ))}
+              </Select>
+            </div>
           )}
         </div>
       </header>

@@ -23,6 +23,7 @@ import { PageHeader } from '@/shared/components';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
+import { Select } from '@/shared/components/ui';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
@@ -525,18 +526,21 @@ export const TeacherManagementView: React.FC = () => {
           <label className="font-semibold text-slate-800 shrink-0" htmlFor="invite-role-select">
             초대 시 부여 직급:
           </label>
-          <select
-            id="invite-role-select"
-            value={inviteRoleId}
-            onChange={(e) => setInviteRoleId(e.target.value)}
-            className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-slate-400 focus:outline-none"
-          >
-            {tenantRoles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[140px]">
+            <Select
+              id="invite-role-select"
+              selectSize="sm"
+              value={inviteRoleId}
+              onChange={(e) => setInviteRoleId(e.target.value)}
+              className="bg-white"
+            >
+              {tenantRoles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </Select>
+          </div>
           <span className="text-[11px] text-slate-500">
             (선택된 직급으로 초대 코드가 발급되며, 수락 시 직급 권한이 자동 부여됩니다)
           </span>
@@ -1027,7 +1031,7 @@ export const TeacherManagementView: React.FC = () => {
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">정산 방식</label>
-                  <select
+                  <Select
                     value={formData.payType}
                     onChange={(e) =>
                       setFormData({
@@ -1035,14 +1039,14 @@ export const TeacherManagementView: React.FC = () => {
                         payType: e.target.value as TeacherPayType,
                       })
                     }
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl font-bold min-h-[44px]"
+                    className="bg-white font-bold text-xs"
                   >
                     <option value="hourly">수업 실적 (수업 횟수 × 회당 지급액)</option>
                     <option value="attendance">출근 횟수 (출근 × 1회 지급액)</option>
                     <option value="work_hours">근무 시간 (시간 × 시간당 지급액)</option>
                     <option value="monthly">월급 (월 고정)</option>
                     <option value="none">정산 안 함</option>
-                  </select>
+                  </Select>
                 </div>
                 {payTypeUsesUnitRate(formData.payType) && (
                   <div>

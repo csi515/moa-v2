@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { useTerminology } from '@/core/terminology';
-import { Button, FORM_ACTION_BUTTON_CLASS, FormField } from '@/shared/components/ui';
+import { Button, FORM_ACTION_BUTTON_CLASS, FormField, Textarea } from '@/shared/components/ui';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { UI_RADIUS, UI_SIZES } from '@/shared/styles/density';
 
@@ -201,11 +201,11 @@ export function CustomerForm({
       </FormField>
 
       <FormField label="메모" htmlFor={`${idPrefix}-memo`}>
-        <textarea
+        <Textarea
           id={`${idPrefix}-memo`}
           value={values.memo}
           onChange={(event) => setValues((prev) => ({ ...prev, memo: event.target.value }))}
-          className={`${FIELD_CLASS} min-h-[88px] h-auto py-3 resize-y`}
+          className="min-h-[88px] resize-y text-base"
           placeholder="방문 성향, 요청 사항"
         />
       </FormField>

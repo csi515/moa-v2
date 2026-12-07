@@ -1,4 +1,5 @@
 import React from 'react';
+import { Select, Textarea } from '@/shared/components/ui';
 import type { CustomFieldDefinition } from '../customFields';
 
 export interface CustomFieldsFormProps {
@@ -58,11 +59,13 @@ export const CustomFieldsForm: React.FC<CustomFieldsFormProps> = ({
             )}
 
             {field.type === 'select' && (
-              <select
+              <Select
+                selectSize="sm"
                 value={value}
                 disabled={disabled}
+                hasError={Boolean(error)}
                 onChange={(e) => onChange(field.key, e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all disabled:bg-slate-50"
+                className="bg-white"
               >
                 <option value="">선택해주세요</option>
                 {field.options?.map((opt) => {
@@ -74,7 +77,7 @@ export const CustomFieldsForm: React.FC<CustomFieldsFormProps> = ({
                     </option>
                   );
                 })}
-              </select>
+              </Select>
             )}
 
             {field.type === 'boolean' && (
@@ -91,13 +94,15 @@ export const CustomFieldsForm: React.FC<CustomFieldsFormProps> = ({
             )}
 
             {field.type === 'textarea' && (
-              <textarea
+              <Textarea
+                textareaSize="sm"
                 value={value}
                 placeholder={field.placeholder}
                 disabled={disabled}
+                hasError={Boolean(error)}
                 rows={3}
                 onChange={(e) => onChange(field.key, e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all disabled:bg-slate-50 resize-none"
+                className="bg-white resize-none"
               />
             )}
 

@@ -1,6 +1,6 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
 import React, { useState } from 'react';
-import { StandardDataTable } from '@/shared/components';
+import { StandardDataTable, Select } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import {
   LocationKpiInput,
@@ -421,32 +421,32 @@ export const BranchConsolidationHqView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: '#374151', marginBottom: '4px' }}>
                 방문 회원권 선택
               </label>
-              <select
+              <Select
+                selectSize="sm"
                 value={selectedPassId}
                 onChange={(e) => setSelectedPassId(e.target.value)}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '14px' }}
               >
                 {passes.map((p) => (
                   <option key={p.passId} value={p.passId}>
                     {p.memberName} | {p.homeLocationName} 발급 (잔여 {p.remainingCredits}회)
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div style={{ marginBottom: '20px' }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: '#374151', marginBottom: '4px' }}>
                 현재 방문 지점
               </label>
-              <select
+              <Select
+                selectSize="sm"
                 value={targetLocationId}
                 onChange={(e) => setTargetLocationId(e.target.value)}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '14px' }}
               >
                 {branches.map((b) => (
                   <option key={b.locationId} value={b.locationId}>{b.locationName}</option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <button

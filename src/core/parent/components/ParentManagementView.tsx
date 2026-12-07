@@ -22,7 +22,7 @@ import { AccountStatusBadge } from '@/core/accounts/AccountStatusBadge';
 import { StorageService } from '@/services/storage';
 import type { Parent } from '@/types/customer';
 import { formatPhone, getLevelColor } from '@/utils/formatters';
-import { PageHeader, FilterBar, SearchField, EmptyState } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, EmptyState, Select } from '@/shared/components';
 import { Modal } from '@/shared/components/ui/Modal';
 import {
   UserSquare2,
@@ -459,11 +459,11 @@ export const ParentManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 연결할 {customerLabel} (자녀) *
               </label>
-              <select
+              <Select
                 required
                 value={formData.studentId}
                 onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] bg-white focus:ring-2 focus:ring-slate-900 font-bold"
+                className="bg-white font-bold"
               >
                 <option value="">{customerLabel} 선택</option>
                 {activeStudents.map((s) => (
@@ -471,13 +471,13 @@ export const ParentManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
                     {s.name} ({s.studentNumber || s.phone || '재원'})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 관계 *
               </label>
-              <select
+              <Select
                 value={formData.relationship}
                 onChange={(e) =>
                   setFormData({
@@ -485,12 +485,12 @@ export const ParentManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
                     relationship: e.target.value as GuardianRelationship,
                   })
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] bg-white focus:ring-2 focus:ring-slate-900 font-semibold"
+                className="bg-white font-semibold"
               >
                 <option value="mother">어머니</option>
                 <option value="father">아버지</option>
                 <option value="other">조모 / 조부 / 기타 보호자</option>
-              </select>
+              </Select>
             </div>
           </div>
 

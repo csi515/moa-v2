@@ -3,6 +3,7 @@ import { FormEvent, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import type { ConsultationSubmission } from '@/core/public/types';
 import { publicOrgService } from './services/publicOrgService';
+import { Textarea } from '@/shared/components/ui';
 
 interface ConsultationFormProps {
   organizationId: string;
@@ -118,11 +119,10 @@ export function ConsultationForm({
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">상담 내용</label>
-              <textarea
+              <Textarea
                 value={consultForm.message}
                 onChange={(e) => setConsultForm({ ...consultForm, message: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
                 placeholder="상담하고 싶은 내용을 적어 주세요"
               />
             </div>

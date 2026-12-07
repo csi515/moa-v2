@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { getIndustryLabel } from '@/core/industry/types';
+import { AlertBanner, Textarea } from '@/shared/components/ui';
 import * as joinRequestService from '../services/joinRequestService';
 
 interface TeacherJoinFlowProps {
@@ -122,10 +123,10 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
           </div>
 
           {hasApprovedRequest && (
-            <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-sm text-emerald-800 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <AlertBanner variant="success" className="mb-4 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 inline mr-1.5" />
               <span>가입 승인이 완료되었습니다. 페이지를 새로고침해 주세요.</span>
-            </div>
+            </AlertBanner>
           )}
 
           {pendingRequests.length > 0 && (
@@ -216,12 +217,12 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                             <label className="block text-xs font-bold text-slate-600 mb-1.5">
                               신청 메시지 <span className="font-normal text-slate-400">(선택)</span>
                             </label>
-                            <textarea
+                            <Textarea
                               value={requestMessage}
                               onChange={(e) => setRequestMessage(e.target.value)}
                               placeholder="간단한 소개나 근무 희망 사항을 적어주세요"
                               rows={3}
-                              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white resize-none"
+                              className="resize-none"
                             />
                           </div>
                           <button

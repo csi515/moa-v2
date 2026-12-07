@@ -4,6 +4,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { coreScheduleService } from '../services/coreScheduleService';
 
@@ -138,17 +139,16 @@ export const CreateConsultationScheduleModal: FC<CreateConsultationScheduleModal
           </div>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-slate-500">상담 시간</span>
-            <select
+            <Select
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-full px-3 py-2.5 min-h-[44px] text-sm rounded-xl border border-slate-200 bg-slate-50"
             >
               {[15, 20, 30, 45, 60].map((m) => (
                 <option key={m} value={m}>
                   {m}분
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <button

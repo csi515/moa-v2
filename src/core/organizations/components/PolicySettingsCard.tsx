@@ -7,6 +7,7 @@ import {
   FORM_CONTROL_CLASS,
   FormField,
   PageListSkeleton,
+  Select,
   SettingsCard,
 } from '@/shared/components/ui';
 import {
@@ -136,8 +137,7 @@ export const PolicySettingsCard: FC = () => {
               <h4 className="text-xs font-bold text-slate-800">{COPY.allocationSection}</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <FormField label={COPY.overbookLabel}>
-                  <select
-                    className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+                  <Select
                     value={allocation.overbookMode}
                     onChange={(e) =>
                       setAllocation({
@@ -151,11 +151,10 @@ export const PolicySettingsCard: FC = () => {
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FormField>
                 <FormField label={COPY.negativeStockLabel}>
-                  <select
-                    className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+                  <Select
                     value={allocation.negativeStockMode}
                     onChange={(e) =>
                       setAllocation({
@@ -169,7 +168,7 @@ export const PolicySettingsCard: FC = () => {
                         {o.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FormField>
               </div>
               <label className="flex items-center gap-2 min-h-[44px] text-sm text-slate-700">
@@ -203,8 +202,7 @@ export const PolicySettingsCard: FC = () => {
               <h4 className="text-xs font-bold text-slate-800">{COPY.taxSection}</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <FormField label={COPY.taxModeLabel}>
-                  <select
-                    className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+                  <Select
                     value={tax.mode}
                     onChange={(e) =>
                       setTax({ ...tax, mode: e.target.value as TaxMode })
@@ -212,7 +210,7 @@ export const PolicySettingsCard: FC = () => {
                   >
                     <option value="inclusive">{COPY.taxInclusive}</option>
                     <option value="exclusive">{COPY.taxExclusive}</option>
-                  </select>
+                  </Select>
                 </FormField>
                 <FormField label={COPY.taxRateLabel}>
                   <input

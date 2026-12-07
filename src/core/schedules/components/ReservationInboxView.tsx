@@ -4,7 +4,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
-import { PageListSkeleton, StatusBadge, type StatusBadgeTone } from '@/shared/components/ui';
+import { PageListSkeleton, StatusBadge, Textarea, type StatusBadgeTone } from '@/shared/components/ui';
 import type { ReservationDetail, ReservationStatus } from '@/core/schedules/types';
 import {
   Inbox,
@@ -389,12 +389,12 @@ export const ReservationInboxView: React.FC<{
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
                   취소 사유 (선택)
                 </label>
-                <textarea
+                <Textarea
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   rows={3}
                   placeholder="취소 사유를 입력하세요 (고객에게 전달될 수 있습니다)"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
+                  className="resize-none"
                 />
               </div>
 

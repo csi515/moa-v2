@@ -15,7 +15,7 @@ import {
 import type { CustomerJoinRequest, JoinRequestType } from '@/core/customer/joinTypes';
 import { customerJoinService } from './services/customerJoinService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { Modal, PageListSkeleton } from '@/shared/components/ui';
+import { Modal, PageListSkeleton, Textarea } from '@/shared/components/ui';
 
 function getStatusLabel(
   status: string,
@@ -190,11 +190,11 @@ function RequestCard({ request, onApprove, onReject }: RequestCardProps) {
           <p className="text-sm text-slate-600 mb-4">
             반려 사유를 입력해주세요. 신청자에게 전달됩니다.
           </p>
-          <textarea
+          <Textarea
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             rows={4}
-            className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
+            className="resize-none"
             placeholder="예: 현재 신규 회원 모집을 하지 않고 있습니다"
           />
           <div className="flex gap-3 mt-4">

@@ -5,6 +5,7 @@ import {
   FORM_CONTROL_CLASS,
   FormField,
   PageListSkeleton,
+  Select,
   SettingsCard,
 } from '@/shared/components/ui';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
@@ -177,8 +178,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label={COPY.member}>
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
           >
@@ -188,11 +188,10 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
                 {memberLabel(m)}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         <FormField label={COPY.permission}>
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={permission}
             onChange={(e) => setPermission(e.target.value as Permission)}
           >
@@ -201,11 +200,10 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
                 {row.description} ({row.key})
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         <FormField label={COPY.scopeType}>
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={scopeType}
             onChange={(e) => setScopeType(e.target.value as AuthScopeType)}
           >
@@ -214,7 +212,7 @@ export const AuthorizationGrantsCard: FC<Props> = ({ members }) => {
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         {scopeType !== 'organization' ? (
           <FormField label={COPY.scopeId}>

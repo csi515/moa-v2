@@ -4,6 +4,7 @@ import { bulkImportCustomers } from '@/core/customers/bulkImportService';
 import { parseCsvToMatrix } from '@/shared/utils/excelAdapter';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Textarea } from '@/shared/components/ui';
 
 type Row = { name: string; phone: string; memo?: string; line: number; error?: boolean };
 
@@ -98,8 +99,8 @@ export function BulkImportModal({ organizationId, onClose }: Props) {
       }
     >
       <div className="p-4 space-y-3">
-        <textarea
-          className="min-h-32 w-full rounded-lg border p-2 text-sm"
+        <Textarea
+          className="min-h-32"
           placeholder="name,phone,memo (예: 홍길동,01012345678,상담예정)"
           onChange={(event) => parse(event.target.value)}
         />

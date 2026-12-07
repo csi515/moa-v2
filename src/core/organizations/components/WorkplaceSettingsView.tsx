@@ -6,7 +6,9 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { StorageService } from '@/services/storage';
 import {
+  AlertBanner,
   FORM_CONTROL_CLASS,
+  Select,
   SettingsCard,
 } from '@/shared/components/ui';
 import type { AcademySettings, AcademyRoomKind } from '../settingsTypes';
@@ -285,9 +287,9 @@ export const WorkplaceSettingsView: FC = () => {
               {roomCfg.sectionDescription}
             </p>
             {rooms.length === 0 ? (
-              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2.5">
+              <AlertBanner variant="warning">
                 등록된 실이 없습니다. 추가하거나 온보딩에서 설정해 주세요.
-              </p>
+              </AlertBanner>
             ) : (
               <ul className="space-y-2">
                 {rooms.map((room) => (
@@ -302,23 +304,24 @@ export const WorkplaceSettingsView: FC = () => {
                       className={`${FORM_CONTROL_CLASS} flex-1 min-h-[44px]`}
                       placeholder={roomCfg.placeholder}
                     />
-                    <select
-                      value={room.kind}
-                      onChange={(e) =>
-                        updateRoom(room.id, { kind: e.target.value as AcademyRoomKind })
-                      }
-                      className={`${FORM_CONTROL_CLASS} sm:w-32 min-h-[44px]`}
-                    >
-                      {allowedKinds.includes('treatment') && (
-                        <option value="treatment">{ROOM_KIND_LABEL.treatment}</option>
-                      )}
-                      {allowedKinds.includes('classroom') && (
-                        <option value="classroom">{ROOM_KIND_LABEL.classroom}</option>
-                      )}
-                      {allowedKinds.includes('practice') && (
-                        <option value="practice">{ROOM_KIND_LABEL.practice}</option>
-                      )}
-                    </select>
+                    <div className="sm:w-32">
+                      <Select
+                        value={room.kind}
+                        onChange={(e) =>
+                          updateRoom(room.id, { kind: e.target.value as AcademyRoomKind })
+                        }
+                      >
+                        {allowedKinds.includes('treatment') && (
+                          <option value="treatment">{ROOM_KIND_LABEL.treatment}</option>
+                        )}
+                        {allowedKinds.includes('classroom') && (
+                          <option value="classroom">{ROOM_KIND_LABEL.classroom}</option>
+                        )}
+                        {allowedKinds.includes('practice') && (
+                          <option value="practice">{ROOM_KIND_LABEL.practice}</option>
+                        )}
+                      </Select>
+                    </div>
                     <button
                       type="button"
                       onClick={() => removeRoom(room.id)}

@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import type { BookableSchedule, ReservationRequest } from '@/core/schedules/types';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Textarea } from '@/shared/components/ui';
 import { getPublicMyBookingsView } from './publicMyBookingsSlot';
 
 interface ReservationModalProps {
@@ -161,13 +162,13 @@ export function ReservationModal({
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">요청사항 (선택)</label>
-                <textarea
+                <Textarea
                   value={bookingForm.request_message}
                   onChange={(e) =>
                     setBookingForm({ ...bookingForm, request_message: e.target.value })
                   }
                   rows={3}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
+                  className="resize-none"
                   placeholder="궁금한 사항이나 요청사항을 입력하세요"
                 />
               </div>

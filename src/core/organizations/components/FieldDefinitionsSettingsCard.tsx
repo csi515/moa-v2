@@ -9,7 +9,9 @@ import {
   FormField,
   Modal,
   PageListSkeleton,
+  Select,
   SettingsCard,
+  Textarea,
 } from '@/shared/components/ui';
 import { EmptyState, SegmentedControl } from '@/shared/components';
 import type { EntityType } from '@/core/fields/dynamicFieldEngine';
@@ -352,7 +354,7 @@ export const FieldDefinitionsSettingsCard: FC = () => {
             />
           </FormField>
           <FormField label={COPY.typeLabel}>
-            <select
+            <Select
               value={editor.dataType}
               onChange={(e) =>
                 setEditor((prev) => ({
@@ -360,14 +362,13 @@ export const FieldDefinitionsSettingsCard: FC = () => {
                   dataType: e.target.value as FieldDataType,
                 }))
               }
-              className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
             >
               {FIELD_DATA_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <label className="flex items-center gap-2 min-h-[44px] text-sm text-slate-700">
             <input
@@ -391,14 +392,14 @@ export const FieldDefinitionsSettingsCard: FC = () => {
           </FormField>
           {editor.dataType === 'select' && (
             <FormField label={COPY.optionsLabel}>
-              <textarea
+              <Textarea
                 value={editor.optionsText}
                 onChange={(e) =>
                   setEditor((prev) => ({ ...prev, optionsText: e.target.value }))
                 }
                 placeholder={COPY.optionsPlaceholder}
                 rows={4}
-                className={`${FORM_CONTROL_CLASS} min-h-[96px]`}
+                className="min-h-[96px]"
               />
             </FormField>
           )}

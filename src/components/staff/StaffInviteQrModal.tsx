@@ -17,6 +17,7 @@ import { shareLink } from "@/core/utils/shareLink";
 import { issueStaffInviteToken } from "@/core/staff/services/issueStaffInviteToken";
 import type { TenantRoleRecord } from "@/pages/settings/RolesPage";
 import { Modal } from "@/shared/components/ui/Modal";
+import { AlertBanner, Select } from "@/shared/components/ui";
 
 export interface StaffInviteQrModalProps {
   isOpen: boolean;
@@ -212,10 +213,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
 
         {/* 에러 메시지 */}
         {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2 text-rose-700 text-xs font-medium">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{errorMsg}</span>
-          </div>
+          <AlertBanner variant="error">{errorMsg}</AlertBanner>
         )}
 
         <div className="space-y-5">
@@ -225,26 +223,27 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
               부여할 직급 선택
             </label>
             {roles.length === 0 ? (
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+              <AlertBanner variant="warning" className="p-4">
                 등록된 커스텀 직급이 없습니다. 먼저 직급을 생성해주세요.
-              </div>
+              </AlertBanner>
             ) : (
               <div className="space-y-2">
-                <select
+                <Select
+                  selectSize="lg"
                   value={selectedRoleId}
                   onChange={(e) => {
                     setSelectedRoleId(e.target.value);
                     setTokenRecord(null); // 직급 변경 시 QR 재발급 유도
                   }}
                   disabled={loading}
-                  className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition"
+                  className="bg-white font-semibold"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name} (권한 {r.permissions?.length || 0}개)
                     </option>
                   ))}
-                </select>
+                </Select>
                 <p className="text-xs text-slate-400">
                   직원이 QR을 스캔하고 가입/수락하면 위 직급의 권한이 즉시 부여됩니다.
                 </p>

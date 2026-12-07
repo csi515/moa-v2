@@ -3,6 +3,7 @@ import { todayIsoLocal } from '@/shared/utils/localDate';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PracticeRoomStatusGrid } from './components/PracticeRoomStatusGrid';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { AlertBanner, Select } from '@/shared/components/ui';
 import {
   practiceRoomReservationService,
   seoulDateFromIso,
@@ -146,14 +147,10 @@ export function CustomerPracticeRoomView({ organizationId }: { organizationId: s
   return (
     <div className="space-y-4">
       {error && (
-        <p className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">
-          {error}
-        </p>
+        <AlertBanner variant="error">{error}</AlertBanner>
       )}
       {success && (
-        <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
-          {success}
-        </p>
+        <AlertBanner variant="success">{success}</AlertBanner>
       )}
 
       {rooms.length === 0 ? (
@@ -196,17 +193,19 @@ export function CustomerPracticeRoomView({ organizationId }: { organizationId: s
             </p>
             <label className="block text-xs font-semibold text-slate-700">
               연습실
-              <select
-                value={selectedRoom?.id || ''}
-                onChange={(e) => setRoomId(e.target.value)}
-                className="mt-1 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold min-h-[44px]"
-              >
-                {rooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} ({String(r.open_time).slice(0, 5)}–{String(r.close_time).slice(0, 5)})
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <Select
+                  value={selectedRoom?.id || ''}
+                  onChange={(e) => setRoomId(e.target.value)}
+                  className="text-xs font-bold"
+                >
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} ({String(r.open_time).slice(0, 5)}–{String(r.close_time).slice(0, 5)})
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block text-xs font-semibold text-slate-700">

@@ -6,7 +6,7 @@ import { useModuleLabels } from '@/core/labels';
 import { StorageService } from '@/services/storage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { PageHeader, EmptyState, Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS, FilterTabs, FilterBar, SearchField } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, FilterTabs, FilterBar, SearchField, Select, Textarea } from '@/shared/components/ui';
 import { Calendar } from 'lucide-react';
 import {
   SHUTTLE_DIRECTION_LABEL,
@@ -333,11 +333,10 @@ export const ShuttleRideRequestView: FC = () => {
       >
         <form onSubmit={handleSave} className="space-y-4 p-5">
           <FormField label={labels.customer.singular} required>
-            <select
+            <Select
               required
               value={form.studentId}
               onChange={(e) => applyStudentAddress(e.target.value)}
-              className={FORM_CONTROL_CLASS}
               disabled={Boolean(editing)}
             >
               {students.map((s) => (
@@ -345,23 +344,22 @@ export const ShuttleRideRequestView: FC = () => {
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="운행 구분" required>
-            <select
+            <Select
               required
               value={form.direction}
               onChange={(e) =>
                 setForm({ ...form, direction: e.target.value as ShuttleDirection })
               }
-              className={FORM_CONTROL_CLASS}
             >
               {SHUTTLE_DIRECTION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="주소 이름" required>
             <input
@@ -397,11 +395,10 @@ export const ShuttleRideRequestView: FC = () => {
             />
           </FormField>
           <FormField label="메모">
-            <textarea
+            <Textarea
               rows={2}
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
-              className={FORM_CONTROL_CLASS}
               placeholder="예: 오늘만 할머니댁으로 하원"
             />
           </FormField>

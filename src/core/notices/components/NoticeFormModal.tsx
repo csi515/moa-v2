@@ -1,6 +1,6 @@
 import type { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 import { Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, SegmentedControl, Select, Textarea } from '@/shared/components/ui';
 import { FileText, Save, CheckCircle2 } from 'lucide-react';
 import type { ClassItem } from '@/types/classItem';
 import type { Student } from '@/types/customer';
@@ -112,11 +112,10 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
 
       {form.targetMode === 'class' && (
         <FormField label={labels.service.singular} required>
-          <select
+          <Select
             required
             value={form.classId}
             onChange={(e) => setForm({ ...form, classId: e.target.value })}
-            className={FORM_CONTROL_CLASS}
           >
             {classes.length === 0 && (
               <option value="">등록된 {labels.service.singular} 없음</option>
@@ -126,17 +125,16 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       )}
 
       {form.targetMode === 'student' && (
         <FormField label={labels.customer.singular} required>
-          <select
+          <Select
             required
             value={form.studentId}
             onChange={(e) => setForm({ ...form, studentId: e.target.value })}
-            className={FORM_CONTROL_CLASS}
           >
             {students.length === 0 && (
               <option value="">등록된 {labels.customer.singular} 없음</option>
@@ -146,7 +144,7 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
                 {s.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       )}
 
@@ -166,12 +164,11 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
       </FormField>
 
       <FormField label="내용" required>
-        <textarea
+        <Textarea
           required
           rows={6}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          className={FORM_CONTROL_CLASS}
           placeholder={`${labels.contact.singular}에게 전할 내용을 입력하세요`}
         />
       </FormField>
