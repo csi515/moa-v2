@@ -13,7 +13,7 @@ import {
   upsertMealSurveySettings,
 } from '../mealSurveyService';
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
 
 const MealSurveySettingsInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -76,32 +76,35 @@ const MealSurveySettingsInner: React.FC = () => {
         <>
           <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
             <legend className="px-1 text-sm font-medium text-slate-700">제공 식사</legend>
-            {(
-              [
-                ['offerBreakfast', '조식'],
-                ['offerLunch', '중식'],
-                ['offerDinner', '석식'],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
-                <input
-                  type="checkbox"
-                  className="h-5 w-5"
-                  checked={draft[key]}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.checked }))}
-                />
-                {label}
-              </label>
-            ))}
-            <label className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
-              <input
-                type="checkbox"
-                className="h-5 w-5"
-                checked={draft.defaultEating}
-                onChange={(e) => setDraft((prev) => ({ ...prev, defaultEating: e.target.checked }))}
-              />
-              평일 기본 식사(기본 이용)
-            </label>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ['offerBreakfast', '조식'],
+                  ['offerLunch', '중식'],
+                  ['offerDinner', '석식'],
+                ] as const
+              ).map(([key, label]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant={draft[key] ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => setDraft((prev) => ({ ...prev, [key]: !prev[key] }))}
+                  className="min-h-11"
+                >
+                  {draft[key] ? '✓ ' : ''}{label}
+                </Button>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant={draft.defaultEating ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => setDraft((prev) => ({ ...prev, defaultEating: !prev.defaultEating }))}
+              className="min-h-11 w-full justify-start"
+            >
+              {draft.defaultEating ? '✓ ' : ''}평일 기본 식사(기본 이용)
+            </Button>
           </fieldset>
 
           <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
@@ -116,36 +119,39 @@ const MealSurveySettingsInner: React.FC = () => {
               <div key={timeKey} className="grid grid-cols-[1fr_auto] gap-2 items-end">
                 <label className="block text-sm text-slate-700">
                   {label} 마감 시각
-                  <input
+                  <Input
                     type="time"
-                    className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+                    inputSize="sm"
+                    className="mt-1 h-11"
                     value={draft[timeKey]}
                     onChange={(e) => setDraft((prev) => ({ ...prev, [timeKey]: e.target.value }))}
                   />
                 </label>
-                <label className="flex min-h-11 items-center gap-2 text-xs text-slate-600 pb-2">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4"
-                    checked={draft[prevKey]}
-                    onChange={(e) => setDraft((prev) => ({ ...prev, [prevKey]: e.target.checked }))}
-                  />
-                  전일 기준
-                </label>
+                <Button
+                  type="button"
+                  variant={draft[prevKey] ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => setDraft((prev) => ({ ...prev, [prevKey]: !prev[prevKey] }))}
+                  className="min-h-11"
+                >
+                  {draft[prevKey] ? '✓ ' : ''}전일 기준
+                </Button>
               </div>
             ))}
           </fieldset>
         </>
       )}
 
-      <button
+      <Button
         type="button"
+        variant="primary"
+        size="md"
         disabled={saving || loading}
         onClick={() => void handleSave()}
-        className="min-h-11 w-full rounded-lg bg-slate-900 px-4 text-sm font-medium text-white disabled:opacity-50"
+        className="min-h-11 w-full"
       >
         {saving ? '저장 중…' : '저장'}
-      </button>
+      </Button>
     </div>
   );
 };

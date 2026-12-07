@@ -5,6 +5,7 @@ import type { GuardianEnrollmentRequest } from '@/core/parent/services/enrollmen
 import { GUARDIAN_RELATIONSHIP_LABELS } from '@/core/parent/types';
 import { SHARED_CHILD_FIELD_LABELS, type SharedChildField } from '@/core/parent/services/parentChildService';
 import { useModuleLabels } from '@/core/labels';
+import { Button } from '@/shared/components/ui/Button';
 
 function sharedFieldValue(field: SharedChildField, request: GuardianEnrollmentRequest): string {
   if (field === 'display_name') return request.studentName;
@@ -174,20 +175,24 @@ export const GuardianEnrollmentRequestCard: React.FC<{
 
       {request.status === 'pending' && !showRejectForm && (
         <div className="flex gap-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             onClick={() => setShowRejectForm(true)}
             disabled={processing}
-            className="flex-1 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-200 transition-colors min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 min-h-[44px]"
           >
             <XCircle className="w-4 h-4" />
             거절
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             onClick={() => void handleApprove()}
             disabled={processing}
-            className="flex-1 py-2.5 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition-colors min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 min-h-[44px]"
           >
             {processing ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -195,7 +200,7 @@ export const GuardianEnrollmentRequestCard: React.FC<{
               <CheckCircle className="w-4 h-4" />
             )}
             승인
-          </button>
+          </Button>
         </div>
       )}
 
@@ -211,22 +216,26 @@ export const GuardianEnrollmentRequestCard: React.FC<{
             className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl resize-none"
           />
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
               onClick={() => {
                 setShowRejectForm(false);
                 setRejectReason('');
               }}
               disabled={processing}
-              className="flex-1 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl min-h-[44px] disabled:opacity-50"
+              className="flex-1 min-h-[44px]"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="danger"
+              size="md"
               onClick={() => void handleReject()}
               disabled={processing}
-              className="flex-1 py-2.5 bg-rose-600 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 min-h-[44px] disabled:opacity-50"
+              className="flex-1 min-h-[44px]"
             >
               {processing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -234,7 +243,7 @@ export const GuardianEnrollmentRequestCard: React.FC<{
                 <XCircle className="w-4 h-4" />
               )}
               거절 확정
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -19,7 +19,7 @@ import {
   type MealSurveyOverview,
 } from '../mealSurveyService';
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, StandardDataTable } from '@/shared/components/ui';
 
 function overviewSettings(overview: MealSurveyOverview | null): MealSurveySettings {
   if (!overview) return { ...DEFAULT_MEAL_SURVEY_SETTINGS };
@@ -108,9 +108,11 @@ const MealSurveyManageInner: React.FC = () => {
       </header>
 
       <div className="flex items-center gap-2">
-        <button
+        <Button
           type="button"
-          className="min-h-11 min-w-11 rounded-lg border border-slate-200"
+          variant="outline"
+          size="sm"
+          className="min-h-11 min-w-11"
           onClick={() =>
             setAnchor((prev) => {
               const next = new Date(prev);
@@ -121,13 +123,15 @@ const MealSurveyManageInner: React.FC = () => {
           aria-label="이전 주"
         >
           ‹
-        </button>
+        </Button>
         <span className="text-sm font-medium text-slate-800">
           {range.from} ~ {range.to}
         </span>
-        <button
+        <Button
           type="button"
-          className="min-h-11 min-w-11 rounded-lg border border-slate-200"
+          variant="outline"
+          size="sm"
+          className="min-h-11 min-w-11"
           onClick={() =>
             setAnchor((prev) => {
               const next = new Date(prev);
@@ -138,14 +142,16 @@ const MealSurveyManageInner: React.FC = () => {
           aria-label="다음 주"
         >
           ›
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+          variant="outline"
+          size="sm"
+          className="min-h-11"
           onClick={() => setAnchor(new Date())}
         >
           이번 주
-        </button>
+        </Button>
       </div>
 
       {loading && !overview ? (
@@ -154,76 +160,66 @@ const MealSurveyManageInner: React.FC = () => {
         <>
           <section className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-800">일자 × 슬롯 합계</h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="min-w-full text-sm">
-                <thead className="bg-slate-50 text-left text-slate-600">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">날짜</th>
-                    {slots.map((slot) => (
-                      <th key={slot} className="px-3 py-2 font-medium">
-                        {mealSlotLabel(slot)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {dates.map((mealDate) => (
-                    <tr key={mealDate} className={mealDate === toDateKey(new Date()) ? 'bg-amber-50/40' : undefined}>
-                      <td className="whitespace-nowrap px-3 py-2 text-slate-700">{mealDate}</td>
-                      {slots.map((slot) => {
-                        const agg = dayMap.get(responseMapKey(mealDate, slot));
-                        return (
-                          <td key={slot} className="px-3 py-2 text-slate-700">
-                            {agg
-                              ? `식사 ${agg.eating} · 미식 ${agg.skipping} · 미응 ${agg.unset}`
-                              : '—'}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={dates.map((mealDate) => ({ mealDate }))}
+              keyExtractor={(row) => row.mealDate}
+              columns={[
+                {
+                  key: 'mealDate',
+                  header: '날짜',
+                  render: (row) => (
+                    <span className={`whitespace-nowrap text-slate-700 ${row.mealDate === toDateKey(new Date()) ? 'font-bold text-amber-700' : ''}`}>
+                      {row.mealDate}
+                    </span>
+                  ),
+                },
+                ...slots.map((slot) => ({
+                  key: `slot-${slot}`,
+                  header: mealSlotLabel(slot),
+                  render: (row: { mealDate: string }) => {
+                    const agg = dayMap.get(responseMapKey(row.mealDate, slot));
+                    return (
+                      <span className="text-slate-700">
+                        {agg ? `식사 ${agg.eating} · 미식 ${agg.skipping} · 미응 ${agg.unset}` : '—'}
+                      </span>
+                    );
+                  },
+                })),
+              ]}
+            />
           </section>
 
           <section className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-800">멤버별</h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="min-w-full text-sm">
-                <thead className="bg-slate-50 text-left text-slate-600">
-                  <tr>
-                    <th className="sticky left-0 bg-slate-50 px-3 py-2 font-medium">이름</th>
-                    {dates.flatMap((mealDate) =>
-                      slots.map((slot) => (
-                        <th key={`${mealDate}-${slot}`} className="whitespace-nowrap px-2 py-2 font-medium">
-                          {mealDate.slice(5)} {mealSlotLabel(slot)}
-                        </th>
-                      ))
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(overview?.members ?? []).map((member) => (
-                    <tr key={member.member_id}>
-                      <td className="sticky left-0 whitespace-nowrap bg-white px-3 py-2 font-medium text-slate-800">
-                        {member.display_name}
-                      </td>
-                      {dates.flatMap((mealDate) =>
-                        slots.map((slot) => {
-                          const status = memberStatus(member.member_id, mealDate, slot);
-                          return (
-                            <td key={`${mealDate}-${slot}`} className="px-2 py-2 text-center text-xs text-slate-600">
-                              {mealStatusLabel(status)}
-                            </td>
-                          );
-                        })
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={overview?.members ?? []}
+              keyExtractor={(member) => member.member_id}
+              columns={[
+                {
+                  key: 'display_name',
+                  header: '이름',
+                  render: (member) => (
+                    <span className="whitespace-nowrap font-medium text-slate-800">
+                      {member.display_name}
+                    </span>
+                  ),
+                },
+                ...dates.flatMap((mealDate) =>
+                  slots.map((slot) => ({
+                    key: `${mealDate}-${slot}`,
+                    header: `${mealDate.slice(5)} ${mealSlotLabel(slot)}`,
+                    render: (member: { member_id: string; display_name: string }) => {
+                      const status = memberStatus(member.member_id, mealDate, slot);
+                      return (
+                        <span className="text-center text-xs text-slate-600">
+                          {mealStatusLabel(status)}
+                        </span>
+                      );
+                    },
+                  }))
+                ),
+              ]}
+            />
           </section>
         </>
       )}

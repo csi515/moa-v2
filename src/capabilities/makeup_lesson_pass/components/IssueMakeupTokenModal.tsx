@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle, Copy, Check, Ticket, Calendar } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { useAsyncLock, useClipboard } from '@/shared/hooks';
 import {
   assembleMakeupTokenIssueNotice,
@@ -108,39 +109,30 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
               결석 사유 (보강 승인 사유)
             </label>
             <div className="grid grid-cols-3 gap-2">
-              <button
+              <Button
                 type="button"
+                variant={originReason === 'advance_request' ? 'primary' : 'outline'}
+                size="sm"
                 onClick={() => setOriginReason('advance_request')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
-                  originReason === 'advance_request'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
               >
                 사전 연락
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={originReason === 'absence' ? 'primary' : 'outline'}
+                size="sm"
                 onClick={() => setOriginReason('absence')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
-                  originReason === 'absence'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
               >
                 병결·입원
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={originReason === 'instructor_cancel' ? 'primary' : 'outline'}
+                size="sm"
                 onClick={() => setOriginReason('instructor_cancel')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
-                  originReason === 'instructor_cancel'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
               >
                 센터 사정
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -168,21 +160,23 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
 
           {/* 액션 버튼 */}
           <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant="primary"
+              size="sm"
               disabled={isLocked}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
             >
               <Ticket className="w-3.5 h-3.5" />
               {isLocked ? '발급 중...' : '보강권 발급 (1회)'}
-            </button>
+            </Button>
           </div>
         </form>
       ) : (
@@ -209,10 +203,11 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
               <span className="text-xs font-bold text-slate-700">
                 학부모 전송용 안내 템플릿
               </span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleCopyNotice}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -225,7 +220,7 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
                     <span>카톡 문구 복사</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] text-slate-700 whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">
               {assembleMakeupTokenIssueNotice({
@@ -239,13 +234,14 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
           </div>
 
           <div className="pt-2 flex justify-end">
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={onClose}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-900 transition-colors cursor-pointer"
             >
               확인 완료
-            </button>
+            </Button>
           </div>
         </div>
       )}

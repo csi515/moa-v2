@@ -5,7 +5,7 @@ import {
   calculateJournalStats,
   type LearningJournal,
 } from '../domain/learningJournalEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
 
 export const LearningJournalFeedView: React.FC = () => {
   const { query } = useList<LearningJournal>({
@@ -78,12 +78,14 @@ export const LearningJournalFeedView: React.FC = () => {
             회원별 수업 진도, 연습 과제, 칭찬 코멘트를 작성하고 모바일 포털 피드로 실시간 소통합니다.
           </p>
         </div>
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium text-sm shadow-sm transition"
         >
           + 새 수업 일지 작성
-        </button>
+        </Button>
       </div>
 
       {/* 요약 통계 3대 카드 */}
@@ -150,89 +152,91 @@ export const LearningJournalFeedView: React.FC = () => {
       </div>
 
       {/* 새 일지 작성 모달 */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">새 수업 일지 작성</h3>
-            <form onSubmit={handleCreate} className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">회원/고객 이름</label>
-                  <input
-                    type="text"
-                    required
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    placeholder="예: 김민지"
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">수업 일자</label>
-                  <input
-                    type="date"
-                    required
-                    value={lessonDate}
-                    onChange={(e) => setLessonDate(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">일지 제목</label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="예: 체르니 100번 5번곡 양손 밸런스 지도"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">수업 내용 및 칭찬 피드백</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="오늘 집중 지도한 내용과 고객/회원의 성장 포인트를 입력해주세요."
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">보충 연습 과제 (선택)</label>
-                <input
-                  type="text"
-                  value={homework}
-                  onChange={(e) => setHomework(e.target.value)}
-                  placeholder="예: 하루 15분씩 메트로놈 80에 맞춰 오른손 연습"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-medium"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 text-sm font-medium"
-                >
-                  발행 및 피드 전송
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="새 수업 일지 작성"
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCreate} className="space-y-3 text-sm">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">회원/고객 이름</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                required
+                value={studentName}
+                onChange={(e) => setStudentName(e.target.value)}
+                placeholder="예: 김민지"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">수업 일자</label>
+              <Input
+                type="date"
+                inputSize="sm"
+                required
+                value={lessonDate}
+                onChange={(e) => setLessonDate(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">일지 제목</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예: 체르니 100번 5번곡 양손 밸런스 지도"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">수업 내용 및 칭찬 피드백</label>
+            <textarea
+              required
+              rows={4}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="오늘 집중 지도한 내용과 고객/회원의 성장 포인트를 입력해주세요."
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">보충 연습 과제 (선택)</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              value={homework}
+              onChange={(e) => setHomework(e.target.value)}
+              placeholder="예: 하루 15분씩 메트로놈 80에 맞춰 오른손 연습"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => setIsModalOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+            >
+              발행 및 피드 전송
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

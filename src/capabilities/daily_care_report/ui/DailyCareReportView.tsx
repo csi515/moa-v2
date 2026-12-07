@@ -11,7 +11,7 @@ import {
   type MealStatus,
   type PottyStatus,
 } from '../domain/dailyCareReportEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
 
 export const DailyCareReportView: React.FC = () => {
   const { t } = useTerminology();
@@ -129,13 +129,14 @@ export const DailyCareReportView: React.FC = () => {
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#1E3A8A' }}>
               🖼️ [{selectedPreviewLog.subjectName}] 모바일 0원 SVG 알림장 카드
             </h3>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setSelectedPreviewLog(null)}
-              style={{ background: 'none', border: 'none', color: '#6B7280', cursor: 'pointer', fontSize: '16px' }}
             >
               ✕
-            </button>
+            </Button>
           </div>
           <div
             style={{ maxWidth: '480px', margin: '0 auto' }}
@@ -145,37 +146,23 @@ export const DailyCareReportView: React.FC = () => {
       )}
 
       {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px' }}>
-        <button
+      <div className="flex gap-2 border-b border-slate-200 mb-5 pb-2">
+        <Button
           type="button"
+          variant={activeTab === 'logs' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('logs')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'logs' ? 600 : 400,
-            borderBottom: activeTab === 'logs' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'logs' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           오늘의 알림장 ({logs.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={activeTab === 'create' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('create')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'create' ? 600 : 400,
-            borderBottom: activeTab === 'create' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'create' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           + 새 알림장 작성
-        </button>
+        </Button>
       </div>
 
       {activeTab === 'logs' ? (
@@ -239,39 +226,23 @@ export const DailyCareReportView: React.FC = () => {
                   )}
 
                   <div style={{ display: 'flex', gap: '8px', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #F3F4F6' }}>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleCopyMessage(item)}
-                      style={{
-                        flex: 1,
-                        padding: '6px 10px',
-                        backgroundColor: '#F3F4F6',
-                        color: '#1F2937',
-                        border: '1px solid #D1D5DB',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                      }}
+                      className="flex-1"
                     >
                       📋 알림장 복사
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setSelectedPreviewLog(item)}
-                      style={{
-                        padding: '6px 12px',
-                        backgroundColor: '#EFF6FF',
-                        color: '#1D4ED8',
-                        border: '1px solid #BFDBFE',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                      }}
                     >
                       🖼️ SVG 보기
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -297,19 +268,13 @@ export const DailyCareReportView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               대상 이름 ({customerTerm})
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
               placeholder="예: 초코, 이도윤"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -364,30 +329,25 @@ export const DailyCareReportView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 수면/낮잠 시간 (분)
               </label>
-              <input
+              <Input
                 type="number"
+                inputSize="sm"
                 value={napMinutes}
                 onChange={(e) => setNapMinutes(Number(e.target.value))}
                 min={0}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#374151', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={medicationGiven}
-                  onChange={(e) => setMedicationGiven(e.target.checked)}
-                />
-                💊 요청 약 복용/투약 완료
-              </label>
+              <Button
+                type="button"
+                variant={medicationGiven ? 'primary' : 'outline'}
+                size="sm"
+                onClick={() => setMedicationGiven((prev) => !prev)}
+                className="justify-start"
+              >
+                {medicationGiven ? '✓ ' : ''}💊 요청 약 복용/투약 완료
+              </Button>
             </div>
           </div>
 
@@ -410,23 +370,15 @@ export const DailyCareReportView: React.FC = () => {
             />
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={isCreating}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              borderRadius: '6px',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="w-full"
           >
             {isCreating ? '저장 중...' : '알림장 저장 및 발행'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

@@ -16,6 +16,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, StatusBadge } from '@/shared/components/ui';
 import {
   calculateCurriculumProgress,
   evaluateLevelAdvancement,
@@ -215,26 +216,22 @@ export function CurriculumProgressManagementView() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            type="button"
+            variant={activeTab === 'progress' ? 'primary' : 'secondary'}
+            size="md"
             onClick={() => setActiveTab('progress')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              activeTab === 'progress'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
           >
             단원별 진도 체크
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant={activeTab === 'reports' ? 'primary' : 'secondary'}
+            size="md"
             onClick={() => setActiveTab('reports')}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              activeTab === 'reports'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
           >
             월간 성장 리포트
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -242,16 +239,14 @@ export function CurriculumProgressManagementView() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* 학생 목록 사이드바 */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
-              type="text"
-              placeholder="회원/학습자 검색..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
+          <Input
+            type="text"
+            inputSize="sm"
+            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            placeholder="회원/학습자 검색..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
 
           <div className="space-y-1.5">
             {filteredStudents.map((std) => {
@@ -260,10 +255,18 @@ export function CurriculumProgressManagementView() {
               const summary = calculateCurriculumProgress(stdItems, progressRecords[std.id] || []);
 
               return (
-                <button
+                <div
                   key={std.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedStudentId(std.id)}
-                  className={`w-full text-left p-3 rounded-xl transition-all flex items-center justify-between ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedStudentId(std.id);
+                    }
+                  }}
+                  className={`w-full text-left p-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
                     isSelected
                       ? 'bg-slate-50 border border-slate-200 text-slate-900 shadow-xs'
                       : 'hover:bg-slate-50 text-slate-700 border border-transparent'
@@ -281,7 +284,7 @@ export function CurriculumProgressManagementView() {
                   <div className="text-right">
                     <span className="text-xs font-bold text-slate-800">{summary.progressPercent}%</span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -302,13 +305,15 @@ export function CurriculumProgressManagementView() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={handleEvaluateAdvancement}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>승급·급수 심사 평가</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -347,16 +352,16 @@ export function CurriculumProgressManagementView() {
                     const record = currentStudentProgress.find((p) => p.curriculumItemId === item.id);
                     const status = record?.status || 'not_started';
 
-                    let badgeColor = 'bg-slate-100 text-slate-600';
+                    let badgeStatus: 'neutral' | 'info' | 'success' | 'brand' = 'neutral';
                     let statusLabel = '시작 전';
                     if (status === 'in_progress') {
-                      badgeColor = 'bg-blue-50 text-blue-700 border border-blue-200';
+                      badgeStatus = 'info';
                       statusLabel = '학습 중';
                     } else if (status === 'completed') {
-                      badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                      badgeStatus = 'success';
                       statusLabel = '완료';
                     } else if (status === 'mastered') {
-                      badgeColor = 'bg-slate-50 text-slate-700 border border-slate-200';
+                      badgeStatus = 'brand';
                       statusLabel = '★ 마스터';
                     }
 
@@ -370,9 +375,9 @@ export function CurriculumProgressManagementView() {
                             <span className="text-xs font-bold text-slate-400">#{item.sortOrder}</span>
                             <p className="text-sm font-semibold text-slate-800">{item.title}</p>
                             {item.required && (
-                              <span className="px-1.5 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-bold rounded">
+                              <StatusBadge status="danger" size="sm">
                                 필수
-                              </span>
+                              </StatusBadge>
                             )}
                           </div>
                           {record?.completedAt && (
@@ -380,12 +385,17 @@ export function CurriculumProgressManagementView() {
                           )}
                         </div>
 
-                        <button
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleToggleItemStatus(item.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${badgeColor}`}
+                          className="p-0"
                         >
-                          {statusLabel}
-                        </button>
+                          <StatusBadge status={badgeStatus} size="sm">
+                            {statusLabel}
+                          </StatusBadge>
+                        </Button>
                       </div>
                     );
                   })}
@@ -400,41 +410,46 @@ export function CurriculumProgressManagementView() {
                   <h2 className="text-lg font-bold text-slate-900">{currentStudent.name} 월간 성장 리포트</h2>
                   <p className="text-xs text-slate-500">출결 및 단원 완료 지표를 바탕으로 리포트를 발행합니다.</p>
                 </div>
-                <button
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={handlePublishReport}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-all"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>학부모 포털 발행</span>
-                </button>
+                </Button>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                   <label className="text-[11px] font-bold text-slate-400 uppercase">대상 월</label>
-                  <input
+                  <Input
                     type="text"
+                    inputSize="sm"
                     value={reportInput.yearMonth}
                     onChange={(e) => setReportInput({ ...reportInput, yearMonth: e.target.value })}
-                    className="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-sm font-bold text-slate-800"
+                    className="mt-1 font-bold text-slate-800"
                   />
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                   <label className="text-[11px] font-bold text-slate-400 uppercase">출석률 (%)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={reportInput.attendanceRate}
                     onChange={(e) => setReportInput({ ...reportInput, attendanceRate: Number(e.target.value) })}
-                    className="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-sm font-bold text-slate-800"
+                    className="mt-1 font-bold text-slate-800"
                   />
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                   <label className="text-[11px] font-bold text-slate-400 uppercase">연습 시간 (분)</label>
-                  <input
+                  <Input
                     type="number"
+                    inputSize="sm"
                     value={reportInput.practiceMinutes}
                     onChange={(e) => setReportInput({ ...reportInput, practiceMinutes: Number(e.target.value) })}
-                    className="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-sm font-bold text-slate-800"
+                    className="mt-1 font-bold text-slate-800"
                   />
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">

@@ -7,7 +7,7 @@ import {
   type MakeupToken,
   type MakeupSlot,
 } from '../domain/makeupLessonEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 
 export const MakeupLessonPassView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tokens' | 'slots' | 'issue'>('tokens');
@@ -115,52 +115,31 @@ export const MakeupLessonPassView: React.FC = () => {
       )}
 
       {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px' }}>
-        <button
+      <div className="flex gap-2 border-b border-slate-200 mb-5 pb-2">
+        <Button
           type="button"
+          variant={activeTab === 'tokens' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('tokens')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'tokens' ? 600 : 400,
-            borderBottom: activeTab === 'tokens' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'tokens' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           보강권 현황 ({tokens.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={activeTab === 'slots' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('slots')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'slots' ? 600 : 400,
-            borderBottom: activeTab === 'slots' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'slots' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           보강 잔여 슬롯 ({slots.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={activeTab === 'issue' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('issue')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'issue' ? 600 : 400,
-            borderBottom: activeTab === 'issue' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'issue' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           + 보강권 수동 발급
-        </button>
+        </Button>
       </div>
 
       {/* 1. 보강권 현황 */}
@@ -181,73 +160,65 @@ export const MakeupLessonPassView: React.FC = () => {
               현재 발급된 보강권이 없습니다.
             </div>
           ) : (
-            <div style={{ overflowX: 'auto', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid #E5E7EB' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
-                  <tr>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>회원/고객</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>발생 사유</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>결석일</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>만료 예정일</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>남은 기한</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>상태</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tokens.map((tok) => {
+            <StandardDataTable
+              data={tokens}
+              keyExtractor={(tok) => tok.id}
+              emptyTitle="현재 발급된 보강권이 없습니다."
+              columns={[
+                {
+                  key: 'studentName',
+                  header: '회원/고객',
+                  render: (tok) => <span className="font-medium text-slate-900">{tok.studentName}</span>,
+                },
+                {
+                  key: 'originReason',
+                  header: '발생 사유',
+                  render: (tok) => (
+                    <span className="text-slate-600">
+                      {tok.originReason === 'absence'
+                        ? '결석'
+                        : tok.originReason === 'advance_request'
+                        ? '사전 신청'
+                        : '센터 휴강'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'originDate',
+                  header: '결석일',
+                  render: (tok) => <span className="text-slate-600">{tok.originDate}</span>,
+                },
+                {
+                  key: 'expiresAt',
+                  header: '만료 예정일',
+                  render: (tok) => <span className="text-slate-600">{tok.expiresAt}</span>,
+                },
+                {
+                  key: 'remaining',
+                  header: '남은 기한',
+                  render: (tok) => {
                     const validity = evaluateTokenValidity(tok, currentDateStr);
-                    return (
-                      <tr key={tok.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: 500, color: '#111827' }}>
-                          {tok.studentName}
-                        </td>
-                        <td style={{ padding: '12px 16px', color: '#4B5563' }}>
-                          {tok.originReason === 'absence'
-                            ? '결석'
-                            : tok.originReason === 'advance_request'
-                            ? '사전 신청'
-                            : '센터 휴강'}
-                        </td>
-                        <td style={{ padding: '12px 16px', color: '#4B5563' }}>{tok.originDate}</td>
-                        <td style={{ padding: '12px 16px', color: '#4B5563' }}>{tok.expiresAt}</td>
-                        <td style={{ padding: '12px 16px' }}>
-                          {validity.isExpired ? (
-                            <span style={{ color: '#DC2626', fontWeight: 600 }}>만료됨</span>
-                          ) : (
-                            <span style={{ color: '#059669', fontWeight: 500 }}>{validity.daysRemaining}일 남음</span>
-                          )}
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              fontSize: '12px',
-                              fontWeight: 500,
-                              backgroundColor:
-                                tok.status === 'available'
-                                  ? '#DEF7EC'
-                                  : tok.status === 'reserved'
-                                  ? '#E1EFFE'
-                                  : '#F3F4F6',
-                              color:
-                                tok.status === 'available'
-                                  ? '#03543F'
-                                  : tok.status === 'reserved'
-                                  ? '#1E429F'
-                                  : '#4B5563',
-                            }}
-                          >
-                            {tok.status}
-                          </span>
-                        </td>
-                      </tr>
+                    return validity.isExpired ? (
+                      <span className="text-rose-600 font-semibold">만료됨</span>
+                    ) : (
+                      <span className="text-emerald-600 font-medium">{validity.daysRemaining}일 남음</span>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  },
+                },
+                {
+                  key: 'status',
+                  header: '상태',
+                  render: (tok) => (
+                    <StatusBadge
+                      status={tok.status === 'available' ? 'success' : tok.status === 'reserved' ? 'info' : 'neutral'}
+                      size="sm"
+                    >
+                      {tok.status}
+                    </StatusBadge>
+                  ),
+                },
+              ]}
+            />
           )}
         </div>
       )}
@@ -294,23 +265,15 @@ export const MakeupLessonPassView: React.FC = () => {
 
                 {tokens.length > 0 && s.status === 'open' && (
                   <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #F3F4F6' }}>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleCopyNotification(tokens[0], s)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        backgroundColor: '#F3F4F6',
-                        color: '#1F2937',
-                        border: '1px solid #D1D5DB',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                      }}
+                      className="w-full"
                     >
                       📋 [{tokens[0].studentName}] 알림 복사
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -339,19 +302,13 @@ export const MakeupLessonPassView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               회원/대상자 성명
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={selectedStudentName}
               onChange={(e) => setSelectedStudentName(e.target.value)}
               placeholder="예: 홍길동"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -376,23 +333,15 @@ export const MakeupLessonPassView: React.FC = () => {
             </select>
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={isCreatingToken}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              borderRadius: '6px',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="w-full"
           >
             {isCreatingToken ? '발급 처리 중...' : '30일 보강 티켓 즉시 발급'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

@@ -10,6 +10,7 @@ import {
 } from '@/core/parent/services/enrollmentRequestService';
 import { GuardianEnrollmentRequestCard } from './GuardianEnrollmentRequestCard';
 import { useModuleLabels } from '@/core/labels';
+import { Button } from '@/shared/components/ui/Button';
 
 export const GuardianEnrollmentRequestsView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -73,40 +74,31 @@ export const GuardianEnrollmentRequestsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex rounded-xl bg-slate-100 p-1">
-          <button
+        <div className="flex rounded-xl bg-slate-100 p-1 gap-1">
+          <Button
             type="button"
+            variant={filter === 'pending' ? 'primary' : 'ghost'}
+            size="sm"
             onClick={() => setFilter('pending')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              filter === 'pending'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             대기중
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={filter === 'approved' ? 'primary' : 'ghost'}
+            size="sm"
             onClick={() => setFilter('approved')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              filter === 'approved'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             승인됨
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={filter === 'rejected' ? 'primary' : 'ghost'}
+            size="sm"
             onClick={() => setFilter('rejected')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              filter === 'rejected'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
           >
             거절됨
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -19,6 +19,7 @@ import {
   type ExperimentNote,
 } from '../domain/electronicLabNotebookEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal } from '@/shared/components/ui';
 
 const INITIAL_NOTES: ExperimentNote[] = [
   {
@@ -197,13 +198,14 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 shadow-sm"
           >
             <Plus className="h-4 w-4" /> 연구노트 작성
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -211,26 +213,31 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 좌측: 노트 목록 */}
         <div className="lg:col-span-1 space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="실험 번호, 제목, 과제명 검색..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs"
-            />
-          </div>
+          <Input
+            type="text"
+            inputSize="sm"
+            leftIcon={<Search className="h-4 w-4 text-slate-400" />}
+            placeholder="실험 번호, 제목, 과제명 검색..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
 
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {filteredNotes.map((n) => {
               const isSelected = selectedNote?.id === n.id;
               return (
-                <button
+                <div
                   key={n.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedNote(n)}
-                  className={`w-full text-left rounded-xl p-3 border transition-all ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedNote(n);
+                    }
+                  }}
+                  className={`w-full text-left rounded-xl p-3 border transition-all cursor-pointer ${
                     isSelected
                       ? 'border-slate-400 bg-slate-50/40 shadow-sm'
                       : 'border-slate-200 bg-white hover:border-slate-300'
@@ -255,7 +262,7 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
                     <span>{n.projectName || '일반 연구'}</span>
                     <span>{n.authorName}</span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -344,13 +351,15 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
                       서명일시: {selectedNote.authorSignedAt.slice(0, 16).replace('T', ' ')}
                     </div>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={handleAuthorSign}
-                      className="w-full rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 mt-2"
+                      className="w-full mt-2"
                     >
                       작성자 전자서명 실행
-                    </button>
+                    </Button>
                   )}
                 </div>
 
@@ -383,14 +392,16 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
                       )}
                     </div>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       disabled={selectedNote.status !== 'submitted'}
                       onClick={() => setWitnessOpen(true)}
-                      className="w-full rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40 mt-2"
+                      className="w-full mt-2"
                     >
                       목격자 검증 서명 실행
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -404,121 +415,129 @@ export const ElectronicLabNotebookManagementView: React.FC = () => {
       </div>
 
       {/* 신규 연구노트 작성 모달 */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">신규 연구노트 초안 작성</h2>
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="실험 제목 (예: 나노 촉매 전기화학적 활성 측정)"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="연구과제명 (선택)"
-                  value={newProject}
-                  onChange={(e) => setNewProject(e.target.value)}
-                  className="rounded-lg border border-slate-200 p-2 text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="작성자 성명"
-                  value={newAuthor}
-                  onChange={(e) => setNewAuthor(e.target.value)}
-                  className="rounded-lg border border-slate-200 p-2 text-xs"
-                />
-              </div>
-              <textarea
-                placeholder="1. 실험 목적 및 가설"
-                rows={2}
-                value={newObjective}
-                onChange={(e) => setNewObjective(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-              <textarea
-                placeholder="2. 실험 과정 및 사용 시약"
-                rows={3}
-                value={newProtocol}
-                onChange={(e) => setNewProtocol(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-              <textarea
-                placeholder="3. 실험 결과 및 데이터 (선택)"
-                rows={2}
-                value={newResults}
-                onChange={(e) => setNewResults(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setCreateOpen(false)}
-                className="rounded-lg px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleCreateNote}
-                className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                생성
-              </button>
-            </div>
+      <Modal
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="신규 연구노트 초안 작성"
+        maxWidth="lg"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setCreateOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleCreateNote}
+            >
+              생성
+            </Button>
           </div>
+        }
+      >
+        <div className="space-y-2">
+          <Input
+            type="text"
+            inputSize="sm"
+            placeholder="실험 제목 (예: 나노 촉매 전기화학적 활성 측정)"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <Input
+              type="text"
+              inputSize="sm"
+              placeholder="연구과제명 (선택)"
+              value={newProject}
+              onChange={(e) => setNewProject(e.target.value)}
+            />
+            <Input
+              type="text"
+              inputSize="sm"
+              placeholder="작성자 성명"
+              value={newAuthor}
+              onChange={(e) => setNewAuthor(e.target.value)}
+            />
+          </div>
+          <textarea
+            placeholder="1. 실험 목적 및 가설"
+            rows={2}
+            value={newObjective}
+            onChange={(e) => setNewObjective(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 p-2 text-xs"
+          />
+          <textarea
+            placeholder="2. 실험 과정 및 사용 시약"
+            rows={3}
+            value={newProtocol}
+            onChange={(e) => setNewProtocol(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 p-2 text-xs"
+          />
+          <textarea
+            placeholder="3. 실험 결과 및 데이터 (선택)"
+            rows={2}
+            value={newResults}
+            onChange={(e) => setNewResults(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 p-2 text-xs"
+          />
         </div>
-      )}
+      </Modal>
 
       {/* 목격자 검증 서명 모달 */}
-      {witnessOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <UserCheck className="h-5 w-5 text-slate-800" /> 제3자 동료 목격자(Witness) 서명
-            </h2>
-            <p className="text-xs text-slate-500">
-              연구윤리 규정에 따라 작성자 본인은 목격자가 될 수 없습니다. 동료 연구원 또는 지도교수로서 실험 과정과 원본 데이터를 검증하고 전자서명합니다.
-            </p>
-            <div className="space-y-2 pt-2">
-              <input
-                type="text"
-                placeholder="목격자 성명 (예: 박교수, 이박사)"
-                value={witnessName}
-                onChange={(e) => setWitnessName(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-              <textarea
-                placeholder="목격 검증 의견 (예: 측정 데이터 원본 파일 및 수치 검증 완료)"
-                rows={2}
-                value={witnessComment}
-                onChange={(e) => setWitnessComment(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs"
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setWitnessOpen(false)}
-                className="rounded-lg px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleWitnessSign}
-                className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                목격 서명 완료
-              </button>
-            </div>
+      <Modal
+        isOpen={witnessOpen}
+        onClose={() => setWitnessOpen(false)}
+        title="제3자 동료 목격자(Witness) 서명"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setWitnessOpen(false)}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleWitnessSign}
+            >
+              목격 서명 완료
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-slate-500">
+            연구윤리 규정에 따라 작성자 본인은 목격자가 될 수 없습니다. 동료 연구원 또는 지도교수로서 실험 과정과 원본 데이터를 검증하고 전자서명합니다.
+          </p>
+          <div className="space-y-2">
+            <Input
+              type="text"
+              inputSize="sm"
+              placeholder="목격자 성명 (예: 박교수, 이박사)"
+              value={witnessName}
+              onChange={(e) => setWitnessName(e.target.value)}
+            />
+            <textarea
+              placeholder="목격 검증 의견 (예: 측정 데이터 원본 파일 및 수치 검증 완료)"
+              rows={2}
+              value={witnessComment}
+              onChange={(e) => setWitnessComment(e.target.value)}
+              className="w-full rounded-lg border border-slate-200 p-2 text-xs"
+            />
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 };

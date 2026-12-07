@@ -137,21 +137,25 @@ export const BabyFoodCoopManagementView: React.FC = () => {
             </div>
             {babies.length > 0 ? (
               <div className="flex items-center gap-2 text-xs">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setSelectedBabyIds(new Set(babies.map((b) => b.id)))}
                   className="min-h-11 font-semibold text-slate-800 hover:text-slate-900"
                 >
                   {BABY_FOOD_COOP_COPY.selectAll}
-                </button>
+                </Button>
                 <span className="text-slate-300">|</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setSelectedBabyIds(new Set())}
                   className="min-h-11 text-slate-600 hover:text-slate-800"
                 >
                   {BABY_FOOD_COOP_COPY.deselectAll}
-                </button>
+                </Button>
               </div>
             ) : null}
           </div>

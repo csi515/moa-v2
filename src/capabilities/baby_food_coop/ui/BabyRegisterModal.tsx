@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Baby } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { BABY_FOOD_COOP_COPY } from './babyFoodCoopCopy';
 import type { BabyProfile } from './BabyProfileCard';
@@ -64,53 +65,54 @@ export function BabyRegisterModal({ open, onClose, onSubmit }: BabyRegisterModal
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700">아기 이름 *</label>
-          <input
+          <Input
             type="text"
+            inputSize="sm"
             required
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="예: 이로운"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700">출생일 *</label>
-          <input
+          <Input
             type="date"
+            inputSize="sm"
             required
             value={newBirthDate}
             onChange={(e) => setNewBirthDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700">보호자명</label>
-          <input
+          <Input
             type="text"
+            inputSize="sm"
             value={newGuardianName}
             onChange={(e) => setNewGuardianName(e.target.value)}
             placeholder="예: 김보호"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold text-rose-700">알레르기 (쉼표로 구분)</label>
-          <input
+          <Input
             type="text"
+            inputSize="sm"
             value={newAllergiesInput}
             onChange={(e) => setNewAllergiesInput(e.target.value)}
             placeholder="예: 계란알레르기, 우유알레르기"
-            className="w-full rounded-lg border border-rose-300 bg-rose-50/30 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+            className="border-rose-300 bg-rose-50/30 focus:border-rose-500"
           />
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold text-slate-700">태그 (쉼표로 구분)</label>
-          <input
+          <Input
             type="text"
+            inputSize="sm"
             value={newTagsInput}
             onChange={(e) => setNewTagsInput(e.target.value)}
             placeholder="예: 중기이유식, 소고기선호"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
         <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">

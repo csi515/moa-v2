@@ -14,6 +14,7 @@ import {
   calculateClassStatistics,
   analyzeStudentExamSubmission,
 } from '../domain/examGradeAnalyticsEngine';
+import { Button, Modal } from '@/shared/components/ui';
 
 export function ExamGradeAnalyticsManagementView() {
   const [submissions, setSubmissions] = useState<StudentExamSubmission[]>([
@@ -161,13 +162,15 @@ export function ExamGradeAnalyticsManagementView() {
                     </div>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() => setSelectedStudent(sub)}
-                    className="px-3 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-xs font-bold shadow-xs self-start sm:self-center"
+                    className="self-start sm:self-center"
                   >
                     상담용 성적표 보기
-                  </button>
+                  </Button>
                 </div>
 
                 {/* 영역별 성취도 막대 게이지 */}
@@ -219,89 +222,78 @@ export function ExamGradeAnalyticsManagementView() {
       </div>
 
       {/* 학부모 상담용 개인 성적표 모달 */}
-      {selectedStudent && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <span className="text-xs text-slate-800 font-bold uppercase tracking-wider">ACADEMIC REPORT</span>
-                <h3 className="font-black text-slate-800 text-lg mt-0.5">
-                  {selectedStudent.studentName} 학생 단원평가 분석표
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedStudent(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(selectedStudent)}
+        onClose={() => setSelectedStudent(null)}
+        title={selectedStudent ? `${selectedStudent.studentName} 학생 단원평가 분석표` : ''}
+        description="ACADEMIC REPORT"
+        maxWidth="lg"
+        footer={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            onClick={() => setSelectedStudent(null)}
+            className="w-full"
+          >
+            확인 완료
+          </Button>
+        }
+      >
+        {selectedStudent && (() => {
+          const analysis = analyzeStudentExamSubmission(selectedStudent, submissions);
 
-            {(() => {
-              const analysis = analyzeStudentExamSubmission(selectedStudent, submissions);
-
-              return (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3.5 rounded-2xl text-center">
-                    <div>
-                      <div className="text-[11px] text-slate-400">획득 총점</div>
-                      <div className="text-lg font-black text-slate-800 mt-0.5">{selectedStudent.totalScore}점</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-400">반 석차</div>
-                      <div className="text-lg font-black text-slate-800 mt-0.5">{analysis.rank}위 ({analysis.percentileRank}%)</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-400">반 평균 대비</div>
-                      <div className="text-lg font-black text-emerald-600 mt-0.5">
-                        {selectedStudent.totalScore >= stats.classAverage ? `+${selectedStudent.totalScore - stats.classAverage}점` : `${selectedStudent.totalScore - stats.classAverage}점`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-slate-700">영역별 세부 득점률 및 취약점 진단</div>
-                    <div className="space-y-2">
-                      {selectedStudent.categoryBreakdowns.map((cat) => (
-                        <div key={cat.category} className="p-2.5 bg-slate-50/70 rounded-xl text-xs space-y-1">
-                          <div className="flex justify-between font-semibold text-slate-700">
-                            <span>{cat.category}</span>
-                            <span>{cat.earnedScore}점 / {cat.maxScore}점 ({cat.percentage}%)</span>
-                          </div>
-                          <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${
-                                cat.percentage < 70 ? 'bg-rose-500' : 'bg-slate-900'
-                              }`}
-                              style={{ width: `${cat.percentage}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-slate-900 leading-relaxed">
-                    <strong>학습 처방 코멘트:</strong> {selectedStudent.studentName} 학생은 
-                    <strong className="text-slate-700"> '{analysis.strongestCategory.category}'</strong> 영역에서 
-                    {analysis.strongestCategory.percentage}%의 높은 정답률을 보였으나, 
-                    <strong className="text-rose-700"> '{analysis.weakestCategory.category}'</strong> 영역의 개념 응용 보강이 추천됩니다.
+          return (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3.5 rounded-2xl text-center">
+                <div>
+                  <div className="text-[11px] text-slate-400">획득 총점</div>
+                  <div className="text-lg font-black text-slate-800 mt-0.5">{selectedStudent.totalScore}점</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-slate-400">반 석차</div>
+                  <div className="text-lg font-black text-slate-800 mt-0.5">{analysis.rank}위 ({analysis.percentileRank}%)</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-slate-400">반 평균 대비</div>
+                  <div className="text-lg font-black text-emerald-600 mt-0.5">
+                    {selectedStudent.totalScore >= stats.classAverage ? `+${selectedStudent.totalScore - stats.classAverage}점` : `${selectedStudent.totalScore - stats.classAverage}점`}
                   </div>
                 </div>
-              );
-            })()}
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setSelectedStudent(null)}
-              className="w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800"
-            >
-              확인 완료
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="space-y-2">
+                <div className="text-xs font-bold text-slate-700">영역별 세부 득점률 및 취약점 진단</div>
+                <div className="space-y-2">
+                  {selectedStudent.categoryBreakdowns.map((cat) => (
+                    <div key={cat.category} className="p-2.5 bg-slate-50/70 rounded-xl text-xs space-y-1">
+                      <div className="flex justify-between font-semibold text-slate-700">
+                        <span>{cat.category}</span>
+                        <span>{cat.earnedScore}점 / {cat.maxScore}점 ({cat.percentage}%)</span>
+                      </div>
+                      <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            cat.percentage < 70 ? 'bg-rose-500' : 'bg-slate-900'
+                          }`}
+                          style={{ width: `${cat.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-slate-900 leading-relaxed">
+                <strong>학습 처방 코멘트:</strong> {selectedStudent.studentName} 학생은{' '}
+                <strong className="text-slate-700">'{analysis.strongestCategory.category}'</strong> 영역에서{' '}
+                {analysis.strongestCategory.percentage}%의 높은 정답률을 보였으나,{' '}
+                <strong className="text-rose-700">'{analysis.weakestCategory.category}'</strong> 영역의 개념 응용 보강이 추천됩니다.
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

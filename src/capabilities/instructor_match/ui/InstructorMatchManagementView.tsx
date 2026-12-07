@@ -14,6 +14,7 @@ import {
 import { InstructorProfile } from '../domain/instructorMatchEngine';
 import { InstructorProfileModal } from './InstructorProfileModal';
 import { InstructorPrintableLeaflet } from './InstructorPrintableLeaflet';
+import { Button } from '@/shared/components/ui/Button';
 
 const SAMPLE_INSTRUCTORS: InstructorProfile[] = [
   {
@@ -144,17 +145,19 @@ export const InstructorMatchManagementView: React.FC = () => {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           onClick={() => {
             setEditingInstructor(null);
             setIsModalOpen(true);
           }}
-          className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+          className="shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>신규 강사 스펙 등록</span>
-        </button>
+        </Button>
       </div>
 
       {/* 강사 프로필 카드 그리드 */}
@@ -227,26 +230,30 @@ export const InstructorMatchManagementView: React.FC = () => {
 
             {/* 카드 액션 버튼 바 */}
             <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setEditingInstructor(inst);
                   setIsModalOpen(true);
                 }}
-                className="flex-1 py-2 px-3 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-100 font-semibold text-xs flex items-center justify-center gap-1 transition-colors"
+                className="flex-1"
               >
                 <Edit className="w-3.5 h-3.5" />
                 <span>스펙 수정</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={() => setSelectedInstructorForLeaflet(inst)}
-                className="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow-xs transition-colors"
+                className="flex-1"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>A4 인쇄 / 모바일</span>
-              </button>
+              </Button>
             </div>
           </div>
         ))}

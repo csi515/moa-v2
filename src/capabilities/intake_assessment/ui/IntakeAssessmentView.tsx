@@ -4,7 +4,7 @@ import {
   assembleIntakeSummaryCard,
   type IntakeSubmission,
 } from '../domain/intakeAssessmentEngine';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 
 export const IntakeAssessmentView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'submissions' | 'new'>('submissions');
@@ -105,50 +105,37 @@ export const IntakeAssessmentView: React.FC = () => {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ color: '#38BDF8', fontWeight: 'bold' }}>✓ 클립보드 복사됨 (카톡/메모에 붙여넣기 가능)</span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setSummaryPreview(null)}
-              style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
             >
               닫기 ✕
-            </button>
+            </Button>
           </div>
           {summaryPreview}
         </div>
       )}
 
       {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E5E7EB', marginBottom: '20px' }}>
-        <button
+      <div className="flex gap-2 border-b border-slate-200 mb-5 pb-2">
+        <Button
           type="button"
+          variant={activeTab === 'submissions' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('submissions')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'submissions' ? 600 : 400,
-            borderBottom: activeTab === 'submissions' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'submissions' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           제출된 문진표 ({submissions.length})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={activeTab === 'new' ? 'primary' : 'ghost'}
+          size="sm"
           onClick={() => setActiveTab('new')}
-          style={{
-            padding: '10px 16px',
-            fontSize: '14px',
-            fontWeight: activeTab === 'new' ? 600 : 400,
-            borderBottom: activeTab === 'new' ? '2px solid #2563EB' : 'none',
-            color: activeTab === 'new' ? '#2563EB' : '#6B7280',
-            background: 'none',
-            cursor: 'pointer',
-          }}
         >
           + 신규 문진표 작성
-        </button>
+        </Button>
       </div>
 
       {activeTab === 'submissions' ? (
@@ -168,87 +155,69 @@ export const IntakeAssessmentView: React.FC = () => {
               등록된 사전 문진표가 없습니다.
             </div>
           ) : (
-            <div style={{ overflowX: 'auto', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid #E5E7EB' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
-                  <tr>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>고객명</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>연락처</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>위험 감지 여부</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>주의 이력 플래그</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>작성일</th>
-                    <th style={{ padding: '12px 16px', fontWeight: 600 }}>액션</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {submissions.map((sub) => (
-                    <tr key={sub.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                      <td style={{ padding: '12px 16px', fontWeight: 500, color: '#111827' }}>
-                        {sub.customerName}
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#4B5563' }}>
-                        {sub.customerPhone || '-'}
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        {sub.hasCriticalCondition ? (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              backgroundColor: '#FEE2E2',
-                              color: '#991B1B',
-                            }}
-                          >
-                            🚨 집중 주의
-                          </span>
-                        ) : (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              fontSize: '12px',
-                              fontWeight: 500,
-                              backgroundColor: '#DEF7EC',
-                              color: '#03543F',
-                            }}
-                          >
-                            ✓ 정상
-                          </span>
-                        )}
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#4B5563' }}>
-                        {sub.riskFlags && sub.riskFlags.length > 0 ? sub.riskFlags.join(', ') : '없음'}
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#6B7280' }}>
-                        {sub.createdAt ? sub.createdAt.slice(0, 10) : '-'}
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleShowSummary(sub)}
-                          style={{
-                            padding: '6px 10px',
-                            backgroundColor: '#F3F4F6',
-                            color: '#1F2937',
-                            border: '1px solid #D1D5DB',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          📋 요약 카드
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StandardDataTable
+              data={submissions}
+              keyExtractor={(sub) => sub.id}
+              emptyTitle="등록된 사전 문진표가 없습니다."
+              columns={[
+                {
+                  key: 'customerName',
+                  header: '고객명',
+                  render: (sub) => <span className="font-medium text-slate-900">{sub.customerName}</span>,
+                },
+                {
+                  key: 'customerPhone',
+                  header: '연락처',
+                  render: (sub) => <span className="text-slate-600">{sub.customerPhone || '-'}</span>,
+                },
+                {
+                  key: 'hasCriticalCondition',
+                  header: '위험 감지 여부',
+                  render: (sub) =>
+                    sub.hasCriticalCondition ? (
+                      <StatusBadge status="danger" size="sm">
+                        🚨 집중 주의
+                      </StatusBadge>
+                    ) : (
+                      <StatusBadge status="success" size="sm">
+                        ✓ 정상
+                      </StatusBadge>
+                    ),
+                },
+                {
+                  key: 'riskFlags',
+                  header: '주의 이력 플래그',
+                  render: (sub) => (
+                    <span className="text-slate-600">
+                      {sub.riskFlags && sub.riskFlags.length > 0 ? sub.riskFlags.join(', ') : '없음'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'createdAt',
+                  header: '작성일',
+                  render: (sub) => (
+                    <span className="text-slate-500">
+                      {sub.createdAt ? sub.createdAt.slice(0, 10) : '-'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'actions',
+                  header: '액션',
+                  render: (sub) => (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleShowSummary(sub)}
+                    >
+                      📋 요약 카드
+                    </Button>
+                  ),
+                },
+              ]}
+            />
           )}
         </div>
       ) : (
@@ -270,19 +239,13 @@ export const IntakeAssessmentView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               고객 성함
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="예: 홍길동"
               required
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -290,18 +253,12 @@ export const IntakeAssessmentView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               연락처
             </label>
-            <input
+            <Input
               type="text"
+              inputSize="sm"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="예: 010-1234-5678"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             />
           </div>
 
@@ -331,41 +288,37 @@ export const IntakeAssessmentView: React.FC = () => {
             <div style={{ fontSize: '14px', fontWeight: 600, color: '#991B1B', marginBottom: '8px' }}>
               ⚠️ 주의 요망 병력 체크
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#374151', marginBottom: '6px', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={hasDisc}
-                onChange={(e) => setHasDisc(e.target.checked)}
-              />
-              허리/목 디스크 또는 척추 관절 질환 이력이 있습니다.
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#374151', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={hasAllergy}
-                onChange={(e) => setHasAllergy(e.target.checked)}
-              />
-              약물, 금속, 피부 알레르기 또는 특이 질환이 있습니다.
-            </label>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant={hasDisc ? 'danger' : 'outline'}
+                size="sm"
+                onClick={() => setHasDisc((prev) => !prev)}
+                className="justify-start text-left"
+              >
+                {hasDisc ? '✓ ' : ''}허리/목 디스크 또는 척추 관절 질환 이력이 있습니다.
+              </Button>
+              <Button
+                type="button"
+                variant={hasAllergy ? 'danger' : 'outline'}
+                size="sm"
+                onClick={() => setHasAllergy((prev) => !prev)}
+                className="justify-start text-left"
+              >
+                {hasAllergy ? '✓ ' : ''}약물, 금속, 피부 알레르기 또는 특이 질환이 있습니다.
+              </Button>
+            </div>
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            size="md"
             disabled={isCreating}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              borderRadius: '6px',
-              border: 'none',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="w-full"
           >
             {isCreating ? '저장 중...' : '문진표 등록 및 위험 분석'}
-          </button>
+          </Button>
         </form>
       )}
     </div>

@@ -5,7 +5,7 @@ import { useStaffScope } from '@/hooks';
 import { getPrimaryGuardian, studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
-import { PageHeader, FilterBar, SearchField, StatusBadge, Button, FormModal } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, StatusBadge, Button, FormModal, Input } from '@/shared/components';
 import type { Consultation, ConsultationType } from '../types';
 import {
   MessageSquareText,
@@ -143,17 +143,16 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
             { id: 'learning', label: '학습/진도' },
             { id: 'career', label: '진로/입시' },
           ].map((tab) => (
-            <button
+            <Button
               key={tab.id}
+              type="button"
+              variant={typeFilter === tab.id ? 'primary' : 'outline'}
+              size="sm"
               onClick={() => setTypeFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                typeFilter === tab.id
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
+              className="whitespace-nowrap"
             >
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -185,15 +184,18 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => {
                           setSelectedStudentId(c.studentId);
                           setActiveTab('students');
                         }}
-                        className="font-bold text-slate-900 text-sm hover:underline cursor-pointer"
+                        className="font-bold text-slate-900 text-sm hover:underline px-1"
                       >
                         {c.studentName}
-                      </button>
+                      </Button>
                       <span className="text-xs text-slate-500">({c.parentName} 학부모)</span>
                       <StatusBadge status="neutral" size="sm">
                         {c.type === 'parent'
@@ -217,13 +219,16 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
                       다음 상담: {c.nextDate}
                     </StatusBadge>
                   )}
-                  <button
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(c)}
-                    className="p-1.5 text-slate-300 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                    className="text-slate-300 hover:text-rose-600"
                     title="상담 기록 삭제"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -274,12 +279,12 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">상담 일자</label>
-                <input
+                <Input
                   type="date"
+                  inputSize="sm"
                   required
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none text-slate-800"
                 />
               </div>
             </div>
@@ -304,11 +309,11 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   다음 상담 예정일 (선택)
                 </label>
-                <input
+                <Input
                   type="date"
+                  inputSize="sm"
                   value={formData.nextDate}
                   onChange={(e) => setFormData({ ...formData, nextDate: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none text-slate-800"
                 />
               </div>
             </div>
@@ -329,12 +334,12 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">상담 결과 및 후속 조치</label>
-              <input
+              <Input
                 type="text"
+                inputSize="sm"
                 placeholder="예: 콩쿠르 참가 확정 및 주 3회 연습실 자유 개방 조치"
                 value={formData.result}
                 onChange={(e) => setFormData({ ...formData, result: e.target.value })}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none text-slate-800"
               />
             </div>
           </div>

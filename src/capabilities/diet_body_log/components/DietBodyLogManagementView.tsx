@@ -19,6 +19,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import {
   calculateBmi,
   calculateWorkoutVolume,
@@ -216,39 +217,33 @@ export function DietBodyLogManagementView() {
 
           {/* 서브 탭 전환 버튼 */}
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              type="button"
+              variant={activeTab === 'inbody' ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setActiveTab('inbody')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'inbody'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
             >
               <Scale className="w-4 h-4" />
               <span>인바디 체성분</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              type="button"
+              variant={activeTab === 'workout' ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setActiveTab('workout')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'workout'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
             >
               <Dumbbell className="w-4 h-4" />
               <span>운동 루틴 일지</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              type="button"
+              variant={activeTab === 'diet' ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setActiveTab('diet')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'diet'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
             >
               <Utensils className="w-4 h-4" />
               <span>식단 1:1 피드백</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -303,13 +298,15 @@ export function DietBodyLogManagementView() {
                 정기적인 측정을 통해 골격근 증가와 체지방 감소 추이를 모니터링합니다.
               </p>
             </div>
-            <button
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
               onClick={() => setIsInbodyModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>새 측정치 입력</span>
-            </button>
+            </Button>
           </div>
 
           {/* 트레이너 종합 분석 코멘트 */}
@@ -327,30 +324,38 @@ export function DietBodyLogManagementView() {
           )}
 
           {/* 측정 이력 테이블 */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-400 text-xs font-bold uppercase border-y border-slate-100">
-                <tr>
-                  <th className="py-3 px-4">측정일자</th>
-                  <th className="py-3 px-4">체중 (kg)</th>
-                  <th className="py-3 px-4">골격근량 (kg)</th>
-                  <th className="py-3 px-4">체지방률 (%)</th>
-                  <th className="py-3 px-4">측정 메모</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {memberInbodyList.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/60 transition-all">
-                    <td className="py-3.5 px-4 font-bold text-slate-800">{rec.measuredDate}</td>
-                    <td className="py-3.5 px-4 font-semibold text-slate-900">{rec.weightKg} kg</td>
-                    <td className="py-3.5 px-4 font-bold text-slate-800">{rec.skeletalMuscleMassKg} kg</td>
-                    <td className="py-3.5 px-4 font-bold text-rose-500">{rec.bodyFatPercent} %</td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500">{rec.note || '-'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StandardDataTable
+            data={memberInbodyList}
+            keyExtractor={(rec) => rec.id}
+            emptyTitle="측정 이력이 없습니다"
+            columns={[
+              {
+                key: 'measuredDate',
+                header: '측정일자',
+                render: (rec) => <span className="font-bold text-slate-800">{rec.measuredDate}</span>,
+              },
+              {
+                key: 'weightKg',
+                header: '체중 (kg)',
+                render: (rec) => <span className="font-semibold text-slate-900 tabular-nums">{rec.weightKg} kg</span>,
+              },
+              {
+                key: 'skeletalMuscleMassKg',
+                header: '골격근량 (kg)',
+                render: (rec) => <span className="font-bold text-slate-800 tabular-nums">{rec.skeletalMuscleMassKg} kg</span>,
+              },
+              {
+                key: 'bodyFatPercent',
+                header: '체지방률 (%)',
+                render: (rec) => <span className="font-bold text-rose-500 tabular-nums">{rec.bodyFatPercent} %</span>,
+              },
+              {
+                key: 'note',
+                header: '측정 메모',
+                render: (rec) => <span className="text-xs text-slate-500">{rec.note || '-'}</span>,
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -427,9 +432,9 @@ export function DietBodyLogManagementView() {
                 <div key={meal.id} className="p-5 rounded-2xl border border-slate-200 bg-slate-50/30 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                      <StatusBadge status="warning" size="sm">
                         {meal.mealType}
-                      </span>
+                      </StatusBadge>
                       <span className="text-xs text-slate-400">{meal.loggedDate}</span>
                     </div>
                     {meal.trainerFeedback && (
@@ -453,21 +458,24 @@ export function DietBodyLogManagementView() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 pt-2">
-                      <input
+                      <Input
                         type="text"
+                        inputSize="sm"
                         placeholder="트레이너 피드백 코멘트 입력..."
                         value={draft}
                         onChange={(e) =>
                           setFeedbackDrafts({ ...feedbackDrafts, [meal.id]: e.target.value })
                         }
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="flex-1"
                       />
-                      <button
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={() => handleSendFeedback(meal.id)}
-                        className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
                       >
                         전송
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -478,86 +486,95 @@ export function DietBodyLogManagementView() {
       )}
 
       {/* 인바디 입력 모달 */}
-      {isInbodyModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 className="font-bold text-slate-900 text-base pb-3 border-b border-slate-100">
-              인바디 측정치 등록 ({currentMember.name} 회원님)
-            </h3>
+      <Modal
+        isOpen={isInbodyModalOpen}
+        onClose={() => setIsInbodyModalOpen(false)}
+        title={`인바디 측정치 등록 (${currentMember.name} 회원님)`}
+        maxWidth="md"
+        footer={
+          <div className="flex items-center gap-2 w-full">
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => setIsInbodyModalOpen(false)}
+              className="w-1/2"
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={handleSaveInbody}
+              className="w-1/2"
+            >
+              저장하기
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-bold text-slate-600">측정 일자</label>
+            <Input
+              type="date"
+              inputSize="sm"
+              value={newInbodyForm.measuredDate}
+              onChange={(e) => setNewInbodyForm({ ...newInbodyForm, measuredDate: e.target.value })}
+              className="mt-1 font-semibold"
+            />
+          </div>
 
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-600">측정 일자</label>
-                <input
-                  type="date"
-                  value={newInbodyForm.measuredDate}
-                  onChange={(e) => setNewInbodyForm({ ...newInbodyForm, measuredDate: e.target.value })}
-                  className="w-full mt-1 p-2 rounded-xl border border-slate-200 text-sm font-semibold"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="text-xs font-bold text-slate-600">체중 (kg)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={newInbodyForm.weightKg}
-                    onChange={(e) => setNewInbodyForm({ ...newInbodyForm, weightKg: Number(e.target.value) })}
-                    className="w-full mt-1 p-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-600">골격근 (kg)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={newInbodyForm.skeletalMuscleMassKg}
-                    onChange={(e) => setNewInbodyForm({ ...newInbodyForm, skeletalMuscleMassKg: Number(e.target.value) })}
-                    className="w-full mt-1 p-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-800"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-600">체지방 (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={newInbodyForm.bodyFatPercent}
-                    onChange={(e) => setNewInbodyForm({ ...newInbodyForm, bodyFatPercent: Number(e.target.value) })}
-                    className="w-full mt-1 p-2 rounded-xl border border-slate-200 text-sm font-bold text-rose-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600">측정 메모</label>
-                <input
-                  type="text"
-                  placeholder="예: 공복 측정, 하체 운동 후"
-                  value={newInbodyForm.note}
-                  onChange={(e) => setNewInbodyForm({ ...newInbodyForm, note: e.target.value })}
-                  className="w-full mt-1 p-2 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="text-xs font-bold text-slate-600">체중 (kg)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                step="0.1"
+                value={newInbodyForm.weightKg}
+                onChange={(e) => setNewInbodyForm({ ...newInbodyForm, weightKg: Number(e.target.value) })}
+                className="mt-1 font-bold text-slate-900"
+              />
             </div>
-
-            <div className="flex items-center gap-2 pt-3">
-              <button
-                onClick={() => setIsInbodyModalOpen(false)}
-                className="w-1/2 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleSaveInbody}
-                className="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all"
-              >
-                저장하기
-              </button>
+            <div>
+              <label className="text-xs font-bold text-slate-600">골격근 (kg)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                step="0.1"
+                value={newInbodyForm.skeletalMuscleMassKg}
+                onChange={(e) => setNewInbodyForm({ ...newInbodyForm, skeletalMuscleMassKg: Number(e.target.value) })}
+                className="mt-1 font-bold text-slate-800"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-600">체지방 (%)</label>
+              <Input
+                type="number"
+                inputSize="sm"
+                step="0.1"
+                value={newInbodyForm.bodyFatPercent}
+                onChange={(e) => setNewInbodyForm({ ...newInbodyForm, bodyFatPercent: Number(e.target.value) })}
+                className="mt-1 font-bold text-rose-500"
+              />
             </div>
           </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-600">측정 메모</label>
+            <Input
+              type="text"
+              inputSize="sm"
+              placeholder="예: 공복 측정, 하체 운동 후"
+              value={newInbodyForm.note}
+              onChange={(e) => setNewInbodyForm({ ...newInbodyForm, note: e.target.value })}
+              className="mt-1"
+            />
+          </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   type WeaningStageGuide,
 } from '@/domain/babyFood/babyFoodLogic';
 import { AlertTriangle, Baby, CheckCircle2, HeartHandshake, ShieldAlert, Sparkles } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface BabyProfile {
   id: string;
@@ -153,14 +154,11 @@ export const BabyProfileCard: React.FC<BabyProfileCardProps> = ({
         </div>
 
         {onToggleSelect && (
-          <button
+          <Button
             type="button"
+            variant={isSelected ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => onToggleSelect(baby.id)}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-              isSelected
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
             title="품앗이 정산 참여 여부 토글"
           >
             {isSelected ? (
@@ -174,7 +172,7 @@ export const BabyProfileCard: React.FC<BabyProfileCardProps> = ({
                 정산 참여
               </>
             )}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -235,13 +233,15 @@ export const BabyProfileCard: React.FC<BabyProfileCardProps> = ({
             🌱 {guide.stageName} 추천 재료:
           </span>
           {showWeaningGuideModal && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => showWeaningGuideModal(guide, baby.name)}
-              className="text-slate-800 hover:text-slate-700 underline text-[11px]"
+              className="text-slate-800 hover:text-slate-700 underline text-[11px] px-1"
             >
               단계별 가이드 상세
-            </button>
+            </Button>
           )}
         </div>
         <div className="flex flex-wrap gap-1">

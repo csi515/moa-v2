@@ -4,6 +4,8 @@ import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/sche
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import type { Consultation, ConsultationType } from '../types';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { useTerminology } from '@/core/terminology';
 import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
 import { useAsyncLock } from '@/shared/hooks';
@@ -170,13 +172,14 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               상담 일자 <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               type="date"
+              inputSize="sm"
               required
               disabled={readOnly}
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px]"
+              className="min-h-[44px]"
             />
           </div>
           <div>
@@ -220,28 +223,26 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
           {!readOnly && (
             <div className="flex flex-wrap gap-1.5 mb-2">
               {RESULT_PRESETS.map((preset) => (
-                <button
+                <Button
                   key={preset}
                   type="button"
+                  variant={result === preset ? 'secondary' : 'outline'}
+                  size="sm"
                   onClick={() => setResult(preset)}
-                  className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
-                    result === preset
-                      ? 'bg-slate-50 border-slate-300 text-slate-700 font-bold'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
                 >
                   {preset}
-                </button>
+                </Button>
               ))}
             </div>
           )}
-          <input
+          <Input
             type="text"
+            inputSize="sm"
             disabled={readOnly}
             value={result}
             onChange={(e) => setResult(e.target.value)}
             placeholder="상담 결과나 다음 액션을 입력하세요 (예: 회원 등록 완료, 월 10만원 이용권 안내)"
-            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px]"
+            className="min-h-[44px]"
           />
         </div>
 
@@ -250,12 +251,13 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
             다음 연락/상담 예정일 (선택)
           </label>
-          <input
+          <Input
             type="date"
+            inputSize="sm"
             disabled={readOnly}
             value={nextDate}
             onChange={(e) => setNextDate(e.target.value)}
-            className="w-full sm:w-1/2 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px]"
+            className="sm:w-1/2 min-h-[44px]"
           />
         </div>
 
@@ -263,8 +265,10 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
         <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
           <div>
             {onPromoteToStudent && (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   onPromoteToStudent(
                     mapConsultationToStudentDraft({
@@ -278,31 +282,35 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
                   );
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer min-h-[44px]"
+                className="min-h-[44px]"
               >
                 <UserPlus className="w-3.5 h-3.5 text-slate-800" />
                 <span>{customerWord}으로 정식 등록하기</span>
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
               onClick={onClose}
-              className="px-4 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer min-h-[44px]"
+              className="min-h-[44px]"
             >
               {readOnly ? '닫기' : '취소'}
-            </button>
+            </Button>
             {!readOnly && (
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="md"
                 disabled={isSubmitting || isLocked}
-                className="px-5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer min-h-[44px]"
+                className="min-h-[44px]"
               >
                 <Save className="w-4 h-4" />
                 {isSubmitting || isLocked ? '저장 중…' : '상담 기록 저장'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

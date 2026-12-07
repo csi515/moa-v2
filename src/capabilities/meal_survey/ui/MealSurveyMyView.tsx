@@ -29,7 +29,7 @@ import {
   upsertMealSurveyResponse,
 } from '../mealSurveyService';
 import { useMealSurveyManageAccess } from './MealSurveyAccessGate';
-import { PageListSkeleton } from '@/shared/components/ui';
+import { PageListSkeleton, Button, StandardDataTable } from '@/shared/components/ui';
 
 type ViewMode = 'month' | 'week' | 'day';
 
@@ -167,20 +167,22 @@ export const MealSurveyMyView: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
-          <button
+          <Button
             type="button"
-            className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
+            variant="outline"
+            size="sm"
             onClick={() => void handleBulkSkip('day')}
           >
             오늘 불참
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
+            variant="outline"
+            size="sm"
             onClick={() => void handleBulkSkip('week')}
           >
             이번 주 불참
-          </button>
+          </Button>
           {canManage && (
             <>
               <Link
@@ -201,45 +203,51 @@ export const MealSurveyMyView: React.FC = () => {
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-slate-200 p-0.5">
+        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 gap-1">
           {(Object.keys(VIEW_LABELS) as ViewMode[]).map((mode) => (
-            <button
+            <Button
               key={mode}
               type="button"
+              variant={viewMode === mode ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode(mode)}
-              className={`min-h-11 min-w-11 rounded-md px-3 text-sm ${
-                viewMode === mode ? 'bg-slate-900 text-white' : 'text-slate-600'
-              }`}
+              className="min-h-11 min-w-11"
             >
               {VIEW_LABELS[mode]}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
-            className="min-h-11 min-w-11 rounded-lg border border-slate-200"
+            variant="outline"
+            size="sm"
+            className="min-h-11 min-w-11"
             onClick={() => shiftAnchor(-1)}
             aria-label="이전"
           >
             ‹
-          </button>
+          </Button>
           <span className="min-w-[9rem] text-center text-sm font-medium text-slate-800">{title}</span>
-          <button
+          <Button
             type="button"
-            className="min-h-11 min-w-11 rounded-lg border border-slate-200"
+            variant="outline"
+            size="sm"
+            className="min-h-11 min-w-11"
             onClick={() => shiftAnchor(1)}
             aria-label="다음"
           >
             ›
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm"
+            variant="outline"
+            size="sm"
+            className="min-h-11"
             onClick={() => setAnchor(new Date())}
           >
             오늘
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -248,50 +256,46 @@ export const MealSurveyMyView: React.FC = () => {
       ) : !settings || slots.length === 0 ? (
         <p className="text-sm text-slate-500">제공 중인 식사가 없습니다. 관리자에게 설정을 요청하세요.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200">
-          <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-600">
-              <tr>
-                <th className="px-3 py-2 font-medium">날짜</th>
-                {slots.map((slot) => (
-                  <th key={slot} className="px-3 py-2 font-medium">
-                    {mealSlotLabel(slot)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {dates.map((mealDate) => {
-                const d = parseDateKey(mealDate);
+        <StandardDataTable
+          data={dates.map((mealDate) => ({ mealDate }))}
+          keyExtractor={(row) => row.mealDate}
+          columns={[
+            {
+              key: 'mealDate',
+              header: '날짜',
+              render: (row) => {
+                const d = parseDateKey(row.mealDate);
                 const weekday = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-                const isToday = mealDate === toDateKey(new Date());
+                const isToday = row.mealDate === toDateKey(new Date());
                 return (
-                  <tr key={mealDate} className={isToday ? 'bg-amber-50/40' : undefined}>
-                    <td className="whitespace-nowrap px-3 py-2 text-slate-700">
-                      {mealDate.slice(5)} ({weekday})
-                    </td>
-                    {slots.map((slot) => {
-                      const key = responseMapKey(mealDate, slot);
-                      const status = statusByKey[key] ?? null;
-                      return (
-                        <td key={slot} className="px-2 py-2">
-                          <button
-                            type="button"
-                            disabled={busyKey === key}
-                            onClick={() => void handleCycle(mealDate, slot)}
-                            className={`min-h-11 w-full rounded-lg border px-2 text-xs font-medium ${statusClass(status)}`}
-                          >
-                            {mealStatusLabel(status)}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
+                  <span className={`whitespace-nowrap text-slate-700 ${isToday ? 'font-bold text-amber-700' : ''}`}>
+                    {row.mealDate.slice(5)} ({weekday})
+                  </span>
                 );
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+            },
+            ...slots.map((slot) => ({
+              key: `slot-${slot}`,
+              header: mealSlotLabel(slot),
+              render: (row: { mealDate: string }) => {
+                const key = responseMapKey(row.mealDate, slot);
+                const status = statusByKey[key] ?? null;
+                return (
+                  <Button
+                    type="button"
+                    variant={status === 'eating' ? 'primary' : status === 'skipping' ? 'secondary' : 'outline'}
+                    size="sm"
+                    disabled={busyKey === key}
+                    onClick={() => void handleCycle(row.mealDate, slot)}
+                    className="min-h-11 w-full"
+                  >
+                    {mealStatusLabel(status)}
+                  </Button>
+                );
+              },
+            })),
+          ]}
+        />
       )}
     </div>
   );

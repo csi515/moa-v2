@@ -1,4 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
 import React, { useState } from 'react';
 import { useClipboard } from '@/shared/hooks';
 import {
@@ -57,13 +58,14 @@ export const InstructorPrintableLeaflet: React.FC<InstructorPrintableLeafletProp
       <div className="max-w-4xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-xs border border-slate-200 print:hidden">
         <div className="flex items-center gap-3">
           {onBack && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onBack}
-              className="p-2 text-slate-500 hover:text-slate-800 rounded-xl hover:bg-slate-100 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
-            </button>
+            </Button>
           )}
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -77,48 +79,44 @@ export const InstructorPrintableLeaflet: React.FC<InstructorPrintableLeafletProp
 
         <div className="flex items-center gap-2">
           {/* 뷰 모드 전환 버튼 */}
-          <div className="flex p-1 bg-slate-100 rounded-xl">
-            <button
+          <div className="flex p-1 bg-slate-100 rounded-xl gap-1">
+            <Button
               type="button"
+              variant={viewMode === 'a4_poster' ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('a4_poster')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'a4_poster'
-                  ? 'bg-white text-slate-700 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
             >
               A4 포스터 모드
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant={viewMode === 'mobile_card' ? 'primary' : 'ghost'}
+              size="sm"
               onClick={() => setViewMode('mobile_card')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'mobile_card'
-                  ? 'bg-white text-slate-700 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
             >
               모바일 카드 모드
-            </button>
+            </Button>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={handleCopyLink}
-            className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition-colors"
           >
             {copied ? <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? '복사됨!' : '모바일 링크 복사'}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={handlePrint}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
           >
             <Printer className="w-4 h-4" />
             <span>A4 포스터 인쇄하기</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -399,14 +397,16 @@ export const InstructorPrintableLeaflet: React.FC<InstructorPrintableLeafletProp
 
             {/* 모바일 하단 수강 신청 버튼 */}
             <div className="pt-2">
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
                 onClick={() => showToast(`[수강 신청 안내] ${leafletData.footer.contactPhone}으로 전화 연결하거나 안내데스크를 방문해주세요.`, 'info')}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-md transition-colors flex items-center justify-center gap-1.5"
+                className="w-full"
               >
                 <Phone className="w-4 h-4" />
                 <span>수강 신청 및 상담 문의</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
