@@ -133,7 +133,7 @@ export function AuthFormCard({
                 value={fullName}
                 onChange={(e) => onFullNameChange(e.target.value)}
                 data-testid="signup-name-input" placeholder="홍길동"
-                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
+                className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
               />
             </div>
           </div>
@@ -149,7 +149,7 @@ export function AuthFormCard({
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
               data-testid="signup-email-input" placeholder="director@example.com"
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all"
+              className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
             />
           </div>
         </div>
@@ -180,7 +180,7 @@ export function AuthFormCard({
                 data-testid="signup-password-input"
                 placeholder={mode === 'signup' ? '6자 이상 입력' : '••••••••'}
                 minLength={6}
-                className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
+                className="w-full min-h-11 pl-10 pr-12 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all text-sm"
               />
               <button
                 type="button"
@@ -210,7 +210,7 @@ export function AuthFormCard({
 
         {error && (
           <div
-            className="p-3 rounded-xl bg-rose-50 border border-rose-100 text-sm text-rose-700"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700 font-medium"
             data-testid={mode === 'login' ? 'auth-login-error' : undefined}
           >
             {error}
@@ -219,7 +219,7 @@ export function AuthFormCard({
 
         {info && (
           <div
-            className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-sm text-emerald-800"
+            className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-medium"
             data-testid="auth-info-banner"
           >
             {info}

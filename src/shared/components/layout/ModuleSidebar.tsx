@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useGetIdentity, useLogout } from '@refinedev/core';
-import { LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, User } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
 import type { NavMenuItem, NavMenuSection } from '@/core/auth/navUtils';
 import { isNavItemActive } from '@/core/auth/navUtils';
@@ -42,10 +43,28 @@ export function ModuleSidebar({
   showProfileFooter = false,
   isItemActive = isNavItemActive,
 }: ModuleSidebarProps) {
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const t = MODULE_THEMES[theme];
   const { isDrawer, closeDrawer } = useMobileSidebarDrawer();
   const { data: identity } = useGetIdentity<{ name?: string; email?: string }>();
   const { mutate: logout } = useLogout();
+
+  useEffect(() => {
+    const activeSection = sections.find((s) =>
+      s.items.some((item) => isItemActive(item.tab, activeTab))
+    );
+    if (!activeSection) return;
+    setCollapsedSections((prev) =>
+      prev[activeSection.title] ? { ...prev, [activeSection.title]: false } : prev
+    );
+  }, [activeTab, sections, isItemActive]);
+
+  const toggleSection = (title: string) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [title]: !prev[title],
+    }));
+  };
 
   const asideLayoutClass = isDrawer
     ? 'flex w-full h-full bg-white text-slate-600 flex-col select-none shrink-0 no-print'
@@ -103,42 +122,56 @@ export function ModuleSidebar({
             ? section.items.filter((item) => !quickTabSet.has(item.tab))
             : section.items;
           if (visibleItems.length === 0) return null;
+          const isCollapsed = Boolean(collapsedSections[section.title]);
           return (
             <div key={section.title} className="space-y-1">
-              <div className="px-3 flex items-center justify-between mb-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <button
+                type="button"
+                onClick={() => toggleSection(section.title)}
+                aria-expanded={!isCollapsed}
+                className="w-full min-h-[36px] px-3 py-1 flex items-center justify-between rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {section.title}
-                </p>
-                {visibleItems.length > 3 && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-400">
-                    {visibleItems.length}
-                  </span>
-                )}
-              </div>
-              {visibleItems.map((item) => {
-                const isActive = isItemActive(item.tab, activeTab);
-                return (
-                  <button
-                    key={item.tab}
-                    id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
-                    type="button"
-                    onClick={() => {
-                      onNavigate(item.tab);
-                      if (isDrawer) closeDrawer();
-                    }}
-                    className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
-                      isActive
-                        ? t.sidebarActive
-                        : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
-                    }`}
-                  >
-                    <span className={isActive ? t.sidebarActiveIcon : 'text-slate-400'}>
-                      {item.icon}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {visibleItems.length > 3 && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-400">
+                      {visibleItems.length}
                     </span>
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+                  )}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                      isCollapsed ? '-rotate-90' : ''
+                    }`}
+                  />
+                </span>
+              </button>
+              {!isCollapsed &&
+                visibleItems.map((item) => {
+                  const isActive = isItemActive(item.tab, activeTab);
+                  return (
+                    <button
+                      key={item.tab}
+                      id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
+                      type="button"
+                      onClick={() => {
+                        onNavigate(item.tab);
+                        if (isDrawer) closeDrawer();
+                      }}
+                      className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs transition-colors duration-150 cursor-pointer ${
+                        isActive
+                          ? t.sidebarActive
+                          : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
+                      }`}
+                    >
+                      <span className={isActive ? t.sidebarActiveIcon : 'text-slate-400'}>
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
             </div>
           );
         })}

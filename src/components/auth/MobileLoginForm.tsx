@@ -9,7 +9,9 @@ import {
   ShieldCheck,
   Globe,
   Loader2,
-  } from "lucide-react";
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { isAppsInToss } from "@/core/auth/domain/platformDetector";
 
 /** SNS(OAuth) 로그인 — 아직 활성화할 수 없으므로 비활성화 유지 */
@@ -71,6 +73,7 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
   const [internalGroup, setInternalGroup] = useState<LoginTargetGroup>('workplace');
   const [internalRole, setInternalRole] = useState<WorkplaceRole>('owner');
   const [internalRememberMe, setInternalRememberMe] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
 
   const targetGroup = externalGroup ?? internalGroup;
   const setTargetGroup = onLoginTargetGroupChange ?? setInternalGroup;
@@ -237,14 +240,22 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
             <input
               id="login-password"
               data-testid="input-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
+              className="w-full min-h-11 pl-10 pr-12 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg"
+              aria-label={isEn ? (showPassword ? "Hide password" : "Show password") : (showPassword ? "비밀번호 숨기기" : "비밀번호 보기")}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
