@@ -65,5 +65,7 @@ export { WeekStripBar, type WeekStripBarProps } from './WeekStripBar';
 export { QuickNumberInput, type QuickNumberInputProps } from './QuickNumberInput';
 export { PasswordInput, type PasswordInputProps } from './PasswordInput';
 export { AlertBanner, type AlertBannerProps, type AlertBannerVariant } from './AlertBanner';
+export { Select, type SelectProps, type SelectOption } from './Select';
+export { Textarea, type TextareaProps } from './Textarea';
 
 

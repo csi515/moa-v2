@@ -4,6 +4,10 @@ import { Button } from './Button';
 import { Badge } from './Badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './Card';
 import { Input } from './Input';
+import { Select } from './Select';
+import { Textarea } from './Textarea';
+import { PasswordInput } from './PasswordInput';
+import { AlertBanner } from './AlertBanner';
 import { StatusBadge, resolveSemanticStatusTone } from './StatusBadge';
 import { StandardDataTable } from './StandardDataTable';
 import { FormModal } from './FormModal';
@@ -24,6 +28,10 @@ assert.equal(typeof CardDescription, 'object', 'CardDescription must be a React 
 assert.equal(typeof CardContent, 'object', 'CardContent must be a React forwardRef component');
 assert.equal(typeof CardFooter, 'object', 'CardFooter must be a React forwardRef component');
 assert.equal(typeof Input, 'object', 'Input must be a React forwardRef component');
+assert.equal(typeof Select, 'object', 'Select must be a React forwardRef component');
+assert.equal(typeof Textarea, 'object', 'Textarea must be a React forwardRef component');
+assert.equal(typeof PasswordInput, 'object', 'PasswordInput must be a React forwardRef component');
+assert.equal(typeof AlertBanner, 'function', 'AlertBanner must be a React functional component');
 
 // 2. 디자인 토큰 규격 검증
 assert.ok(UI_SIZES.sm.height.includes('36px'), 'sm size must support 36px min-height');

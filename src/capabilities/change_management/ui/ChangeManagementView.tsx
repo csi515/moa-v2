@@ -8,7 +8,7 @@ import {
   type EvaluatorRole,
   type ChangeOrderEvaluation,
 } from '../domain/changeManagementEngine';
-import { StatusBadge, type StatusBadgeTone, Button, Input, Modal } from '@/shared/components/ui';
+import { StatusBadge, type StatusBadgeTone, Button, Input, Modal, Select, Textarea } from '@/shared/components/ui';
 
 export interface ChangeOrderRecord {
   id: string;
@@ -601,64 +601,64 @@ export const ChangeManagementView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">4M 카테고리</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value as FourMCategory)}
-                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
               >
                 <option value="man">작업자 (Man)</option>
                 <option value="machine">설비 (Machine)</option>
                 <option value="material">원자재 (Material)</option>
                 <option value="method">작업방법 (Method)</option>
                 <option value="spec">제품 규격 (Spec)</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block font-semibold mb-1">위험 수준</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={newRisk}
                 onChange={(e) => setNewRisk(e.target.value as RiskLevel)}
-                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
               >
                 <option value="low">낮음 (Low)</option>
                 <option value="medium">중간 (Medium)</option>
                 <option value="high">높음 (High)</option>
                 <option value="critical">치명적 (Critical)</option>
-              </select>
+              </Select>
             </div>
           </div>
 
           <div>
             <label className="block font-semibold mb-1">변경 사유</label>
-            <textarea
+            <Textarea
+              textareaSize="sm"
               required
               rows={2}
               value={newReason}
               onChange={(e) => setNewReason(e.target.value)}
               placeholder="원가 절감, 품질 개선, 부품 단종 등 변경 사유 입력"
-              className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">변경 전 (Before)</label>
-              <textarea
+              <Textarea
+                textareaSize="sm"
                 rows={2}
                 value={newBefore}
                 onChange={(e) => setNewBefore(e.target.value)}
                 placeholder="기존 부품 번호, 기존 절삭유 모델 등"
-                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
               />
             </div>
             <div>
               <label className="block font-semibold mb-1">변경 후 (After)</label>
-              <textarea
+              <Textarea
+                textareaSize="sm"
                 rows={2}
                 value={newAfter}
                 onChange={(e) => setNewAfter(e.target.value)}
                 placeholder="신규 부품 사양, 개선된 가공 속도 등"
-                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
               />
             </div>
           </div>
@@ -717,17 +717,17 @@ export const ChangeManagementView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">평가 부서/역할</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={evalRole}
                 onChange={(e) => setEvalRole(e.target.value as EvaluatorRole)}
-                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
               >
                 <option value="quality">품질관리 (Quality)</option>
                 <option value="production">생산운영 (Production)</option>
                 <option value="safety">안전환경 (Safety)</option>
                 <option value="engineering">설계/기술 (Engineering)</option>
                 <option value="procurement">구매자재 (Procurement)</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block font-semibold mb-1">검토자명</label>
@@ -743,13 +743,13 @@ export const ChangeManagementView: React.FC = () => {
 
           <div>
             <label className="block font-semibold mb-1">영향도 평가 및 검토 소견</label>
-            <textarea
+            <Textarea
+              textareaSize="sm"
               required
               rows={3}
               value={evalImpact}
               onChange={(e) => setEvalImpact(e.target.value)}
               placeholder="품질 신뢰성, 공정 공수, 안전 위해성, 재고 폐기 영향 등 상세 기록"
-              className="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
             />
           </div>
 

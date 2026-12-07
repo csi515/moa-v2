@@ -3,7 +3,7 @@ import { todayIsoLocal } from '@/shared/utils/localDate';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select, Textarea } from '@/shared/components/ui';
 import {
   BookOpen,
   ShieldCheck,
@@ -554,28 +554,28 @@ export const WorkplacePolicyManagementView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
-            <select
+            <Select
+              selectSize="sm"
               value={formCategory}
               onChange={(e) => setFormCategory(e.target.value as PolicyCategory)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 font-semibold"
             >
               <option value="service_code">복무 및 서비스 수칙</option>
               <option value="safety_rule">매장 안전 및 비상 대피</option>
               <option value="dormitory_rule">휴게실 및 공용 시설 내규</option>
               <option value="compensation">인센티브 및 수당 규정</option>
               <option value="general">일반 매장 공통 규정</option>
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">내규 본문</label>
-            <textarea
+            <Textarea
+              textareaSize="sm"
               required
               rows={5}
               placeholder="조항별 구체적인 수칙 내용을 입력하세요..."
               value={formContent}
               onChange={(e) => setFormContent(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
 

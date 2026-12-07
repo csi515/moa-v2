@@ -19,7 +19,7 @@ import {
   Archive,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, StatusBadge, StandardDataTable, Select, Textarea } from '@/shared/components/ui';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import {
   calculateExpiryDate,
@@ -341,33 +341,37 @@ export const LostFoundManagementView: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
           {/* 상태 필터 */}
-          <select
-            value={selectedStatusFilter}
-            onChange={(e) => setSelectedStatusFilter(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
-          >
-            <option value="ALL">전체 상태</option>
-            <option value="STORED">보관 중</option>
-            <option value="EXPIRING_SOON">⚠️ 만료 임박 (7일 이하)</option>
-            <option value="EXPIRED">만료됨 (기한 초과)</option>
-            <option value="CLAIMED">수령 반환 완료</option>
-            <option value="DISPOSED_DONATED">폐기/기부 처리됨</option>
-          </select>
+          <div className="min-w-[160px]">
+            <Select
+              selectSize="sm"
+              value={selectedStatusFilter}
+              onChange={(e) => setSelectedStatusFilter(e.target.value)}
+            >
+              <option value="ALL">전체 상태</option>
+              <option value="STORED">보관 중</option>
+              <option value="EXPIRING_SOON">⚠️ 만료 임박 (7일 이하)</option>
+              <option value="EXPIRED">만료됨 (기한 초과)</option>
+              <option value="CLAIMED">수령 반환 완료</option>
+              <option value="DISPOSED_DONATED">폐기/기부 처리됨</option>
+            </Select>
+          </div>
 
           {/* 카테고리 필터 */}
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
-          >
-            <option value="ALL">전체 카테고리</option>
-            <option value="electronics">전자기기</option>
-            <option value="clothing">의류/신발</option>
-            <option value="card_wallet">지갑/카드</option>
-            <option value="accessory">귀금속/잡화</option>
-            <option value="sports_equipment">운동용품</option>
-            <option value="other">기타</option>
-          </select>
+          <div className="min-w-[140px]">
+            <Select
+              selectSize="sm"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              <option value="ALL">전체 카테고리</option>
+              <option value="electronics">전자기기</option>
+              <option value="clothing">의류/신발</option>
+              <option value="card_wallet">지갑/카드</option>
+              <option value="accessory">귀금속/잡화</option>
+              <option value="sports_equipment">운동용품</option>
+              <option value="other">기타</option>
+            </Select>
+          </div>
         </div>
 
         {/* 검색 인풋 */}
@@ -549,10 +553,10 @@ export const LostFoundManagementView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">카테고리</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value as LostItemCategory)}
-                className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 <option value="electronics">전자기기</option>
                 <option value="clothing">의류/신발</option>
@@ -560,7 +564,7 @@ export const LostFoundManagementView: React.FC = () => {
                 <option value="accessory">귀금속/잡화</option>
                 <option value="sports_equipment">운동용품</option>
                 <option value="other">기타</option>
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -589,12 +593,12 @@ export const LostFoundManagementView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">특이사항 및 외관 특징</label>
-            <textarea
+            <Textarea
+              textareaSize="sm"
               rows={2}
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
               placeholder="색상, 흠집, 케이스 착용 여부 등 식별 특징"
-              className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
 
@@ -668,17 +672,17 @@ export const LostFoundManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">본인 확인 방법</label>
-                <select
+                <Select
+                  selectSize="sm"
                   value={verificationMethod}
                   onChange={(e) =>
                     setVerificationMethod(e.target.value as 'id_check' | 'security_code' | 'photo_proof')
                   }
-                  className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="id_check">신분증 및 회원 대조 확인</option>
                   <option value="security_code">비밀번호 / 화면 잠금 해제 확인</option>
                   <option value="photo_proof">보유 사진 및 특징 일치 확인</option>
-                </select>
+                </Select>
               </div>
 
               <div>

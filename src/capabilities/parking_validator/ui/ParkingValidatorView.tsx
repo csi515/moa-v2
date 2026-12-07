@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, StatusBadge, StandardDataTable, Select } from '@/shared/components/ui';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
@@ -348,31 +348,31 @@ export const ParkingValidatorView: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">구분</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={visitorRole}
                 onChange={(e) => setVisitorRole(e.target.value)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
               >
                 <option value="학부모">학부모</option>
                 <option value="고객">고객/회원</option>
                 <option value="회원">회원</option>
                 <option value="방문객">방문객/상담</option>
-              </select>
+              </Select>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">무료 주차 시간</label>
-            <select
+            <Select
+              selectSize="sm"
               value={freeMinutes}
               onChange={(e) => setFreeMinutes(Number(e.target.value))}
-              className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
             >
               <option value={30}>30분 무료</option>
               <option value={60}>60분 (1시간) 무료</option>
               <option value={120}>120분 (2시간) 무료</option>
               <option value={180}>180분 (3시간) 무료</option>
-            </select>
+            </Select>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
