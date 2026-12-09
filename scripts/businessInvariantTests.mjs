@@ -176,6 +176,7 @@ export const BUSINESS_INVARIANT_TESTS = [
     order: 100,
     note: '7대 산업군 14개 대표 업종 멀티-테넌시 스모크 불변성 테스트',
   },
+  { script: 'test:migration-chain-safety', group: 'platform', kind: 'contract', ci: 'always', order: 120, note: '마이그레이션 체인: down/초기화 파일 금지, 드리프트 보정 함수 본문 동기화' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */
