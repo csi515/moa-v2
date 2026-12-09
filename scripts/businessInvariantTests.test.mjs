@@ -123,6 +123,7 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:issue-pass-locker-atomic-contract',
   'test:locker-engine',
   'test:request-idempotency-key',
+  'test:drop-mbo-migration-contract',
 ];
 
 const scripts = loadPackageScripts();
