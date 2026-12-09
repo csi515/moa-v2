@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@refinedev/react-hook-form';
 import { StatusBadge } from '@/shared/components/ui';
@@ -246,6 +246,8 @@ export const QuickSetupPage: React.FC = () => {
   const [selectedIndustry, setSelectedIndustry] = useState<string>('');
   const [setupDepartments, setSetupDepartments] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  /** 생성은 성공했지만 이후 전환이 실패한 경우, 재시도 시 사업장을 또 만들지 않는다 (온보딩 멱등성) */
+  const createdOrgIdRef = useRef<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
 
   // 40개 전체 업종 브라우저 상태
@@ -605,35 +607,40 @@ export const QuickSetupPage: React.FC = () => {
         return r;
       });
 
-      const seeded = await createOrganizationWithPresetSeed({
-        orgName: trimmedName,
-        industry: selectedIndustry,
-        formValues: {
-          ...data,
-          name: trimmedName,
-          roles: effectiveRoles,
-          rooms: needsSpace ? rooms : rooms.length > 0 ? rooms : undefined,
-          locker_count: needsLocker ? lockerCount : undefined,
-          operating_hours: operatingHours,
-          active_capabilities: activeCapabilitiesPayload,
-          turnaround_buffer_minutes:
-            Number((data as { turnaround_buffer_minutes?: number }).turnaround_buffer_minutes) ||
-            activePreset?.facilities?.turnaroundBufferMinutes ||
-            15,
-        },
-        settingsExtras: {
-          org_chart_enabled:
-            activePreset?.defaultSettings?.org_chart_enabled === true ||
-            (shouldAskDepartmentSetup(selectedIndustry, activePreset?.category) &&
-              setupDepartments.length > 0),
-          setup_departments: shouldAskDepartmentSetup(selectedIndustry, activePreset?.category)
-            ? setupDepartments
-            : [],
-        },
-      });
+      const existingOrgId = createdOrgIdRef.current;
+      const seeded = existingOrgId
+        ? { organizationId: existingOrgId }
+        : await createOrganizationWithPresetSeed({
+            orgName: trimmedName,
+            industry: selectedIndustry,
+            formValues: {
+              ...data,
+              name: trimmedName,
+              roles: effectiveRoles,
+              rooms: needsSpace ? rooms : rooms.length > 0 ? rooms : undefined,
+              locker_count: needsLocker ? lockerCount : undefined,
+              operating_hours: operatingHours,
+              active_capabilities: activeCapabilitiesPayload,
+              turnaround_buffer_minutes:
+                Number((data as { turnaround_buffer_minutes?: number }).turnaround_buffer_minutes) ||
+                activePreset?.facilities?.turnaroundBufferMinutes ||
+                15,
+            },
+            settingsExtras: {
+              org_chart_enabled:
+                activePreset?.defaultSettings?.org_chart_enabled === true ||
+                (shouldAskDepartmentSetup(selectedIndustry, activePreset?.category) &&
+                  setupDepartments.length > 0),
+              setup_departments: shouldAskDepartmentSetup(selectedIndustry, activePreset?.category)
+                ? setupDepartments
+                : [],
+            },
+          });
+
+      createdOrgIdRef.current = seeded.organizationId;
 
       // 기업/제조업 프리셋: 다중 부서 동시 인서트 (소상공인은 Auto-Skip)
-      if (isEnterpriseOrManufacturing && enableDepartments && departments.length > 0) {
+      if (!existingOrgId && isEnterpriseOrManufacturing && enableDepartments && departments.length > 0) {
         try {
           await createInitialDepartments(seeded.organizationId, departments);
         } catch {
