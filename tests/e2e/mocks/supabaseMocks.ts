@@ -285,10 +285,28 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
 
   // 이용권 발급 / 사물함 배정 원자 RPC (20261209120000_atomic_issue_pass_assign_locker)
   await page.route('**/rest/v1/rpc/issue_pass_atomic*', async (route) => {
+    const payload = JSON.parse(route.request().postData() || '{}');
+    const newPass = {
+      id: `pass-${Date.now()}`,
+      tenant_id: payload.p_organization_id || ctx.orgId,
+      customer_id: 'cust-1001',
+      pass_name: payload.p_pass_name,
+      pass_type: payload.p_pass_type || 'COUNT_BASED',
+      total_count: payload.p_total_count ?? 10,
+      remaining_count: payload.p_total_count ?? 10,
+      status: 'ACTIVE',
+      is_active: true,
+      start_date: payload.p_start_date,
+      expires_at: payload.p_expires_at,
+      created_at: new Date().toISOString(),
+      customer: { name: payload.p_customer_name, phone: payload.p_customer_phone || null },
+    };
+    ctx.passes = ctx.passes || [];
+    ctx.passes.unshift(newPass);
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ pass_id: 'pass-1001', customer_id: 'cust-1001' }),
+      body: JSON.stringify({ pass_id: newPass.id, customer_id: newPass.customer_id }),
     });
   });
 
