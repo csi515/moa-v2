@@ -36,7 +36,7 @@ test.describe('Director signup-to-workspace journey', () => {
     await wizardModal.proceedToNextStep();
     await wizardModal.skipRoomsAndFinish();
 
-    expect(mockCtx.orgCreated).toBe(true);
+    await expect.poll(() => mockCtx.orgCreated, { timeout: 15000 }).toBe(true);
     await wizardModal.expectCompletionAndEnter();
   });
 

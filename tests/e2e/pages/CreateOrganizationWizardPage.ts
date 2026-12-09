@@ -34,6 +34,9 @@ export class CreateOrganizationWizardPage {
     const isNameInputVisible = await this.orgNameInput.isVisible().catch(() => false);
     if (!isNameInputVisible) {
       await expect(this.nextBtn).toBeVisible({ timeout: 10000 });
+      // 업종 미선택 시 다음 단계 진입 불가(piano 폴백 제거) — 교육 > 피아노학원 선택
+      await this.page.getByRole('button', { name: /교육·학원/ }).click();
+      await this.page.getByRole('button', { name: /피아노학원/ }).first().click();
       await this.nextBtn.click();
     }
     await expect(this.orgNameInput).toBeVisible({ timeout: 10000 });
@@ -77,7 +80,11 @@ export class CreateOrganizationWizardPage {
   async skipRoomsAndFinish() {
     if (await this.skipRoomsBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
       await this.skipRoomsBtn.click();
-    } else if (await this.submitBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+    } else if (
+      (await this.submitBtn.isVisible({ timeout: 1000 }).catch(() => false)) &&
+      (await this.submitBtn.isEnabled().catch(() => false))
+    ) {
+      // 간소화 위저드: proceedToNextStep 이 이미 제출했다면(처리 중 disabled) 다시 누르지 않는다
       await this.submitBtn.click();
     }
   }

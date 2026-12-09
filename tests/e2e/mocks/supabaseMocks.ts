@@ -156,7 +156,9 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
   // 4. 조직 생성 RPC Mocking (구조화 주소 페이로드 유효성 검증)
   await page.route('**/rest/v1/rpc/create_organization*', async (route) => {
     const payload = JSON.parse(route.request().postData() || '{}');
-    if (payload.p_name !== ctx.orgName) {
+    // create_organization(p_name) / create_organization_with_preset(p_org_name) 둘 다 지원
+    const requestedName = payload.p_name ?? payload.p_org_name;
+    if (requestedName !== ctx.orgName) {
       await route.fulfill({
         status: 400,
         contentType: 'application/json',
@@ -166,10 +168,15 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
     }
 
     ctx.orgCreated = true;
+    const withPreset = /create_organization_with_preset/.test(route.request().url());
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(ctx.orgId),
+      body: JSON.stringify(
+        withPreset
+          ? { success: true, organization_id: ctx.orgId, name: ctx.orgName }
+          : ctx.orgId
+      ),
     });
   });
 
