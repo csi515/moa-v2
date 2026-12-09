@@ -28,8 +28,7 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
     return (
       it === 'general_enterprise' ||
       it === 'rnd_lab_management' ||
-      it === 'corporate_general_affairs' ||
-      (enabledCaps.includes('mbo') && enabledCaps.includes('research_project'))
+      it === 'corporate_general_affairs'
     );
   }, [currentOrganization?.industry_type, industry, enabledCaps]);
 

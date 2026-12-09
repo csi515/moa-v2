@@ -80,10 +80,6 @@ export function isResourceReservationApprovalEntity(entityType?: string | null):
   return entityType === 'resource_reservation';
 }
 
-export function isMboPlanApprovalEntity(entityType?: string | null): boolean {
-  return entityType === 'mbo_plan';
-}
-
 export function isResearchGateApprovalEntity(entityType?: string | null): boolean {
   return entityType === RESEARCH_GATE_ENTITY_TYPE;
 }

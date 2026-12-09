@@ -995,11 +995,6 @@
     "kind": "capability-cross"
   },
   {
-    "file": "src/capabilities/mbo/ui/MboPlanApprovalModal.tsx",
-    "spec": "@/capabilities/approval_workflow",
-    "kind": "capability-cross"
-  },
-  {
     "file": "src/capabilities/research_project/hooks/useResearchProjectWorkspace.ts",
     "spec": "@/capabilities/approval_workflow",
     "kind": "capability-cross"
@@ -1227,11 +1222,6 @@
   {
     "file": "src/capabilities/transport/ShuttleRideRequestView.tsx",
     "spec": "@/capabilities/roster/infrastructure/rosterStorage",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/work_attendance_payroll/domain/humanCapitalKpiEngine.ts",
-    "spec": "@/capabilities/mbo/domain/mboEngine",
     "kind": "capability-cross"
   },
   {

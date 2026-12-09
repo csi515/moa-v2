@@ -45,13 +45,12 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     },
 
     name: '일반 기업 / 경영관리',
-    description: '전사 다단계 전자결재, 부서별 업무 칸반 파이프라인, MBO 성과관리, 사규 및 피드백 중심',
+    description: '전사 다단계 전자결재, 부서별 업무 칸반 파이프라인, 사규 및 피드백 중심',
     category: 'other',
     capabilities: [
       'approval_workflow',
       'task_pipeline',
       'workplace_policy',
-      'mbo',
       'feedbacks',
       'billing_invoicing',
       'seat_room',
@@ -61,7 +60,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     requiredCapabilities: ['approval_workflow', 'task_pipeline'] as const,
     optionalCapabilities: [
       'workplace_policy',
-      'mbo',
       'feedbacks',
       'billing_invoicing',
       'seat_room',
@@ -72,8 +70,8 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     ] as const,
     roles: [
       { name: '대표이사/임원', rank_order: 1, permissions: ['*'] },
-      { name: '팀장/관리자', rank_order: 2, permissions: ['approval_workflow:*', 'task_pipeline:*', 'mbo:*'] },
-      { name: '팀원', rank_order: 3, permissions: ['task_pipeline:*', 'mbo:view', 'workplace_policy:view'] },
+      { name: '팀장/관리자', rank_order: 2, permissions: ['approval_workflow:*', 'task_pipeline:*'] },
+      { name: '팀원', rank_order: 3, permissions: ['task_pipeline:*', 'workplace_policy:view'] },
     ],
     readinessLevel: 'basic_ui',
   },
@@ -284,7 +282,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'approval_workflow',
       'maintenance_checklist',
       'workplace_policy',
-      'mbo',
       'inventory',
       'seat_room',
       'leave_management',
@@ -299,7 +296,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'change_management',
       'maintenance_checklist',
       'workplace_policy',
-      'mbo',
       'inventory',
       'seat_room',
       'leave_management',
@@ -351,11 +347,10 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       "hasDepartments": true
     },
 
-    name: 'ISO 인적자본 경영 (HR & MBO)',
-    description: 'ISO 30414 인적자본 보고 지표, MBO 성과관리, 직무 역량 및 법정 자격증, 교육훈련 유효성 평가, 직무 스트레스 및 익명 고충처리',
+    name: 'ISO 인적자본 경영 (HR)',
+    description: 'ISO 30414 인적자본 보고 지표, 직무 역량 및 법정 자격증, 교육훈련 유효성 평가, 직무 스트레스 및 익명 고충처리',
     category: 'other',
     capabilities: [
-      'mbo',
       'shift_schedule',
       'work_attendance_payroll',
       'workplace_policy',
@@ -364,7 +359,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'leave_management',
     ] as const,
     requiredCapabilities: [
-      'mbo',
       'work_attendance_payroll',
       'workplace_policy',
     ] as const,
@@ -376,9 +370,9 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     ] as const,
     roles: [
       { name: '대표이사/총괄임원', rank_order: 1, permissions: ['*'] },
-      { name: '인사팀장/HRD', rank_order: 2, permissions: ['mbo:*', 'work_attendance_payroll:*', 'workplace_policy:*', 'feedbacks:*', 'approval_workflow:*'] },
-      { name: '부서장/팀장', rank_order: 2, permissions: ['mbo:update', 'shift_schedule:*', 'feedbacks:view', 'approval_workflow:submit'] },
-      { name: '사원/팀원', rank_order: 3, permissions: ['mbo:view', 'workplace_policy:view', 'feedbacks:create', 'work_attendance_payroll:view'] },
+      { name: '인사팀장/HRD', rank_order: 2, permissions: ['work_attendance_payroll:*', 'workplace_policy:*', 'feedbacks:*', 'approval_workflow:*'] },
+      { name: '부서장/팀장', rank_order: 2, permissions: ['shift_schedule:*', 'feedbacks:view', 'approval_workflow:submit'] },
+      { name: '사원/팀원', rank_order: 3, permissions: ['workplace_policy:view', 'feedbacks:create', 'work_attendance_payroll:view'] },
     ],
     resourceTypes: [
       { name: '본사 대회의실', type: 'room', capacity: 20 },
@@ -391,7 +385,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       competence_expiry_alert_days: 30,
     },
     businessRules: {
-      mbo_peer_review_enabled: true,
       training_effectiveness_threshold: 70,
       nda_mandatory_before_work: true,
     },
@@ -450,7 +443,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'facility_incident_report',
       'sop_risk_assessment',
       'supply_restock',
-      'mbo',
       'approval_workflow',
       'leave_management',
       'vehicle_shuttle',
@@ -468,7 +460,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'equipment_lifecycle',
       'facility_incident_report',
       'supply_restock',
-      'mbo',
       'approval_workflow',
       'leave_management',
       'vehicle_shuttle',
@@ -477,7 +468,7 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     ] as const,
     roles: [
       { name: '연구책임자(PI) / 연구소장', rank_order: 1, permissions: ['*'] },
-      { name: '부책임자 / 랩장 / 박사후연구원', rank_order: 2, permissions: ['research_project:*', 'task_pipeline:*', 'resources:*', 'patent_ip_asset:*', 'equipment_lifecycle:*', 'mbo:*'] },
+      { name: '부책임자 / 랩장 / 박사후연구원', rank_order: 2, permissions: ['research_project:*', 'task_pipeline:*', 'resources:*', 'patent_ip_asset:*', 'equipment_lifecycle:*'] },
       { name: '참여연구원 / 석·박사과정생', rank_order: 3, permissions: ['research_project:update', 'task_pipeline:update', 'resources:book', 'patent_ip_asset:submit', 'sop_risk_assessment:view'] },
       { name: '학부연구생 / 연구보조원', rank_order: 4, permissions: ['resources:book', 'task_pipeline:view', 'sop_risk_assessment:view'] },
       { name: '연구실 안전관리담당자', rank_order: 2, permissions: ['sop_risk_assessment:*', 'supply_restock:*', 'facility_incident_report:*', 'approval_workflow:*', 'research_project:view'] },

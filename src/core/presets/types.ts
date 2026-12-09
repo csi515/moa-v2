@@ -123,8 +123,6 @@ export type BundledPresetCapabilityId =
   | 'emergency_alert_broadcast'
   // 범주 AV: 오프라인 내방객 전자 방명록 & 마케팅 동의기
   | 'digital_guestbook'
-  // 범주 AW: 목표관리(MBO) 및 실행 프로젝트
-  | 'mbo'
   // 범주 AX: 전사 범용 전자결재 및 기안 승인 워크플로
   | 'approval_workflow'
   // 범주 AY: 전문 품질검사 및 규격 공차 판정 대장

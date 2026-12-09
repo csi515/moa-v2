@@ -71,7 +71,7 @@ const DietBodyLogView = lazy(() =>
   import('@/capabilities/diet_body_log').then((m) => ({ default: m.DietBodyLogManagementView }))
 );
 const VehicleShuttleView = lazy(() =>
-  import('@/capabilities/vehicle_shuttle').then((m) => ({ default: m.VehicleShuttleCommuteView }))
+  import('@/capabilities/vehicle_shuttle').then((m) => ({ default: m.VehicleShuttleManagementView }))
 );
 const CommissionPayrollView = lazy(() =>
   import('@/capabilities/commission_payroll').then((m) => ({ default: m.CommissionPayrollManagementView }))
@@ -192,9 +192,6 @@ const EmergencyAlertBroadcastView = lazy(() =>
 );
 const DigitalGuestbookView = lazy(() =>
   import('@/capabilities/digital_guestbook').then((m) => ({ default: m.DigitalGuestbookView }))
-);
-const MboManagementView = lazy(() =>
-  import('@/capabilities/mbo').then((m) => ({ default: m.MboManagementView }))
 );
 const ResearchProjectManagementView = lazy(() =>
   import('@/capabilities/research_project').then((m) => ({
@@ -358,7 +355,6 @@ export function createGenericDefaultViewMap(options: {
     'parking-validator': renderLazySlot(ParkingValidatorView),
     'emergency-broadcast': renderLazySlot(EmergencyAlertBroadcastView),
     'digital-guestbook': renderLazySlot(DigitalGuestbookView),
-    mbo: renderLazySlot(MboManagementView),
     'lab-projects': renderLazySlot(ResearchProjectManagementView),
     'research-projects': renderLazySlot(ResearchProjectManagementView),
     quality: renderLazySlot(QualityInspectionManagementView),

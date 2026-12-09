@@ -42,7 +42,7 @@ const RetentionMarketingView = lazy(() =>
 );
 const VehicleShuttleView = lazy(() =>
   import('@/capabilities/vehicle_shuttle').then((m) => ({
-    default: m.VehicleShuttleCommuteView,
+    default: m.VehicleShuttleManagementView,
   }))
 );
 const PianoFamilyManagementView = lazy(() =>

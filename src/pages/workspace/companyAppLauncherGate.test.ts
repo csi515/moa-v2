@@ -20,7 +20,7 @@ const enabled = resolveEnabledCaps(
 );
 
 assert.ok(enabled.includes('approval_workflow'));
-assert.ok(enabled.includes('mbo'));
+assert.ok(!enabled.includes('mbo'));
 assert.ok(enabled.includes('task_pipeline'));
 assert.ok(enabled.includes('workplace_policy'));
 assert.ok(enabled.includes('feedbacks'));

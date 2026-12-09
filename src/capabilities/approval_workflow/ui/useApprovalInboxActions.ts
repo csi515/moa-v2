@@ -6,7 +6,6 @@ import { validateChosenApprovers } from '../domain/approvalLine';
 import {
   createApprovalWithChosenLine,
   findPendingStepForRequest,
-  isMboPlanApprovalEntity,
   isResearchGateApprovalEntity,
   isResourceReservationApprovalEntity,
   processApprovalStepAtomic,
@@ -32,7 +31,7 @@ export function useApprovalInboxActions(input: {
   steps: ApprovalStepRow[];
   refetch: () => void;
   refetchSteps?: () => void;
-  /** 최종 승인·반려 후 연계 엔티티 동기화(자원예약·MBO 등). Cap 간 역의존 방지용 콜백 */
+  /** 최종 승인·반려 후 연계 엔티티 동기화(자원예약 등). Cap 간 역의존 방지용 콜백 */
   onLinkedEntityOutcome?: (
     req: ApprovalRequestRow,
     outcome: 'approved' | 'rejected'
@@ -59,9 +58,6 @@ export function useApprovalInboxActions(input: {
       if (req && isResearchGateApprovalEntity(req.entity_type)) {
         void invalidate({ resource: 'research_projects', invalidates: ['list'] });
         void invalidate({ resource: 'research_project_gates', invalidates: ['list'] });
-      }
-      if (req && isMboPlanApprovalEntity(req.entity_type)) {
-        void invalidate({ resource: 'mbo_objectives', invalidates: ['list'] });
       }
       if (req && isResourceReservationApprovalEntity(req.entity_type)) {
         void invalidate({ resource: 'room_reservations', invalidates: ['list'] });

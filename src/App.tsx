@@ -46,8 +46,6 @@ import { LoginPage } from "./pages/auth/LoginPage";
 import { AuthPage } from "./core/auth/AuthPage";
 import { SuperAdminGuard } from "./pages/admin/SuperAdminGuard";
 import { ImpersonationFloatingBanner } from "./components/layout/ImpersonationFloatingBanner";
-// E2E 전용 /e2e/shuttle-commute 라우트가 즉시 렌더링을 가정하므로 eager import 유지
-import { VehicleShuttleCommuteView } from "@/capabilities/vehicle_shuttle/ui/VehicleShuttleCommuteView";
 
 // 라우트 단위 코드 스플리팅: 초기 번들에서 부가 화면을 분리한다.
 const VehicleShuttleManagementView = lazy(() => import("@/capabilities/vehicle_shuttle/components/VehicleShuttleManagementView").then((m) => ({ default: m.VehicleShuttleManagementView })));
@@ -383,7 +381,6 @@ const RefineApp: React.FC = () => {
         {import.meta.env.VITE_E2E === "1" ? (
           <>
             <Route path="/e2e/shuttle" element={<VehicleShuttleManagementView />} />
-            <Route path="/e2e/shuttle-commute" element={<VehicleShuttleCommuteView />} />
           </>
         ) : null}
         <Route path="/c/:code" element={<PublicOrgLandingPage />} />

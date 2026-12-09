@@ -8,7 +8,6 @@ assert.equal(allStar.resources_manage, true);
 
 const hq = mapPresetPermissionTokensToRoleMap([
   'approval_workflow:*',
-  'mbo:*',
   'task_pipeline:*',
   'research_project:*',
   'resources:*',
@@ -22,7 +21,6 @@ assert.equal(hq.billing_invoices, false);
 const member = mapPresetPermissionTokensToRoleMap([
   'booking:book',
   'whistleblower_grievance:create',
-  'mbo:view',
   'research_project:view',
 ]);
 assert.equal(member.booking, true);

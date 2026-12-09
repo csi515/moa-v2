@@ -1,7 +1,7 @@
 # Moa-v2 사업장 종류별 필요 기능 매트릭스 (Preset Capability Matrix SSOT)
 
 > **불변 원칙 (Constitution)**: Core는 업종을 모르고, Capability는 업종 중립적이며, Preset은 업종별 Capability 조합을 선언적으로 정의합니다.
-> 본 문서는 Moa-v2에 등록된 **총 54개 업종별 프리셋**과 **61개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
+> 본 문서는 Moa-v2에 등록된 **총 54개 업종별 프리셋**과 **60개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
 > 
 > *자동 생성 및 검증: `npm run check:preset-parity`*
 
@@ -86,7 +86,7 @@
 | 업종 ID | 국문 명칭 | 완성도 | 고객 호칭 | 공간 호칭 | 필수 기능 (Required) | 기본 활성화 기능 (Capabilities) |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | `study_cafe` | **스터디카페 / 공간대여** | `basic_ui` | 이용자/회원 | 좌석/스터디룸 | `seat_room`, `passes` | **`seat_room`**, **`passes`**, `locker`, `maintenance_checklist`, `lost_found`, `seat_timer_billing`, `kiosk_staff_call`, `work_attendance_payroll` |
-| `shared_office` | **공유오피스** | `basic_ui` | 입주사/멤버 | 핫데스크/미팅룸 | `seat_room`, `billing_invoicing` | **`seat_room`**, `passes`, **`billing_invoicing`**, `maintenance_checklist`, `booking`, `mbo`, `approval_workflow` |
+| `shared_office` | **공유오피스** | `basic_ui` | 입주사/멤버 | 핫데스크/미팅룸 | `seat_room`, `billing_invoicing` | **`seat_room`**, `passes`, **`billing_invoicing`**, `maintenance_checklist`, `booking`, `approval_workflow` |
 | `space_rental` | **공간대여·대관업** | `basic_ui` | 예약자/게스트 | 파티룸/홀 | `booking`, `seat_room` | **`booking`**, **`seat_room`**, `ledger_simple`, `maintenance_checklist`, `seat_timer_billing`, `deposit_escrow` |
 | `locker_storage` | **사물함·개인창고 대여업** | `basic_ui` | 이용자/회원 | 창고유닛/락커 | `locker`, `billing_invoicing` | **`locker`**, `passes`, **`billing_invoicing`**, `maintenance_checklist` |
 | `guesthouse` | **게스트하우스** | `basic_ui` | 게스트/투숙객 | 도미토리/객실 | `booking`, `seat_room` | **`booking`**, **`seat_room`**, `maintenance_checklist`, `ledger_simple` |
@@ -121,18 +121,18 @@
 
 ### 7. 기업 및 특수 도메인 (Enterprise & Specialized)
 
-> 전자결재, 부서/업무 파이프라인, MBO 목표, 사내 복지/공간, ISO 규격 관리 중심
+> 전자결재, 부서/업무 파이프라인, 사내 복지/공간, ISO 규격 관리 중심
 
 | 업종 ID | 국문 명칭 | 완성도 | 고객 호칭 | 공간 호칭 | 필수 기능 (Required) | 기본 활성화 기능 (Capabilities) |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | `first_birthday_party` | **행사장 · 연회 전문점** | `basic_ui` | 주최자/고객 | 연회홀/행사장 | `booking`, `seat_room`, `custom_order_craft` | **`booking`**, **`seat_room`**, `space_turnaround`, **`custom_order_craft`**, `task_pipeline`, `deposit_escrow`, `digital_contract`, `consultation_crm` |
 | `baby_food_coop` | **이유식 품앗이 / 공동육아** | `basic_ui` | 참여 가족 (아기) | 모임 거점 (주방/공간) | `baby_food_coop`, `consultation_crm`, `billing_invoicing` | **`baby_food_coop`**, **`consultation_crm`**, `feedbacks`, `daily_care_report`, **`billing_invoicing`**, `booking`, `rental_equipment` |
-| `general_enterprise` | **일반 기업 / 경영관리** | `basic_ui` | 고객사/임직원 | 회의실/집무실 | `approval_workflow`, `task_pipeline` | **`approval_workflow`**, **`task_pipeline`**, `workplace_policy`, `mbo`, `feedbacks`, `billing_invoicing`, `seat_room`, `leave_management`, `supply_restock` |
+| `general_enterprise` | **일반 기업 / 경영관리** | `basic_ui` | 고객사/임직원 | 회의실/집무실 | `approval_workflow`, `task_pipeline` | **`approval_workflow`**, **`task_pipeline`**, `workplace_policy`, `feedbacks`, `billing_invoicing`, `seat_room`, `leave_management`, `supply_restock` |
 | `manufacturing_light` | **제조·가공업 (공정/BOM/품질 관리)** | `basic_ui` | 발주처/고객사 | 가공/조립라인 | `task_pipeline`, `recipe_bom`, `inventory` | **`task_pipeline`**, **`recipe_bom`**, **`inventory`**, `quality_inspection`, `maintenance_checklist`, `sop_risk_assessment`, `facility_incident_report`, `shift_schedule`, `workplace_policy`, `feedbacks`, `supply_restock`, `change_management`, `approval_workflow`, `leave_management`, `vehicle_shuttle`, `shuttle_dispatch`, `seat_room` |
 | `procurement_distribution` | **도소매 / 자재 유통업** | `basic_ui` | 매입/매출처 | 물류창고 | `supply_restock`, `inventory`, `billing_invoicing` | **`supply_restock`**, **`inventory`**, `approval_workflow`, **`billing_invoicing`**, `vendor_ap_invoice`, `credit_wallet` |
-| `iso_ims_enterprise` | **ISO 통합경영시스템 (QEHS)** | `basic_ui` | 이해관계자/심사원 | 회의실/현장 | `quality_inspection`, `sop_risk_assessment`, `facility_incident_report`, `approval_workflow` | **`quality_inspection`**, **`sop_risk_assessment`**, **`facility_incident_report`**, `change_management`, **`approval_workflow`**, `maintenance_checklist`, `workplace_policy`, `mbo`, `inventory`, `seat_room`, `leave_management` |
-| `iso_human_capital` | **ISO 인적자본 경영 (HR & MBO)** | `basic_ui` | 임직원 | 세미나실/회의실 | `mbo`, `work_attendance_payroll`, `workplace_policy` | **`mbo`**, `shift_schedule`, **`work_attendance_payroll`**, **`workplace_policy`**, `feedbacks`, `approval_workflow`, `leave_management` |
-| `rnd_lab_management` | **연구소 & 랩실 관리 (기업 R&D / 대학 연구실)** | `basic_ui` | 연구원/과제담당자 | 실험실/분석기기실 | `task_pipeline`, `seat_room`, `research_project`, `patent_ip_asset`, `sop_risk_assessment` | **`task_pipeline`**, **`seat_room`**, **`research_project`**, **`patent_ip_asset`**, `equipment_lifecycle`, `facility_incident_report`, **`sop_risk_assessment`**, `supply_restock`, `mbo`, `approval_workflow`, `leave_management`, `vehicle_shuttle`, `hazardous_substance_msds`, `electronic_lab_notebook` |
+| `iso_ims_enterprise` | **ISO 통합경영시스템 (QEHS)** | `basic_ui` | 이해관계자/심사원 | 회의실/현장 | `quality_inspection`, `sop_risk_assessment`, `facility_incident_report`, `approval_workflow` | **`quality_inspection`**, **`sop_risk_assessment`**, **`facility_incident_report`**, `change_management`, **`approval_workflow`**, `maintenance_checklist`, `workplace_policy`, `inventory`, `seat_room`, `leave_management` |
+| `iso_human_capital` | **ISO 인적자본 경영 (HR)** | `basic_ui` | 임직원 | 세미나실/회의실 | `work_attendance_payroll`, `workplace_policy` | `shift_schedule`, **`work_attendance_payroll`**, **`workplace_policy`**, `feedbacks`, `approval_workflow`, `leave_management` |
+| `rnd_lab_management` | **연구소 & 랩실 관리 (기업 R&D / 대학 연구실)** | `basic_ui` | 연구원/과제담당자 | 실험실/분석기기실 | `task_pipeline`, `seat_room`, `research_project`, `patent_ip_asset`, `sop_risk_assessment` | **`task_pipeline`**, **`seat_room`**, **`research_project`**, **`patent_ip_asset`**, `equipment_lifecycle`, `facility_incident_report`, **`sop_risk_assessment`**, `supply_restock`, `approval_workflow`, `leave_management`, `vehicle_shuttle`, `hazardous_substance_msds`, `electronic_lab_notebook` |
 | `craft_workshop_data` | **공방·워크숍 (데이터 프리셋)** | `configured` | 수강생 | 작업실 | `booking`, `billing_invoicing` | **`booking`**, `attendance`, `passes`, **`billing_invoicing`**, `inventory` |
 
 ---
@@ -157,7 +157,6 @@
 | **스탬프 / 쿠폰** (`loyalty_stamp`) | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 | ❌ | ❌ |
 | **전자결재** (`approval_workflow`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 |
 | **업무 파이프라인** (`task_pipeline`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 |
-| **MBO 목표 관리** (`mbo`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
 | **사내 규정** (`workplace_policy`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
 | **피드백 / 고충** (`feedbacks`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
 | **셔틀 / 배차** (`shuttle_dispatch`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |

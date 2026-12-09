@@ -60,7 +60,7 @@ const CATEGORY_MAP: Record<string, { title: string; order: number; desc: string 
   enterprise: {
     title: '7. 기업 및 특수 도메인 (Enterprise & Specialized)',
     order: 7,
-    desc: '전자결재, 부서/업무 파이프라인, MBO 목표, 사내 복지/공간, ISO 규격 관리 중심',
+    desc: '전자결재, 부서/업무 파이프라인, 사내 복지/공간, ISO 규격 관리 중심',
   },
 };
 
@@ -252,7 +252,6 @@ function generateMarkdown(): string {
     { id: 'loyalty_stamp', name: '스탬프 / 쿠폰' },
     { id: 'approval_workflow', name: '전자결재' },
     { id: 'task_pipeline', name: '업무 파이프라인' },
-    { id: 'mbo', name: 'MBO 목표 관리' },
     { id: 'workplace_policy', name: '사내 규정' },
     { id: 'feedbacks', name: '피드백 / 고충' },
     { id: 'shuttle_dispatch', name: '셔틀 / 배차' },

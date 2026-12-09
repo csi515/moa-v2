@@ -4,7 +4,7 @@ export const researchProjectSetupSchema: CapabilitySetupSchema = {
   capabilityId: 'research_project',
   title: '연구과제 관리 설정',
   description:
-    '연구 담당/부담당, 예산 한도, 기본 게이트(1~n차) 템플릿을 설정합니다. MBO 평가와는 별도의 연구과제 생명주기입니다.',
+    '연구 담당/부담당, 예산 한도, 기본 게이트(1~n차) 템플릿을 설정합니다.',
   fields: [
     {
       id: 'default_gate_count',

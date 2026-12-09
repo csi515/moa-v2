@@ -5,7 +5,7 @@
  *
  * 4대 핵심 클러스터:
  * 1. Workforce Availability (인력 가용성: 총 근로시간, 연장근로율, 결근율)
- * 2. Productivity & Performance (생산성/성과: 1인당 매출 기여도, MBO 달성률 분포)
+ * 2. Productivity & Performance (생산성/성과: 1인당 매출 기여도, 성과 등급 분포)
  * 3. Recruitment & Turnover (이직/유지: 입사율, 이직률, 유지율)
  * 4. Competence Development (역량 개발: 1인당 평균 교육훈련 시간, 유효성 달성률)
  */
@@ -14,7 +14,18 @@ import {
   type TrainingSessionRecord,
   calculateTrainingMetrics,
 } from './workAttendancePayrollEngine';
-import { calculateGradeFromScore } from '@/capabilities/mbo/domain/mboEngine';
+
+type PerformanceGrade = 'S' | 'A' | 'B' | 'C' | 'D';
+
+/** 성과 점수(0~100) → 등급. S≥90, A≥80, B≥70, C≥60, 그 외 D */
+export function calculatePerformanceGrade(score: number): PerformanceGrade {
+  const clamped = Math.max(0, Math.min(100, score));
+  if (clamped >= 90) return 'S';
+  if (clamped >= 80) return 'A';
+  if (clamped >= 70) return 'B';
+  if (clamped >= 60) return 'C';
+  return 'D';
+}
 
 export interface WorkforceAvailabilityInput {
   totalRegularHours: number;
@@ -32,13 +43,13 @@ export interface WorkforceAvailabilityMetrics {
 export interface ProductivityPerformanceInput {
   totalRevenue: number;
   totalEmployeeCount: number;
-  mboScores: readonly { staffId: string; department: string; score: number }[];
+  performanceScores: readonly { staffId: string; department: string; score: number }[];
 }
 
 export interface ProductivityPerformanceMetrics {
   revenuePerEmployee: number;
-  departmentMboAverage: Record<string, number>;
-  mboGradeDistribution: {
+  departmentPerformanceAverage: Record<string, number>;
+  performanceGradeDistribution: {
     S: number; // 90 ~ 100점
     A: number; // 80 ~ 89점
     B: number; // 70 ~ 79점
@@ -111,33 +122,33 @@ export function calculateProductivityMetrics(
       ? Math.round(input.totalRevenue / input.totalEmployeeCount)
       : 0;
 
-  // 부서별 평균 MBO 점수 계산
+  // 부서별 평균 성과 점수 계산
   const deptSums: Record<string, { sum: number; count: number }> = {};
-  const mboGradeDistribution = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+  const performanceGradeDistribution = { S: 0, A: 0, B: 0, C: 0, D: 0 };
 
-  for (const item of input.mboScores) {
+  for (const item of input.performanceScores) {
     if (!deptSums[item.department]) {
       deptSums[item.department] = { sum: 0, count: 0 };
     }
     deptSums[item.department].sum += item.score;
     deptSums[item.department].count += 1;
 
-    const grade = calculateGradeFromScore(item.score);
-    if (grade in mboGradeDistribution) {
-      mboGradeDistribution[grade]++;
+    const grade = calculatePerformanceGrade(item.score);
+    if (grade in performanceGradeDistribution) {
+      performanceGradeDistribution[grade]++;
     }
   }
 
-  const departmentMboAverage: Record<string, number> = {};
+  const departmentPerformanceAverage: Record<string, number> = {};
   for (const [dept, data] of Object.entries(deptSums)) {
-    departmentMboAverage[dept] =
+    departmentPerformanceAverage[dept] =
       data.count > 0 ? Math.round((data.sum / data.count) * 10) / 10 : 0;
   }
 
   return {
     revenuePerEmployee,
-    departmentMboAverage,
-    mboGradeDistribution,
+    departmentPerformanceAverage,
+    performanceGradeDistribution,
   };
 }
 

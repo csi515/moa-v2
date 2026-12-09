@@ -9,7 +9,7 @@ function run(): void {
   // 1. 7개 정예 앱 라벨 확인 (작업표준·위험성평가 포함, 독립 조직도 제외)
   assert.ok(content.includes("label: '연구소'"), '연구소 앱이 포함되어야 합니다.');
   assert.ok(content.includes("label: '셔틀버스'"), '셔틀버스 앱이 포함되어야 합니다.');
-  assert.ok(content.includes("label: 'MBO'"), 'MBO 앱이 포함되어야 합니다.');
+  assert.ok(!content.includes("label: 'MBO'"), 'MBO 앱은 제거되었습니다.');
   assert.ok(content.includes("label: '공용 자원'"), '공용 자원 앱이 포함되어야 합니다.');
   assert.ok(content.includes("label: '작업표준·위험성평가'"), '작업표준·위험성평가 앱이 포함되어야 합니다.');
   assert.ok(content.includes("label: '사내 소통'"), '사내 소통 앱이 포함되어야 합니다.');

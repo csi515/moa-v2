@@ -39,7 +39,6 @@ function run() {
     assert.match(src, /defineCapability/);
   }
 
-  assert.equal(CAPABILITY_MATURITY.mbo_management, 'B');
   assert.equal(CAPABILITY_MATURITY.shuttle_dispatch, 'B-');
   assert.equal(CAPABILITY_MATURITY.attendance_loop, 'A');
   assert.equal(CAPABILITY_MATURITY.ticket_passes, 'B+');
