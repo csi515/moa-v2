@@ -45,6 +45,11 @@ export interface IssuePassInput {
   passType: PassType;
   totalCount: number;
   validityDays: number;
+  /**
+   * 발급 요청 멱등 키. 발급 모달을 열 때 한 번 생성해 같은 모달의 재시도·더블클릭에
+   * 재사용한다. 서버는 같은 사업장의 같은 키면 기존 이용권을 돌려준다(2장 발급 방지).
+   */
+  idempotencyKey?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -193,11 +198,8 @@ export async function deductPassAtomic(passId: string, tenantId?: string): Promi
 
 /**
  * 신규 이용권을 발급한다.
- * 1. 이름으로 고객을 조회하고 없으면 생성한다.
- * 2. passes 테이블에 이용권을 삽입한다.
- *
- * 주의: 고객 조회 → 생성 → 이용권 생성이 원자적이지 않으므로
- * 향후 단일 RPC로 통합하는 것이 권장된다. (현재는 레거시 스키마 제약)
+ * core.issue_pass_atomic RPC 한 번으로 고객 조회·생성 + passes INSERT 를
+ * 한 트랜잭션에서 처리한다. idempotencyKey 가 같으면 기존 이용권을 돌려준다.
  */
 export async function issuePass(input: IssuePassInput): Promise<void> {
   if (!isSupabaseConfigured()) return;
@@ -219,6 +221,7 @@ export async function issuePass(input: IssuePassInput): Promise<void> {
     p_total_count: input.totalCount,
     p_start_date: startDate,
     p_expires_at: expiresAt,
+    p_idempotency_key: input.idempotencyKey?.trim() || null,
   });
 
   if (error) throw new Error(mapCustomerIssueRpcError(error.message));

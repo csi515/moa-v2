@@ -3779,6 +3779,7 @@ export interface Database {
           expires_at: string;
           created_at: string;
           updated_at: string;
+          issue_idempotency_key: string | null;
         };
         Insert: {
           id?: string;
@@ -3794,6 +3795,7 @@ export interface Database {
           expires_at?: string;
           created_at?: string;
           updated_at?: string;
+          issue_idempotency_key?: string | null;
         };
         Update: Partial<Database['core']['Tables']['passes']['Insert']>;
         Relationships: [];
@@ -7583,6 +7585,7 @@ export interface Database {
           p_total_count: number;
           p_start_date: string;
           p_expires_at: string;
+          p_idempotency_key?: string | null;
         };
         Returns: Json;
       };

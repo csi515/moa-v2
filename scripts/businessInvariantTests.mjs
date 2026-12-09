@@ -187,6 +187,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:pass-validity-inclusive', group: 'capability', kind: 'invariant', ci: 'always', order: 104, note: '이용권·사물함 유효기간 만료일 포함(N일권 = 시작일 + N-1)' },
   { script: 'test:issue-pass-locker-atomic-contract', group: 'capability', kind: 'contract', ci: 'always', order: 105, note: '이용권 발급/사물함 배정 원자 RPC 계약' },
   { script: 'test:locker-engine', group: 'capability', kind: 'unit', ci: 'always', order: 106, note: '사물함 배정·만료(만료일 포함)·반납 상태머신' },
+  { script: 'test:request-idempotency-key', group: 'platform', kind: 'unit', ci: 'always', order: 107, note: '발급 요청 멱등 키 생성(더블클릭 중복 발급 방지)' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */
