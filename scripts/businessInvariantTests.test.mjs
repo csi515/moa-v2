@@ -118,6 +118,7 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:journey-states',
   'test:map-login-error',
   'test:multi-industry-smoke',
+  'test:migration-chain-safety',
 ];
 
 const scripts = loadPackageScripts();

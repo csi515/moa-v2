@@ -77,7 +77,7 @@ console.log('[TEST] RBAC API Tamper Defense Contract Test Starting...\n');
 
 // 5. 롤백 파일 무결성
 {
-  const rollbackSql = read('supabase/migrations/20261024100000_separate_rank_and_feature_permissions_down.sql');
+  const rollbackSql = read('supabase/rollbacks/20261024100000_separate_rank_and_feature_permissions_down.sql');
   assert.match(rollbackSql, /DROP TRIGGER IF EXISTS trg_dept_member_change ON core\.department_members/);
   assert.match(rollbackSql, /DROP FUNCTION IF EXISTS core\.grant_member_feature_permission/);
   assert.match(rollbackSql, /DROP FUNCTION IF EXISTS core\.member_has_feature_grant/);

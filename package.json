@@ -149,6 +149,7 @@
     "test:invoice-model": "tsx src/capabilities/billing/finance/invoiceModel.test.ts",
     "test:latest-tuition-payment": "tsx src/capabilities/billing/finance/latestTuitionPayment.test.ts",
     "test:invoice-payment-service": "tsx src/capabilities/billing/finance/services/invoicePaymentService.test.ts",
+    "test:migration-chain-safety": "tsx scripts/migrationChainSafety.test.ts",
     "test:migration-syntax": "node scripts/check-migration-syntax.mjs",
     "test:monthly-tuition-status": "tsx src/capabilities/billing/finance/monthlyTuitionStatus.test.ts",
     "test:monthly-tuition-eligibility": "tsx src/capabilities/billing/finance/monthlyTuitionEligibility.test.ts",
