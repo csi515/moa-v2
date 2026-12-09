@@ -124,6 +124,7 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:locker-engine',
   'test:request-idempotency-key',
   'test:drop-mbo-migration-contract',
+  'test:migration-chain-safety',
 ];
 
 const scripts = loadPackageScripts();

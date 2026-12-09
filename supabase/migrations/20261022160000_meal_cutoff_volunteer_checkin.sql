@@ -25,7 +25,7 @@ AS $$
   SELECT (
     (CASE WHEN p_prev_day THEN p_meal_date - 1 ELSE p_meal_date END)
     + p_cutoff_time
-  )::timestamp AT TIME ZONE;
+  )::timestamp AT TIME ZONE 'Asia/Seoul';
 $$;
 
 CREATE OR REPLACE FUNCTION core.meal_survey_slot_writable(

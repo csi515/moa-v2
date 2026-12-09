@@ -189,6 +189,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:locker-engine', group: 'capability', kind: 'unit', ci: 'always', order: 106, note: '사물함 배정·만료(만료일 포함)·반납 상태머신' },
   { script: 'test:request-idempotency-key', group: 'platform', kind: 'unit', ci: 'always', order: 107, note: '발급 요청 멱등 키 생성(더블클릭 중복 발급 방지)' },
   { script: 'test:drop-mbo-migration-contract', group: 'platform', kind: 'contract', ci: 'always', order: 108, note: 'MBO DB 정리 마이그레이션(재실행 안전·CASCADE 금지·project_categories 보존)' },
+  { script: 'test:migration-chain-safety', group: 'platform', kind: 'contract', ci: 'always', order: 120, note: '마이그레이션 체인: down/초기화 파일 금지, 드리프트 보정 함수 본문 동기화' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */
