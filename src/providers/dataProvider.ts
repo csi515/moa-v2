@@ -71,7 +71,6 @@ export const TENANT_SCOPED_RESOURCES = [
   "reservations",
   "events",
   "tenant_operating_hours",
-  "project_categories",
   "research_projects",
   "research_project_members",
   "research_project_deliverables",
