@@ -1,6 +1,7 @@
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { commerceStorage } from '@/capabilities/commerce/infrastructure/commerceStorage';
 import { findIncomeByPaymentSource } from '@/capabilities/billing/finance/billingIncomeLink';
+import { getBusinessYearMonth } from '@/shared/utils/localDate';
 
 export type BillingValidationResult = {
   id: string;
@@ -62,7 +63,7 @@ export function runBillingLinkageValidation(industry = 'default'): BillingValida
   };
   const summary = storageWithSummary.getFinanceSummary
     ? storageWithSummary.getFinanceSummary(industry)
-    : { currentYearMonth: new Date().toISOString().slice(0, 7), totalIncomeThisMonth: 0 };
+    : { currentYearMonth: getBusinessYearMonth(), totalIncomeThisMonth: 0 };
   const entrySum = incomes
     .filter((e) => e.date.startsWith(summary.currentYearMonth))
     .reduce((s, e) => s + e.amount, 0);

@@ -20,6 +20,7 @@ import {
   type ResponsiveColumn,
   type StatusBadgeTone,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const GRADE_META: Record<QscGrade, { label: string; tone: StatusBadgeTone }> = {
   GRADE_A: { label: 'A등급 (우수)', tone: 'success' },
@@ -81,7 +82,7 @@ export const FranchiseSupervisionListPage: React.FC = () => {
           deficiencies_summary: deficiencies.trim() || undefined,
           action_required: preview.actionRequired,
           action_deadline: preview.actionRequired ? deadline || undefined : undefined,
-          audit_date: new Date().toISOString().split('T')[0],
+          audit_date: toBusinessDateString(),
         },
       },
       {

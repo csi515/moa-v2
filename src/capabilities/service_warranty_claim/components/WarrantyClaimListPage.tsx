@@ -21,6 +21,7 @@ import {
   type ResponsiveColumn,
   type StatusBadgeTone,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const DECISION_META: Record<ClaimDecision, { label: string; tone: StatusBadgeTone }> = {
   FREE_RETOUCH_APPROVED: { label: '무상 리터치 승인', tone: 'success' },
@@ -65,7 +66,7 @@ export const WarrantyClaimListPage: React.FC = () => {
   const { mutate: createClaim } = useCreate();
   const { mutate: updateClaim } = useUpdate();
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = toBusinessDateString();
   const preview = evaluateWarrantyEligibility(serviceDate, today, 7);
 
   const resetForm = () => {

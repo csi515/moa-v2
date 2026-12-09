@@ -176,6 +176,15 @@ export const BUSINESS_INVARIANT_TESTS = [
     order: 100,
     note: '7대 산업군 14개 대표 업종 멀티-테넌시 스모크 불변성 테스트',
   },
+  {
+    script: 'test:local-date',
+    group: 'platform',
+    kind: 'static',
+    ci: 'always',
+    order: 101,
+    note: 'KST 영업일/로컬 벽시계 유틸 + 전 저장소 UTC 날짜 slice 금지 가드',
+  },
+  { script: 'test:studio-booking-validate', group: 'booking', kind: 'unit', ci: 'always', order: 102 },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */
@@ -209,7 +218,6 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:nav-utils': 'nav helper unit',
   'test:authorization-api': 'UI authorization adapter unit; authorization engine is covered by test:authorization',
   'test:storage-refresh': 'hook unit',
-  'test:local-date': 'shared date util',
   'test:calendar-layout': 'shared calendar time-grid layout unit',
   'test:changed': 'Phase 2 smart changed test runner',
   'test:fast': 'Phase 2 fast incremental check and test chain',

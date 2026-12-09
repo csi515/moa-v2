@@ -1,6 +1,7 @@
 /**
  * 의료·유해 폐기물 및 폐약제 배출 대장 도메인 엔진 (Pure Functions)
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export type WasteCategory =
   | 'INFECTIOUS_NEEDLE'  // 손상성 폐기물 (주사바늘, 침)
@@ -33,7 +34,7 @@ export function calculateStorageLimitDday(
   const deadline = new Date(startDate);
   deadline.setDate(deadline.getDate() + maxStorageDays);
 
-  const deadlineDate = deadline.toISOString().split('T')[0];
+  const deadlineDate = toBusinessDateString(deadline);
   const diffMs = deadline.getTime() - now.getTime();
   const daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
   const isOverdue = daysRemaining < 0;

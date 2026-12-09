@@ -8,6 +8,7 @@
  *  4. 부가세 신고용 홈택스 매입 세금계산서 합계표 자동 집계
  *  5. 외상 매입금 연체 에이징(AP Aging) 리포트 산출
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export type PaymentTerm = 'cash_on_delivery' | 'net_15' | 'end_of_month' | 'end_of_next_month';
 export type TaxInvoiceType = 'tax_invoice' | 'zero_tax' | 'tax_exempt' | 'credit_card' | 'cash_receipt';
@@ -232,7 +233,7 @@ export function generateHometaxPurchaseTaxSummary(
  */
 export function calculateApAgingReport(
   invoices: PurchaseInvoice[],
-  asOfDate: string = new Date(Date.now()).toISOString().split('T')[0]
+  asOfDate: string = toBusinessDateString(new Date(Date.now()))
 ): ApAgingBucket {
   const asOf = new Date(asOfDate).getTime();
 

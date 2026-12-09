@@ -50,6 +50,18 @@ export function formatIsoDateLocal(date: Date): string {
   return formatDateParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
+/**
+ * `<input type="datetime-local">` 값(브라우저 로컬 벽시계 `YYYY-MM-DDTHH:mm[:ss]`).
+ * `toISOString().slice(0, 16)` 은 UTC 시각이라 KST에서 9시간 밀린다.
+ */
+export function formatLocalDateTimeInput(date: Date, withSeconds = false): string {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const base = `${formatIsoDateLocal(date)}T${hh}:${mm}`;
+  if (!withSeconds) return base;
+  return `${base}:${String(date.getSeconds()).padStart(2, '0')}`;
+}
+
 export function shiftDateIso(dateIso: string, days: number): string {
   const d = new Date(`${dateIso}T12:00:00`);
   d.setDate(d.getDate() + days);

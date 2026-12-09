@@ -13,6 +13,7 @@ import { getResourceLockErrorMessage } from '@/core/resource_locks/resourceLockE
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { callRpc } from '@/shared/kernel';
 import type { PassType, PassStatus } from '../domain/passesEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -202,10 +203,10 @@ export async function issuePass(input: IssuePassInput): Promise<void> {
 
   const client = getCoreClient();
 
-  const startDate = new Date().toISOString().split('T')[0];
-  const expiresAt = new Date(Date.now() + input.validityDays * 86_400_000)
-    .toISOString()
-    .split('T')[0];
+  const startDate = toBusinessDateString();
+  const expiresAt = toBusinessDateString(
+      new Date(Date.now() + input.validityDays * 86_400_000)
+    );
 
   // 1. 고객 조회 또는 생성
   let customerId: string | null = null;

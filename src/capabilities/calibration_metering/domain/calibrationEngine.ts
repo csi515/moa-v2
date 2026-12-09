@@ -1,6 +1,7 @@
 /**
  * 정밀 계측기·의료장비 정기 검교정 대장 도메인 엔진 (Pure Functions)
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export type CalibrationStatus =
   | 'CALIBRATED_VALID'       // 유효 (정상)
@@ -44,7 +45,7 @@ export function evaluateDeviceCalibration(
   const nextDueDate = new Date(lastDate);
   nextDueDate.setMonth(nextDueDate.getMonth() + cycleMonths);
 
-  const nextDue = nextDueDate.toISOString().split('T')[0];
+  const nextDue = toBusinessDateString(nextDueDate);
   const diffMs = nextDueDate.getTime() - currentTime.getTime();
   const daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 

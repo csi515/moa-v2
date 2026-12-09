@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export interface CultureCourseSchedule {
   id: string;
@@ -84,7 +85,7 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
   const calculateEndDate = (start: string, weeks: number) => {
     const d = new Date(start);
     d.setDate(d.getDate() + weeks * 7 - 1);
-    return d.toISOString().split('T')[0];
+    return toBusinessDateString(d);
   };
 
   const endDate = calculateEndDate(startDate, durationWeeks);

@@ -22,6 +22,7 @@ import {
   Money,
   type ResponsiveColumn,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const utilityTypeLabel = (t: UtilityType) =>
   t === 'ELECTRICITY' ? '전기' : t === 'WATER' ? '수도' : '가스';
@@ -70,7 +71,7 @@ export const UtilityMeterListPage: React.FC = () => {
           usage_amount: usageCalc.usage,
           unit_price: unitPrice,
           total_billed_amount: billedCost,
-          reading_date: new Date().toISOString().split('T')[0],
+          reading_date: toBusinessDateString(),
           billed_month: billedMonth,
         },
       },

@@ -21,6 +21,7 @@ import {
   type ResponsiveColumn,
   type StatusBadgeTone,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const WASTE_STATUS_META: Record<WasteContainerStatus, { label: string; tone: StatusBadgeTone }> = {
   STORING: { label: '보관 적재중', tone: 'warning' },
@@ -46,7 +47,7 @@ export const HazardousWasteListPage: React.FC = () => {
   const [containerCode, setContainerCode] = useState('');
   const [category, setCategory] = useState<WasteCategory>('INFECTIOUS_NEEDLE');
   const [weightKg, setWeightKg] = useState(1.5);
-  const [firstDate, setFirstDate] = useState(new Date().toISOString().split('T')[0]);
+  const [firstDate, setFirstDate] = useState(toBusinessDateString());
 
   const { query } = useList<WasteDischargeRecord>({
     resource: 'waste_discharge_logs',
@@ -101,9 +102,9 @@ export const HazardousWasteListPage: React.FC = () => {
         id: record.id,
         values: {
           status: nextStatus,
-          sealed_date: nextStatus === 'SEALED' ? new Date().toISOString().split('T')[0] : record.sealed_date,
+          sealed_date: nextStatus === 'SEALED' ? toBusinessDateString() : record.sealed_date,
           handed_over_date:
-            nextStatus === 'HANDED_OVER' ? new Date().toISOString().split('T')[0] : undefined,
+            nextStatus === 'HANDED_OVER' ? toBusinessDateString() : undefined,
           collector_name: nextStatus === 'HANDED_OVER' ? '한국의료폐기물공사' : undefined,
         },
       },

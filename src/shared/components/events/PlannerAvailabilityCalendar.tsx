@@ -20,6 +20,7 @@ import type {
   FirstBirthdayEventPlan,
 } from '@/types/firstBirthdayPlanning';
 import { FirstBirthdayEventDetailModal } from './FirstBirthdayEventDetailModal';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 interface PlannerAvailabilityCalendarProps {
   venue: VenueIntroductionProfile;
@@ -64,13 +65,13 @@ export const PlannerAvailabilityCalendar: React.FC<PlannerAvailabilityCalendarPr
   const handlePrevDay = () => {
     const d = new Date(selectedDate);
     d.setDate(d.getDate() - 1);
-    onDateChange(d.toISOString().slice(0, 10));
+    onDateChange(toBusinessDateString(d));
   };
 
   const handleNextDay = () => {
     const d = new Date(selectedDate);
     d.setDate(d.getDate() + 1);
-    onDateChange(d.toISOString().slice(0, 10));
+    onDateChange(toBusinessDateString(d));
   };
 
   return (

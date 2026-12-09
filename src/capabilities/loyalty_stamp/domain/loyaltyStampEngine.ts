@@ -7,7 +7,7 @@
  *  - 세차장/공방: 10회 이용 시 1회 무료 또는 왁스 코팅 서비스
  */
 
-import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
+import { todayIsoLocal, shiftDateIso, toBusinessDateString } from '@/shared/utils/localDate';
 
 export type StampTriggerSource = 'MANUAL' | 'ATTENDANCE' | 'PURCHASE';
 
@@ -113,11 +113,11 @@ export function stampCard(params: {
     const overflow = nextTotal - board.targetCount;
     const completedRounds = board.completedCount + 1;
 
-    const expiryDate = new Date(
-      new Date(timestamp).getTime() + board.rewardCouponValidityDays * 24 * 3600 * 1000
-    )
-      .toISOString()
-      .slice(0, 10);
+    const expiryDate = toBusinessDateString(
+      new Date(
+        new Date(timestamp).getTime() + board.rewardCouponValidityDays * 24 * 3600 * 1000
+      )
+    );
 
     const coupon: StampRewardCoupon = {
       id: `cpn-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,

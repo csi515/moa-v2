@@ -10,6 +10,7 @@ import {
   calculateSafetyAuditSummary,
 } from '../domain/sopRiskAssessmentEngine';
 import { SopRiskApprovalPanel } from './SopRiskApprovalPanel';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const INITIAL_SOPS: WorkStandardSOP[] = [
   {
@@ -186,7 +187,7 @@ export const SopRiskAssessmentView: React.FC = () => {
       residualRiskScore: residualCalc.score,
       residualRiskLevel: residualCalc.level,
       isImplemented: false,
-      actionDeadline: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+      actionDeadline: toBusinessDateString(new Date(Date.now() + 14 * 86400000)),
       inspectorName: '현장 관리자',
     };
 

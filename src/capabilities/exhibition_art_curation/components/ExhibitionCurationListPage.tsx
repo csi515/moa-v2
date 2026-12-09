@@ -18,6 +18,7 @@ import {
   calculateMonthlyRentalTotal,
   calculateTotalInsuredValue,
 } from '../domain/exhibitionCurationEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export const ExhibitionCurationListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -68,7 +69,7 @@ export const ExhibitionCurationListPage: React.FC = () => {
           insuranceValue: Number(insuranceValue),
           rentalFeeMonthly: Number(rentalFeeMonthly),
           status: 'on_display',
-          startDate: new Date().toISOString().split('T')[0],
+          startDate: toBusinessDateString(),
           endDate,
         },
       },

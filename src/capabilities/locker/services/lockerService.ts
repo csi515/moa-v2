@@ -9,6 +9,7 @@
 
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -52,7 +53,7 @@ function createDemoLockers(): LockerRecord[] {
   const dateAdd = (days: number) => {
     const d = new Date(today);
     d.setDate(d.getDate() + days);
-    return d.toISOString().split('T')[0];
+    return toBusinessDateString(d);
   };
 
   return [
@@ -145,7 +146,7 @@ export function resolveLockerGridStatus(locker: LockerRecord): LockerGridStatus 
     return 'OCCUPIED';
   }
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toBusinessDateString();
   if (locker.expires_at < todayStr) {
     return 'OVERDUE';
   }
@@ -221,10 +222,10 @@ export async function assignLockerRecord(input: AssignLockerInput): Promise<void
   if (!isSupabaseConfigured()) return;
 
   const client = getCoreClient();
-  const startDate = new Date().toISOString().split('T')[0];
-  const expiry = new Date(Date.now() + input.durationDays * 86_400_000)
-    .toISOString()
-    .split('T')[0];
+  const startDate = toBusinessDateString();
+  const expiry = toBusinessDateString(
+      new Date(Date.now() + input.durationDays * 86_400_000)
+    );
 
   // 1. 고객 조회 또는 생성
   let custId: string | null = null;
@@ -284,9 +285,9 @@ export async function extendLockerRecord(
   if (!isSupabaseConfigured()) return;
 
   const client = getCoreClient();
-  const baseExpiry = currentExpiry || new Date().toISOString().split('T')[0];
+  const baseExpiry = currentExpiry || toBusinessDateString();
   const baseMs = Math.max(Date.now(), new Date(baseExpiry).getTime());
-  const newExpiry = new Date(baseMs + extendDays * 86_400_000).toISOString().split('T')[0];
+  const newExpiry = toBusinessDateString(new Date(baseMs + extendDays * 86_400_000));
 
   const { error } = await client
     .from('lockers')

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
+import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 import { Car, Plus, ExternalLink } from 'lucide-react';
 import {
   evaluateTravelConflict,
@@ -83,7 +84,7 @@ export const DispatchListPage: React.FC = () => {
     setServiceName('');
     setServiceAddress('');
     setAddressDetail('');
-    setScheduledAt(new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 16));
+    setScheduledAt(formatLocalDateTimeInput(new Date(Date.now() + 3600 * 1000)));
     setDurationMin(60);
     setBufferMin(30);
     setMemo('');

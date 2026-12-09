@@ -2,7 +2,7 @@
  * 재고·자재 입출고, 안전재고 관리 및 자동 발주(Auto-PO) 엔진 (Pure Function Domain)
  */
 
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { todayIsoLocal, toBusinessDateString } from '@/shared/utils/localDate';
 
 export type StockMovementType = 'IN' | 'OUT' | 'ADJUST' | 'DISCARD';
 
@@ -137,7 +137,7 @@ export function checkSafetyStockWarning(item: InventoryItem): {
  */
 export function generatePurchaseOrderRecommendations(
   items: InventoryItem[],
-  asOfDate: string = new Date(Date.now()).toISOString().split('T')[0]
+  asOfDate: string = toBusinessDateString(new Date(Date.now()))
 ): PurchaseOrderDraft[] {
   const lowStockItems = items.filter((item) => item.currentStock <= item.safetyStock);
   if (lowStockItems.length === 0) return [];
@@ -207,7 +207,7 @@ export function generatePurchaseOrderRecommendations(
  */
 export function convertPurchaseOrderToApInvoicePayload(
   po: PurchaseOrderDraft,
-  invoiceDate: string = new Date(Date.now()).toISOString().split('T')[0],
+  invoiceDate: string = toBusinessDateString(new Date(Date.now())),
   dueDays: number = 30
 ): {
   vendorId: string;
@@ -226,9 +226,9 @@ export function convertPurchaseOrderToApInvoicePayload(
   totalTaxAmount: number;
   totalAmount: number;
 } {
-  const due = new Date(new Date(invoiceDate).getTime() + dueDays * 24 * 3600 * 1000)
-    .toISOString()
-    .split('T')[0];
+  const due = toBusinessDateString(
+      new Date(new Date(invoiceDate).getTime() + dueDays * 24 * 3600 * 1000)
+    );
 
   let totalSupply = 0;
   let totalTax = 0;

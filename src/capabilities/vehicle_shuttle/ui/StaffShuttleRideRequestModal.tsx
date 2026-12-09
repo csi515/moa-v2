@@ -20,6 +20,7 @@ import {
 import { submitStaffRideRequest } from '../services/shuttleCommuteService';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Input, Modal } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 interface StaffShuttleRideRequestModalProps {
   isOpen: boolean;
@@ -50,7 +51,7 @@ export function StaffShuttleRideRequestModal({
   const [selectedStopId, setSelectedStopId] = useState<string>('');
   const [rideType, setRideType] = useState<CommuteRideType>('regular');
   const [rideDate, setRideDate] = useState<string>(
-    new Date(Date.now() + 86400000).toISOString().split('T')[0]
+    toBusinessDateString(new Date(Date.now() + 86400000))
   );
   const [staffName, setStaffName] = useState(currentStaff.staffName);
   const [staffPhone, setStaffPhone] = useState(currentStaff.staffPhone);
