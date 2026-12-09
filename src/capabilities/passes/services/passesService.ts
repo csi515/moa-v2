@@ -14,6 +14,10 @@ import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { callRpc } from '@/shared/kernel';
 import type { PassType, PassStatus } from '../domain/passesEngine';
 import { toBusinessDateString } from '@/shared/utils/localDate';
+import {
+  AMBIGUOUS_CUSTOMER_NAME_MESSAGE,
+  pickCustomerNameMatch,
+} from '@/core/customers/pickCustomerNameMatch';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -210,15 +214,19 @@ export async function issuePass(input: IssuePassInput): Promise<void> {
 
   // 1. 고객 조회 또는 생성
   let customerId: string | null = null;
-  const { data: existing } = await client
+  const { data: candidates, error: lookupError } = await client
     .from('customers')
-    .select('id')
+    .select('id, phone')
     .eq('organization_id', input.tenantId)
     .eq('name', input.customerName.trim())
-    .maybeSingle();
+    .limit(50);
+  if (lookupError) throw new Error(lookupError.message);
 
-  if (existing) {
-    customerId = existing.id;
+  const match = pickCustomerNameMatch(candidates ?? [], input.customerPhone);
+  if (match.kind === 'ambiguous') throw new Error(AMBIGUOUS_CUSTOMER_NAME_MESSAGE);
+
+  if (match.kind === 'existing') {
+    customerId = match.id;
   } else {
     const { data: created, error: createError } = await client
       .from('customers')

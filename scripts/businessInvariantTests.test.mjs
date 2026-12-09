@@ -120,6 +120,7 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:multi-industry-smoke',
   'test:local-date',
   'test:studio-booking-validate',
+  'test:customer-name-match',
 ];
 
 const scripts = loadPackageScripts();

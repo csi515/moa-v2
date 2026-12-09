@@ -185,6 +185,7 @@ export const BUSINESS_INVARIANT_TESTS = [
     note: 'KST 영업일/로컬 벽시계 유틸 + 전 저장소 UTC 날짜 slice 금지 가드',
   },
   { script: 'test:studio-booking-validate', group: 'booking', kind: 'unit', ci: 'always', order: 102 },
+  { script: 'test:customer-name-match', group: 'organization', kind: 'invariant', ci: 'always', order: 103, note: '동명이인 고객에 이용권/사물함 오배정·중복 생성 방지' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */

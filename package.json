@@ -78,6 +78,7 @@
     "test:booking-logic": "tsx src/core/booking/bookingLogic.test.ts",
     "test:local-date": "tsx src/shared/utils/localDate.test.ts",
     "test:studio-booking-validate": "tsx src/capabilities/booking/ui/validateBookingCreate.test.ts",
+    "test:customer-name-match": "tsx src/core/customers/pickCustomerNameMatch.test.ts",
     "test:calendar-layout": "tsx src/shared/components/calendar/utils/timeGridLayout.test.ts",
     "test:ads-cloudflare": "tsx src/components/ads/AdSlotPlaceholder.test.ts",
     "test:jwt-revocation": "tsx scripts/jwt-revocation-rls.test.ts",

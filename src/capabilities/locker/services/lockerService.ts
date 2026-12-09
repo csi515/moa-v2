@@ -10,6 +10,10 @@
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { toBusinessDateString } from '@/shared/utils/localDate';
+import {
+  AMBIGUOUS_CUSTOMER_NAME_MESSAGE,
+  pickCustomerNameMatch,
+} from '@/core/customers/pickCustomerNameMatch';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -229,15 +233,19 @@ export async function assignLockerRecord(input: AssignLockerInput): Promise<void
 
   // 1. 고객 조회 또는 생성
   let custId: string | null = null;
-  const { data: custData } = await client
+  const { data: candidates, error: lookupError } = await client
     .from('customers')
-    .select('id')
+    .select('id, phone')
     .eq('organization_id', input.tenantId)
     .eq('name', input.customerName.trim())
-    .maybeSingle();
+    .limit(50);
+  if (lookupError) throw new Error(lookupError.message);
 
-  if (custData) {
-    custId = custData.id;
+  const match = pickCustomerNameMatch(candidates ?? [], input.customerPhone);
+  if (match.kind === 'ambiguous') throw new Error(AMBIGUOUS_CUSTOMER_NAME_MESSAGE);
+
+  if (match.kind === 'existing') {
+    custId = match.id;
   } else {
     const { data: newCust, error: custError } = await client
       .from('customers')
