@@ -156,7 +156,9 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
   // 4. 조직 생성 RPC Mocking (구조화 주소 페이로드 유효성 검증)
   await page.route('**/rest/v1/rpc/create_organization*', async (route) => {
     const payload = JSON.parse(route.request().postData() || '{}');
-    if (payload.p_name !== ctx.orgName) {
+    // create_organization(p_name) / create_organization_with_preset(p_org_name) 둘 다 지원
+    const requestedName = payload.p_name ?? payload.p_org_name;
+    if (requestedName !== ctx.orgName) {
       await route.fulfill({
         status: 400,
         contentType: 'application/json',
@@ -166,10 +168,15 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
     }
 
     ctx.orgCreated = true;
+    const withPreset = /create_organization_with_preset/.test(route.request().url());
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(ctx.orgId),
+      body: JSON.stringify(
+        withPreset
+          ? { success: true, organization_id: ctx.orgId, name: ctx.orgName }
+          : ctx.orgId
+      ),
     });
   });
 
@@ -273,6 +280,41 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ success: true, transaction_id: 'pt-1001' }),
+    });
+  });
+
+  // 이용권 발급 / 사물함 배정 원자 RPC (20261209120000_atomic_issue_pass_assign_locker)
+  await page.route('**/rest/v1/rpc/issue_pass_atomic*', async (route) => {
+    const payload = JSON.parse(route.request().postData() || '{}');
+    const newPass = {
+      id: `pass-${Date.now()}`,
+      tenant_id: payload.p_organization_id || ctx.orgId,
+      customer_id: 'cust-1001',
+      pass_name: payload.p_pass_name,
+      pass_type: payload.p_pass_type || 'COUNT_BASED',
+      total_count: payload.p_total_count ?? 10,
+      remaining_count: payload.p_total_count ?? 10,
+      status: 'ACTIVE',
+      is_active: true,
+      start_date: payload.p_start_date,
+      expires_at: payload.p_expires_at,
+      created_at: new Date().toISOString(),
+      customer: { name: payload.p_customer_name, phone: payload.p_customer_phone || null },
+    };
+    ctx.passes = ctx.passes || [];
+    ctx.passes.unshift(newPass);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ pass_id: newPass.id, customer_id: newPass.customer_id }),
+    });
+  });
+
+  await page.route('**/rest/v1/rpc/assign_locker_atomic*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ locker_id: 'locker-1001', customer_id: 'cust-1001', idempotent: false }),
     });
   });
 

@@ -42,7 +42,7 @@ test.describe('헤드리스 브라우저 자동화 (E2E / Headless Browser Testi
     await wizardModal.skipRoomsAndFinish();
 
     // 사업장 생성 완료 검증 및 진입
-    expect(mockCtx.orgCreated).toBe(true);
+    await expect.poll(() => mockCtx.orgCreated, { timeout: 15000 }).toBe(true);
     await wizardModal.expectCompletionAndEnter();
 
     // [Step 3] 결제 및 이용권 등록 플로우

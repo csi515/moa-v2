@@ -44,6 +44,7 @@ import { ResourceApprovalInboxView } from './ResourceApprovalInboxView';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { listApprovalOrgMembers } from '@/capabilities/approval_workflow';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export type UniversalResourceCalendarViewProps = {
   /** 임베드 시 헤더·승인함 축소 */
@@ -217,7 +218,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
 
   // 날짜 문자열 포맷터
   const dateString = useMemo(() => {
-    return currentDate.toISOString().split('T')[0];
+    return toBusinessDateString(currentDate);
   }, [currentDate]);
 
   const yearMonthString = useMemo(() => {

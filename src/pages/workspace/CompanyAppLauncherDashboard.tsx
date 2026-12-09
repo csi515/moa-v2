@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   FlaskConical,
-  Target,
   Car,
   Bus,
   ShieldAlert,
@@ -248,15 +247,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
         gradient: 'from-violet-500 to-slate-900',
         requiredAnyCapability: ['research_project'],
         requiresPermissionCheck: true,
-      },
-      {
-        id: 'mbo',
-        to: '/workspace/mbo',
-        label: 'MBO',
-        description: '목표·마일스톤',
-        icon: <Target className="h-8 w-8 text-white drop-shadow-sm" />,
-        gradient: 'from-emerald-500 to-teal-600',
-        requiredAnyCapability: ['mbo'],
       },
       {
         id: 'shuttle',

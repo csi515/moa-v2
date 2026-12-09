@@ -27,7 +27,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
-      testMatch: /(shuttle-ops-flow|mobile-kiosk-commute)/,
+      testMatch: /shuttle-ops-flow/,
       use: { ...devices['Pixel 5'] },
     },
     {

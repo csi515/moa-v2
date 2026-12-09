@@ -24,6 +24,7 @@ import { rescheduleBooking } from '@/capabilities/booking/domain/rescheduleBooki
 import { notifyBookingChange } from '@/capabilities/booking';
 import { validateScheduleConstraints } from '@/capabilities/scheduling';
 import { cn } from '@/shared/lib/utils';
+import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { Button, EmptyState, FilterTabs, Input, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
@@ -288,11 +289,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
     const duration =
       new Date(event.raw.endsAt).getTime() - new Date(event.raw.startsAt).getTime();
     const startsAt = `${target.date}T${target.startTime}:00`;
-    const endsAt = new Date(
-      new Date(startsAt).getTime() + Math.max(duration, 30 * 60 * 1000)
-    )
-      .toISOString()
-      .slice(0, 19);
+    const endsAt = formatLocalDateTimeInput(
+      new Date(new Date(startsAt).getTime() + Math.max(duration, 30 * 60 * 1000)),
+      true
+    );
 
     // 3중 제약조건 사전 검증 (직원 근무표, 룸 중복, 고객 수강권)
     const constraintCheck = validateScheduleConstraints(
@@ -556,7 +556,10 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
     if (!appointment || !time) return;
     const duration = new Date(booking.endsAt).getTime() - new Date(booking.startsAt).getTime();
     const startsAt = `${booking.startsAt.slice(0, 10)}T${time}:00`;
-    const endsAt = new Date(new Date(startsAt).getTime() + Math.max(duration, 0)).toISOString().slice(0, 19);
+    const endsAt = formatLocalDateTimeInput(
+      new Date(new Date(startsAt).getTime() + Math.max(duration, 0)),
+      true
+    );
     const res = rescheduleBooking({
       bookingId: booking.id,
       startsAt,

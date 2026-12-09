@@ -5,7 +5,6 @@ export {
   createApprovalWithChosenLine,
   deactivateApprovalLine,
   findPendingStepForRequest,
-  isMboPlanApprovalEntity,
   isResearchGateApprovalEntity,
   isResourceReservationApprovalEntity,
   listApprovalOrgMembers,

@@ -13,6 +13,8 @@ import { getResourceLockErrorMessage } from '@/core/resource_locks/resourceLockE
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { callRpc } from '@/shared/kernel';
 import type { PassType, PassStatus } from '../domain/passesEngine';
+import { inclusiveEndDateIso, toBusinessDateString } from '@/shared/utils/localDate';
+import { mapCustomerIssueRpcError } from '@/core/customers/customerIssueRpcError';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -43,6 +45,11 @@ export interface IssuePassInput {
   passType: PassType;
   totalCount: number;
   validityDays: number;
+  /**
+   * 발급 요청 멱등 키. 발급 모달을 열 때 한 번 생성해 같은 모달의 재시도·더블클릭에
+   * 재사용한다. 서버는 같은 사업장의 같은 키면 기존 이용권을 돌려준다(2장 발급 방지).
+   */
+  idempotencyKey?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -191,64 +198,33 @@ export async function deductPassAtomic(passId: string, tenantId?: string): Promi
 
 /**
  * 신규 이용권을 발급한다.
- * 1. 이름으로 고객을 조회하고 없으면 생성한다.
- * 2. passes 테이블에 이용권을 삽입한다.
- *
- * 주의: 고객 조회 → 생성 → 이용권 생성이 원자적이지 않으므로
- * 향후 단일 RPC로 통합하는 것이 권장된다. (현재는 레거시 스키마 제약)
+ * core.issue_pass_atomic RPC 한 번으로 고객 조회·생성 + passes INSERT 를
+ * 한 트랜잭션에서 처리한다. idempotencyKey 가 같으면 기존 이용권을 돌려준다.
  */
 export async function issuePass(input: IssuePassInput): Promise<void> {
   if (!isSupabaseConfigured()) return;
 
   const client = getCoreClient();
 
-  const startDate = new Date().toISOString().split('T')[0];
-  const expiresAt = new Date(Date.now() + input.validityDays * 86_400_000)
-    .toISOString()
-    .split('T')[0];
+  // 만료일 포함 규칙: N일권 = 오늘 ~ 오늘 + (N - 1)
+  const startDate = toBusinessDateString();
+  const expiresAt = inclusiveEndDateIso(startDate, input.validityDays);
 
-  // 1. 고객 조회 또는 생성
-  let customerId: string | null = null;
-  const { data: existing } = await client
-    .from('customers')
-    .select('id')
-    .eq('organization_id', input.tenantId)
-    .eq('name', input.customerName.trim())
-    .maybeSingle();
-
-  if (existing) {
-    customerId = existing.id;
-  } else {
-    const { data: created, error: createError } = await client
-      .from('customers')
-      .insert({
-        organization_id: input.tenantId,
-        name: input.customerName.trim(),
-        phone: input.customerPhone.trim(),
-        status: 'active',
-      })
-      .select('id')
-      .single();
-
-    if (createError) throw new Error(createError.message);
-    customerId = created?.id ?? null;
-  }
-
-  // 2. 이용권 생성
-  const { error: passError } = await (client as unknown as { from: (table: string) => any }).from('passes').insert({
-    tenant_id: input.tenantId,
-    customer_id: customerId,
-    pass_name: input.passName.trim(),
-    pass_type: input.passType,
-    total_count: input.totalCount,
-    remaining_count: input.totalCount,
-    status: 'ACTIVE',
-    is_active: true,
-    start_date: startDate,
-    expires_at: expiresAt,
+  // 고객 조회·생성 + 이용권 INSERT 를 한 트랜잭션(RPC)으로 처리해
+  // 중간 실패 시 고객만 남는 문제를 막는다. (supabase/migrations/20261209120000_*)
+  const { error } = await client.rpc('issue_pass_atomic', {
+    p_organization_id: input.tenantId,
+    p_customer_name: input.customerName.trim(),
+    p_customer_phone: input.customerPhone.trim(),
+    p_pass_name: input.passName.trim(),
+    p_pass_type: input.passType,
+    p_total_count: input.totalCount,
+    p_start_date: startDate,
+    p_expires_at: expiresAt,
+    p_idempotency_key: input.idempotencyKey?.trim() || null,
   });
 
-  if (passError) throw new Error(passError.message);
+  if (error) throw new Error(mapCustomerIssueRpcError(error.message));
 
   // StorageService / TanStack Query 캐시 무효화 알림
   notifyStorageFromRefineResource('passes');

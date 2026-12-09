@@ -18,6 +18,7 @@ import {
   StatusBadge,
   type ResponsiveColumn,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const DEFAULT_TASKS: OnboardingTask[] = [
   { id: 'task-1', title: '사규 및 근로계약서 확인/서명', category: 'ORIENTATION', is_completed: false },
@@ -31,7 +32,7 @@ export const OnboardingListPage: React.FC = () => {
   const [staffName, setStaffName] = useState('');
   const [roleTitle, setRoleTitle] = useState('전임 강사');
   const [mentorName, setMentorName] = useState('');
-  const [hireDate, setHireDate] = useState(new Date().toISOString().split('T')[0]);
+  const [hireDate, setHireDate] = useState(toBusinessDateString());
 
   const { query } = useList<StaffOnboardingRecord>({
     resource: 'staff_onboardings',
@@ -65,7 +66,7 @@ export const OnboardingListPage: React.FC = () => {
           role_title: roleTitle.trim(),
           mentor_name: mentorName.trim(),
           hire_date: hireDate,
-          probation_end_date: end.toISOString().split('T')[0],
+          probation_end_date: toBusinessDateString(end),
           tasks: DEFAULT_TASKS,
           probation_result: 'IN_PROGRESS',
         },

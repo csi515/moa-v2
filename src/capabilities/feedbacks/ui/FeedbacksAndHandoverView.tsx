@@ -22,6 +22,7 @@ import {
   type FeedbackItem,
   type IncidentLog,
 } from '../domain/handoverEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export const FeedbacksAndHandoverView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'handover' | 'feedbacks' | 'incidents'>('handover');
@@ -31,7 +32,7 @@ export const FeedbacksAndHandoverView: React.FC = () => {
     {
       id: 'demo-note-1',
       organization_id: 'current-org',
-      shift_date: new Date().toISOString().split('T')[0],
+      shift_date: toBusinessDateString(),
       shift_type: 'morning',
       writer_staff_id: 'staff-morning',
       content: '오전 10시 정수기 점검 기사님 방문 완료. 2번 룸 피아노 조율 예약 있음.',

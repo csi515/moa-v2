@@ -35,6 +35,7 @@ import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
 import type { PassStarterTemplate } from '@/core/presets/types';
 import { cn } from '@/shared/lib/utils';
+import { createRequestIdempotencyKey } from '@/shared/utils/requestIdempotencyKey';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 상태 배지
@@ -95,6 +96,9 @@ function IssuePassModal({
   };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
+  // 이 모달에서 한 번의 발급 시도 = 키 1개. 실패 후 재시도·더블클릭도 같은 키로 보내
+  // 서버가 중복 발급을 막는다. 모달을 닫고 다시 열면(새 발급) 새 키가 만들어진다.
+  const idempotencyKeyRef = useRef<string>(createRequestIdempotencyKey());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,6 +118,7 @@ function IssuePassModal({
         passType,
         totalCount,
         validityDays,
+        idempotencyKey: idempotencyKeyRef.current,
       });
       showToast(`${passTerm}이(가) 정상 발급되었습니다!`);
       onSuccess();

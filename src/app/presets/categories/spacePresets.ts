@@ -187,11 +187,11 @@ export const spacePresets: Record<string, IndustryPresetDefinition> = {
     },
 
     name: '공유오피스',
-    description: '지정석/독립실 배정, 월간 청구서, 회의실 예약, 전자결재 및 목표관리(MBO)',
+    description: '지정석/독립실 배정, 월간 청구서, 회의실 예약 및 전자결재',
     category: 'studio',
-    capabilities: ['seat_room', 'passes', 'billing_invoicing', 'maintenance_checklist', 'booking', 'mbo', 'approval_workflow'] as const,
+    capabilities: ['seat_room', 'passes', 'billing_invoicing', 'maintenance_checklist', 'booking', 'approval_workflow'] as const,
     requiredCapabilities: ['seat_room', 'billing_invoicing'] as const,
-    optionalCapabilities: ['booking', 'passes', 'maintenance_checklist', 'mbo', 'approval_workflow'] as const,
+    optionalCapabilities: ['booking', 'passes', 'maintenance_checklist', 'approval_workflow'] as const,
     businessRules: { monthlyRentBillingDay: 1 },
     resourceTypes: [
       { name: '독립오피스 1~8', type: 'room', capacity: 4 },

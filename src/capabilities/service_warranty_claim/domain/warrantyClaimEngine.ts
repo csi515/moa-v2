@@ -1,6 +1,7 @@
 /**
  * 시술·서비스 하자 무상보증(A/S) 및 리터치 대장 도메인 엔진 (Pure Functions)
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export type DefectType =
   | 'PERM_CURL_LOOSE'
@@ -37,7 +38,7 @@ export function evaluateWarrantyEligibility(
 
   const deadline = new Date(serviceDate);
   deadline.setDate(deadline.getDate() + warrantyDays);
-  const deadlineDate = deadline.toISOString().split('T')[0];
+  const deadlineDate = toBusinessDateString(deadline);
 
   const diffMs = claim.getTime() - serviceDate.getTime();
   const daysElapsed = Math.floor(diffMs / (1000 * 60 * 60 * 24));

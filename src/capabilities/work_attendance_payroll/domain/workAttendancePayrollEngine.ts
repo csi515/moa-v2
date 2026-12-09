@@ -3,6 +3,7 @@
  *
  * 적용 법령: 근로기준법 제48조(임금명세서 교부), 제55조(휴일/주휴수당), 제56조(연장·야간근로 가산)
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export interface GeoLocation {
   latitude: number;
@@ -703,7 +704,7 @@ export function evaluateTrainingEffectiveness(
   return {
     ...record,
     trainingStatus: 'completed',
-    completedDate: record.completedDate || new Date(Date.now()).toISOString().split('T')[0],
+    completedDate: record.completedDate || toBusinessDateString(new Date(Date.now())),
     effectivenessEvaluation: evaluation,
   };
 }

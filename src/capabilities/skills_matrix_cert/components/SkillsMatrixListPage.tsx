@@ -21,6 +21,7 @@ import {
   type ResponsiveColumn,
   type StatusBadgeTone,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const PROFICIENCY_LEVELS = [1, 2, 3, 4, 5] as const;
 type ProficiencyLevel = (typeof PROFICIENCY_LEVELS)[number];
@@ -74,7 +75,7 @@ export const SkillsMatrixListPage: React.FC = () => {
       id: `cert-${Date.now()}`,
       cert_name: certName.trim(),
       issuing_body: issuingBody.trim(),
-      issued_at: new Date().toISOString().split('T')[0],
+      issued_at: toBusinessDateString(),
       expires_at: expiresAt || undefined,
       status: 'ACTIVE',
     };

@@ -28,7 +28,7 @@ console.log('--- Testing humanCapitalKpiEngine (ISO 30414) ---');
   const productivity = calculateProductivityMetrics({
     totalRevenue: 500_000_000,
     totalEmployeeCount: 10,
-    mboScores: [
+    performanceScores: [
       { staffId: 'S1', department: '생산팀', score: 95 }, // S
       { staffId: 'S2', department: '생산팀', score: 85 }, // A
       { staffId: 'S3', department: '영업팀', score: 80 }, // A
@@ -38,15 +38,15 @@ console.log('--- Testing humanCapitalKpiEngine (ISO 30414) ---');
   });
 
   assert.equal(productivity.revenuePerEmployee, 50_000_000);
-  assert.equal(productivity.departmentMboAverage['생산팀'], 90.0);
-  assert.equal(productivity.departmentMboAverage['영업팀'], 75.0);
-  assert.equal(productivity.departmentMboAverage['품질팀'], 55.0);
-  assert.equal(productivity.mboGradeDistribution.S, 1);
-  assert.equal(productivity.mboGradeDistribution.A, 2);
-  assert.equal(productivity.mboGradeDistribution.B, 1);
-  assert.equal(productivity.mboGradeDistribution.C, 0);
-  assert.equal(productivity.mboGradeDistribution.D, 1);
-  console.log('✅ Test 2 passed: Productivity and MBO score distribution metrics');
+  assert.equal(productivity.departmentPerformanceAverage['생산팀'], 90.0);
+  assert.equal(productivity.departmentPerformanceAverage['영업팀'], 75.0);
+  assert.equal(productivity.departmentPerformanceAverage['품질팀'], 55.0);
+  assert.equal(productivity.performanceGradeDistribution.S, 1);
+  assert.equal(productivity.performanceGradeDistribution.A, 2);
+  assert.equal(productivity.performanceGradeDistribution.B, 1);
+  assert.equal(productivity.performanceGradeDistribution.C, 0);
+  assert.equal(productivity.performanceGradeDistribution.D, 1);
+  console.log('✅ Test 2 passed: Productivity and performance score distribution metrics');
 }
 
 // 3. Turnover & Retention Test
@@ -82,7 +82,7 @@ console.log('--- Testing humanCapitalKpiEngine (ISO 30414) ---');
     productivityInput: {
       totalRevenue: 1_000_000_000,
       totalEmployeeCount: 20,
-      mboScores: [{ staffId: 'S1', department: '제조', score: 92 }],
+      performanceScores: [{ staffId: 'S1', department: '제조', score: 92 }],
     },
     turnoverInput: {
       startPeriodEmployeeCount: 19,

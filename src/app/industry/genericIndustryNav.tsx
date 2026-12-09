@@ -167,9 +167,6 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   if (enabledCaps.includes('digital_guestbook')) {
     extendedItems.push({ tab: 'digital-guestbook', label: '전자 방명록·상담접수', icon: <FileText className="w-4 h-4" /> });
   }
-  if (enabledCaps.includes('mbo')) {
-    extendedItems.push({ tab: 'mbo', label: '목표관리(MBO)', icon: <Award className="w-4 h-4" /> });
-  }
   if (enabledCaps.includes('research_project')) {
     extendedItems.push({ tab: 'lab-projects', label: '연구과제', icon: <FolderKanban className="w-4 h-4" /> });
   }

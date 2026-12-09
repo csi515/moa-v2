@@ -174,6 +174,8 @@ const labels = { customer: '회원', staff: '강사', service: '수업' };
     assert.equal(r.pendingSlotCapacity, 5);
     assert.equal(r.payload.customerId, 'm1');
     assert.equal(r.payload.startsAt, '2026-09-22T10:00:00');
+    // 시작과 같은 로컬 벽시계 형식이어야 한다 (UTC 'Z' 변환 시 KST에서 01:50 으로 표시됨)
+    assert.equal(r.payload.endsAt, '2026-09-22T10:50:00');
   }
 }
 

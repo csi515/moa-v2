@@ -50,10 +50,47 @@ export function formatIsoDateLocal(date: Date): string {
   return formatDateParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
+/**
+ * `<input type="datetime-local">` 값(브라우저 로컬 벽시계 `YYYY-MM-DDTHH:mm[:ss]`).
+ * `toISOString().slice(0, 16)` 은 UTC 시각이라 KST에서 9시간 밀린다.
+ */
+export function formatLocalDateTimeInput(date: Date, withSeconds = false): string {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const base = `${formatIsoDateLocal(date)}T${hh}:${mm}`;
+  if (!withSeconds) return base;
+  return `${base}:${String(date.getSeconds()).padStart(2, '0')}`;
+}
+
 export function shiftDateIso(dateIso: string, days: number): string {
   const d = new Date(`${dateIso}T12:00:00`);
   d.setDate(d.getDate() + days);
   return formatIsoDateLocal(d);
+}
+
+/**
+ * 이용권·사물함 유효기간 규칙: **만료일 포함(inclusive)**.
+ * N일권은 시작일을 1일째로 세어 N일째 되는 날이 만료일이다 (start + N - 1).
+ * 예) 2026-12-09 시작 90일권 → 만료일 2027-03-08, 만료일 당일까지 사용 가능.
+ */
+export function inclusiveEndDateIso(startIso: string, days: number): string {
+  const n = Math.max(1, Math.floor(Number.isFinite(days) ? days : 1));
+  return shiftDateIso(startIso, n - 1);
+}
+
+/**
+ * 만료일 포함 규칙의 기간 연장.
+ * - 아직 유효(만료일 ≥ 오늘): 기존 만료일 다음 날부터 N일 → 만료일 + N
+ * - 이미 만료/미설정: 오늘부터 N일 → 오늘 + N - 1
+ */
+export function extendInclusiveEndDateIso(
+  currentEndIso: string | null | undefined,
+  extendDays: number,
+  todayIso: string
+): string {
+  const n = Math.max(1, Math.floor(Number.isFinite(extendDays) ? extendDays : 1));
+  if (currentEndIso && currentEndIso >= todayIso) return shiftDateIso(currentEndIso, n);
+  return inclusiveEndDateIso(todayIso, n);
 }
 
 /** 로컬 달력 자정 */

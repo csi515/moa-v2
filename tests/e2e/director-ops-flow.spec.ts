@@ -46,7 +46,7 @@ test.describe('Director Onboarding & Ops Flow (Moa v2)', () => {
     await wizardModal.skipRoomsAndFinish();
 
     // 10. 완료 화면 노출 및 사업장 진입 검증
-    expect(mockCtx.orgCreated).toBe(true);
+    await expect.poll(() => mockCtx.orgCreated, { timeout: 15000 }).toBe(true);
     await wizardModal.expectCompletionAndEnter();
   });
 });

@@ -39,6 +39,7 @@ import {
 } from '@/shared/services/firstBirthdayPlanningService';
 import { PlannerAvailabilityCalendar } from './PlannerAvailabilityCalendar';
 import { PlannerSettlementDashboard } from './PlannerSettlementDashboard';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 interface PlannerVenueDirectoryProps {
   venues: VenueIntroductionProfile[];
@@ -60,7 +61,7 @@ export const PlannerVenueDirectory: React.FC<PlannerVenueDirectoryProps> = ({
     publicVenues.length > 0 ? publicVenues[0].venueId : null
   );
   const [selectedDate, setSelectedDate] = useState<string>(
-    new Date().toISOString().slice(0, 10)
+    toBusinessDateString()
   );
   const [viewMode, setViewMode] = useState<
     'directory' | 'calendar' | 'settlement' | 'vendors'

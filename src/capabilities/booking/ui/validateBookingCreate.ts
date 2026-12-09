@@ -11,6 +11,7 @@ import {
   findTreatmentRoomConflict,
 } from '@/capabilities/booking/domain/bookingRooms';
 import type { StaffWorkWindow } from '@/core/staff/workWindow';
+import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 
 export type BookingFormLabels = {
   customer: string;
@@ -83,7 +84,8 @@ export type ValidateBookingCreateResult =
 
 function buildEndsAt(startsAt: string, durationMinutes: number): string {
   const start = new Date(startsAt);
-  return new Date(start.getTime() + durationMinutes * 60 * 1000).toISOString();
+  // startsAt 은 로컬 벽시계(`YYYY-MM-DDTHH:mm:ss`) — endsAt 도 같은 형식으로 맞춘다.
+  return formatLocalDateTimeInput(new Date(start.getTime() + durationMinutes * 60 * 1000), true);
 }
 
 /** 필라테스: 이용권·중복 등록·강사 수업 겹침 */

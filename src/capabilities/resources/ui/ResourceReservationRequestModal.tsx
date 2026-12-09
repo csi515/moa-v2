@@ -20,6 +20,7 @@ import {
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { createApprovalWithChosenLine } from '@/capabilities/approval_workflow';
 import { Button, Input, Modal } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 interface ResourceReservationRequestModalProps {
   organizationId: string;
@@ -63,7 +64,7 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
   enableApprovalWorkflow = false,
 }) => {
   const [date, setDate] = useState<string>(
-    defaultDate || new Date().toISOString().split('T')[0]
+    defaultDate || toBusinessDateString()
   );
   const [startTime, setStartTime] = useState<string>(defaultStartTime);
   const [endTime, setEndTime] = useState<string>(defaultEndTime);

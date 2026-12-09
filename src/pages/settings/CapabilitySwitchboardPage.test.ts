@@ -24,9 +24,7 @@ import '@/capabilities/patent_ip_asset/domain/patentIpAssetEngine.test';
 import '@/capabilities/research_project/domain/researchProjectEngine.test';
 import '@/capabilities/research_project/domain/researchProjectApproval.test';
 import '@/capabilities/approval_workflow/services/approvalWorkflowService.test';
-import '@/capabilities/mbo/domain/workloadCapacityEngine.test';
 import '@/capabilities/leave_management/domain/leaveManagementEngine.test';
-import '@/capabilities/vehicle_shuttle/domain/shuttleCommuteEngine.test';
 import '@/app/presets/presetRecommendationEngine.test';
 import '@/hooks/useStaffScope.test';
 

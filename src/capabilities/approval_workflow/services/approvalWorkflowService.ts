@@ -80,10 +80,6 @@ export function isResourceReservationApprovalEntity(entityType?: string | null):
   return entityType === 'resource_reservation';
 }
 
-export function isMboPlanApprovalEntity(entityType?: string | null): boolean {
-  return entityType === 'mbo_plan';
-}
-
 export function isResearchGateApprovalEntity(entityType?: string | null): boolean {
   return entityType === RESEARCH_GATE_ENTITY_TYPE;
 }
@@ -244,7 +240,12 @@ export async function resubmitApprovalDraft(input: {
     .eq('status', 'draft');
   if (updateError) throw new Error(updateError.message);
 
-  await client.from('approval_steps').delete().eq('request_id', input.requestId);
+  // 기존 단계 삭제가 실패한 채 새 단계를 넣으면 결재선이 중복된다
+  const { error: deleteError } = await client
+    .from('approval_steps')
+    .delete()
+    .eq('request_id', input.requestId);
+  if (deleteError) throw new Error(deleteError.message);
   const { error: stepError } = await client.from('approval_steps').insert(
     stepSeedRows({
       organizationId: String(current.organization_id),

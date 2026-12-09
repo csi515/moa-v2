@@ -146,7 +146,6 @@ const DOMAIN_SECTIONS: DomainSectionMeta[] = [
       'budget_ceiling_quota',
       'field_audit_trail',
       'vendor_scorecard',
-      'mbo',
       'quality_inspection',
       'change_management',
       'patent_ip_asset',

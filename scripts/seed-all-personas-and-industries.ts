@@ -99,7 +99,7 @@ export const SEED_ORGANIZATIONS = [
     id: 'aaaaaaaa-1111-4444-8888-000000000008',
     name: '(주)모아 엔터프라이즈 솔루션즈',
     industry_type: 'general_enterprise',
-    caps: ['approval_workflow', 'task_pipeline', 'workplace_policy', 'mbo', 'feedbacks', 'seat_room', 'shuttle_dispatch'],
+    caps: ['approval_workflow', 'task_pipeline', 'workplace_policy', 'feedbacks', 'seat_room', 'shuttle_dispatch'],
     pass_name: '사내 공용 회의실 & 장비 20회 예약권',
     pass_total: 20,
     pass_used: 2,

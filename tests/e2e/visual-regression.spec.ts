@@ -58,10 +58,11 @@ test.describe('시각적 회귀 테스트 (Visual Regression Testing)', () => {
 
     await expect(page.getByTestId('input-org-name')).toHaveValue('모아 발레 스튜디오');
     await expect(page.getByTestId('btn-address-search')).toBeVisible();
-    await expect(page.getByTestId('btn-wizard-next')).toBeVisible();
+    // 사업장 정보 단계(Step 1)의 진행 버튼은 '생성' 제출 버튼
+    await expect(page.getByTestId('btn-wizard-submit')).toBeVisible();
 
-    // CreateOrganizationWizard는 공통 Modal이 아닌 fixed overlay
-    const wizardShell = page.locator('div.fixed.inset-0').filter({
+    // CreateOrganizationWizard는 공통 Modal(role="dialog") 사용
+    const wizardShell = page.getByRole('dialog').filter({
       has: page.getByTestId('input-org-name'),
     });
     await expect(wizardShell).toBeVisible();

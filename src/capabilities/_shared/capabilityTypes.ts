@@ -82,7 +82,6 @@ export const CAPABILITY_IDS = [
   'parking_validator',
   'emergency_alert_broadcast',
   'digital_guestbook',
-  'mbo',
   'approval_workflow',
   'quality_inspection',
   'change_management',

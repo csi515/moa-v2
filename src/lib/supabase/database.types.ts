@@ -632,34 +632,6 @@ export interface Database {
         Update: Partial<Database['core']['Tables']['departments']['Insert']>;
         Relationships: [];
       };
-      mbo_cycle_settings: {
-        Row: {
-          organization_id: string;
-          goal_lock_enabled: boolean;
-          goal_lock_month: number;
-          goal_lock_day: number;
-          review_start_month: number;
-          review_start_day: number;
-          review_end_month: number;
-          review_end_day: number;
-          updated_at: string;
-          updated_by: string | null;
-        };
-        Insert: {
-          organization_id: string;
-          goal_lock_enabled?: boolean;
-          goal_lock_month?: number;
-          goal_lock_day?: number;
-          review_start_month?: number;
-          review_start_day?: number;
-          review_end_month?: number;
-          review_end_day?: number;
-          updated_at?: string;
-          updated_by?: string | null;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_cycle_settings']['Insert']>;
-        Relationships: [];
-      };
       promotional_deals: {
         Row: {
           id: string;
@@ -3779,6 +3751,7 @@ export interface Database {
           expires_at: string;
           created_at: string;
           updated_at: string;
+          issue_idempotency_key: string | null;
         };
         Insert: {
           id?: string;
@@ -3794,6 +3767,7 @@ export interface Database {
           expires_at?: string;
           created_at?: string;
           updated_at?: string;
+          issue_idempotency_key?: string | null;
         };
         Update: Partial<Database['core']['Tables']['passes']['Insert']>;
         Relationships: [];
@@ -5391,71 +5365,6 @@ export interface Database {
           },
         ];
       };
-      mbo_objectives: {
-        Row: {
-          id: string;
-          organization_id: string;
-          parent_id: string | null;
-          level: 'company' | 'department' | 'individual' | 'project';
-          department_name: string | null;
-          owner_id: string | null;
-          owner_name: string;
-          title: string;
-          description: string | null;
-          success_criteria: string | null;
-          status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'in_progress' | 'completed' | 'canceled';
-          start_date: string;
-          target_date: string;
-          weight: number;
-          progress_rate: number;
-          rejection_reason: string | null;
-          approved_by: string | null;
-          approved_at: string | null;
-          revision: number;
-          is_sample: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          parent_id?: string | null;
-          level?: 'company' | 'department' | 'individual' | 'project';
-          department_name?: string | null;
-          owner_id?: string | null;
-          owner_name: string;
-          title: string;
-          description?: string | null;
-          success_criteria?: string | null;
-          status?: 'draft' | 'submitted' | 'approved' | 'rejected' | 'in_progress' | 'completed' | 'canceled';
-          start_date: string;
-          target_date: string;
-          weight?: number;
-          progress_rate?: number;
-          rejection_reason?: string | null;
-          approved_by?: string | null;
-          approved_at?: string | null;
-          revision?: number;
-          is_sample?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_objectives']['Insert']>;
-        Relationships: [
-          {
-            foreignKeyName: 'mbo_objectives_organization_id_fkey';
-            columns: ['organization_id'];
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_objectives_parent_id_fkey';
-            columns: ['parent_id'];
-            referencedRelation: 'mbo_objectives';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       project_categories: {
         Row: {
           id: string;
@@ -6037,252 +5946,6 @@ export interface Database {
           },
         ];
       };
-      mbo_projects: {
-        Row: {
-          id: string;
-          organization_id: string;
-          objective_id: string;
-          title: string;
-          description: string | null;
-          owner_id: string | null;
-          owner_name: string;
-          status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'in_progress' | 'completed' | 'canceled';
-          start_date: string;
-          target_date: string;
-          evaluation_period: string;
-          progress_rate: number;
-          rejection_reason: string | null;
-          approved_by: string | null;
-          approved_at: string | null;
-          revision: number;
-          category_id: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          objective_id: string;
-          title: string;
-          description?: string | null;
-          owner_id?: string | null;
-          owner_name: string;
-          status?: 'draft' | 'submitted' | 'approved' | 'rejected' | 'in_progress' | 'completed' | 'canceled';
-          start_date: string;
-          target_date: string;
-          evaluation_period?: string;
-          progress_rate?: number;
-          rejection_reason?: string | null;
-          approved_by?: string | null;
-          approved_at?: string | null;
-          revision?: number;
-          category_id?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_projects']['Insert']>;
-        Relationships: [
-          {
-            foreignKeyName: 'mbo_projects_organization_id_fkey';
-            columns: ['organization_id'];
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_projects_objective_id_fkey';
-            columns: ['objective_id'];
-            referencedRelation: 'mbo_objectives';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_projects_category_id_fkey';
-            columns: ['category_id'];
-            referencedRelation: 'project_categories';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      mbo_progress_logs: {
-        Row: {
-          id: string;
-          organization_id: string;
-          project_id: string;
-          author_id: string | null;
-          author_name: string;
-          log_date: string;
-          progress_rate: number;
-          achievements: string;
-          issues_and_actions: string | null;
-          next_steps: string | null;
-          attachments: Json;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          project_id: string;
-          author_id?: string | null;
-          author_name: string;
-          log_date?: string;
-          progress_rate: number;
-          achievements: string;
-          issues_and_actions?: string | null;
-          next_steps?: string | null;
-          attachments?: Json;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_progress_logs']['Insert']>;
-        Relationships: [
-          {
-            foreignKeyName: 'mbo_progress_logs_organization_id_fkey';
-            columns: ['organization_id'];
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_progress_logs_project_id_fkey';
-            columns: ['project_id'];
-            referencedRelation: 'mbo_projects';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      mbo_feedback_comments: {
-        Row: {
-          id: string;
-          organization_id: string;
-          project_id: string;
-          progress_log_id: string | null;
-          author_id: string | null;
-          author_name: string;
-          author_role: string;
-          feedback_type: 'comment' | 'revision_request' | 'praise';
-          content: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          project_id: string;
-          progress_log_id?: string | null;
-          author_id?: string | null;
-          author_name: string;
-          author_role?: string;
-          feedback_type?: 'comment' | 'revision_request' | 'praise';
-          content: string;
-          created_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_feedback_comments']['Insert']>;
-        Relationships: [
-          {
-            foreignKeyName: 'mbo_feedback_comments_organization_id_fkey';
-            columns: ['organization_id'];
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_feedback_comments_project_id_fkey';
-            columns: ['project_id'];
-            referencedRelation: 'mbo_projects';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      mbo_evaluations: {
-        Row: {
-          id: string;
-          organization_id: string;
-          project_id: string;
-          target_user_id: string | null;
-          evaluator_id: string | null;
-          evaluator_name: string;
-          evaluation_type: 'self' | 'peer' | 'manager' | 'final';
-          score: number;
-          grade: 'S' | 'A' | 'B' | 'C' | 'D';
-          qualitative_feedback: string;
-          is_confidential: boolean;
-          workflow_status: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'LOCKED';
-          is_sample: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          project_id: string;
-          target_user_id?: string | null;
-          evaluator_id?: string | null;
-          evaluator_name: string;
-          evaluation_type?: 'self' | 'peer' | 'manager' | 'final';
-          score: number;
-          grade: 'S' | 'A' | 'B' | 'C' | 'D';
-          qualitative_feedback: string;
-          is_confidential?: boolean;
-          workflow_status?: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'LOCKED';
-          is_sample?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_evaluations']['Insert']>;
-        Relationships: [
-          {
-            foreignKeyName: 'mbo_evaluations_organization_id_fkey';
-            columns: ['organization_id'];
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'mbo_evaluations_project_id_fkey';
-            columns: ['project_id'];
-            referencedRelation: 'mbo_projects';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      mbo_goals: {
-        Row: {
-          id: string;
-          organization_id: string;
-          author_id: string;
-          evaluator_id: string | null;
-          title: string;
-          key_results: Json;
-          status: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'LOCKED';
-          is_sample: boolean;
-          target_value: number | null;
-          due_date: string | null;
-          is_revised: boolean;
-          revision_count: number;
-          unmet_reason: string | null;
-          revision_reason: string | null;
-          visibility_type: 'PUBLIC' | 'PRIVATE' | 'PARTIAL';
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          author_id: string;
-          evaluator_id?: string | null;
-          title: string;
-          key_results?: Json;
-          status?: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'LOCKED';
-          is_sample?: boolean;
-          target_value?: number | null;
-          due_date?: string | null;
-          is_revised?: boolean;
-          revision_count?: number;
-          unmet_reason?: string | null;
-          revision_reason?: string | null;
-          visibility_type?: 'PUBLIC' | 'PRIVATE' | 'PARTIAL';
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_goals']['Insert']>;
-        Relationships: [];
-      };
       department_members: {
         Row: {
           id: string | null;
@@ -6389,52 +6052,6 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<Database['core']['Tables']['maintenance_checklists']['Insert']>;
-        Relationships: [];
-      };
-      mbo_goal_revisions: {
-        Row: {
-          id: string | null;
-          goal_id: string;
-          organization_id: string;
-          revised_by: string;
-          previous_target_value: number | null;
-          previous_due_date: string | null;
-          previous_title: string | null;
-          unmet_reason: string | null;
-          revision_reason: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string | null;
-          goal_id: string;
-          organization_id: string;
-          revised_by: string;
-          previous_target_value?: number | null;
-          previous_due_date?: string | null;
-          previous_title?: string | null;
-          unmet_reason?: string | null;
-          revision_reason: string;
-          created_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_goal_revisions']['Insert']>;
-        Relationships: [];
-      };
-      mbo_goal_shares: {
-        Row: {
-          id: string | null;
-          organization_id: string;
-          goal_id: string;
-          shared_with_member_id: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string | null;
-          organization_id: string;
-          goal_id: string;
-          shared_with_member_id: string;
-          created_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_goal_shares']['Insert']>;
         Relationships: [];
       };
       rental_equipments: {
@@ -6689,30 +6306,6 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database['core']['Tables']['risk_assessment_worker_repledges']['Insert']>;
-        Relationships: [];
-      };
-      mbo_evaluation_history: {
-        Row: {
-          id: string;
-          organization_id: string;
-          evaluation_id: string;
-          action_type: 'CREATED' | 'SUBMITTED' | 'EVALUATED' | 'APPROVED';
-          actor_id: string;
-          score_payload: Json;
-          comment: string | null;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          organization_id: string;
-          evaluation_id: string;
-          action_type: 'CREATED' | 'SUBMITTED' | 'EVALUATED' | 'APPROVED';
-          actor_id: string;
-          score_payload?: Json;
-          comment?: string | null;
-          created_at?: string;
-        };
-        Update: Partial<Database['core']['Tables']['mbo_evaluation_history']['Insert']>;
         Relationships: [];
       };
       approval_templates: {
@@ -7573,6 +7166,33 @@ export interface Database {
         };
         Returns: Json;
       };
+      issue_pass_atomic: {
+        Args: {
+          p_organization_id: string;
+          p_customer_name: string;
+          p_customer_phone: string;
+          p_pass_name: string;
+          p_pass_type: string;
+          p_total_count: number;
+          p_start_date: string;
+          p_expires_at: string;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      assign_locker_atomic: {
+        Args: {
+          p_organization_id: string;
+          p_locker_id: string;
+          p_customer_name: string;
+          p_customer_phone: string;
+          p_deposit_amount: number;
+          p_monthly_fee: number;
+          p_start_date: string;
+          p_expires_at: string;
+        };
+        Returns: Json;
+      };
       assign_or_revoke_member_role: {
         Args: {
           p_member_id: string;
@@ -7593,23 +7213,6 @@ export interface Database {
         Args: {
           p_department_id: string;
           p_new_parent_id: string;
-        };
-        Returns: undefined;
-      };
-      revise_mbo_goal: {
-        Args: {
-          p_goal_id: string;
-          p_new_target_value: number;
-          p_new_due_date: string;
-          p_unmet_reason: string;
-          p_revision_reason: string;
-        };
-        Returns: undefined;
-      };
-      replace_mbo_goal_shares: {
-        Args: {
-          p_goal_id: string;
-          p_member_ids: string;
         };
         Returns: undefined;
       };

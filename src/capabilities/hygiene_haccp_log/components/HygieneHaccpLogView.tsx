@@ -9,6 +9,7 @@ import {
   calculateDailyHygieneAudit,
   calculateHealthCertStatus,
 } from '../domain/hygieneHaccpLogEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const INITIAL_TEMP_RECORDS: TemperatureRecord[] = [
   {
@@ -180,7 +181,7 @@ export const HygieneHaccpLogView: React.FC = () => {
     const nextYear = new Date(today);
     nextYear.setFullYear(today.getFullYear() + 1);
 
-    const expiryStr = nextYear.toISOString().split('T')[0];
+    const expiryStr = toBusinessDateString(nextYear);
     const statusRes = calculateHealthCertStatus(expiryStr);
 
     setHealthCerts(prev =>
@@ -188,7 +189,7 @@ export const HygieneHaccpLogView: React.FC = () => {
         c.certId === certId
           ? {
               ...c,
-              examDate: today.toISOString().split('T')[0],
+              examDate: toBusinessDateString(today),
               expiryDate: expiryStr,
               dDay: statusRes.dDay,
               status: statusRes.status,

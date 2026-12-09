@@ -71,8 +71,8 @@ export function mapPresetPermissionTokensToRoleMap(
     next['office_supply_request:manage'] = true;
   }
 
-  // MBO·결재·파이프라인은 카탈로그 전용 키가 없으므로 상위 직급에 위임 관리 권한 부여
-  if (hasPrefix('mbo') || hasPrefix('approval_workflow') || hasPrefix('task_pipeline')) {
+  // 결재·파이프라인은 카탈로그 전용 키가 없으므로 상위 직급에 위임 관리 권한 부여
+  if (hasPrefix('approval_workflow') || hasPrefix('task_pipeline')) {
     next['roles:assign'] = true;
     next['members:manage'] = true;
     next.members_manage = true;
@@ -131,7 +131,7 @@ export async function seedEpOrganizationRoles(input: {
   for (let i = 0; i < sources.length; i++) {
     const seed = sources[i]!;
     const matched = matchPresetRole(seed, presetRoles, i);
-    const tokens = matched?.permissions ?? (i === 0 ? (['*'] as const) : (['mbo:view'] as const));
+    const tokens = matched?.permissions ?? (i === 0 ? (['*'] as const) : ([] as const));
     const permissions = mapPresetPermissionTokensToRoleMap([...tokens]);
     // 최상위 직급은 위임·소유권 이전 포함
     if (i === 0 || tokens.includes('*')) {

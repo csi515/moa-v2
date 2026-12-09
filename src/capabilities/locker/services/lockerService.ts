@@ -9,6 +9,12 @@
 
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import {
+  extendInclusiveEndDateIso,
+  inclusiveEndDateIso,
+  toBusinessDateString,
+} from '@/shared/utils/localDate';
+import { mapCustomerIssueRpcError } from '@/core/customers/customerIssueRpcError';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -52,7 +58,7 @@ function createDemoLockers(): LockerRecord[] {
   const dateAdd = (days: number) => {
     const d = new Date(today);
     d.setDate(d.getDate() + days);
-    return d.toISOString().split('T')[0];
+    return toBusinessDateString(d);
   };
 
   return [
@@ -145,7 +151,7 @@ export function resolveLockerGridStatus(locker: LockerRecord): LockerGridStatus 
     return 'OCCUPIED';
   }
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toBusinessDateString();
   if (locker.expires_at < todayStr) {
     return 'OVERDUE';
   }
@@ -221,53 +227,24 @@ export async function assignLockerRecord(input: AssignLockerInput): Promise<void
   if (!isSupabaseConfigured()) return;
 
   const client = getCoreClient();
-  const startDate = new Date().toISOString().split('T')[0];
-  const expiry = new Date(Date.now() + input.durationDays * 86_400_000)
-    .toISOString()
-    .split('T')[0];
+  // 만료일 포함 규칙: N일 = 오늘 ~ 오늘 + (N - 1)
+  const startDate = toBusinessDateString();
+  const expiry = inclusiveEndDateIso(startDate, input.durationDays);
 
-  // 1. 고객 조회 또는 생성
-  let custId: string | null = null;
-  const { data: custData } = await client
-    .from('customers')
-    .select('id')
-    .eq('organization_id', input.tenantId)
-    .eq('name', input.customerName.trim())
-    .maybeSingle();
+  // 고객 조회·생성 + 사물함 잠금·빈 칸 검증·배정을 한 트랜잭션(RPC)으로 처리.
+  // 중간 실패 시 고객만 남거나, 동시에 두 명이 같은 사물함을 배정하는 문제를 막는다.
+  const { error } = await client.rpc('assign_locker_atomic', {
+    p_organization_id: input.tenantId,
+    p_locker_id: input.lockerId,
+    p_customer_name: input.customerName.trim(),
+    p_customer_phone: input.customerPhone.trim(),
+    p_deposit_amount: input.depositAmount,
+    p_monthly_fee: input.monthlyFee,
+    p_start_date: startDate,
+    p_expires_at: expiry,
+  });
 
-  if (custData) {
-    custId = custData.id;
-  } else {
-    const { data: newCust, error: custError } = await client
-      .from('customers')
-      .insert({
-        organization_id: input.tenantId,
-        name: input.customerName.trim(),
-        phone: input.customerPhone.trim(),
-        status: 'active',
-      })
-      .select('id')
-      .single();
-
-    if (custError) throw new Error(custError.message);
-    custId = newCust?.id ?? null;
-  }
-
-  // 2. 사물함 업데이트
-  const { error: lockerError } = await client
-    .from('lockers')
-    .update({
-      status: 'OCCUPIED',
-      assigned_customer_id: custId,
-      deposit_amount: input.depositAmount,
-      monthly_fee: input.monthlyFee,
-      start_date: startDate,
-      expires_at: expiry,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', input.lockerId);
-
-  if (lockerError) throw new Error(lockerError.message);
+  if (error) throw new Error(mapCustomerIssueRpcError(error.message));
 
   notifyStorageFromRefineResource('lockers');
   notifyStorageFromRefineResource('customers');
@@ -284,9 +261,8 @@ export async function extendLockerRecord(
   if (!isSupabaseConfigured()) return;
 
   const client = getCoreClient();
-  const baseExpiry = currentExpiry || new Date().toISOString().split('T')[0];
-  const baseMs = Math.max(Date.now(), new Date(baseExpiry).getTime());
-  const newExpiry = new Date(baseMs + extendDays * 86_400_000).toISOString().split('T')[0];
+  // 만료일 포함 규칙: 유효 중이면 만료일 + N, 이미 만료면 오늘 + (N - 1)
+  const newExpiry = extendInclusiveEndDateIso(currentExpiry, extendDays, toBusinessDateString());
 
   const { error } = await client
     .from('lockers')

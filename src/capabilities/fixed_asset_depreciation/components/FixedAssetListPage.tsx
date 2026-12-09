@@ -21,6 +21,7 @@ import {
   type ResponsiveColumn,
   type StatusBadgeTone,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 const AUDIT_STATUS_META: Record<AssetAuditStatus, { label: string; tone: StatusBadgeTone }> = {
   active_normal: { label: '정상 가동', tone: 'success' },
@@ -58,7 +59,7 @@ export const FixedAssetListPage: React.FC = () => {
   const { mutate: createAsset } = useCreate();
   const { mutate: updateAsset } = useUpdate();
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toBusinessDateString();
 
   const resetForm = () => {
     setAssetName('');

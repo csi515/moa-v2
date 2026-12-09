@@ -6,6 +6,7 @@
  *  2. 지점 간 재고 수평 이동(Inter-Branch Transfer) 원자적 전출/전입 전표 생성
  *  3. 멀티 지점 회원권 교차 이용(Cross-Branch Pass) 승인 및 지점 간 정산 분개
  */
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export interface LocationKpiInput {
   locationId: string;
@@ -183,7 +184,7 @@ export function createInterBranchTransferOrder(params: {
  */
 export function confirmInterBranchTransferReceipt(
   order: InterBranchTransferOrder,
-  receivedDate: string = new Date().toISOString().split('T')[0]
+  receivedDate: string = toBusinessDateString()
 ): InterBranchTransferOrder {
   return {
     ...order,
@@ -201,7 +202,7 @@ export function verifyAndProcessCrossBranchPassCheckIn(params: {
   sessionEstimatedValue?: number; // 1회 차감 환산가액 (예: 25,000원)
   asOfDate?: string;
 }): CrossBranchCheckInResult {
-  const { pass, targetLocationId, sessionEstimatedValue = 20000, asOfDate = new Date().toISOString().split('T')[0] } = params;
+  const { pass, targetLocationId, sessionEstimatedValue = 20000, asOfDate = toBusinessDateString() } = params;
 
   // 1) 잔여 횟수 검증
   if (pass.remainingCredits <= 0) {

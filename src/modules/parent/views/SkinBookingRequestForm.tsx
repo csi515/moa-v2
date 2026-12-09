@@ -7,7 +7,7 @@ import { getSlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { isOutsideStaffHours } from '@/capabilities/scheduling/availability/windows';
 import { findStaffTimeConflict } from '@/capabilities/booking/domain/bookingRooms';
 import { formatBankAccountText } from '@/capabilities/finance/paymentMethodLabels';
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { formatLocalDateTimeInput, todayIsoLocal } from '@/shared/utils/localDate';
 import type { Student } from '@/types/customer';
 
 /** 피부관리 고객 — 시술 예약 신청 */
@@ -39,7 +39,7 @@ export function SkinBookingRequestForm({ student }: { student: Student }) {
     const instructor = staff.find((t) => t.id === staffId);
     const start = new Date(startsAt);
     const end = new Date(start.getTime() + service.durationMinutes * 60 * 1000);
-    const endsAt = end.toISOString();
+    const endsAt = formatLocalDateTimeInput(end, true);
     if (instructor && isOutsideStaffHours({
       staffId: instructor.id,
       startsAt,

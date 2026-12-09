@@ -21,6 +21,7 @@ import {
   Money,
   type ResponsiveColumn,
 } from '@/shared/components/ui';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export const CertificateListPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -60,7 +61,7 @@ export const CertificateListPage: React.FC = () => {
     const year = new Date().getFullYear();
     const seq = certificates.length + 1;
     const certNumber = formatCertificateNumber('CERT', year, seq);
-    const today = new Date().toISOString().split('T')[0];
+    const today = toBusinessDateString();
     const hash = generateVerificationHash(certNumber, recipientName.trim(), today);
 
     createCert(

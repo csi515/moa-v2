@@ -9,6 +9,7 @@ import {
   type StandardTermKey,
 } from '@/core/i18n/termEngine';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';
+import { showToast } from '@/shared/feedback/uiFeedback';
 
 const TERM_META: Record<StandardTermKey, { label: string; placeholder: string; helper: string }> = {
   'term.customer': {
@@ -96,6 +97,8 @@ export const CustomTermsSettingCard: React.FC = () => {
       setFormTerms(cleanedTerms);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err) {
+      showToast.error(err, '호칭 설정을 저장하지 못했습니다. 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }

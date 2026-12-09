@@ -7,6 +7,7 @@ import {
   calculateAddonBilling,
   type AddonBillingInfo,
 } from './tenantAddonEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 export interface TenantPaymentLog {
   id: string;
@@ -134,7 +135,7 @@ export function calculateNewExpiryDate(
   }
 
   targetDate.setMonth(targetDate.getMonth() + extendMonths);
-  return targetDate.toISOString().split('T')[0];
+  return toBusinessDateString(targetDate);
 }
 
 /**

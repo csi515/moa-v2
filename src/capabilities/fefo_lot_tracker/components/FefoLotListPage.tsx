@@ -19,6 +19,7 @@ import {
   getDaysUntilExpiry,
   getFefoRecommendedLot,
 } from '../domain/fefoLotEngine';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 
 type LotDisplayStatus = ReturnType<typeof determineLotStatus>;
 
@@ -52,7 +53,7 @@ export const FefoLotListPage: React.FC = () => {
 
   const [lookupItemCode, setLookupItemCode] = useState('');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toBusinessDateString();
 
   const resetForm = () => {
     setItemName('');

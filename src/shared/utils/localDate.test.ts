@@ -6,9 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 import {
   businessDateInTimezone,
   formatIsoDateLocal,
+  formatLocalDateTimeInput,
   formatKoreanDateLocal,
   instantFromBusinessLocal,
   resolveIanaTimezone,
@@ -114,6 +116,33 @@ function run() {
       `${rel} still uses UTC month slice`
     );
   }
+
+  // datetime-local 값은 로컬 벽시계 (UTC slice 금지)
+  const localClock = new Date(2026, 8, 24, 7, 5, 9);
+  assert.equal(formatLocalDateTimeInput(localClock), '2026-09-24T07:05');
+  assert.equal(formatLocalDateTimeInput(localClock, true), '2026-09-24T07:05:09');
+
+  // 전 저장소: UTC 날짜/시각 slice 로 비즈니스 날짜를 만들지 않는다 (KST 00:00~08:59 하루 밀림)
+  const srcRoot = join(here, '../..');
+  const UTC_SLICE_RE =
+    /toISOString\(\)\s*\.(?:slice\(0,\s*(?:7|10|16|19)\)|substring\(0,\s*(?:7|10|16|19)\)|split\(['"]T['"]\)\[0\])/;
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!/\.(ts|tsx)$/.test(entry.name) || /\.test\.(ts|tsx)$/.test(entry.name)) continue;
+      const code = readFileSync(full, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/[^\n]*/g, '');
+      if (UTC_SLICE_RE.test(code)) offenders.push(full.slice(srcRoot.length + 1));
+    }
+  };
+  walk(srcRoot);
+  assert.deepEqual(offenders, [], `UTC date slice found (use toBusinessDateString / formatLocalDateTimeInput): ${offenders.join(', ')}`);
 
   console.log('localDate.test.ts: ok');
 }

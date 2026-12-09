@@ -212,7 +212,7 @@ assert.equal(hrDefaults.operating_hours.end_time, '18:00');
 
 const hrPayload = buildPresetPayload('iso_human_capital');
 assert.equal(hrPayload.industry, 'iso_human_capital');
-assert.ok(hrPayload.capabilities?.includes('mbo'), 'Must include mbo');
+assert.ok(!hrPayload.capabilities?.includes('mbo'), 'MBO는 제거된 기능');
 assert.ok(hrPayload.capabilities?.includes('work_attendance_payroll'), 'Must include work_attendance_payroll');
 assert.ok(hrPayload.capabilities?.includes('workplace_policy'), 'Must include workplace_policy');
 assert.ok(hrPayload.capabilities?.includes('feedbacks'), 'Must include feedbacks');

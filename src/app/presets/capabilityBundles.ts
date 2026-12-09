@@ -156,8 +156,6 @@ import { emergencyAlertBroadcastSetupSchema } from '@/capabilities/emergency_ale
 import { emergencyAlertBroadcastResources } from '@/capabilities/emergency_alert_broadcast/resources';
 import { digitalGuestbookSetupSchema } from '@/capabilities/digital_guestbook/setupSchema';
 import { digitalGuestbookResources } from '@/capabilities/digital_guestbook/resources';
-import { mboSetupSchema } from '@/capabilities/mbo/setupSchema';
-import { mboResources } from '@/capabilities/mbo/resources';
 import { approvalWorkflowSetupSchema } from '@/capabilities/approval_workflow/setupSchema';
 import { approvalWorkflowResources } from '@/capabilities/approval_workflow/resources';
 import { qualityInspectionSetupSchema } from '@/capabilities/quality_inspection/setupSchema';
@@ -692,13 +690,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     capabilityId: 'digital_guestbook',
     setupSchema: digitalGuestbookSetupSchema,
     resources: digitalGuestbookResources,
-  },
-
-  // 범주 AW: 목표관리(MBO) 및 실행 프로젝트
-  mbo: {
-    capabilityId: 'mbo',
-    setupSchema: mboSetupSchema,
-    resources: mboResources,
   },
 
   // 범주 AX: 전사 범용 전자결재 및 기안 승인 워크플로
