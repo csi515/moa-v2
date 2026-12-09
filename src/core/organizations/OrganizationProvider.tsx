@@ -162,6 +162,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
   const [organizationsError, setOrganizationsError] = useState<string | null>(null);
   const hasMembershipsRef = useRef(false);
   const hasLoadedInitialRef = useRef(false);
+  /** 계정 전환/로그아웃 중 늦게 끝난 이전 refresh 결과가 새 상태를 덮어쓰지 않도록 */
+  const refreshSeqRef = useRef(0);
 
   // ── Derived: selection ────────────────────────────────────────
   const {
@@ -243,6 +245,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
   }, [commitPortalMode]);
 
   const refreshOrganizations = useCallback(async (opts?: { quiet?: boolean }) => {
+    const seq = ++refreshSeqRef.current;
+    const isStale = () => seq !== refreshSeqRef.current;
     if (!userId) {
       resetLoggedOutOrgState();
       setLoading(false);
@@ -287,6 +291,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         }
       }
 
+      if (isStale()) return;
       setGlobalParentId(parentId);
       setPortalChildCount(portalChildren);
 
@@ -302,6 +307,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
           blockedIds = [];
         }
       }
+      if (isStale()) return;
       setBlockedOwnerOrgIds(blockedIds);
       setMemberships(nextMemberships);
 
@@ -342,6 +348,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
       setOrganizationsError(null);
       setOrganizationsStatus('ready');
     } catch (err) {
+      if (isStale()) return;
       console.error('[org] refreshOrganizations failed', err);
       const rawMessage =
         err instanceof Error
@@ -355,12 +362,14 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
           : rawMessage || '사업장 정보를 불러오지 못했습니다.';
       // quiet + 기존 데이터: 선택 유지. 초기/강제 새로고침 실패만 error.
       if (isQuiet && hasMembershipsRef.current) {
+        setOrganizationsStatus((prev) => (prev === 'loading' ? 'ready' : prev));
         return;
       }
       setOrganizationsError(message);
       setOrganizationsStatus('error');
     } finally {
-      if (!isQuiet) setLoading(false);
+      // quiet refresh 가 진행 중이던 초기 로드를 대체한 경우에도 로딩이 풀리도록 최신 요청이 정리한다
+      if (!isStale()) setLoading(false);
     }
   }, [
     userId,
