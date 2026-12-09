@@ -1,6 +1,7 @@
 import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { UI_RADIUS, UI_SIZES } from '@/shared/styles/density';
+import { cn } from '@/shared/lib/utils';
 
 export type ButtonVariant =
   | 'primary'
@@ -88,7 +89,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         disabled={disabled || isLoading}
-        className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] cursor-pointer ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+        // cn(twMerge): 호출부 className(min-h-11, bg-emerald-600 등)이 size/variant 기본값과 충돌하면
+        // 호출부가 이기도록 한다. 단순 문자열 연결은 CSS 생성 순서에 따라 무시되어
+        // size="sm" + min-h-11 버튼이 모바일에서 36px 로 렌더링됐다.
+        className={cn(
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] cursor-pointer',
+          VARIANT_CLASSES[variant],
+          SIZE_CLASSES[size],
+          className
+        )}
         {...rest}
       >
         {isLoading ? (
