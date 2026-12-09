@@ -5,6 +5,7 @@ import {
   releaseLocker,
   type LockerItem,
 } from './lockerEngine';
+import { inclusiveEndDateIso } from '@/shared/utils/localDate';
 
 function run() {
   const locker: LockerItem = {
@@ -43,6 +44,13 @@ function run() {
   const expired = evaluateLockerExpiry(assigned.updatedLocker, '2026-07-01');
   assert.equal(expired.isExpired, true);
   assert.equal(expired.updatedLocker.status, 'EXPIRED');
+
+  // 4-1. 만료일 포함(inclusive): 만료일 당일은 사용 중, 다음 날 만료
+  //      (30일 배정 2026-06-01 시작 → 만료일 2026-06-30 = inclusiveEndDateIso('2026-06-01', 30))
+  assert.equal(inclusiveEndDateIso('2026-06-01', 30), '2026-06-30');
+  assert.equal(evaluateLockerExpiry(assigned.updatedLocker, '2026-06-30').isExpired, false);
+  assert.equal(evaluateLockerExpiry(assigned.updatedLocker, '2026-06-30').daysRemaining, 0);
+  assert.equal(evaluateLockerExpiry(assigned.updatedLocker, '2026-07-01').isExpired, true);
 
   // 5. 락커 반납 및 보증금 반환
   const released = releaseLocker(assigned.updatedLocker);

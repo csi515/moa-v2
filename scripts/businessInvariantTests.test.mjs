@@ -118,7 +118,10 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:multi-industry-smoke',
   'test:local-date',
   'test:studio-booking-validate',
-  'test:customer-name-match',
+  'test:customer-issue-rpc-error',
+  'test:pass-validity-inclusive',
+  'test:issue-pass-locker-atomic-contract',
+  'test:locker-engine',
 ];
 
 const scripts = loadPackageScripts();

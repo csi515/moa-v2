@@ -7573,6 +7573,32 @@ export interface Database {
         };
         Returns: Json;
       };
+      issue_pass_atomic: {
+        Args: {
+          p_organization_id: string;
+          p_customer_name: string;
+          p_customer_phone: string;
+          p_pass_name: string;
+          p_pass_type: string;
+          p_total_count: number;
+          p_start_date: string;
+          p_expires_at: string;
+        };
+        Returns: Json;
+      };
+      assign_locker_atomic: {
+        Args: {
+          p_organization_id: string;
+          p_locker_id: string;
+          p_customer_name: string;
+          p_customer_phone: string;
+          p_deposit_amount: number;
+          p_monthly_fee: number;
+          p_start_date: string;
+          p_expires_at: string;
+        };
+        Returns: Json;
+      };
       assign_or_revoke_member_role: {
         Args: {
           p_member_id: string;

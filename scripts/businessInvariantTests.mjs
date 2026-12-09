@@ -183,7 +183,10 @@ export const BUSINESS_INVARIANT_TESTS = [
     note: 'KST 영업일/로컬 벽시계 유틸 + 전 저장소 UTC 날짜 slice 금지 가드',
   },
   { script: 'test:studio-booking-validate', group: 'booking', kind: 'unit', ci: 'always', order: 102 },
-  { script: 'test:customer-name-match', group: 'organization', kind: 'invariant', ci: 'always', order: 103, note: '동명이인 고객에 이용권/사물함 오배정·중복 생성 방지' },
+  { script: 'test:customer-issue-rpc-error', group: 'organization', kind: 'unit', ci: 'always', order: 103, note: '이용권/사물함 발급 RPC 오류(동명이인·사물함 선점 등) 사용자 문구' },
+  { script: 'test:pass-validity-inclusive', group: 'capability', kind: 'invariant', ci: 'always', order: 104, note: '이용권·사물함 유효기간 만료일 포함(N일권 = 시작일 + N-1)' },
+  { script: 'test:issue-pass-locker-atomic-contract', group: 'capability', kind: 'contract', ci: 'always', order: 105, note: '이용권 발급/사물함 배정 원자 RPC 계약' },
+  { script: 'test:locker-engine', group: 'capability', kind: 'unit', ci: 'always', order: 106, note: '사물함 배정·만료(만료일 포함)·반납 상태머신' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */

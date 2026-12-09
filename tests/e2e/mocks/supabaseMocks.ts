@@ -283,6 +283,23 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
     });
   });
 
+  // 이용권 발급 / 사물함 배정 원자 RPC (20261209120000_atomic_issue_pass_assign_locker)
+  await page.route('**/rest/v1/rpc/issue_pass_atomic*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ pass_id: 'pass-1001', customer_id: 'cust-1001' }),
+    });
+  });
+
+  await page.route('**/rest/v1/rpc/assign_locker_atomic*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ locker_id: 'locker-1001', customer_id: 'cust-1001', idempotent: false }),
+    });
+  });
+
   await page.route('**/rest/v1/rpc/book_schedule_slot*', async (route) => {
     await route.fulfill({
       status: 200,

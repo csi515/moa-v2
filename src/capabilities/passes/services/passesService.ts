@@ -13,11 +13,8 @@ import { getResourceLockErrorMessage } from '@/core/resource_locks/resourceLockE
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { callRpc } from '@/shared/kernel';
 import type { PassType, PassStatus } from '../domain/passesEngine';
-import { toBusinessDateString } from '@/shared/utils/localDate';
-import {
-  AMBIGUOUS_CUSTOMER_NAME_MESSAGE,
-  pickCustomerNameMatch,
-} from '@/core/customers/pickCustomerNameMatch';
+import { inclusiveEndDateIso, toBusinessDateString } from '@/shared/utils/localDate';
+import { mapCustomerIssueRpcError } from '@/core/customers/customerIssueRpcError';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 타입
@@ -207,57 +204,24 @@ export async function issuePass(input: IssuePassInput): Promise<void> {
 
   const client = getCoreClient();
 
+  // 만료일 포함 규칙: N일권 = 오늘 ~ 오늘 + (N - 1)
   const startDate = toBusinessDateString();
-  const expiresAt = toBusinessDateString(
-      new Date(Date.now() + input.validityDays * 86_400_000)
-    );
+  const expiresAt = inclusiveEndDateIso(startDate, input.validityDays);
 
-  // 1. 고객 조회 또는 생성
-  let customerId: string | null = null;
-  const { data: candidates, error: lookupError } = await client
-    .from('customers')
-    .select('id, phone')
-    .eq('organization_id', input.tenantId)
-    .eq('name', input.customerName.trim())
-    .limit(50);
-  if (lookupError) throw new Error(lookupError.message);
-
-  const match = pickCustomerNameMatch(candidates ?? [], input.customerPhone);
-  if (match.kind === 'ambiguous') throw new Error(AMBIGUOUS_CUSTOMER_NAME_MESSAGE);
-
-  if (match.kind === 'existing') {
-    customerId = match.id;
-  } else {
-    const { data: created, error: createError } = await client
-      .from('customers')
-      .insert({
-        organization_id: input.tenantId,
-        name: input.customerName.trim(),
-        phone: input.customerPhone.trim(),
-        status: 'active',
-      })
-      .select('id')
-      .single();
-
-    if (createError) throw new Error(createError.message);
-    customerId = created?.id ?? null;
-  }
-
-  // 2. 이용권 생성
-  const { error: passError } = await (client as unknown as { from: (table: string) => any }).from('passes').insert({
-    tenant_id: input.tenantId,
-    customer_id: customerId,
-    pass_name: input.passName.trim(),
-    pass_type: input.passType,
-    total_count: input.totalCount,
-    remaining_count: input.totalCount,
-    status: 'ACTIVE',
-    is_active: true,
-    start_date: startDate,
-    expires_at: expiresAt,
+  // 고객 조회·생성 + 이용권 INSERT 를 한 트랜잭션(RPC)으로 처리해
+  // 중간 실패 시 고객만 남는 문제를 막는다. (supabase/migrations/20261209120000_*)
+  const { error } = await client.rpc('issue_pass_atomic', {
+    p_organization_id: input.tenantId,
+    p_customer_name: input.customerName.trim(),
+    p_customer_phone: input.customerPhone.trim(),
+    p_pass_name: input.passName.trim(),
+    p_pass_type: input.passType,
+    p_total_count: input.totalCount,
+    p_start_date: startDate,
+    p_expires_at: expiresAt,
   });
 
-  if (passError) throw new Error(passError.message);
+  if (error) throw new Error(mapCustomerIssueRpcError(error.message));
 
   // StorageService / TanStack Query 캐시 무효화 알림
   notifyStorageFromRefineResource('passes');
