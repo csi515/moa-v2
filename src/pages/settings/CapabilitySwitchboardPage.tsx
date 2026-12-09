@@ -25,8 +25,10 @@ function friendlyName(name: string): string {
 export const CapabilitySwitchboardPage: React.FC = () => {
   const { activeCapabilities, updateActiveCapabilities } = useOrganization();
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+  const [savingSetId, setSavingSetId] = useState<string | null>(null);
 
-  async function toggleSet(capabilities: readonly string[], enable: boolean) {
+  async function toggleSet(setId: string, capabilities: readonly string[], enable: boolean) {
+    if (savingSetId) return;
     let next = [...activeCapabilities];
     const notes: string[] = [];
     for (const id of capabilities) {
@@ -34,7 +36,15 @@ export const CapabilitySwitchboardPage: React.FC = () => {
       notes.push(...resolved.autoEnabled);
       next = resolved.nextActive;
     }
-    await updateActiveCapabilities(next);
+    setSavingSetId(setId);
+    try {
+      await updateActiveCapabilities(next);
+    } catch (err) {
+      showToast.error(err, '맞춤 세트를 저장하지 못했습니다. 다시 시도해 주세요.');
+      return;
+    } finally {
+      setSavingSetId(null);
+    }
     if (notes.length > 0) {
       showToast(`함께 켜진 추천 운영 도구: ${notes.join(', ')}`, 'info');
     } else {
@@ -65,8 +75,8 @@ export const CapabilitySwitchboardPage: React.FC = () => {
             <article key={set.id} className="rounded-2xl border bg-white p-4">
               <h2 className="font-bold">{friendlyName(set.displayName)}</h2>
               <p className="mt-1 text-xs text-slate-500">{set.description}</p>
-              <button type="button" className="mt-3 min-h-12 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white" onClick={() => void toggleSet(set.capabilities, !on)}>
-                {on ? '끄기' : '켜기'}
+              <button type="button" className="mt-3 min-h-12 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white disabled:opacity-50" disabled={savingSetId !== null} onClick={() => void toggleSet(set.id, set.capabilities, !on)}>
+                {savingSetId === set.id ? '저장 중...' : on ? '끄기' : '켜기'}
               </button>
             </article>
           );

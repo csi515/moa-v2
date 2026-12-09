@@ -642,17 +642,15 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         active_capabilities: newCaps,
       };
 
-      try {
-        const client = getCoreClient();
-        await client
-          .from('organizations')
-          .update({
-            settings: toJsonValue(nextSettings),
-          })
-          .eq('id', orgId);
-      } catch (err) {
-        console.warn('Failed to update active_capabilities in DB, updating local state:', err);
-      }
+      // supabase-js 는 실패 시 throw 하지 않고 { error } 를 돌려준다.
+      // 저장 실패를 삼키고 로컬 상태만 바꾸면 '저장됨'처럼 보였다가 새로고침 시 되돌아간다.
+      const { error: saveError } = await getCoreClient()
+        .from('organizations')
+        .update({
+          settings: toJsonValue(nextSettings),
+        })
+        .eq('id', orgId);
+      if (saveError) throw saveError;
 
       setMemberships((prev) =>
         prev.map((m) =>
@@ -695,17 +693,15 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         custom_terms: newTerms,
       };
 
-      try {
-        const client = getCoreClient();
-        await client
-          .from('organizations')
-          .update({
-            settings: toJsonValue(nextSettings),
-          })
-          .eq('id', orgId);
-      } catch (err) {
-        console.warn('Failed to update custom_terms in DB, updating local state:', err);
-      }
+      // supabase-js 는 실패 시 throw 하지 않고 { error } 를 돌려준다.
+      // 저장 실패를 삼키고 로컬 상태만 바꾸면 '저장됨'처럼 보였다가 새로고침 시 되돌아간다.
+      const { error: saveError } = await getCoreClient()
+        .from('organizations')
+        .update({
+          settings: toJsonValue(nextSettings),
+        })
+        .eq('id', orgId);
+      if (saveError) throw saveError;
 
       setMemberships((prev) =>
         prev.map((m) =>
@@ -746,17 +742,15 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         hidden_capabilities: newHidden,
       };
 
-      try {
-        const client = getCoreClient();
-        await client
-          .from('organizations')
-          .update({
-            settings: toJsonValue(nextSettings),
-          })
-          .eq('id', orgId);
-      } catch (err) {
-        console.warn('Failed to update hidden_capabilities in DB, updating local state:', err);
-      }
+      // supabase-js 는 실패 시 throw 하지 않고 { error } 를 돌려준다.
+      // 저장 실패를 삼키고 로컬 상태만 바꾸면 '저장됨'처럼 보였다가 새로고침 시 되돌아간다.
+      const { error: saveError } = await getCoreClient()
+        .from('organizations')
+        .update({
+          settings: toJsonValue(nextSettings),
+        })
+        .eq('id', orgId);
+      if (saveError) throw saveError;
 
       setMemberships((prev) =>
         prev.map((m) =>

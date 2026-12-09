@@ -59,6 +59,7 @@ export const MenuVisibilitySettingsView: React.FC = () => {
       showToast('사이드바 메뉴 표시 설정이 갱신되었습니다.');
     } catch (err) {
       console.error('Failed to update hidden capabilities:', err);
+      showGlobalToast.error(err, '메뉴 표시 설정을 저장하지 못했습니다.');
     } finally {
       setSaving(false);
     }
@@ -72,6 +73,7 @@ export const MenuVisibilitySettingsView: React.FC = () => {
       showToast('모든 메뉴가 기본 표시 상태로 초기화되었습니다.');
     } catch (err) {
       console.error('Failed to reset menu visibility:', err);
+      showGlobalToast.error(err, '메뉴 표시 초기화에 실패했습니다.');
     } finally {
       setSaving(false);
     }
