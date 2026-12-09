@@ -4,6 +4,7 @@ import { useAuth } from '../AuthProvider';
 import * as authService from '../services/authService';
 import { consumeOAuthCallbackError } from '../oauthCallbackError';
 import { saveOAuthSignupIntent } from '../utils/oauthSignupIntent';
+import { mapLoginErrorMessage } from '../utils/mapLoginErrorMessage';
 
 export type AuthMode = 'login' | 'signup' | 'forgot';
 
@@ -63,7 +64,9 @@ export function useAuthForm() {
       await authService.resendSignupConfirmation(email.trim());
       setInfo('확인 메일을 다시 보냈습니다. 받은편지함을 확인해 주세요.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '확인 메일 재발송에 실패했습니다.');
+      setError(
+        err instanceof Error ? mapLoginErrorMessage(err.message) : '확인 메일 재발송에 실패했습니다.'
+      );
     } finally {
       setResendLoading(false);
     }
@@ -92,7 +95,7 @@ export function useAuthForm() {
       await signInWithNaver();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : '네이버 로그인 중 오류가 발생했습니다.';
+        err instanceof Error ? mapLoginErrorMessage(err.message) : '네이버 로그인 중 오류가 발생했습니다.';
       setError(message);
     } finally {
       setLoading(false);
@@ -141,7 +144,7 @@ export function useAuthForm() {
         raw
       )
         ? '이미 다른 방법으로 가입된 이메일입니다. 기존 로그인 수단으로 로그인해 주세요.'
-        : raw;
+        : mapLoginErrorMessage(raw);
       setError(message);
     } finally {
       setLoading(false);

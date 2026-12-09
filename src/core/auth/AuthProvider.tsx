@@ -41,6 +41,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     authService
       .getSession()
       .then(setSession)
+      // 손상/만료된 refresh token 등으로 실패해도 로그아웃 상태로 진입 (unhandled rejection 방지)
+      .catch(() => setSession(null))
       .finally(() => setLoading(false));
 
     return authService.onAuthStateChange(setSession);

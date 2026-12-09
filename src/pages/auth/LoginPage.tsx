@@ -65,7 +65,7 @@ export const LoginPage: React.FC = () => {
         await signInWithGoogle();
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "Google 로그인 연동 실패");
+      setErrorMessage(err?.message ? mapLoginErrorMessage(err.message) : "Google 로그인 연동 실패");
     }
   };
 
@@ -75,7 +75,7 @@ export const LoginPage: React.FC = () => {
         await signInWithApple();
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "Apple 로그인 연동 실패");
+      setErrorMessage(err?.message ? mapLoginErrorMessage(err.message) : "Apple 로그인 연동 실패");
     }
   };
 
@@ -85,7 +85,7 @@ export const LoginPage: React.FC = () => {
         await signInWithNaver();
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "네이버 로그인 연동 실패");
+      setErrorMessage(err?.message ? mapLoginErrorMessage(err.message) : "네이버 로그인 연동 실패");
     }
   };
 
@@ -95,7 +95,7 @@ export const LoginPage: React.FC = () => {
         await signInWithKakao();
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "카카오 로그인 연동 실패");
+      setErrorMessage(err?.message ? mapLoginErrorMessage(err.message) : "카카오 로그인 연동 실패");
     }
   };
 
@@ -142,7 +142,7 @@ export const LoginPage: React.FC = () => {
       await authService.resendSignupConfirmation(email.trim());
       setInfoMessage("확인 메일을 다시 보냈습니다. 받은편지함을 확인해 주세요.");
     } catch (err: any) {
-      setErrorMessage(err?.message || "확인 메일 재발송에 실패했습니다.");
+      setErrorMessage(err?.message ? mapLoginErrorMessage(err.message) : "확인 메일 재발송에 실패했습니다.");
     } finally {
       setResendLoading(false);
     }

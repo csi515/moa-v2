@@ -15,8 +15,20 @@ export function mapLoginErrorMessage(raw?: string | null): string {
   if (/user not found|no user found/i.test(raw)) {
     return '등록되지 않은 계정입니다. 회원가입 후 다시 로그인해 주세요.';
   }
-  if (/too many requests|rate limit/i.test(raw)) {
+  if (/too many requests|rate limit/i.test(raw) && !/email rate limit|over_email_send_rate_limit/i.test(raw)) {
     return '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  if (/for security purposes|only request this after|over_email_send_rate_limit|email rate limit/i.test(raw)) {
+    return '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  if (/unable to validate email|invalid format|email_address_invalid|email address .* is invalid/i.test(raw)) {
+    return '올바른 이메일 주소를 입력해 주세요.';
+  }
+  if (/password should be at least|weak_password|password is known to be weak|password should contain/i.test(raw)) {
+    return '비밀번호가 너무 약합니다. 6자 이상으로 영문·숫자를 섞어 입력해 주세요.';
+  }
+  if (/signups? not allowed|signup_disabled/i.test(raw)) {
+    return '현재 이메일 가입이 제한되어 있습니다. 다른 로그인 수단을 이용해 주세요.';
   }
   if (/failed to fetch|networkerror|network_error|retryablefetcherror|fetch failed/i.test(raw)) {
     return '네트워크 연결이 불안정합니다. 인터넷 연결 상태를 확인하고 다시 시도해 주세요.';
