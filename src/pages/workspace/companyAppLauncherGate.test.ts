@@ -37,7 +37,6 @@ const rndEnabled = resolveEnabledCaps(
   []
 );
 assert.ok(rndEnabled.includes('research_project'));
-assert.ok(rndEnabled.includes('sop_risk_assessment'));
 assert.equal(
   tileAllowed({ requiredAnyCapability: ['research_project'] } as never, rndEnabled, false),
   false,

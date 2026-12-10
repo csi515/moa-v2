@@ -63,7 +63,6 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
 
   const showRiskWidget =
     enabledCaps.includes('facility_incident_report') ||
-    enabledCaps.includes('sop_risk_assessment') ||
     Boolean((currentOrganization?.settings as Record<string, unknown> | undefined)?.show_risk_dashboard);
 
   return (

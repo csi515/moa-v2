@@ -118,12 +118,6 @@ const MembershipReferralTreeView = lazy(() =>
 const HygieneHaccpLogView = lazy(() =>
   import('@/capabilities/hygiene_haccp_log').then((m) => ({ default: m.HygieneHaccpLogView }))
 );
-const DesktopSopRiskMatrixView = lazy(() =>
-  import('@/capabilities/sop_risk_assessment').then((m) => ({ default: m.DesktopSopRiskMatrixView }))
-);
-const RiskApprovalInboxView = lazy(() =>
-  import('@/capabilities/sop_risk_assessment').then((m) => ({ default: m.RiskApprovalInboxView }))
-);
 const VendorApInvoiceView = lazy(() =>
   import('@/capabilities/vendor_ap_invoice').then((m) => ({ default: m.VendorApInvoiceView }))
 );
@@ -328,8 +322,6 @@ export function createGenericDefaultViewMap(options: {
     'staff-call': renderLazySlot(KioskStaffCallView),
     'family-tree': renderLazySlot(MembershipReferralTreeView),
     'hygiene-log': renderLazySlot(HygieneHaccpLogView),
-    'sop-risk': renderLazySlot(DesktopSopRiskMatrixView),
-    'risk-approvals': renderLazySlot(RiskApprovalInboxView),
     'vendor-ap': renderLazySlot(VendorApInvoiceView),
     'work-payroll': renderLazySlot(WorkAttendancePayrollView),
     'pickup-orders': renderLazySlot(PickupOrdersKanbanView),

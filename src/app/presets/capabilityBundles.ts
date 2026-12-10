@@ -76,8 +76,6 @@ import { volunteerActivitySetupSchema } from '@/capabilities/volunteer_activity/
 import { volunteerActivityResources } from '@/capabilities/volunteer_activity/resources';
 import { mealSurveySetupSchema } from '@/capabilities/meal_survey/setupSchema';
 import { mealSurveyResources } from '@/capabilities/meal_survey/resources';
-import { officeSupplyRequestSetupSchema } from '@/capabilities/office_supply_request/setupSchema';
-import { officeSupplyRequestResources } from '@/capabilities/office_supply_request/resources';
 import { commissionPayrollSetupSchema } from '@/capabilities/commission_payroll/setupSchema';
 import { commissionPayrollResources } from '@/capabilities/commission_payroll/resources';
 import { lostFoundSetupSchema } from '@/capabilities/lost_found/setupSchema';
@@ -108,8 +106,6 @@ import { membershipReferralTreeSetupSchema } from '@/capabilities/membership_ref
 import { membershipReferralTreeResources } from '@/capabilities/membership_referral_tree/resources';
 import { hygieneHaccpLogSetupSchema } from '@/capabilities/hygiene_haccp_log/setupSchema';
 import { hygieneHaccpLogResources } from '@/capabilities/hygiene_haccp_log/resources';
-import { sopRiskAssessmentSetupSchema } from '@/capabilities/sop_risk_assessment/setupSchema';
-import { sopRiskAssessmentResources } from '@/capabilities/sop_risk_assessment/resources';
 import { vendorApInvoiceSetupSchema } from '@/capabilities/vendor_ap_invoice/setupSchema';
 import { vendorApInvoiceResources } from '@/capabilities/vendor_ap_invoice/resources';
 import { workAttendancePayrollSetupSchema } from '@/capabilities/work_attendance_payroll/setupSchema';
@@ -413,12 +409,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: mealSurveySetupSchema,
     resources: mealSurveyResources,
   },
-  office_supply_request: {
-    capabilityId: 'office_supply_request',
-    setupSchema: officeSupplyRequestSetupSchema,
-    resources: officeSupplyRequestResources,
-  },
-
   // 범주 J: 프리랜서 & 인센티브 정산
   commission_payroll: {
     capabilityId: 'commission_payroll',
@@ -522,13 +512,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     capabilityId: 'hygiene_haccp_log',
     setupSchema: hygieneHaccpLogSetupSchema,
     resources: hygieneHaccpLogResources,
-  },
-
-  // 범주 Y: 사업장 작업표준 & 위험성평가
-  sop_risk_assessment: {
-    capabilityId: 'sop_risk_assessment',
-    setupSchema: sopRiskAssessmentSetupSchema,
-    resources: sopRiskAssessmentResources,
   },
 
   // 범주 Z: 공급처 원장 & 매입 세무 전표

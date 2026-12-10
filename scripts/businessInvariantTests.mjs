@@ -133,7 +133,6 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:volunteer-activity-engine', group: 'capability', kind: 'unit', ci: 'always', order: 62 },
   { script: 'test:meal-survey-engine', group: 'capability', kind: 'unit', ci: 'always', order: 63 },
   { script: 'test:permission-visibility', group: 'authorization', kind: 'unit', ci: 'always', order: 64 },
-  { script: 'test:office-supply-request-engine', group: 'capability', kind: 'unit', ci: 'always', order: 65 },
   { script: 'test:sync-no-diff-delete', group: 'persistence', kind: 'unit', ci: 'always', order: 66 },
   { script: 'test:sync-persist-helpers', group: 'persistence', kind: 'unit', ci: 'always', order: 67 },
   { script: 'test:atomic-booking', group: 'booking', kind: 'contract', ci: 'always', order: 68 },
@@ -149,8 +148,6 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:plugin-flag-defaults', group: 'industry', kind: 'unit', ci: 'always', order: 79 },
   { script: 'test:industry-id-comparisons', group: 'architecture', kind: 'static', ci: 'always', order: 80 },
   { script: 'test:industry-id-migration', group: 'industry', kind: 'unit', ci: 'always', order: 81 },
-  { script: 'test:sop-step-document', group: 'capability', kind: 'unit', ci: 'always', order: 82 },
-  { script: 'test:desktop-sop-risk-matrix', group: 'capability', kind: 'static', ci: 'always', order: 83 },
   { script: 'test:approval-line', group: 'capability', kind: 'unit', ci: 'always', order: 84 },
   { script: 'test:ep-role-seed', group: 'organization', kind: 'unit', ci: 'always', order: 86 },
   { script: 'test:business-predicates', group: 'platform', kind: 'unit', ci: 'always', order: 87 },
@@ -189,6 +186,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:locker-engine', group: 'capability', kind: 'unit', ci: 'always', order: 106, note: '사물함 배정·만료(만료일 포함)·반납 상태머신' },
   { script: 'test:request-idempotency-key', group: 'platform', kind: 'unit', ci: 'always', order: 107, note: '발급 요청 멱등 키 생성(더블클릭 중복 발급 방지)' },
   { script: 'test:drop-mbo-migration-contract', group: 'platform', kind: 'contract', ci: 'always', order: 108, note: 'MBO DB 정리 마이그레이션(재실행 안전·CASCADE 금지·project_categories 보존)' },
+  { script: 'test:drop-risk-office-supply-migration-contract', group: 'platform', kind: 'contract', ci: 'always', order: 109, note: '위험성평가·사무용품 DB 정리 마이그레이션(재실행 안전·CASCADE 금지·공용 객체 보존)' },
   { script: 'test:migration-chain-safety', group: 'platform', kind: 'contract', ci: 'always', order: 120, note: '마이그레이션 체인: down/초기화 파일 금지, 드리프트 보정 함수 본문 동기화' },
 ];
 

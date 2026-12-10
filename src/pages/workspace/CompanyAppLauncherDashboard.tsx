@@ -27,7 +27,6 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { StorageService } from '@/services/storage';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { canAccessRndPortal, normalizeRolePermissions } from '@/domain/permissions';
-import { listMyPendingApprovalLines } from '@/capabilities/sop_risk_assessment/services/riskAssessmentApprovalService';
 import { useAuth } from '@/core/auth/AuthProvider';
 
 export interface CompanyAppTile {
@@ -98,9 +97,7 @@ const APP_FEATURE_PERM_MAP: Record<string, string> = {
   grievances: 'grievances_manage',
   volunteer: 'volunteer:manage',
   shuttle: 'shuttle:manage',
-  office_supply: 'office_supply_request:manage',
   meal_survey: 'meal_survey:manage',
-  sop_risk: 'safety:manage',
 };
 
 const FEATURE_LABEL_MAP: Record<string, string> = {
@@ -108,9 +105,7 @@ const FEATURE_LABEL_MAP: Record<string, string> = {
   'volunteer:manage': '봉사활동 담당',
   'grievances_manage': '노경·고충 담당',
   'shuttle:manage': '통근셔틀 담당',
-  'office_supply_request:manage': '사무용품 담당',
   'meal_survey:manage': '식수조사 담당',
-  'safety:manage': '현장 안전/SOP 담당',
 };
 
 export const CompanyAppLauncherDashboard: React.FC<{
@@ -126,7 +121,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
   const { data: user } = useGetIdentity<{ id?: string; name?: string; email?: string }>();
   const { user: authUser } = useAuth();
   const [showApprovalModal, setShowApprovalModal] = useState(false);
-  const [sopPendingCount, setSopPendingCount] = useState(0);
 
   const activeUser = StorageService.getActiveUser();
   const userName = user?.name || activeUser?.name || '임직원';
@@ -180,28 +174,9 @@ export const CompanyAppLauncherDashboard: React.FC<{
     },
   });
 
-  useEffect(() => {
-    const uid = authUser?.id || user?.id;
-    if (!uid || !enabledCaps.includes('sop_risk_assessment')) {
-      setSopPendingCount(0);
-      return;
-    }
-    let cancelled = false;
-    void listMyPendingApprovalLines(uid)
-      .then((lines) => {
-        if (!cancelled) setSopPendingCount(lines.length);
-      })
-      .catch(() => {
-        if (!cancelled) setSopPendingCount(0);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authUser?.id, user?.id, enabledCaps]);
-
   const pendingApprovals: PendingApprovalItem[] = useMemo(() => {
     const rows = approvalsQuery?.data?.data ?? [];
-    const workflowItems = rows.map((r) => ({
+    return rows.map((r) => ({
       id: r.id,
       title: r.title,
       requester: r.requester_name || '기안자',
@@ -209,21 +184,9 @@ export const CompanyAppLauncherDashboard: React.FC<{
       to: '/workspace/approvals',
       domainLabel: r.entity_type || '결재',
     }));
-    if (sopPendingCount <= 0) return workflowItems;
-    return [
-      {
-        id: 'sop-pending-aggregate',
-        title: `안전·SOP 결재 대기 ${sopPendingCount}건`,
-        requester: '위험성평가',
-        timeAgo: '',
-        to: '/workspace/sop-risk',
-        domainLabel: 'sop_risk',
-      },
-      ...workflowItems,
-    ];
-  }, [approvalsQuery?.data?.data, sopPendingCount]);
+  }, [approvalsQuery?.data?.data]);
 
-  const pendingBadgeCount = (approvalsQuery?.data?.data?.length ?? 0) + sopPendingCount;
+  const pendingBadgeCount = approvalsQuery?.data?.data?.length ?? 0;
 
   const appTiles: CompanyAppTile[] = useMemo(() => {
     const all: CompanyAppTile[] = [
@@ -283,15 +246,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
         icon: <Package className="h-8 w-8 text-white drop-shadow-sm" />,
         gradient: 'from-teal-500 to-cyan-700',
         requiredAnyCapability: ['supply_restock'],
-      },
-      {
-        id: 'sop_risk',
-        to: '/workspace/sop-risk',
-        label: '작업표준·위험성평가',
-        description: 'SOP 및 위험성평가',
-        icon: <ShieldAlert className="h-8 w-8 text-white drop-shadow-sm" />,
-        gradient: 'from-rose-500 to-red-600',
-        requiredAnyCapability: ['sop_risk_assessment'],
       },
       {
         id: 'facility_incident',
@@ -364,15 +318,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
         icon: <UtensilsCrossed className="h-8 w-8 text-white drop-shadow-sm" />,
         gradient: 'from-lime-500 to-green-600',
         requiredAnyCapability: ['meal_survey'],
-      },
-      {
-        id: 'office_supply',
-        to: '/workspace/office-supply',
-        label: '사무용품 취합',
-        description: '월별 신청·부서 취합',
-        icon: <Package className="h-8 w-8 text-white drop-shadow-sm" />,
-        gradient: 'from-sky-500 to-blue-600',
-        requiredAnyCapability: ['office_supply_request'],
       },
       {
         id: 'settings',

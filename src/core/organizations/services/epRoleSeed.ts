@@ -67,10 +67,6 @@ export function mapPresetPermissionTokensToRoleMap(
     next['meal_survey:manage'] = true;
   }
 
-  if (hasPrefix('office_supply')) {
-    next['office_supply_request:manage'] = true;
-  }
-
   // 결재·파이프라인은 카탈로그 전용 키가 없으므로 상위 직급에 위임 관리 권한 부여
   if (hasPrefix('approval_workflow') || hasPrefix('task_pipeline')) {
     next['roles:assign'] = true;

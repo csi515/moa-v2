@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
-  FileCheck,
   FileText,
   FolderKanban,
   Home,
@@ -15,7 +14,6 @@ import {
   MessageSquare,
   Package,
   Settings,
-  ShieldAlert,
   ShoppingCart,
   Sparkles,
   Ticket,
@@ -79,10 +77,6 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   }
   if (enabledCaps.includes('hygiene_haccp_log')) {
     extendedItems.push({ tab: 'hygiene-log', label: '위생·HACCP', icon: <ClipboardList className="w-4 h-4" /> });
-  }
-  if (enabledCaps.includes('sop_risk_assessment')) {
-    extendedItems.push({ tab: 'sop-risk', label: 'SOP·위험성평가', icon: <ShieldAlert className="w-4 h-4" /> });
-    extendedItems.push({ tab: 'risk-approvals', label: '내 결재 대기함', icon: <FileCheck className="w-4 h-4" /> });
   }
   if (enabledCaps.includes('maintenance_checklist')) {
     extendedItems.push({ tab: 'maintenance', label: '시설 점검', icon: <ClipboardList className="w-4 h-4" /> });

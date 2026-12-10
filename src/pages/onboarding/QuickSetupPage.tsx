@@ -209,7 +209,6 @@ const CAPABILITY_LABEL_MAP: Record<string, string> = {
   feedbacks: '고객 건의함',
   substitute_dispatch: '대강사 파견',
   recipe_bom: '부품표(BOM)·소모',
-  sop_risk_assessment: '작업표준 SOP·위험성평가',
   quality_inspection: '품질검사·공차',
   approval_workflow: '전자결재·승인',
   change_management: '4M 변경관리(ECN)',

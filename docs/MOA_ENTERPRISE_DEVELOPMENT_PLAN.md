@@ -190,7 +190,7 @@
 - **[Task 4-1] 엔터프라이즈 신규 프리셋 카탈로그 선언 (`src/app/presets/presetRegistry.ts`)**
   - 신규 프리셋 등록 (비즈니스 코드 복제 없이 오직 조합 선언):
     1. `general_enterprise`: `approval_workflow`, `task_pipeline`, `workplace_policy`, `mbo`, `feedbacks`
-    2. `manufacturing_light`: `task_pipeline`, `quality_inspection`, `inventory`, `supply_restock`, `sop_risk_assessment`
+    2. `manufacturing_light`: `task_pipeline`, `quality_inspection`, `inventory`, `supply_restock`
     3. `procurement_distribution`: `supply_restock`, `inventory`, `approval_workflow`, `billing_invoicing`, `vendor_ap_invoice`
 - **[Task 4-2] 표준 외부 연계 웹훅 게이트웨이**
   - 공장 MES 생산 실적 수신 웹훅: 실적 카운트 수신 시 `task_pipeline` 진척도 자동 갱신

@@ -19,4 +19,3 @@
 - 재고: plant 컨텍스트에서 표준코드·품명 라벨
 
 ## 제외
-- `office_supply_request` Phase 2

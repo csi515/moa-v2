@@ -1,4 +1,4 @@
-import { type ComponentType, type FC, type ReactNode, lazy, Suspense, useMemo } from 'react';
+import { type ComponentType, type FC, type ReactNode, useMemo } from 'react';
 import { useApp } from '@/context/AppContext';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useTabGuard } from '@/shared/navigation/useTabGuard';
@@ -21,12 +21,6 @@ import { buildGenericNavSections, filterPermittedNavSections } from './genericIn
 import { createGenericDefaultViewMap } from './genericDefaultViewMap';
 import { GenericIndustryViewContent } from './GenericIndustryViewContent';
 import { useShellTabSync } from './useShellTabSync';
-
-const WorkerRepledgeHost = lazy(() =>
-  import('@/capabilities/sop_risk_assessment/components/WorkerRepledgeHost').then((m) => ({
-    default: m.WorkerRepledgeHost,
-  }))
-);
 
 export {
   shouldUseGenericShell,
@@ -107,11 +101,6 @@ export const GenericIndustryShell: FC<{
   const body = (
     <>
       {Overlays && <Overlays />}
-      {(enabledCaps.includes('sop_risk_assessment') || enabledCaps.includes('safety_consent')) && (
-        <Suspense fallback={null}>
-          <WorkerRepledgeHost />
-        </Suspense>
-      )}
       <PluginErrorBoundary pluginName={activeTab}>
         <GenericIndustryViewContent
           activeTab={activeTab}
