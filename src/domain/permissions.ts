@@ -22,7 +22,6 @@ export const ROLE_PERMISSION_KEYS = [
   'shuttle:manage',
   'volunteer:manage',
   'meal_survey:manage',
-  'office_supply_request:manage',
   'rnd_portal:access',
 ] as const;
 
@@ -50,7 +49,6 @@ export const EMPTY_ROLE_PERMISSIONS: RolePermissionMap = {
   'shuttle:manage': false,
   'volunteer:manage': false,
   'meal_survey:manage': false,
-  'office_supply_request:manage': false,
   'rnd_portal:access': false,
 };
 
@@ -74,7 +72,6 @@ export const GENERAL_AFFAIRS_ROLE_TEMPLATE = {
     'shuttle:manage': true,
     'volunteer:manage': true,
     'meal_survey:manage': true,
-    'office_supply_request:manage': true,
     'rnd_portal:access': false,
   },
 } as const;
@@ -404,15 +401,6 @@ export function canManageMealSurvey(member: AccessMember): boolean {
   if (flags?.['meal_survey:manage']) return true;
   const effective = getCallerEffectivePermissions(member);
   return effective['meal_survey:manage'] === true;
-}
-
-/** 사무용품 월별 취합 카탈로그·캠페인·취합 위임 권한 */
-export function canManageOfficeSupplyRequest(member: AccessMember): boolean {
-  if (member.role === 'owner' || member.role === 'admin') return true;
-  const flags = normalizeRolePermissions(member.customRole?.permissions ?? null);
-  if (flags?.['office_supply_request:manage']) return true;
-  const effective = getCallerEffectivePermissions(member);
-  return effective['office_supply_request:manage'] === true;
 }
 
 /** 연구소 통합 포털 진입 (과제 조회 view 와 분리) */

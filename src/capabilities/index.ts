@@ -33,7 +33,6 @@ import { vehicle_shuttleCapability } from './vehicle_shuttle/manifest';
 import { shuttle_dispatchCapability } from './shuttle_dispatch/manifest';
 import { volunteer_activityCapability } from './volunteer_activity/manifest';
 import { meal_surveyCapability } from './meal_survey/manifest';
-import { office_supply_requestCapability } from './office_supply_request/manifest';
 import { commission_payrollCapability } from './commission_payroll/manifest';
 import { lost_foundCapability } from './lost_found/manifest';
 import { recipe_bomCapability } from './recipe_bom/manifest';
@@ -49,7 +48,6 @@ import { exam_grade_analyticsCapability } from './exam_grade_analytics/manifest'
 import { kiosk_staff_callCapability } from './kiosk_staff_call/manifest';
 import { membership_referral_treeCapability } from './membership_referral_tree/manifest';
 import { hygiene_haccp_logCapability } from './hygiene_haccp_log/manifest';
-import { sop_risk_assessmentCapability } from './sop_risk_assessment/manifest';
 import { vendor_ap_invoiceCapability } from './vendor_ap_invoice/manifest';
 import { work_attendance_payrollCapability } from './work_attendance_payroll/manifest';
 import { pickup_ordersCapability } from './pickup_orders/manifest';
@@ -170,7 +168,6 @@ export const CAPABILITY_MANIFESTS: readonly CapabilityManifest[] = [
   shuttle_dispatchCapability,
   volunteer_activityCapability,
   meal_surveyCapability,
-  office_supply_requestCapability,
   commission_payrollCapability,
   lost_foundCapability,
   recipe_bomCapability,
@@ -186,7 +183,6 @@ export const CAPABILITY_MANIFESTS: readonly CapabilityManifest[] = [
   kiosk_staff_callCapability,
   membership_referral_treeCapability,
   hygiene_haccp_logCapability,
-  sop_risk_assessmentCapability,
   vendor_ap_invoiceCapability,
   work_attendance_payrollCapability,
   pickup_ordersCapability,

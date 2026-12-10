@@ -82,7 +82,6 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:volunteer-activity-engine',
   'test:meal-survey-engine',
   'test:permission-visibility',
-  'test:office-supply-request-engine',
   'test:sync-no-diff-delete',
   'test:sync-persist-helpers',
   'test:atomic-booking',
@@ -98,8 +97,6 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:plugin-flag-defaults',
   'test:industry-id-comparisons',
   'test:industry-id-migration',
-  'test:sop-step-document',
-  'test:desktop-sop-risk-matrix',
   'test:approval-line',
   'test:ep-role-seed',
   'test:business-predicates',
@@ -124,6 +121,7 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:locker-engine',
   'test:request-idempotency-key',
   'test:drop-mbo-migration-contract',
+  'test:drop-risk-office-supply-migration-contract',
   'test:migration-chain-safety',
 ];
 

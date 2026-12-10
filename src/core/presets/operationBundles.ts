@@ -189,7 +189,7 @@ export const OPERATION_TOOL_SETS: readonly OperationToolSet[] = [
     description: '시설 정기 점검표, 기물 관리, 매장 유실물/분실물 보관 및 안전 감사 일지를 작성합니다.',
     iconName: 'Wrench',
     badge: '시설 안전',
-    capabilities: ['maintenance_checklist', 'equipment_lifecycle', 'lost_found', 'sop_risk_assessment', 'feedbacks', 'facility_incident_report'],
+    capabilities: ['maintenance_checklist', 'equipment_lifecycle', 'lost_found', 'feedbacks', 'facility_incident_report'],
     recommendedFor: [
       'swimming',
       'climbing',

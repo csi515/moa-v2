@@ -158,7 +158,6 @@ const CAPABILITY_ROUTE_PATHS = [
   "recipe-bom",
   "retention",
   "seat-timers",
-  "sop-risk",
   "kds",
   "portfolio",
   "shuttle",

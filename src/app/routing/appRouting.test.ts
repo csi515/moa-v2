@@ -74,7 +74,6 @@ const CAPABILITY_ROUTE_PATHS = [
   "recipe-bom",
   "retention",
   "seat-timers",
-  "sop-risk",
   "kds",
   "portfolio",
   "shuttle",
@@ -167,9 +166,6 @@ function runRoutingTests() {
     "workspace/meal-survey",
     "workspace/meal-survey/manage",
     "workspace/meal-survey/settings",
-    "workspace/office-supply",
-    "workspace/office-supply/manage",
-    "workspace/office-supply/catalog",
     "workspace/approvals",
     // /workspace/:tab → IndustryAppRouter 탭
     "workspace/dispatch",

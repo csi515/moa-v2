@@ -71,7 +71,6 @@ const DOMAIN_SECTIONS: DomainSectionMeta[] = [
       'commission_payroll',
       'work_attendance_payroll',
       'substitute_dispatch',
-      'sop_risk_assessment',
       'workplace_policy',
       'feedbacks',
       'approval_workflow',

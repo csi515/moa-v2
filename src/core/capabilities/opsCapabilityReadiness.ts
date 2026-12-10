@@ -16,7 +16,6 @@ export const OPS_CAPABILITY_IDS = [
   'equipment_lifecycle',
   'maintenance_checklist',
   'safety_consent',
-  'sop_risk_assessment',
   'hygiene_haccp_log',
 ] as const;
 
@@ -85,12 +84,6 @@ export const OPS_CAPABILITY_READINESS: Record<OpsCapabilityId, OpsCapabilityMeta
     opsReadiness: 'ops_verified',
     shellTab: 'consents',
     refineResource: 'safety_consents',
-  },
-  sop_risk_assessment: {
-    persistence: 'supabase',
-    opsReadiness: 'ops_verified',
-    shellTab: 'sop-risk',
-    refineResource: 'sop_risk_assessment',
   },
   hygiene_haccp_log: {
     persistence: 'supabase',

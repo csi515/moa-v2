@@ -19,9 +19,6 @@ function run(): void {
   assert.ok(!content.includes("label: '조직도'"), '조직도는 독립 앱 그리드에 없어야 합니다.');
   assert.ok(content.includes("description: '조직도·부서, 권한 관리'"), '설정 앱 설명에 조직도가 포함되어야 합니다.');
 
-  // 3. 작업표준·위험성평가 진입점 및 경로 확인
-  assert.ok(content.includes("to: '/workspace/sop-risk'"), '작업표준·위험성평가 경로는 /workspace/sop-risk 이어야 합니다.');
-
   // 4. 공용 자원의 설명이 "건강관리실, 차량 예약"인지 확인
   assert.ok(
     content.includes("description: '건강관리실, 차량 예약'"),

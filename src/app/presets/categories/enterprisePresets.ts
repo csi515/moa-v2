@@ -125,7 +125,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'inventory',
       'quality_inspection',
       'maintenance_checklist',
-      'sop_risk_assessment',
       'facility_incident_report',
       'shift_schedule',
       'workplace_policy',
@@ -142,7 +141,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     optionalCapabilities: [
       'quality_inspection',
       'maintenance_checklist',
-      'sop_risk_assessment',
       'facility_incident_report',
       'shift_schedule',
       'workplace_policy',
@@ -158,7 +156,7 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     roles: [
       { name: '공장장/관리자', rank_order: 1, permissions: ['*'], description: '공장 총괄 및 최종 승인권자' },
       { name: '생산반장', rank_order: 2, permissions: ['task_pipeline:*', 'recipe_bom:*', 'inventory:*', 'quality_inspection:*', 'maintenance_checklist:*'], description: '공정 및 자재/설비 관리자' },
-      { name: '현장작업자', rank_order: 3, permissions: ['task_pipeline:view', 'task_pipeline:update', 'sop_risk_assessment:view', 'maintenance_checklist:submit', 'feedbacks:create'], description: '작업 수행 및 일상 점검' },
+      { name: '현장작업자', rank_order: 3, permissions: ['task_pipeline:view', 'task_pipeline:update', 'maintenance_checklist:submit', 'feedbacks:create'], description: '작업 수행 및 일상 점검' },
     ],
     resourceTypes: [
       { name: '1호 가공 라인', type: 'line', capacity: 10 },
@@ -276,7 +274,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     category: 'other',
     capabilities: [
       'quality_inspection',
-      'sop_risk_assessment',
       'facility_incident_report',
       'change_management',
       'approval_workflow',
@@ -288,7 +285,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     ] as const,
     requiredCapabilities: [
       'quality_inspection',
-      'sop_risk_assessment',
       'facility_incident_report',
       'approval_workflow',
     ] as const,
@@ -302,7 +298,7 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     ] as const,
     roles: [
       { name: 'QEHS 최고경영자/총괄책임', rank_order: 1, permissions: ['*'] },
-      { name: '내부심사원/품질안전관리자', rank_order: 2, permissions: ['quality_inspection:*', 'sop_risk_assessment:*', 'facility_incident_report:*', 'approval_workflow:*'] },
+      { name: '내부심사원/품질안전관리자', rank_order: 2, permissions: ['quality_inspection:*', 'facility_incident_report:*', 'approval_workflow:*'] },
     ],
     readinessLevel: 'basic_ui',
   },
@@ -441,7 +437,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'patent_ip_asset',
       'equipment_lifecycle',
       'facility_incident_report',
-      'sop_risk_assessment',
       'supply_restock',
       'approval_workflow',
       'leave_management',
@@ -454,7 +449,6 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
       'seat_room',
       'research_project',
       'patent_ip_asset',
-      'sop_risk_assessment',
     ] as const,
     optionalCapabilities: [
       'equipment_lifecycle',
@@ -469,9 +463,9 @@ export const enterprisePresets: Record<string, IndustryPresetDefinition> = {
     roles: [
       { name: '연구책임자(PI) / 연구소장', rank_order: 1, permissions: ['*'] },
       { name: '부책임자 / 랩장 / 박사후연구원', rank_order: 2, permissions: ['research_project:*', 'task_pipeline:*', 'resources:*', 'patent_ip_asset:*', 'equipment_lifecycle:*'] },
-      { name: '참여연구원 / 석·박사과정생', rank_order: 3, permissions: ['research_project:update', 'task_pipeline:update', 'resources:book', 'patent_ip_asset:submit', 'sop_risk_assessment:view'] },
-      { name: '학부연구생 / 연구보조원', rank_order: 4, permissions: ['resources:book', 'task_pipeline:view', 'sop_risk_assessment:view'] },
-      { name: '연구실 안전관리담당자', rank_order: 2, permissions: ['sop_risk_assessment:*', 'supply_restock:*', 'facility_incident_report:*', 'approval_workflow:*', 'research_project:view'] },
+      { name: '참여연구원 / 석·박사과정생', rank_order: 3, permissions: ['research_project:update', 'task_pipeline:update', 'resources:book', 'patent_ip_asset:submit'] },
+      { name: '학부연구생 / 연구보조원', rank_order: 4, permissions: ['resources:book', 'task_pipeline:view'] },
+      { name: '연구실 안전관리담당자', rank_order: 2, permissions: ['supply_restock:*', 'facility_incident_report:*', 'approval_workflow:*', 'research_project:view'] },
     ],
     resourceTypes: [
       { name: '정밀분석기기 (FE-SEM / XRD / NMR)', type: 'equipment', capacity: 1 },

@@ -24,7 +24,7 @@ assert.equal(shouldUseModuleChrome('piano', '/billing'), false);
 assert.equal(shouldUseModuleChrome('general_enterprise', '/workspace'), true);
 assert.equal(shouldUseModuleChrome('general_enterprise', '/workspace/approvals'), true);
 assert.equal(shouldUseModuleChrome('rnd_lab_management', '/rnd'), true);
-assert.equal(shouldUseModuleChrome('general_enterprise', '/workspace/sop-risk'), true);
+assert.equal(shouldUseModuleChrome('general_enterprise', '/workspace/hygiene-log'), true);
 assert.equal(shouldUseModuleChrome('apparel_store', '/workspace/sales'), true);
 
 console.log('resolveModuleIndustry.test.ts: ok');

@@ -6,6 +6,8 @@
 
 ---
 
+> **2026-12-10 갱신:** `sop_risk_assessment`(위험성평가)·`office_supply_request`(사무용품)는 오너 결정으로 제거되었다(코드·DB). 아래 본문은 조사 시점 기준이며 해당 항목은 더 이상 존재하지 않는다.
+
 ## 1. 개요 및 조사 방법론
 
 ### 1.1 배경 및 목적
@@ -246,7 +248,10 @@
   - [`TaskPipelineKanbanView.tsx`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx#L26-L32) (`task_pipeline`)
   - [`WorkOrderKanbanView.tsx`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/capabilities/work_order_kanban/components/WorkOrderKanbanView.tsx#L20-L40) (`work_order_kanban`)
 - **코드 근거:**
-  - 두 모듈 모두 `RECEIVED` $ightarrow$ `IN_PROGRESS` $ightarrow$ `INSPECTION` $ightarrow$ `COMPLETED` 형태의 5단계 공정 상태 머신과 SLA 시간 지연 계산 로직을 복제하여 소유하고 있다.
+  - 두 모듈 모두 `RECEIVED` $
+ightarrow$ `IN_PROGRESS` $
+ightarrow$ `INSPECTION` $
+ightarrow$ `COMPLETED` 형태의 5단계 공정 상태 머신과 SLA 시간 지연 계산 로직을 복제하여 소유하고 있다.
   - 심지어 둘 다 브라우저 `localStorage` 키(`moa_task_pipeline_orders`, `moa_work_order_kanbans`)를 사용하여 완전히 동일한 UI 칸반 드래그 앤 드롭 및 단계 전이를 구현했다.
 - **영향 및 권고:** `task_pipeline`을 업종 중립적 범용 공정 엔진으로 단일화하고, `work_order_kanban`은 별도 Capability가 아닌 프리셋 설정(preset setupSchema)으로 흡수 단일화해야 한다.
 - **[조치 완료 (2026-10-17)]:** `src/capabilities/work_order_kanban/components/WorkOrderKanbanView.tsx`가 `TaskPipelineKanbanView`로 단일화되어 리디렉션 처리되었으며, `task_pipeline`은 `core.task_orders` DB 스키마와 Refine `useList`로 영속화되어 중복 파편화가 완전히 해소됨.
@@ -256,7 +261,9 @@
   - [`KitchenDisplaySystemView.tsx`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/capabilities/table_order_kds/components/KitchenDisplaySystemView.tsx#L1-L50)
   - [`PickupOrdersKanbanView.tsx`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/capabilities/pickup_orders/components/PickupOrdersKanbanView.tsx#L1-L50)
 - **코드 근거:**
-  - 주문 접수 $ightarrow$ 조리/준비 $ightarrow$ 픽업 호출의 3단계 큐(Queue) 처리 로직이 두 컴포넌트에 나뉘어 중복 작성되어 있다.
+  - 주문 접수 $
+ightarrow$ 조리/준비 $
+ightarrow$ 픽업 호출의 3단계 큐(Queue) 처리 로직이 두 컴포넌트에 나뉘어 중복 작성되어 있다.
 - **영향 및 권고:** 주문 라이프사이클을 하나의 오더 큐 엔진으로 통합 관리해야 한다.
 
 #### 3) 고객 유입 및 상담 관리의 중복 (`consultation_crm` vs `trial_funnel`)
@@ -281,7 +288,10 @@
   - `src/capabilities/sop_risk_assessment/`
   - `src/capabilities/hygiene_haccp_log/`
 - **코드 근거:**
-  - "항목 목록 조회 $ightarrow$ 항목별 적합/부적합 체크 $ightarrow$ 서명/사진 첨부 $ightarrow$ 점수 산출"이라는 점검 본질이 3개 모듈에서 제각각 다른 데이터 구조로 구현되어 있다.
+  - "항목 목록 조회 $
+ightarrow$ 항목별 적합/부적합 체크 $
+ightarrow$ 서명/사진 첨부 $
+ightarrow$ 점수 산출"이라는 점검 본질이 3개 모듈에서 제각각 다른 데이터 구조로 구현되어 있다.
 - **영향 및 권고:** 공통 Core 체크리스트 엔진(`core.checklist_templates`, `core.checklist_items`)을 기반으로 데이터 스키마를 단일화하고, 업종별 점검표는 템플릿 카테고리로 분기해야 한다.
 
 #### 6) 급여 및 정산 로직의 분산 (`commission_payroll` vs `work_attendance_payroll` vs Core `teacher_payroll_settlements`)
@@ -423,7 +433,10 @@ Moa-v2의 핵심 아키텍처 원칙은 Supabase RLS와 `organization_id`를 통
   - 신규 Capability: `src/capabilities/approval_workflow/`
   - 공통 인터페이스: 결재 대상 도메인 엔티티(예: expense_id, purchase_order_id)와 다형성 바인딩
 - **위험도:** 중간 (Core 권한 및 역할 체계와 긴밀한 연계 필요)
-- **완료 검증 기준:** 기안 $ightarrow$ 중간 검토 $ightarrow$ 최종 승인 $ightarrow$ 원본 엔티티 상태 자동 변경 원자적 트랜잭션 테스트
+- **완료 검증 기준:** 기안 $
+ightarrow$ 중간 검토 $
+ightarrow$ 최종 승인 $
+ightarrow$ 원본 엔티티 상태 자동 변경 원자적 트랜잭션 테스트
 
 #### [P1-2] 작업 공정 파이프라인(`task_pipeline`) DB 영속화 및 단일화
 - **목적:** `task_pipeline`과 `work_order_kanban`의 중복을 해소하고 전 부서 업무/작업 관리의 단일 진실 공급원 확립
@@ -448,7 +461,9 @@ Moa-v2의 핵심 아키텍처 원칙은 Supabase RLS와 `organization_id`를 통
   - `core.supply_restock_items`에 공급업체 견적 단가 및 승인선 연계 필드 추가
   - `inventory`의 `core.purchase_orders`와 상태 통합
 - **위험도:** 낮음
-- **완료 검증 기준:** 구매 요청 $ightarrow$ 발주 $ightarrow$ 입고 시 `core.inventory` 재고 수량 원자적 자동 증가
+- **완료 검증 기준:** 구매 요청 $
+ightarrow$ 발주 $
+ightarrow$ 입고 시 `core.inventory` 재고 수량 원자적 자동 증가
 
 ---
 
@@ -504,7 +519,11 @@ Moa-v2의 핵심 기반은 매우 견고하며, 다음 **19개 업무 영역**�
 **답변:**
 기존 모듈과 업무 생명주기 및 데이터 모델이 본질적으로 상이하여, **반드시 독립 Capability로 신설해야 하는 것은 다음 3가지뿐**입니다:
 1. **`approval_workflow` (전사 범용 전자결재):**
-   - 사유: 기안 $ightarrow$ 검토 $ightarrow$ 승인 $ightarrow$ 전결 규정 $ightarrow$ 반려 워크플로는 구매, 지출, 마케팅, 인사 등 전 부서의 결재선에 공통 적용되는 독립된 상태 머신과 결재선 메타데이터를 갖습니다.
+   - 사유: 기안 $
+ightarrow$ 검토 $
+ightarrow$ 승인 $
+ightarrow$ 전결 규정 $
+ightarrow$ 반려 워크플로는 구매, 지출, 마케팅, 인사 등 전 부서의 결재선에 공통 적용되는 독립된 상태 머신과 결재선 메타데이터를 갖습니다.
 2. **`quality_inspection` (전문 품질/공정 검사):**
    - 사유: 단순 체크리스트와 달리 품목 규격(공차), 샘플링 AQL 기준, 측정 오차 판정, 부적합품 격리, CAPA 발행 등 엄격한 품질 보증 생명주기를 요구합니다.
 3. **`change_management` (공정/제품 사양 4M 변경관리):**
